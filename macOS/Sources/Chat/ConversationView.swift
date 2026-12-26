@@ -327,6 +327,10 @@ struct HistoryView:View {
                     if !text.isEmpty {
                         ChatCopyButton(text:text,title:L(user ? "复制消息":"复制回复"))
                             .accessibilityIdentifier(user ? "chat.copy.message":"chat.copy.reply")
+                        if !user, let header = message.raw["fieldReplyHeader"] as? String, !header.isEmpty {
+                            ChatCopyButton(text:header+"\n\n"+text,title:L("复制到手机"),showsTitle:true)
+                                .accessibilityIdentifier("chat.copy.fieldReply")
+                        }
                     }
                     if user {
                         Button {m.editPrompt(message)} label:{Image(systemName:"pencil").frame(width:24,height:24).contentShape(Rectangle())}

@@ -693,6 +693,9 @@ function appendMessage(m,id){
    timer.textContent=t('用时')+' '+(m.durationMs/1000).toFixed(1)+' s';actions.append(timer)
   }
   if(m.text)item('复制消息',async()=>{if(await copyMessage(m.text))toast('已复制')})
+  if(!user&&m.text&&m.fieldReplyHeader)item('复制到手机',async()=>{
+   if(await copyMessage(m.fieldReplyHeader+'\n\n'+m.text))toast('已复制')
+  })
   if(!running.has(id)){
    if(user)item('编辑后重发',async()=>{
     const draft=state(),index=await call('referenceIndex',{id})

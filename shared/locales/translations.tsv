@@ -79,6 +79,7 @@ API 设置…	API 設定…	API settings…	API 設定…	API 설정…
 数据	資料	Data	データ	데이터
 解读	解讀	Insights	解釈	해석
 方法	方法	Methods	方法	분석 방법
+模型复核意见	模型複核意見	Model review	モデルによる確認	모델 검토 의견
 文件	檔案	Files	ファイル	파일
 工作区	工作區	Workspace	ワークスペース	작업 공간
 项目导航	專案導覽	Project navigation	プロジェクトナビゲーション	프로젝트 탐색
@@ -1559,6 +1560,7 @@ Agent 团队	Agent 團隊	Agent team	エージェントチーム	에이전트 �
 代码	程式碼	Code	コード	코드
 复制表格	複製表格	Copy table	表をコピー	표 복사
 复制回复	複製回覆	Copy reply	回答をコピー	답변 복사
+复制到手机	複製到手機	Copy for phone	スマホ用にコピー	휴대폰용으로 복사
 创建并验证工具	建立並驗證工具	Build and verify tool	ツールを作成して検証	도구 생성 및 검증
 保存到本地工具	儲存至本機工具	Save as local tool	ローカルツールとして保存	로컬 도구으로 저장
 运行分析工具	執行分析工具	Run analysis tool	分析ツールを実行	분석 도구 실행

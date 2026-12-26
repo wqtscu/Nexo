@@ -1476,7 +1476,10 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
   const pendingApplication=applicationQuestion&&chatApplications.requested(latestApplicationRequest())
    ? {question:applicationQuestion,instruction:latestApplicationRequest().slice(0,12000),scope:chatApplications.scope(s),
       fileIds:(installed?.files||workflowFiles).map(file=>file.id)} : null;
-  s.messages.push({id:uuid(),role:'assistant',text:cited.text,...(tableCalculation?{tableCalculation}:{}),...(pendingApplication?{pendingApplication}:{}),...(cited.citations.length?{citations:cited.citations}:{}),...(paperTarget.choices?{literatureChoices:{projectId:readingLibrary(),documents:paperTarget.choices}}:{}),...(paperTarget.explicit?{literatureTarget:{projectId:readingLibrary(),...paperTarget.selected}}:{}),kind:'agent',runId,...(s.messages.some(m=>m.runId===runId&&m.figureId===s.activeFigureId&&m.artifactId&&m.artifactId===s.artifact?.id&&m.kind==='agent_tool')?{figureId:s.activeFigureId,artifactId:s.artifact?.id}:{}),createdAt:Date.now()});
+  // Only the current note can supply a mobile destination.
+  const fieldReplyHeader=s.agentRun.status==='completed'&&!cited.unverified.length&&fieldNote?.replyHeader;
+  s.messages.push({id:uuid(),role:'assistant',text:cited.text,
+   ...(fieldReplyHeader?{fieldReplyHeader}:{}),...(tableCalculation?{tableCalculation}:{}),...(pendingApplication?{pendingApplication}:{}),...(cited.citations.length?{citations:cited.citations}:{}),...(paperTarget.choices?{literatureChoices:{projectId:readingLibrary(),documents:paperTarget.choices}}:{}),...(paperTarget.explicit?{literatureTarget:{projectId:readingLibrary(),...paperTarget.selected}}:{}),kind:'agent',runId,...(s.messages.some(m=>m.runId===runId&&m.figureId===s.activeFigureId&&m.artifactId&&m.artifactId===s.artifact?.id&&m.kind==='agent_tool')?{figureId:s.activeFigureId,artifactId:s.artifact?.id}:{}),createdAt:Date.now()});
  }catch(e){
   s.agentRun.status=controller.signal.aborted?'cancelled':e.code==='AGENT_PERMISSION_DENIED'?'denied':e.code==='AGENT_INCOMPLETE'?'incomplete':'failed';
   const recoverable=!controller.signal.aborted&&(['NETWORK_ERROR','REQUEST_TIMEOUT','OFFLINE_BLOCKED'].includes(e.code)||
