@@ -189,11 +189,14 @@ test('scientific notes cannot supply numbers, commands or unselected evidence',s
   assert.equal(i,4);
   assert.equal(input.evidence.review,undefined);
   assert.deepEqual(input.evidence.study,notes);
-  assert.equal(input.evidence.code,replacement.code);
+  assert(!Object.hasOwn(input.evidence,'code'));
+  assert.equal(input.evidence.steps,replacement.steps);
+  assert.equal(input.evidence.scalars.change,6);
   assert(!input.alternative);
   return {answer:notes.refutation+notes.trial,numbers:{change:-99}};
  }));
  assert.equal(result.proof.review,Object.values(notes).join('\n\n'));
+ assert.equal(result.proof.code,replacement.code);
  assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,diagnosis:notes.refutation+notes.trial});
 });
 
@@ -245,4 +248,75 @@ test('a supplement while preparing the test plan stops all execution',sandbox,as
  let pending=false;
  const opts=await options(t,i=>{assert(i<=2);return second},()=>{pending=true;return proposal});
  assert.equal(await calculate({...opts,interrupted:()=>pending}),undefined);
+});
+
+test('loss of information is diagnosed from the selected method, never from a topic or an extra output key',()=>{
+ for(const sensitivity of ['合计后相反的局部变化可能抵消。','With the same average, a wider distribution could cross the limit.']){
+  const value={...notes,sensitivity};
+  assert.deepEqual(check.readStudy({...value,extra:42}),value);
+ }
+ for(const sensitivity of [{command:'write'},'{{total}}','file:///ignored','x'.repeat(1001)]){
+  assert.equal(check.readStudy({...notes,sensitivity}),undefined);
+ }
+ assert.deepEqual(check.readStudy(notes),notes);
+});
+
+test('review remains a full audit but repeating the programs to the writer is unnecessary',sandbox,async t=>{
+ const result=await calculate(await options(t,(i,input,system)=>{
+  if(i<=2){
+   assert.match(system,/population, weight, direction, denominator and operator/);
+   assert.match(system,/signed contrast/);
+   return i===1?second:replacement;
+  }
+  if(i===3){
+   assert.equal(input.evidence.code,second.code);
+   assert.equal(input.alternative.code,replacement.code);
+   assert.match(system,/shared assumptions/);
+   assert.doesNotMatch(system,/vectorized expressions/);
+   assert.match(system,/trace the actual computation/);
+   return {verdict:'accept',candidate:1,review:{...notes,sensitivity:'汇总无法区分相反方向的变化。'}};
+  }
+  assert.equal(i,4);
+  assert.equal(input.evidence.code,undefined);
+  assert(!input.alternative);
+  assert.deepEqual(input.evidence.scalars,{change:6,total:18});
+  assert.match(system,/EACH disputed mechanism/);
+  assert.equal(input.evidence.study.sensitivity,'汇总无法区分相反方向的变化。');
+  return {answer:'复算变化 {{change}}'};
+ },()=>proposal));
+ assert.equal(result.proof.code,second.code);
+ assert.equal(result.proof.crossCheck.selected,1);
+ assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,diagnosis:'复算变化 6'});
+});
+
+test('parallel failures have stable repair precedence and a shared execution cap',sandbox,async t=>{
+ const broken=k=>({steps:'bad',code:"return {'change':df['"+k+"'].sum()}"});
+ const result=await calculate(await options(t,(i,input)=>{
+  if(i<=2)return broken('absent'+i);
+  if(i===3){
+   assert.equal(input.previous,broken('absent1').code);
+   return second;
+  }
+  if(i===4){
+   assert(!input.alternative);
+   return {verdict:'accept',review:notes};
+  }
+  assert.equal(input.evidence.code,second.code);
+  return {answer:'独立复算未成功'};
+ }));
+ assert.equal(result.proof.attempts,3);
+ assert(!result.proof.crossCheck);
+});
+
+test('identical evidence receives the same writing instructions across disciplines and languages',async()=>{
+ const systems=[];
+ for(const question of ['比较两条生产路线的统计表现。','Assess how measurement drift affects an observation.','这批数据支持新推断吗？']){
+  const result=await science.writeEvidence(async body=>{
+   systems.push(body.messages[0].content);
+   assert.equal(JSON.parse(body.messages[1].content).question,question);
+   return reply({answer:'观察结果不足。'});
+  },{question,evidence:{review:'review',study:notes,scalars:{mean:4}}},new AbortController().signal);
+  assert.equal(result.answer,'观察结果不足。');
+ }
+ assert.equal(new Set(systems).size,1);
 });
