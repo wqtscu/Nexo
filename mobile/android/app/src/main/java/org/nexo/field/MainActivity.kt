@@ -1,9 +1,13 @@
 package org.nexo.field
 
+import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -73,7 +77,21 @@ internal fun pasteFromDesktop(context: Context, notebook: Notebook) {
     if (text.isNullOrBlank()) {
         notebook.message = "剪贴板没有纯文本。请先复制要跟进的内容。"
     } else {
-        notebook.newRecord(text)
+        notebook.paste(text)
+    }
+}
+
+internal fun copyRecord(context: Context, notebook: Notebook, plain: String) {
+    try {
+        val clipboard = checkNotNull(context.getSystemService(ClipboardManager::class.java))
+        val clip = ClipData.newPlainText("Nexo · 现场记录", plain)
+        clip.description.extras = PersistableBundle().apply {
+            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+        }
+        clipboard.setPrimaryClip(clip)
+        if (Build.VERSION.SDK_INT < 33) notebook.message = "已复制整条记录。"
+    } catch (_: RuntimeException) {
+        notebook.message = "无法复制记录。请使用下方分享按钮。"
     }
 }
 
@@ -98,6 +116,7 @@ private fun Workspace(notebook: Notebook) {
     val context = LocalContext.current
     val selected = notebook.selected
     val editing = notebook.draft
+    val suggestion = notebook.suggestion
     val message = notebook.message
     if (message != null) {
         LaunchedEffect(message) {
@@ -106,7 +125,7 @@ private fun Workspace(notebook: Notebook) {
         }
     }
     BackHandler(
-        enabled = editing != null || selected != null || notebook.searching || notebook.busy,
+        enabled = suggestion != null || editing != null || selected != null || notebook.searching || notebook.busy,
         onBack = notebook::back,
     )
     BoxWithConstraints(
@@ -116,6 +135,7 @@ private fun Workspace(notebook: Notebook) {
         val wide = maxWidth >= 840.dp
         val page = Modifier.widthIn(max = 680.dp).fillMaxSize()
         when {
+            suggestion != null -> SuggestionEditor(notebook, suggestion, page)
             editing != null -> Editor(notebook, editing, page)
             notebook.preview && selected != null -> SharePreview(notebook, selected, page)
             wide -> Row(Modifier.widthIn(max = 1200.dp).fillMaxSize()) {
@@ -138,10 +158,7 @@ private fun Workspace(notebook: Notebook) {
             onDismissRequest = { notebook.confirmDiscard = false },
             title = { Text("放弃未保存的内容？") },
             confirmButton = {
-                TextButton(onClick = {
-                    notebook.confirmDiscard = false
-                    notebook.draft = null
-                }) { Text("放弃", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = notebook::discard) { Text("放弃", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
                 TextButton(onClick = { notebook.confirmDiscard = false }) { Text("继续编辑") }

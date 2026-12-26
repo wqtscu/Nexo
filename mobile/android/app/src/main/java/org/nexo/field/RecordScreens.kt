@@ -40,6 +40,7 @@ private fun Field(
     value: String,
     enabled: Boolean,
     lines: Int = 1,
+    maxLines: Int = Int.MAX_VALUE,
     hint: String? = null,
     change: (String) -> Unit,
 ) {
@@ -51,6 +52,7 @@ private fun Field(
         placeholder = { if (hint != null) Text(hint) },
         singleLine = lines == 1,
         minLines = lines,
+        maxLines = maxLines,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
@@ -128,6 +130,39 @@ private fun Fact(label: String, value: String) {
 }
 
 @Composable
+internal fun SuggestionEditor(book: Notebook, draft: DesktopPaste.Suggestion, modifier: Modifier) {
+    val record = draft.original
+    val colors = MaterialTheme.colorScheme
+    Column(modifier) {
+        ScreenHeader(book, "确认桌面建议") {
+            TextButton(onClick = book::confirmSuggestion, enabled = !book.busy && draft.problem == null) {
+                Text(if (book.busy) "保存中" else "确认追加", fontWeight = FontWeight.Bold)
+            }
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp)) {
+            Text(record.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "更新于 ${formatTime(record.updatedAt)} · ${record.status}",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+            Fact("项目或批次", record.project)
+            Fact("原下一步", record.next)
+            Spacer(Modifier.height(20.dp))
+            Field("追加到「下一步」", draft.text, !book.busy, lines = 4, maxLines = 10) {
+                book.suggestion = draft.copy(text = it)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                draft.problem ?: "请核对建议来源和内容。确认后保留原文和复核状态。",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (draft.problem == null) colors.onSurfaceVariant else colors.error,
+            )
+        }
+    }
+}
+
+@Composable
 internal fun Detail(book: Notebook, record: FieldRecord, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier) {
@@ -172,9 +207,12 @@ internal fun Detail(book: Notebook, record: FieldRecord, modifier: Modifier) {
 @Composable
 internal fun SharePreview(book: Notebook, record: FieldRecord, modifier: Modifier) {
     val context = LocalContext.current
-    val plain = record.asPlainText()
+    val plain = remember(record) { record.asPlainText() }
+    val tooLong = plain.length > DESKTOP_TEXT_LIMIT
     Column(modifier) {
-        ScreenHeader(book, "分享预览")
+        ScreenHeader(book, "分享预览") {
+            TextButton(onClick = { copyRecord(context, book, plain) }) { Text("复制到剪贴板") }
+        }
         HorizontalDivider()
         SelectionContainer(Modifier.weight(1f).fillMaxWidth()) {
             Text(
@@ -183,9 +221,10 @@ internal fun SharePreview(book: Notebook, record: FieldRecord, modifier: Modifie
             )
         }
         Text(
-            "仅分享上方这一条记录。可长按复制，粘贴到桌面对话。",
+            if (tooLong) "超过桌面交接上限（$DESKTOP_TEXT_LIMIT 个 UTF-16 单元）。复制和分享会保留全文，请精简后再交接。"
+            else "仅分享上方这一条记录。复制后可粘贴到桌面对话。",
             modifier = Modifier.padding(horizontal = 22.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (tooLong) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
         Button(

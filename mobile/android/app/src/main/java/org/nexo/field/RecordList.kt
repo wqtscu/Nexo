@@ -131,7 +131,7 @@ internal fun RecordList(book: Notebook, modifier: Modifier, wide: Boolean) {
                 visible.isEmpty() && query.isNotEmpty() ->
                     EmptyMessage("没有匹配的记录", "换个关键词再试一次。")
                 visible.isEmpty() && following ->
-                    EmptyMessage("没有待跟进的记录", "从桌面复制一段文字，粘贴后即可编辑。")
+                    EmptyMessage("没有待跟进的记录", "粘贴桌面建议，确认后追加到原记录。普通文字会新建草稿。")
                 visible.isEmpty() ->
                     EmptyMessage("记下第一条观察", "记录现场变化，留下调整的理由。")
                 else -> key(following, query) {
@@ -160,7 +160,7 @@ internal fun RecordList(book: Notebook, modifier: Modifier, wide: Boolean) {
             ) {
                 Icon(painterResource(if (following) R.drawable.ic_paste else R.drawable.ic_add), null)
                 Spacer(Modifier.width(8.dp))
-                Text(if (following) "粘贴桌面文本" else "新建记录", fontSize = 16.sp)
+                Text(if (following) "粘贴桌面建议或文字" else "新建记录", fontSize = 16.sp)
             }
         }
     }

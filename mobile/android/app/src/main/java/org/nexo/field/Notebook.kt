@@ -25,6 +25,7 @@ class Notebook(app: Application) : AndroidViewModel(app) {
     var query by mutableStateOf("")
     var selectedId by mutableStateOf<String?>(null)
     var draft by mutableStateOf<FieldRecord?>(null)
+    internal var suggestion by mutableStateOf<DesktopPaste.Suggestion?>(null)
     var preview by mutableStateOf(false)
     var confirmDiscard by mutableStateOf(false)
 
@@ -63,10 +64,33 @@ class Notebook(app: Application) : AndroidViewModel(app) {
         query = ""
     }
 
-    fun newRecord(pasted: String? = null) {
+    fun paste(text: String) {
+        if (busy || loadFailed || draft != null || suggestion != null) return
+        when (val result = parseDesktopPaste(text, records)) {
+            DesktopPaste.PlainText -> newRecord(text)
+            is DesktopPaste.Rejected -> message = result.message
+            is DesktopPaste.Suggestion -> suggestion = result
+        }
+    }
+
+    fun confirmSuggestion() {
+        val pending = suggestion ?: return
+        if (pending.problem != null) {
+            message = pending.problem
+            return
+        }
+        save(pending.proposed)
+    }
+
+    fun discard() {
+        confirmDiscard = false
+        draft = null
+        suggestion = null
+    }
+
+    fun newRecord(text: String = "") {
         if (busy || loadFailed) return
         selectedId = null
-        val text = pasted.orEmpty()
         val first = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
         val titleEnd = first.offsetByCodePoints(0, minOf(48, first.codePointCount(0, first.length)))
         draft = FieldRecord(title = first.substring(0, titleEnd), observation = text)
@@ -77,6 +101,7 @@ class Notebook(app: Application) : AndroidViewModel(app) {
         val editing = draft
         when {
             preview -> preview = false
+            suggestion != null -> confirmDiscard = true
             editing != null -> {
                 if (editing == (selected ?: FieldRecord(id = editing.id))) draft = null
                 else confirmDiscard = true
@@ -92,21 +117,30 @@ class Notebook(app: Application) : AndroidViewModel(app) {
             message = SIZE_WARNING
             return
         }
-        val now = System.currentTimeMillis()
+        val now = record.nextUpdate(System.currentTimeMillis())
         val new = record.createdAt == 0L
         val saved = record.copy(
-            title = record.title.trim(),
+            title = if (suggestion != null) record.title else record.title.trim(),
             createdAt = if (new) now else record.createdAt,
             updatedAt = now,
         )
         busy = true
         viewModelScope.launch {
             try {
-                withContext(Dispatchers.IO) {
-                    RecordStore(getApplication()).use { it.save(saved, new) }
+                val refreshedRecords = withContext(Dispatchers.IO) {
+                    RecordStore(getApplication()).use { store ->
+                        if (store.save(saved, if (new) null else record.updatedAt)) null else store.all()
+                    }
+                }
+                if (refreshedRecords != null) {
+                    records = refreshedRecords
+                    selectedId = record.id
+                    message = "本机记录已更新，草稿未保存。请复制要保留的内容，返回查看最新记录。"
+                    return@launch
                 }
                 records = listOf(saved) + records.filterNot { it.id == saved.id }
                 draft = null
+                suggestion = null
                 selectedId = saved.id
                 if (new) stopSearch()
             } catch (e: CancellationException) {

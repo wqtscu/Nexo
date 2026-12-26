@@ -49,7 +49,7 @@ internal class RecordStore(context: Context) : SQLiteOpenHelper(context, "field.
         }
     }
 
-    fun save(record: FieldRecord, new: Boolean) {
+    fun save(record: FieldRecord, expectedUpdatedAt: Long?): Boolean {
         require(record.title.isNotBlank() && record.fitsByteLimit())
         val fields = ContentValues().apply {
             put("id", record.id)
@@ -62,10 +62,14 @@ internal class RecordStore(context: Context) : SQLiteOpenHelper(context, "field.
             put("createdAt", record.createdAt)
             put("updatedAt", record.updatedAt)
         }
-        if (new) {
+        if (expectedUpdatedAt == null) {
             writableDatabase.insertOrThrow("records", null, fields)
-        } else {
-            check(writableDatabase.update("records", fields, "id = ?", arrayOf(record.id)) == 1)
+            return true
         }
+        // Another activity may have edited the record since this draft was opened.
+        return writableDatabase.update(
+            "records", fields, "id = ? AND updatedAt = ?",
+            arrayOf(record.id, expectedUpdatedAt.toString()),
+        ) == 1
     }
 }
