@@ -26,6 +26,7 @@ function integrity(){
 }
 async function run(){
   integrity()
+  await require('./scientific-evidence.cjs')()
   const {replyHTML,tsvCell}=await import('../ui/reply.js')
   const {texAt,texBlock}=await import('../ui/math.js')
   const {renderFormula}=await import('../ui/math-render.js')

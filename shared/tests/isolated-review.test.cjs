@@ -20,6 +20,29 @@ test('denial and stale bytes stop execution before the model can propose any cod
  await assert.rejects(()=>calculate({...denied,authorize:async()=>{},readBytes:async()=>Buffer.from('stale')}),/表格已变化/);
  assert.equal(await calculate({...denied,interrupted:()=>true}),undefined);
 });
+test('the schema distinguishes user-named categories from empty cells without sampling private values',{
+ skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:90000
+},async t=>{
+ const directory=await fs.mkdtemp(path.join(build,'category-review-'));
+ t.after(()=>fs.rm(directory,{force:true,recursive:true}));
+ const data=Buffer.from('stage,unit\nstandby,1\nstandby,2\nstandby,3\n,4\nrare,5\nunmentioned,6\nunmentioned,7\nunmentioned,8\n');
+ const profile={mode:'labels',columns:['stage','unit'],sha256:crypto.createHash('sha256').update(data).digest('hex')};
+ let checked=false,pending=false;
+ const value=await calculate({...opts,directory,profile,text:'比较各组均值，评估 standby 和 rare 的影响。',
+  authorize:async()=>{},readBytes:async()=>data,interrupted:()=>pending,request:async body=>{
+   const input=JSON.parse(body.messages[1].content);
+   if(input.schema){
+    assert.deepEqual(input.schema.literalNonMissingCategories,[['stage','standby']]);
+    assert.equal(input.schema.fields[0][1],1);
+    assert(!JSON.stringify(input).includes('unmentioned'));
+    checked=true;
+    pending=true;
+   }
+   return {choices:[]};
+  }});
+ assert(checked);
+ assert.equal(value,undefined);
+});
 test('after one approval, calculate a full-file lag metric in the isolated workflow runtime',{
  skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:135000
 },async t=>{

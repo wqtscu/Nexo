@@ -136,6 +136,16 @@ test('a mobile handoff is separated from actual requests before local intent det
  assert(input.standalone&&!input.instruction.includes('修改原图')&&input.evidence.includes('修改原图'));
  assert.equal(fieldInput('检查偏差\n'+note+'\n列出反例').instruction,'检查偏差\n列出反例');
 });
+test('spacing cannot silently shorten the numeric contract and unknown syntax retains full evidence',()=>{
+ const {numericFields}=require('../../app/analysis/scientific-review.cjs');
+ const q='只返回 JSON，数值字段：x , y  、 z_2 ，字符串字段为 note。';
+ assert.deepEqual(numericFields(q),['x','y','z_2']);
+ assert.deepEqual(numericFields('数值键为 a， b'),['a','b']);
+ assert(!render(q,{numbers:{x:'x'},strings:{note:'ok'}},{x:1,y:2,z_2:3}));
+ for(const fields of ['x, y-rate','x, y.z','x y','x, y, 温度','x, x','x、']){
+  assert.equal(numericFields('数值键为 '+fields+'。'),undefined,fields);
+ }
+});
 test('explicit metric and explanation keys must all be bound, with no numeric substitutions',()=>{
  const question='只返回 JSON，数值键为 change、input，再加一个字符串键 inference';
  const scores={n:5,delta:3};
@@ -197,6 +207,19 @@ test('disambiguation sees only the new question and cannot grant edits or reuse 
  }});
  assert(eligible(question,scope));
  assert(!eligible(question+'请再画图',scope));
+ for(const invalid of [{},{needsHistory:true},{selfContained:false,explanation:'unclear'}]){
+  let calls=0;
+  assert.equal(await resolveScope({...opts,request:async()=>{calls++;return reply(invalid)}}),undefined);
+  assert.equal(calls,1);
+ }
+ let calls=0;
+ const retry=await resolveScope({...opts,request:async body=>{
+  assert.deepEqual(JSON.parse(body.messages[1].content),{question});
+  assert(!JSON.stringify(body).includes('invented'));
+  return reply(++calls===1?{measurement:'invented'}:accepted);
+ }});
+ assert.equal(calls,2);
+ assert(eligible(question,retry));
  for(const update of [{needsHistory:true},{needsAction:true},{tableOnly:false},{selfContained:false},{extra:0},{needsAction:'false'}]){
   assert.equal(await resolveScope({...opts,request:async()=>reply({...accepted,...update})}),undefined);
  }

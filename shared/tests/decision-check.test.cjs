@@ -39,11 +39,12 @@ const second={steps:'顺向差',code:"y=df['power'].to_list()\nreturn {'change':
 const replacement={steps:'按行序计算',code:"p = df['power'].to_numpy()\nreturn {'change':int(p[-1])-int(p[0]),'total':int(p.sum())}"};
 const reply=o=>({choices:[{message:{content:JSON.stringify(o)}}]});
 const sandbox={skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:180000};
-async function options(t,respond,design=()=>({})){
+async function options(t,respond,design=()=>({}),bytes=sample){
  const directory=await fs.mkdtemp(path.join(build,'decision-check-'));
  t.after(()=>fs.rm(directory,{force:true,recursive:true}));
  let permissions=0,reads=0,calls=0;
- return {...base,directory,authorize:async()=>{assert.equal(++permissions,1)},readBytes:async()=>{assert.equal(++reads,1);return sample},
+ const profile={...base.profile,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
+ return {...base,profile,directory,authorize:async()=>{assert.equal(++permissions,1)},readBytes:async()=>{assert.equal(++reads,1);return bytes},
   request:async body=>{
    const input=JSON.parse(body.messages[1].content);
    assert.doesNotMatch(body.messages[1].content,/private-readings|001|002|003/);
@@ -122,6 +123,48 @@ test('a failed parallel proposal is not evidence, and duplicate code is not corr
   assert.equal(result.proof.crossCheck,undefined);
   assert.equal(result.proof.attempts,bad.code?.toString().includes('missing')?2:1);
  }
+});
+
+test('only complete proposals count, and equivalent wrappers are a single calculation',sandbox,async t=>{
+ for(const [left,right] of [
+  [{code:second.code},second],
+  [second,{...second,code:'```python\n'+second.code+'\n```'}],
+  [{...second,code:'import numpy as np\ndef compute(df):\n    '+second.code.replaceAll('\n','\n    ')},second]
+ ]){
+  const result=await calculate(await options(t,(i,input)=>{
+   if(i<=2)return i===1?left:right;
+   if(i===3){
+    assert.equal(input.alternative,undefined);
+    assert.equal(input.evidence.code,second.code);
+    return {verdict:'accept',review:notes};
+   }
+   assert.equal(i,4);
+   assert.equal(input.evidence.code,second.code);
+   return {answer:'仅一份有效计算'};
+  }));
+  assert.equal(result.proof.attempts,1);
+  assert.equal(result.proof.crossCheck,undefined);
+ }
+});
+
+test('a supplement during the read preempts even validation of stale bytes',{skip:!['darwin','win32'].includes(process.platform)},async()=>{
+ let pending=false;
+ const result=await calculate({...base,authorize:async()=>{},request:assert.fail,interrupted:()=>pending,
+  readBytes:async()=>{pending=true;return Buffer.from('stale')}});
+ assert(pending);
+ assert.equal(result,undefined);
+});
+
+test('a supplement during schema inspection preempts all proposals',sandbox,async t=>{
+ let pending=false;
+ const opts=await options(t,assert.fail,assert.fail);
+ const result=await calculate({...opts,interrupted:()=>pending,readBytes:async()=>{
+  const bytes=await opts.readBytes();
+  setImmediate(()=>{pending=true});
+  return bytes;
+ }});
+ assert(pending);
+ assert.equal(result,undefined);
 });
 
 test('a supplement during the independent planning step preempts both programs',sandbox,async t=>{
@@ -289,7 +332,9 @@ test('review remains a full audit but repeating the programs to the writer is un
  assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,diagnosis:'复算变化 6'});
 });
 
-test('parallel failures have stable repair precedence and a shared execution cap',sandbox,async t=>{
+for(const mode of ['parallel','serial'])test(mode+' failures have stable repair precedence and a shared execution cap',sandbox,async t=>{
+ // Blank lines keep the same observations while exceeding the parallel size limit.
+ const bytes=mode==='parallel'?sample:Buffer.concat([sample,Buffer.alloc(1024*1024,10)]);
  const broken=k=>({steps:'bad',code:"return {'change':df['"+k+"'].sum()}"});
  const result=await calculate(await options(t,(i,input)=>{
   if(i<=2)return broken('absent'+i);
@@ -303,7 +348,7 @@ test('parallel failures have stable repair precedence and a shared execution cap
   }
   assert.equal(input.evidence.code,second.code);
   return {answer:'独立复算未成功'};
- }));
+ },undefined,bytes));
  assert.equal(result.proof.attempts,3);
  assert(!result.proof.crossCheck);
 });

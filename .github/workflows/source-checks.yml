@@ -33,3 +33,27 @@ jobs:
           path: build/dot/${{ github.event.pull_request.head.sha || github.sha }}/cloud.json
           retention-days: 7
           if-no-files-found: error
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Build the x64 host and test window policies
+        shell: powershell
+        run: .\windows\host\build.ps1 -Test
+      - name: Exercise account storage with synthetic input
+        shell: powershell
+        run: .\windows\host\build-account.ps1 -Test
+      - name: Build the isolation helper
+        shell: powershell
+        run: .\windows\isolation\build.ps1
+      - name: Test the calculation bridge and local storage
+        run: node --test tests/windows-isolation.test.cjs shared/tests/windows-protected-accounts.test.cjs
+      - name: Verify scientific evidence in Windows chat
+        run: node windows/validation/scientific-evidence.cjs

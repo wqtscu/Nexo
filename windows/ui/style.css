@@ -146,6 +146,11 @@ dialog[open]~#notice{display:none}
 .answer .calcDetails{margin-top:10px;white-space:normal}
 .calcDetails summary{font-size:13px;cursor:pointer;color:var(--muted)}
 .calcDetails .calcBody{font-size:13px;white-space:pre-wrap;margin-top:9px}
+.calcDetails .calcEvidence{border-left:2px solid var(--line);padding-left:12px;font-variant-numeric:tabular-nums;white-space:normal}
+.calcEvidence summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.calcEvidence details[open]>summary{margin-bottom:6px}
+.bubble .rp-body.calcEvidence .rp-code pre{overflow-wrap:anywhere;white-space:pre-wrap}
+#approval .check{overflow-wrap:anywhere}
 .chatView .scroll{position:relative}
 .chatView .latest{align-self:center;position:absolute;z-index:2;bottom:12px;border-radius:100px;padding:5px 12px;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line);font-size:13px;display:flex;gap:6px;align-items:center}
 .chatView .latest svg{width:15px;height:15px}

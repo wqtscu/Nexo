@@ -12,7 +12,7 @@ Nexo 是本地科研工作台。用对话交代研究问题，附上数据，在
 
 复核涉及机理和试点的建议时，可分别检查什么观测会推翻解释、什么结果会改变决策。对需要复算且涉及实验验证的提问，Nexo 会增加一次模型请求，仅根据问题预先设计对照。计算和裁决完成后，撰写结论时再对照这份设想。它不能证明试验已做过。时间序列中，数据集的发布期与实际分析窗口可能不同。若需按时段筛选，请注明时区、起止点及边界是否计入。
 
-开发者可用五组各 100 道的科学决策题检查多步分析与实际判断，包括[初测](../benchmarks/frontier/README.md)、[复验](../benchmarks/confirmation/README.md)、[独立留出](../benchmarks/replication/README.md)、[决策复算](../benchmarks/fieldstudy/README.md)和[实验设计](../benchmarks/prospective/README.md)。公开后均用于回归。用[公开数据表](../benchmarks/research-tables/README.md)核对数值计算，用[模拟涂布记录](../benchmarks/research-handoff/README.md)检查交接、版本和项目隔离。
+开发者可用六组各 100 道的科学决策题检查多步分析与实际判断，包括[初测](../benchmarks/frontier/README.md)、[复验](../benchmarks/confirmation/README.md)、[独立留出](../benchmarks/replication/README.md)、[决策复算](../benchmarks/fieldstudy/README.md)、[实验设计](../benchmarks/prospective/README.md)和[科学推理及用量](../benchmarks/clarity/README.md)。公开后均用于回归。用[公开数据表](../benchmarks/research-tables/README.md)核对数值计算，用[模拟涂布记录](../benchmarks/research-handoff/README.md)检查交接、版本和项目隔离。
 
 ## 先运行离线检查
 
@@ -140,7 +140,7 @@ $env:NEXO_WINDOWS_BASE = '<本地完整开发 ZIP 路径>'
 py -3 -B scripts/dot_flow.py windows --commit $rev
 ~~~
 
-脚本核对 ZIP，使用该提交的应用和验证代码重新打包。只有版本、宿主和隔离源码与基准一致时才复用原生程序。若它们发生变化，请将 `NEXO_WEBVIEW2_SDK` 指向 `windows/host/build.ps1` 锁定版本的本机 NuGet 包，再执行上述命令。宿主脚本会验证 SDK 摘要并编译。更换运行时版本需单独复核依赖与基准。桌面端运行 27 阶段验收，并核对本次报告的版本、清单和跳过项。原始诊断只留在目标机 `%LOCALAPPDATA%\Nexo\qa`。另按 [33 项工作流程](../windows/端侧功能对照.md) 进行人工验收。
+脚本核对 ZIP，在临时目录取出三份未随仓库分发的示例 CSV，再按当前提交中的配方和摘要离线重建示例工具。应用和测试取自同一提交。只有版本、宿主和隔离源码与基准一致时才复用原生程序。若它们发生变化，请将 `NEXO_WEBVIEW2_SDK` 指向 `windows/host/build.ps1` 锁定版本的本机 NuGet 包，再执行上述命令。宿主脚本会验证 SDK 摘要并编译。更换运行时版本需单独复核依赖与基准。桌面端运行 27 阶段验收，并核对本次报告的版本、清单和跳过项。原始诊断只留在目标机 `%LOCALAPPDATA%\Nexo\qa`。另按 [33 项工作流程](../windows/端侧功能对照.md) 进行人工验收。
 
 **Codex 核查，Dot 汇总**　只交接 `build/dot/<提交号>/cloud.json`、`mac.json` 和 `windows.json`。将同次结果收齐到协调机该提交的工作树下。缺项、重复、提交不符、未完成和错误字段都会阻止全部通过。若要求本机数据验收，在汇总时追加 `--real-data`。回执用于核对进度，未提供设备签名，需核查来源。报告能证明的范围限于所运行的测试。Mac 上的 cloud 预演、Windows 交叉编译和人工体验分开记录。
 

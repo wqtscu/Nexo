@@ -7,7 +7,8 @@ import {plotGallery,templateAdvice} from './plot-gallery.js'
 import {projectTools} from './projects.js'
 import {desktop} from './desktop.js'
 import {configureTeam,renderTeamRun} from './team.js'
-import {$,esc,icon,ib,button,call,on,safe,receive,toast,modal,ask,menu,closeMenu,markdown} from './shell.js'
+import {$,esc,icon,ib,button,call,on,safe,receive,toast,modal,ask,menu,closeMenu} from './shell.js'
+import {renderReply} from './scientific-evidence.js'
 import {bindRefinement} from './refinement.js'
 import {figure} from './figure.js'
 import {accounts} from './accounts.js'
@@ -458,7 +459,13 @@ function approval(id,a){
  const box=document.createElement('section');box.className='check'
  box.innerHTML='<strong>'+esc(a.title)+'</strong><p>'+esc(a.detail)+'</p><p class="subtle">'+esc(a.scope)+'</p>'+(a.code?'<pre>'+esc(a.code)+'</pre>':'')+'<div class="actions">'+button('yes','仅允许这次',null,'primary')+button('no','拒绝')+'</div>'
  host.append(box)
- for(const [sel,decision] of [['#yes','allow_once'],['#no','deny']])on(sel,async()=>{await call('agentApproval',{id,requestId:a.id,runId:a.runId,decision});box.remove()})
+ for(const [sel,decision] of [['#yes','allow_once'],['#no','deny']])on(sel,async()=>{
+  if(!current(id)||!box.isConnected)return
+  const buttons=box.querySelectorAll('button')
+  for(const b of buttons)b.disabled=true
+  try{await call('agentApproval',{id,requestId:a.id,runId:a.runId,decision});box.remove()}
+  finally{for(const b of buttons)b.disabled=false}
+ },box)
  scrollEnd()
 }
 function updateLatest(){
@@ -606,16 +613,6 @@ async function resultCard(box,params,marketResult){
   if(saved)toast('已导出分析结果')
  },box)
 }
-function renderReply(m){
- // /计算 saves the exact method, code and input hash in the original message.
- const parts=String(m.text||'').split('\n\n')
- if(!m.tableCalculation||parts.length<4)return markdown(m.text)
- const headline=parts.shift(),method=parts.shift(),u=m.tableCalculation.usage
- const measured=u&&[u.prompt_tokens,u.completion_tokens,u.total_tokens].every(n=>Number.isSafeInteger(n)&&n>=0)
- const cost=measured?'<p class="meta">模型报告用量（含重试） · 输入 '+u.prompt_tokens+' · 输出 '+u.completion_tokens+' · 合计 '+u.total_tokens+' tokens</p>':''
- return '<strong class="calcSummary">'+esc(headline)+'</strong>'+markdown(method)+
-  '<details class="calcDetails"><summary>计算代码与数据来源</summary><div class="calcBody">'+cost+markdown(parts.join('\n\n'))+'</div></details>'
-}
 function appendFigures(box,id,group){
  const row=document.createElement('div')
  Object.assign(row.style,{display:'flex',gap:'12px',overflowX:'auto',alignItems:'start',maxWidth:'100%',paddingBlock:'8px'})
@@ -682,7 +679,7 @@ function appendMessage(m,id){
   row.textContent=(m.text||m.title)+(m.repeatCount>1?' × '+m.repeatCount:'');steps.append(row);return
  }
  row.className='message '+(user?'user':'answer')+(m.error?' error':'')
- row.innerHTML=(user?'':'<img class="owl" src="mark.png" alt="Nexo">')+'<div class="bubble">'+(user?esc(m.text):renderReply(m))+'</div>'
+ row.innerHTML=(user?'':'<img class="owl" src="mark.png" alt="Nexo">')+'<div class="bubble">'+(user?esc(m.text):renderReply(m,esc))+'</div>'
  list.append(row)
  if(!user&&m.id&&m.knowledgeLocal&&m.chatSources?.length)sourceLinks($('.bubble',row),id,m)
  if(m.id){
@@ -863,7 +860,7 @@ async function render(s){
  bindWorkflowComposer({input,session:s,job,openChat,send,state,filesUI,settings})
  on('#attach',e=>menu(e.currentTarget,[
   [t('添加研究数据'),dataPicker,'CSV、Excel、显微图与仪器文件','file'],
-  ['添加工具原文件',()=>addWorkflowFiles({state,filesUI,ensure,current,running}),'作为工具输入引用','file'],
+  ['添加工具原文件',()=>addWorkflowFiles({state,filesUI,ensure,current,running}),'按整表分析 CSV、TSV 或作为工具输入','file'],
   [t('添加聊天图片'),()=>filesUI.pick(),'PNG、JPEG，也可粘贴或拖入','clip'],
   [t('引用当前数据'),insertReference,'Ctrl+K','clip'],
   [t('绘图示例'),plotExamples,'使用内置数据，保留本地版本','chart'],

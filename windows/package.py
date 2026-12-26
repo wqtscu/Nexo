@@ -25,6 +25,7 @@ HANDOFF = {"AGENTS.md", "windows/CODEX.md", "windows/端侧功能对照.md",
            "shared/tests/research-progress.test.cjs", "shared/tests/research-space.test.cjs"}
 MANDATORY = {
     'windows/validation/dots-cycle.cjs', 'windows/ui/research-space.js',
+    'windows/validation/scientific-evidence.cjs', 'windows/ui/scientific-evidence.js',
     *(f"app/research/{name}.cjs" for name in ("knowledge-service", "knowledge-store", "dots",
                                             "progress-service", "research-progress", "chat-evidence")),
     'windows/speech.cjs',

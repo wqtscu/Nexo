@@ -78,8 +78,24 @@ def runtime_mac(work, env):
     return node
 
 
+def windows_studies(work, archive, manifest):
+    # The public tree omits these datasets and the packages that embed them.
+    # Rebuild with this revision's recipes and pinned hashes, never old agent code.
+    with tempfile.TemporaryDirectory(dir=work.parent, prefix="studies-") as tmp:
+        args = []
+        for key in ("astronomy", "climatology", "geophysics"):
+            name = f"resources/studies/{key}/data.csv"
+            data = archive.read(name)
+            if sha256(data).hexdigest() != manifest.get(name):
+                raise Blocked("Windows study dependency mismatch")
+            source = Path(tmp) / f"{key}.csv"
+            source.write_bytes(data)
+            args.extend([f"--{key}", str(source.resolve())])
+        run(work, environment(), sys.executable, "-I", "-B", "scripts/restore-studies.py", *args)
+
+
 def windows_base(work, base):
-    # Bring in the offline runtime only. The application and all its tests must come from the Git snapshot.
+    # The application and all its tests must come from the Git snapshot.
     if not base or not base.is_file() or digest(base) != BASE:
         raise Blocked("Set NEXO_WINDOWS_BASE to the reviewed 0.63.6 development ZIP")
     with ZipFile(base) as archive:
@@ -89,6 +105,7 @@ def windows_base(work, base):
                    for file in (work / "windows" / name).rglob("*") if file.is_file()}
         same = (native == current and all(digest(work / p) == manifest[p] for p in current)
                 and json.loads(archive.read("package.json"))["version"] == json.loads((work / "package.json").read_text("utf8"))["version"])
+        windows_studies(work, archive, manifest)
         for name in manifest:
             if name.startswith("runtime/") or (same and "/" not in name and name not in {"AGENTS.md", "README.md", "package.json", "requirements-verified.txt"}):
                 archive.extract(name, work)

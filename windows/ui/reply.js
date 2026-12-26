@@ -61,6 +61,11 @@ function alignment(line) {
 function copyButton(kind,title) {
   return '<button type="button" class="rp-copy" data-copy="'+kind+'" aria-live="polite">'+title+'</button>'
 }
+export function codeBlock(label,source,esc) {
+  return '<section class="rp-block rp-code"><div class="rp-head"><span>'+
+    esc(/^[a-zA-Z0-9_+#.-]{1,32}$/.test(label)?label:'代码')+'</span>'+copyButton('code','复制代码')+
+    '</div><pre tabindex="0"><code>'+esc(source)+'</code></pre></section>'
+}
 function table(rows,align,esc) {
   const row = (values,heading=false) => {
     const tag=heading?'th':'td'
@@ -108,9 +113,7 @@ export function replyHTML(value,esc) {
         blocks.push(texHTML({left:line+'\n',body:code.join('\n'),right:'\n'+lines[i-1]},esc,true))
         continue
       }
-      blocks.push('<section class="rp-block rp-code"><div class="rp-head"><span>'+
-        esc(/^[a-zA-Z0-9_+#.-]{1,32}$/.test(label)?label:'代码')+'</span>'+copyButton('code','复制代码')+
-        '</div><pre tabindex="0"><code>'+esc(code.join('\n'))+'</code></pre></section>')
+      blocks.push(codeBlock(label,code.join('\n'),esc))
       continue
     }
     const title=heading.exec(line)

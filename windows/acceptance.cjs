@@ -69,6 +69,7 @@ function verify(folder=root){
   'windows/connector.cjs','windows/extensions.cjs','windows/ui/connector.js','windows/ui/connector.css','windows/ui/research-projects.js',
   'windows/ui/market-details.js','windows/ui/particle.js','windows/ui/particle.css','app/workflows/instance-labels.py',
   'windows/validation/dots-cycle.cjs','windows/ui/research-space.js','app/research/research-progress.cjs','app/research/progress-service.cjs',
+  'windows/validation/scientific-evidence.cjs','windows/ui/scientific-evidence.js',
   'windows/validation/connector-cycle.cjs','windows/validation/research-cycle.cjs','windows/validation/particle-cycle.cjs','windows/validation/market-cycle.cjs',
   'windows/battery.cjs','windows/ui/battery.js','windows/ui/battery.css','windows/validation/battery-cycle.cjs',
   'windows/project-preview.cjs','windows/ui/projects-preview.css','resources/toolpacks/battery/manifest.json']){

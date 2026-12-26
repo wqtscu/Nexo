@@ -1258,7 +1258,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
      directory:path.join(getRoot(),'table-compute'),
      authorize:()=>approvalBroker.authorize(s,runId,'run_table_code',{title:slot.name},controller.signal,{
       title:'隔离计算整张表',detail:slot.name+' · '+model,singleDecision:true,
-      scope:'仅本次。模型可查看列名、字段统计和计算指标。模型复核计算方法，最多在本机隔离环境计算三次。'}),
+      scope:'仅限本次，最多在本机隔离环境计算三次。模型可查看问题、列名、字段统计、计算代码和汇总指标。复杂问题可能多次调用同一模型复核。'}),
      readBytes:()=>files.useForAgent(attachmentsScope,async resolve=>{
       const file=await resolve(slot.id,slot.name);
       if((await fs.stat(file)).size>16*1024**2)return;

@@ -29,8 +29,16 @@ Check stored unit, comparison unit and requested output unit. Encoded values are
 const timeline=/时区|小时|月份|季度|半年|年度|工作日|报告期|跨日|日界|日历|时段|时间戳|当地时间|\b(?:UTC|GMT|hourly|hours?|calendar|timestamps?|time\s*zones?|fiscal|quarter|reporting period)\b/iu;
 const population=`
 A reporting period, clock origin or calendar label alone imposes no extra filter. Do not truncate a supplied series at assumed calendar boundaries. For an explicit window enforce it in the specified clock, checking endpoints, coverage and gaps.`;
+// The only possible category labels sent back to the model are literals
+// already supplied by the user. The worker returns their positions, never
+// examples sampled from the table or the frequency of a private value.
+function mentionedWords(question){
+ const words=redact(question).match(/[\p{L}][\p{L}\p{M}0-9_-]*/gu)||[];
+ return [...new Set(words.filter(x=>x.length>=2&&x.length<=48&&question.includes(x)))].slice(0,128);
+}
 const describe=[libraries,'import re',...readTable,
  '    fields = []',
+ '    matches = []',
  '    for name, column in df.items():',
  '        kind = str(column.dtype)',
  '        if name in preserve: kind = "zero-padded string"',
@@ -49,8 +57,14 @@ const describe=[libraries,'import re',...readTable,
  '            if len(v) >= 20 and column.nunique() >= 5:',
  '                scale = np.median(v)',
  '                if math.isfinite(scale): kind += " (stored decimal order " + str(math.floor(math.log10(scale))) + ")"',
- '        fields.append([kind, int(column.isna().sum()), int(column.nunique())])',
- '    return {"rows":len(df), "layout":["dtype","missing","distinctNonMissing"], "fields":fields}'
+ '        distinct = int(column.nunique())',
+ '        if kind in ("str", "string", "object") and 1 <= distinct <= 64 and len(matches) < 12:',
+ '            counts = column.value_counts()',
+ '            for index, word in enumerate(inputs.get("words", [])):',
+ '                if counts.get(word, 0) >= 3: matches.append([len(fields), index])',
+ '                if len(matches) >= 12: break',
+ '        fields.append([kind, int(column.isna().sum()), distinct])',
+ '    return {"rows":len(df), "layout":["dtype","missing","distinctNonMissing"], "fields":fields, "matches":matches}'
 ].join('\n');
 function program(body){
  const code=checkedBody(body);
@@ -91,6 +105,9 @@ function bindingsFor(names,scalars){
  if(!names?.length||!names.every(k=>Object.hasOwn(scalars,k)))return;
  return Object.fromEntries(names.map(k=>[k,k]));
 }
+function completePlan(plan){
+ return typeof plan?.code==='string'&&typeof plan.steps==='string'&&!!plan.steps.trim();
+}
 async function calculate({text,scope,slot,profile,authorize,readBytes,request,signal,directory,projectRoot,interrupted}){
  if(!science.eligible(text,scope)||!profile||profile.mode!=='labels'||!slot?.name?.toLowerCase().endsWith('.csv')||
     !Array.isArray(profile.columns)||profile.columns.some(x=>x.length>96||redact(x)!==x||/[\r\n]/.test(x))||
@@ -100,6 +117,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  await authorize();
  if(stop())return;
  const bytes=await readBytes();
+ if(stop())return;
  if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>16*1024**2||
     createHash('sha256').update(bytes).digest('hex')!==profile.sha256)throw Error('表格已变化或超出隔离计算范围，请重新选择。');
  const inputs={data:bytes.toString('base64'),columns:profile.columns};
@@ -109,8 +127,13 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  const names=/\bJSON\b/iu.test(text)&&science.numericFields(text);
  if(complex){
   inputs.checkScale=scaleContext.test(text);
-  try{input.schema=await execute({source:describe,requires,inputs,signal})}
+  const words=mentionedWords(text);
+  try{input.schema=await execute({source:describe,requires,inputs:{...inputs,words},signal})}
   catch{signal.throwIfAborted();return}
+  if(stop())return;
+  const {matches}=input.schema;
+  delete input.schema.matches;
+  if(matches?.length)input.schema.literalNonMissingCategories=matches.map(([c,w])=>[profile.columns[c],words[w]]);
  }
  const context=(inputs.checkScale?units:'')+(complex&&timeline.test(text)?population:'');
  const contract=propose+(complex?design:'')+context;
@@ -123,7 +146,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  const independent=complex&&decision.needsCheck(text);
  let repair;
  async function evaluate(plan,reportIssue=issue=>{repair=issue}){
-  if(stop()||attempts>=limit||typeof plan?.code!=='string'||typeof plan.steps!=='string'||!plan.steps.trim())return;
+  if(stop()||attempts>=limit||!completePlan(plan))return;
   let result,code;
   attempts++;
   try{
@@ -158,27 +181,33 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
   const failed=plans.find(p=>p.status==='rejected');
   if(failed)throw failed.reason;
   priorDesign=decision.readDesign(plans[2]?.value);
-  const pending=[];
+  const pending=[],seen=new Set(),issues=[];
   for(const {value:plan} of plans.slice(0,2)){
-   if(typeof plan?.code!=='string'||pending.some(x=>x.code.trim()===plan.code.trim()))continue;
+   if(!completePlan(plan))continue;
+   // Compare the actual function bodies. Invalid code still goes through
+   // evaluate so the same execution budget and repair rules apply.
+   let key;
+   try{key=checkedBody(plan.code)}catch{key=plan.code.trim()}
+   if(seen.has(key))continue;
+   seen.add(key);
    pending.push(plan);
   }
+  const run=(plan,i)=>evaluate(plan,issue=>{issues[i]=issue});
   // Small inputs can use two isolated workers. Settle both on interruption,
   // retain proposal order, and never race the choice of a repair hint.
   if(process.platform==='darwin'&&pending.length===2&&bytes.length<=1024*1024){
-   const issues=[];
-   const results=await Promise.allSettled(pending.map((plan,i)=>evaluate(plan,issue=>{issues[i]=issue})));
+   const results=await Promise.allSettled(pending.map(run));
    if(stop())return;
    for(const r of results){
     if(r.status==='rejected')throw r.reason;
     if(r.value)candidates.push(r.value);
    }
-   repair=issues.find(Boolean);
-  }else for(const plan of pending){
-   const item=await evaluate(plan);
+  }else for(const [i,plan] of pending.entries()){
+   const item=await run(plan,i);
    if(stop())return;
    if(item)candidates.push(item);
   }
+  repair=issues.find(Boolean);
   if(!candidates.length&&!repair)return;
  }
  let replacement,crossCheck,conflict=false;

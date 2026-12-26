@@ -98,6 +98,34 @@ class Checks(unittest.TestCase):
                 flow.windows_base(target, Path(__file__))
             self.assertFalse(target.exists())
 
+    def test_offline_studies_pass_only_verified_csv_to_current_recipes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "src"
+            work.mkdir()
+            data = {f"resources/studies/{key}/data.csv": key.encode()
+                    for key in ("astronomy", "climatology", "geophysics")}
+            manifest = {k: flow.sha256(v).hexdigest() for k, v in data.items()}
+            with flow.ZipFile(Path(tmp) / "fixture.zip", "w") as out:
+                for name, value in data.items():
+                    out.writestr(name, value)
+                out.writestr("resources/agent-catalog/astronomy.nexoagent", b"old")
+
+            def rebuild(folder, env, interpreter, isolated, flag, script, *args):
+                self.assertEqual(folder, work)
+                self.assertEqual((interpreter, isolated, flag, script),
+                                 (sys.executable, "-I", "-B", "scripts/restore-studies.py"))
+                self.assertEqual({name: Path(value).read_bytes() for name, value in zip(args[::2], args[1::2])},
+                                 {"--" + Path(k).parent.name: v for k, v in data.items()})
+
+            with flow.ZipFile(Path(tmp) / "fixture.zip") as archive, patch.object(flow, "run", side_effect=rebuild) as run:
+                flow.windows_studies(work, archive, manifest)
+                manifest["resources/studies/geophysics/data.csv"] = "0" * 64
+                with self.assertRaises(flow.Blocked):
+                    flow.windows_studies(work, archive, manifest)
+                run.assert_called_once()
+            self.assertEqual(list(work.iterdir()), [])
+            self.assertEqual(list(Path(tmp).glob("studies-*")), [])
+
 
 if __name__ == "__main__":
     unittest.main()
