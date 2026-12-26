@@ -130,7 +130,7 @@ import ApplicationServices
         guard let values=typed["experiment"] as? [String:Double],values==["upper_v":4.45] else {
             throw Failure(detail:"Experiment conditions must use typed user entries and preserve missing fields")
         }
-        let card=try await render(run,width:660,height:540,to:directory.appendingPathComponent("chat-result.png"),ocr:true)
+        let card=try await render(run,width:660,height:258,to:directory.appendingPathComponent("chat-result.png"),ocr:true)
         let compact=card.replacingOccurrences(of:" ",with:"")
         // OCR can drop the dot in "4.3 V". Check the exact values supplied to
         // the rendered label and independently verify its presence in the image.

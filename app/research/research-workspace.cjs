@@ -293,7 +293,7 @@ function install(ctx){
   }
  }
  async function finishRun(s){
-  const run=runs.get(s.id);runs.delete(s.id);if(!run||(!s.agentRun.researchEvidence?.records.length&&!run.databaseContext))return;
+  const run=runs.get(s.id);runs.delete(s.id);if(!run||s.agentRun.handoffOnly||(!s.agentRun.researchEvidence?.records.length&&!run.databaseContext))return;
   const answer=s.messages.findLast(m=>m.runId===run.id&&m.role==='assistant'&&m.kind==='agent'&&!m.error&&!m.cancelled);if(!answer)return;
   const payload={resourceType:'result',key:'result:'+run.id,name:s.title,source:{chatId:s.id,id:run.id,recordRefs:s.agentRun.researchEvidence.records,researchEvidence:s.agentRun.researchEvidence}};
   const question=s.teamRun?.id===run.id?s.teamRun.task:s.messages.find(m=>m.runId===run.id&&m.role==='user')?.text||'';

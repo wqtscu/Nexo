@@ -1,0 +1,10 @@
+/raw/
+/dev/
+/holdout/
+/manifest.json
+/provenance.json
+/fresh/fresh/
+/fresh/manifest.json
+/fresh/provenance.json
+*.json.tmp
+__pycache__/

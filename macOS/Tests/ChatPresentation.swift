@@ -11,6 +11,50 @@ import Combine
   var checks:[String]=[];var failures:[String]=[]
   func check(_ value:Bool,_ name:String){FileHandle.standardError.write(Data("\(value ? "PASS":"FAIL") \(name)\n".utf8));if value{checks.append(name)}else{failures.append(name)}}
   func settle(_ host:NSView){for _ in 0..<5{RunLoop.current.run(until:Date(timeIntervalSinceNow:0.02));host.layoutSubtreeIfNeeded()}}
+  do {
+    let line=CalculationStep.describe(["op":"slope","key":"drift","columns":["time","load"],"valid":31],result:2.25)
+    check(line[0].title.contains("[load] = β₀ + β₁ × [time]") && line[0].audit.contains("31"),"fit labels the predictor and the paired count")
+    let delta=CalculationStep.describe(["op":"max_decrease","column":"power","record":34])
+    check(delta[0].title.contains("xᵢ₋₁ − xᵢ") && delta[0].audit.contains("34"),"drop shows subtraction order and later observation")
+    let converted=CalculationStep.describe(["op":"per_mille","left":["op":"sum","column":"mass"],"right":["op":"sum","column":"power"]])
+    check(converted.count==3 && converted[0].title.contains("1000 × A ÷ B"),"unit factor is visible with both operands")
+    let m=WorkspaceModel()
+    m.folderProjects = [Entry(raw:["id":"lab","title":"Lab A"])]
+    m.apply(["id":"session","researchProjectId":"lab","messages":[]])
+    m.draft="Why did the second batch differ?"
+    m.selectedReferences=[Entry(raw:["id":"input","kind":"image"])]
+    let scope=ResearchHandoffScope.capture(m)
+    var draft=ResearchHandoffDraft(question:scope.original)
+    check(scope.projectName=="Lab A" && scope.matches(m) && !ResearchHandoffDraft(question:"  \n ").ready,
+          "handoff requires a question and keeps the current project and original input")
+    let field=HandoffRecord(["kind":"record","id":"r7","title":"Specimen","summary":"local-only A23","version":2,"fingerprint":"old"])!
+    let changed=HandoffRecord(["kind":"record","id":"r7","title":"Specimen","summary":"local-only A23","version":2,"fingerprint":"new"])!
+    check(field.matches(" a23 ") && !field.matches("other") && HandoffRecord(["kind":"dataset","id":"d","version":1,"fingerprint":"ok"]) == nil,
+          "record picker searches local metadata and excludes datasets")
+    let requests=ResearchHandoffDraft.Mode.allCases.map { mode in
+        var copy=draft
+        copy.mode=mode
+        return copy.compose(project:nil)
+    }
+    check(Set(requests).count==3 && requests.allSatisfy{$0.contains(scope.original) && !$0.contains(L("异常与调整")) && !$0.contains("Lab A")},
+          "three review modes omit blank fields and never invent a project")
+    draft.change="Delayed cooling"
+    draft.records=[field]
+    check(!draft.place(in:m,scope:scope,verified:[changed]) && !draft.place(in:m,scope:scope,verified:[]) && m.draft==scope.original,
+          "changed or missing citations cannot silently become a broader project inquiry")
+    m.workspace["databaseContext"]=["id":"frozen"]
+    check(ResearchHandoffScope.capture(m).projectName==nil && !draft.place(in:m,scope:scope,verified:[field]),
+          "a frozen database context never widens into a project search")
+    m.workspace.removeValue(forKey:"databaseContext")
+    m.draft="replacement"
+    check(!draft.place(in:m,scope:scope,verified:[field]) && m.draft=="replacement","handoff does not overwrite a newer draft")
+    m.draft=scope.original
+    check(draft.place(in:m,scope:scope,verified:[field]) && m.draft.contains(scope.original) && m.draft.contains("Delayed cooling") &&
+          m.draft.contains(field.citation) && !m.draft.contains(field.summary) && m.selectedReferences.map(\.id)==["input"] &&
+          m.messages.isEmpty && m.runningChats.isEmpty, "verified citations enter an editable draft without summaries, sending or losing attachments")
+    m.apply(["id":"other","researchProjectId":"lab","messages":[]])
+    check(!draft.place(in:m,scope:scope,verified:[field]) && m.draft.isEmpty, "handoff cannot write into another chat")
+  }
   check(ResearchShortcut.matches("/TO",hasReferences:false) == [.tool],"slash menu supports mixed-case command prefixes")
   check(!ResearchShortcut.matches("/",hasReferences:false).contains(.references) && ResearchShortcut.matches("/",hasReferences:true).contains(.references),"only offer reference commands with available objects")
   check(["/Users/me/data.csv","/chart data","find /chart","/tool\n"].allSatisfy{ResearchShortcut.matches($0,hasReferences:true).isEmpty},"file paths and ordinary text are never menu commands")

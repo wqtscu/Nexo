@@ -11,14 +11,28 @@ const topics=[
  [/拉曼|Raman/iu,'Raman spectroscopy',/Raman/i],
  [/光电子能谱|\bXPS\b/iu,'X-ray photoelectron spectroscopy',/photoelectron|XPS/i],
 ];
+// Keep "no literature" separate from "no web". The latter still permits
+// searching papers the user selected locally.
+function skipsLiterature(text){
+ return /(?:不|不要|不用|无需|無需|不必|别|別|禁止|不得)(?:查阅?|查閱|检索|檢索|搜索|搜尋)(?:任何)?(?:文献|文獻|论文|論文)(?!库|庫)|\b(?:no literature (?:or web )?search(?:es)?|(?:do not|don't) search (?:the )?literature)\b|文献検索もウェブ検索も行わず|문헌이나 웹을 검색하지 마세요/iu.test(text);
+}
+const noWeb=/(?:不要|禁止|无需|無需|不得|不允许|不允許|不)(?:访问网络|訪問網路|联网|連網|上网|上網|在线检索|線上檢索)|仅(?:使用|限)本地|僅(?:使用|限)本地|\b(?:no (?:web|online) search(?:es)?|no internet|(?:do not|don't) (?:go online|search online|access the internet))\b/iu;
+const remoteTools=new Set(['discover_papers','fetch_open_full_text']);
+const libraryTools=new Set(['search_literature','read_literature','classify_literature','gather_hypothesis_evidence','manage_literature','organize_literature','save_discovered_papers']);
+function allowsLiteratureTool(text,name,args={}){
+ const remote=remoteTools.has(name)||name==='manage_literature'&&args.action==='enrich_metadata';
+ if(!remote&&!libraryTools.has(name))return true;
+ return !skipsLiterature(text)&&!(remote&&noWeb.test(text));
+}
 function plan(text,data){
+ if(skipsLiterature(text))return;
  if(!data.length||!/规律|趋势|机理|机制|原因|为何|为什么|解释|说明什么|关联|相关性|佐证|文献|论文|研究进展|\b(?:trend[s]?|mechanism[s]?|interpret|why|correlation|literature|papers?)\b/iu.test(text))return;
- if(/(?:只|仅)(?:要|需|用|看|做|描述|分析|计算|画|绘|根据|基于|使用).{0,10}(?:数据|本地|数值|结果|图)|(?:不要|不用|无需|不必|别|不许|禁止|不).{0,8}(?:解释|查|搜索|引用|文献|论文|联网)|data only|no (?:search|papers|literature|internet)|without (?:literature|papers)/iu.test(text))return;
+ if(/(?:只|仅)(?:要|需|用|看|做|描述|分析|计算|画|绘|根据|基于|使用).{0,10}(?:数据|本地|数值|结果|图)|(?:不要|不用|无需|不必|别|不许|禁止|不).{0,8}(?:解释|查|搜索|引用|文献|论文|联网)|data only|no (?:search|papers|literature|internet)|without (?:literature|papers)/iu.test(text.replace(noWeb,'')))return;
  if(/趋势线|图例|调色|调整|改成|拟合线|trendline/iu.test(text)&&!/文献|论文|机理|佐证|literature/iu.test(text))return;
  const labels=[text,...data.flatMap(d=>[d.title,d.context?.kind,d.origin?.sheet,d.meta?.extraction?.sheet,...(d.fields||[]).slice(0,32).map(x=>x.name||x)])].join(' ');
  const found=topics.filter(([pattern])=>pattern.test(labels)).slice(0,3);
  const terms=found.map(x=>x[1]);
- const localOnly=/本地|离线|仅.{0,5}文献库|库内|已上传|offline|local only/iu.test(text);
+ const localOnly=noWeb.test(text)||/本地|离线|仅.{0,5}文献库|库内|已上传|offline|local only/iu.test(text);
  return {terms,localOnly,manualOnly:/不要下载|不下载|不保存|仅题录|metadata only|no download/iu.test(text),
   matches:p=>found.length>0&&found[0][2].test(p.title)&&
    (found.length===1||found.slice(1).some(row=>row[2].test(p.title+' '+(p.abstract||''))))};
@@ -123,4 +137,4 @@ async function collect({request,association,libraryId,create,invoke,online,writa
   await attempt('index',()=>search(doc.documentId));
  return result;
 }
-module.exports={plan,matchRecords,collect};
+module.exports={plan,matchRecords,collect,skipsLiterature,allowsLiteratureTool};

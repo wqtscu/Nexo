@@ -48,7 +48,7 @@ def table_delimiter(text, suffix):
     alternatives = [delim for delim in (';', '\t') if consistent(delim)]
     return alternatives[0] if len(alternatives) == 1 else preferred
 
-def header_review(file, *, include_preview=False):
+def header_review(file, *, include_preview=False, columns_only=False):
     """Infer a conservative default from records, never from filename or subject."""
     file = Path(file)
     if file.suffix.lower() not in ('.csv', '.tsv'):
@@ -80,6 +80,10 @@ def header_review(file, *, include_preview=False):
             'reason':'首行与后续行类型不同，建议作为列名' if mode=='labels' else
                      '首行含可用数值，默认计入数据。若为数字列名，请改选有表头' if comparable else
                      '无法确认首行为列名，默认保留首行'}
+    if columns_only:
+        if len(first) > 100 or len(raw) > 16 * 1024 ** 2:
+            return None
+        return {'mode': mode, 'columns': first, 'sha256': review['sha256']}
     if not include_preview:
         return review
     # Use the same parsed records as the header decision. Never drop row one.

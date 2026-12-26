@@ -1665,3 +1665,54 @@ ChatGPT 账户	ChatGPT 帳號	ChatGPT account	ChatGPT アカウント	ChatGPT �
 仅授权当前聊天读取文件夹…	只允許目前的聊天讀取資料夾…	Allow this chat to read a folder…	このチャットにのみフォルダの読み取りを許可…	이 채팅에만 폴더 읽기 허용…
 授权一个只读文件夹并继续分析…	授權唯讀資料夾並繼續分析…	Allow read-only access and continue analysis…	フォルダの読み取りを許可して分析を続行…	폴더 읽기를 허용하고 분석 계속…
 添加项目并切换聊天…	加入專案並切換聊天…	Add a project and switch chats…	プロジェクトを追加してチャットを切り替える…	프로젝트 추가 후 채팅 전환…
+研究交接…	研究交接…	Research handoff…	研究の引き継ぎ…	연구 인수인계…
+研究交接	研究交接	Research handoff	研究の引き継ぎ	연구 인수인계
+整理交接	整理交接	Handoff	引き継ぎ	인수인계
+假设复核	假設複核	Review a hypothesis	仮説の検証	가설 검토
+工艺复盘	製程回顧	Review a process	工程の振り返り	공정 검토
+接手的人最需要弄清什么？	接手的人最需要弄清什麼？	What does the next researcher need to know?	引き継ぐ人が一番知りたいことは何ですか？	다음 연구자가 꼭 알아야 할 사항은 무엇인가요?
+想检验哪个假设？	想檢驗哪個假設？	Which hypothesis do you want to test?	どの仮説を検証しますか？	어떤 가설을 검증할까요?
+哪一步工艺或哪批样品发生了变化？	哪一步製程或哪批樣品發生了變化？	Which step or sample batch changed?	どの工程や試料のロットに変化がありましたか？	어떤 공정 단계나 시료 배치에 변화가 있었나요?
+请为接手人整理研究交接。说明已做的决定、当时的理由、失败的尝试和下一项验证。	請為接手人整理研究交接。說明已做的決定、當時的理由、失敗的嘗試和下一項驗證。	Prepare a handoff for the next researcher. Explain what was decided and why, what failed, and what to test next.	後任の研究者に向けて引き継ぎをまとめてください。決定事項と当時の理由、失敗した試み、次に検証することを説明してください。	다음 연구자를 위한 인수인계 내용을 정리해 주세요. 결정 사항과 당시의 근거, 실패한 시도, 다음 검증 항목을 설명해 주세요.
+请复核假设。分别列出支持证据、反例和替代解释，给出能区分它们的验证方法和判断标准。	請複核假設。分別列出支持證據、反例和替代解釋，給出能區分它們的驗證方法和判斷標準。	Review the hypothesis. List supporting evidence, counterexamples and alternative explanations separately. Propose a test and criteria to distinguish the explanations.	仮説を検証してください。裏付けとなる証拠、反例、別の説明を分けて挙げ、それらを区別できる検証方法と判断基準を示してください。	가설을 검토해 주세요. 뒷받침하는 근거, 반례, 대안 설명을 구분하고 이들을 가려낼 검증 방법과 판단 기준을 제안해 주세요.
+请按批次复盘工艺。核对条件、异常、调整和结果，区分研发与量产，指出不能直接外推的条件。	請按批次回顧製程。核對條件、異常、調整和結果，區分研發與量產，指出不能直接外推的條件。	Review the process by batch. Check conditions, anomalies, adjustments and outcomes. Distinguish R&D from production and identify conditions that cannot be generalized.	ロットごとに工程を振り返り、条件、異常、調整、結果を照合してください。研究開発と量産を区別し、そのまま適用できない条件を示してください。	배치별로 공정을 검토해 주세요. 조건, 이상, 조정과 결과를 대조하고 연구 개발과 양산을 구분해 그대로 적용할 수 없는 조건을 짚어 주세요.
+研究或工艺问题	研究或製程問題	Research or process question	研究・工程に関する問い	연구 또는 공정 질문
+为什么选择这个条件	為什麼選擇這個條件	Why this condition?	この条件を選んだ理由	이 조건을 선택한 이유
+异常与调整	異常與調整	Anomalies and changes	異常と調整	이상 및 조정
+证据或批次	證據或批次	Evidence or batch	根拠またはロット	근거 또는 배치
+适用边界和下一步	適用範圍與下一步	Limits and next steps	適用範囲と次の手順	적용 범위와 다음 단계
+可选	選填	Optional	任意	선택 사항
+只查当前项目有权访问的本地实验记录，核对相关条件和批次。	只查目前專案有權存取的本機實驗記錄，核對相關條件和批次。	Check the relevant conditions and batches using only authorized local experiment records in the current project.	現在のプロジェクトで閲覧が許可されたローカルの実験記録だけを使い、関連する条件とロットを照合してください。	현재 프로젝트에서 열람 권한이 있는 로컬 실험 기록만 사용해 관련 조건과 배치를 확인해 주세요.
+仅核对以下记录。版本不符时请标为待复核。	僅核對以下記錄。版本不符時請標為待複核。	Check only the records below. Flag any version mismatch for review.	以下の記録だけを照合してください。バージョンが一致しない場合は要確認としてください。	아래 기록만 확인해 주세요. 버전이 다르면 재검토가 필요하다고 표시해 주세요.
+仅使用本次对话和已选资料。	僅使用這次對話和已選資料。	Use only this chat and the selected materials.	この会話と選択した資料だけを使用してください。	이 대화와 선택한 자료만 사용해 주세요.
+只把有出处的观察写作事实，标明来源和版本。分开列出假设和证据缺口。不查文献，不联网搜索。仅作分析，不写入档案，不执行设备操作。	只將有出處的觀察寫作事實，標明來源和版本。分開列出假設和證據缺口。不查文獻，不連網搜尋。僅作分析，不寫入檔案，不操作設備。	Report only sourced observations as facts and cite the source and version. List hypotheses and evidence gaps separately. No literature or web searches. Analyze only. Do not write to records or operate equipment.	出典のある観察だけを事実とし、出典とバージョンを示してください。仮説と不足している証拠は別々に挙げてください。文献検索もウェブ検索も行わず、分析だけにとどめてください。記録の書き込みや機器の操作は行わないでください。	출처가 있는 관찰만 사실로 제시하고 출처와 버전을 명시해 주세요. 가설과 부족한 근거는 따로 나열해 주세요. 문헌이나 웹을 검색하지 마세요. 분석만 하고 기록을 작성하거나 장비를 조작하지 마세요.
+聊天或草稿已变更，请重新打开研究交接。	聊天或草稿已變更，請重新開啟研究交接。	The chat or draft changed. Reopen Research handoff.	会話または下書きが変わりました。研究の引き継ぎを開き直してください。	대화나 초안이 변경되었습니다. 연구 인수인계를 다시 열어 주세요.
+仅引用名称、编号和版本。	僅引用名稱、編號和版本。	Only the name, ID and version are cited.	名前、ID、バージョンのみ引用します。	이름, ID와 버전만 인용합니다.
+可在发送前修改。	可在傳送前修改。	You can edit before sending.	送信前に編集できます。	보내기 전에 수정할 수 있습니다.
+放入输入框	放入輸入框	Insert draft	下書きを挿入	초안 삽입
+搜索名称、批次或记录内容	搜尋名稱、批次或記錄內容	Search names, batches or record text	名前、ロット、記録内容を検索	이름, 배치 또는 기록 내용 검색
+记录已变化或不可用，请重新选择或移除引用。	記錄已變更或無法使用，請重新選擇或移除引用。	A record changed or is unavailable. Select it again or remove its citation.	記録が変更されたか利用できません。選び直すか、引用を削除してください。	기록이 변경되었거나 사용할 수 없습니다. 다시 선택하거나 인용을 제거해 주세요.
+无法读取项目记录，请稍后重试。	無法讀取專案記錄，請稍後再試。	Unable to read project records. Try again later.	プロジェクトの記録を読み込めません。後でもう一度お試しください。	프로젝트 기록을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.
+计算依据	計算依據	Calculation details	計算の根拠	계산 근거
+匹配记录数	符合的紀錄數	Matching records	一致したレコード数	일치하는 레코드 수
+数据序号（从首条非空记录起）	資料序號（從首筆非空紀錄起）	Record number (from the first nonempty data row)	データ番号（空でない最初の行から）	데이터 순번(비어 있지 않은 첫 행부터)
+重复行数（不含首次出现）	重複列數（不含首次出現）	Duplicate rows after the first occurrence	重複行数（初出を除く）	중복 행 수(첫 행 제외)
+不同组合数	不同組合數	Distinct combinations	異なる組み合わせの数	고유 조합 수
+缺失值数	缺失值數	Missing values	欠測値の数	결측값 수
+不同值数	不同值數	Distinct values	異なる値の数	고유 값 수
+最小值	最小值	Minimum	最小値	최솟값
+最大值	最大值	Maximum	最大値	최댓값
+中位数	中位數	Median	中央値	중앙값
+总和	總和	Sum	合計	합계
+样本标准差	樣本標準差	Sample standard deviation	標本標準偏差	표본 표준편차
+总体标准差	母體標準差	Population standard deviation	母標準偏差	모집단 표준편차
+首个有效值	首個有效值	First valid value	最初の有効値	첫 유효 값
+末个有效值	末個有效值	Last valid value	最後の有効値	마지막 유효 값
+数据序号	資料序號	Record number	データ番号	데이터 순번
+非空	非空	Present	欠測なし	값 있음
+或	或	or	または	또는
+且	且	and	かつ	그리고
+极值记录数	極值紀錄數	Records at the extreme	極値を取るレコード数	극값을 갖는 레코드 수
+并列时取最小值	並列時取最小值	Break ties by minimum	同値の場合は次の列の最小値を優先	동률이면 다음 열의 최솟값 우선
+同值时取文件中首条	同值時取檔案中首筆	For equal values, take the first match in file order	同値ならファイル内の先頭行を採用	동률이면 파일의 첫 해당 행 선택
+分组序号（按首次出现排序）	分組序號（依首次出現排序）	Group number (in first-seen order)	グループ番号（出現順）	그룹 순번(처음 나타난 순서)

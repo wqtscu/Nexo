@@ -62,6 +62,7 @@ async function database(s,text,handlers,signal){
  return {info};
 }
 async function library(s,text,handlers,signal){
+ if(require('./research-support.cjs').skipsLiterature(text))return;
  const request=papers.requested(s,text);
  if((!request&&(s.literatureProjectId||!/(?:文献库|文献集合|本地论文|本地文献)/.test(text)))||
    /(?:不|无需|禁止)(?:要)?(?:查|用|访问|读)(?:取)?(?:本地|文献库|文献集合)|创建|导入|上传|归档|删除|新建|保存|整理/.test(text))return;

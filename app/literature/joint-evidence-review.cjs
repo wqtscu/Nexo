@@ -81,6 +81,7 @@ function asksUnverifiedCitationPolicy(instruction){
 
 function needsPaperEvidence(instruction, hasLibrary){
     const text=String(instruction||'');
+    if(require('../agent/research-support.cjs').skipsLiterature(text))return false;
     if(asksUnverifiedCitationPolicy(text))return false;
     if(/只(?:查|看|用|按)(?:我(?:的)?|本次|这次|当前)?(?:实验记录|原始数据)|(?:不要|不用|无需)(?:查阅|检索|引用|查)(?:其他)?(?:文献|论文)|\b(?:do not|don't) (?:search|cite|use) (?:(?:the|an?|this|that|these|those) )?(?:(?:attached|linked|selected) )?(?:literature|papers?|articles?|sources?)\b/iu.test(text))return false;
     if(citationQuantityRequest(text)||measurementCount(text))return true;

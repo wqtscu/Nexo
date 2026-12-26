@@ -140,6 +140,12 @@ def run(req):
         case 'workbook_columns':
             from workbook_io import column_context
             return column_context(req)
+        case 'measure_columns':
+            from table_io import header_review
+            return header_review(req['path'], columns_only=True)
+        case 'table_measures':
+            from table_measures import evaluate
+            return evaluate(req['path'], req['sha256'], req['metrics'], req.get('derive'), req.get('group'))
         case 'delimited_preview':
             from table_io import header_review
             return header_review(req['path'], include_preview=True)

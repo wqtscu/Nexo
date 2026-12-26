@@ -11,6 +11,7 @@ struct PlotWorkspaceView:View {
     @State private var literatureCollections:[Entry]=[]
     @State private var showingFiles=false
     @State private var editingTeam=false
+    @State private var handoff: ResearchHandoffScope?
     @State private var showImportDetails=false
     @State private var shortcutIndex=0
     @State private var shortcutDismissed=false
@@ -69,6 +70,11 @@ struct PlotWorkspaceView:View {
         .onExitCommand{if !m.showingReferences && !m.figureSelection.isEmpty{m.chooseObject(nil)};m.showingReferences=false}
         .preferredColorScheme(m.appearance=="system" ? nil:m.appearance=="dark" ? .dark:.light)
         .onChange(of:m.appearance){_,theme in NSApp.appearance=theme=="system" ? nil:NSAppearance(named:theme=="dark" ? .darkAqua:.aqua)}
+        .sheet(item:$handoff, onDismiss:{
+            NotificationCenter.default.post(name:Notification.Name("VoltFigureFocusComposer"),object:nil)
+        }) { scope in
+            ResearchHandoffEditor(scope:scope).environmentObject(m)
+        }
         .sheet(isPresented:$editingTeam){
             ResearchTeamEditor(sessionID:m.selectedID,initial:m.workspace.object("teamConfig"),model:m.model)
                 .environmentObject(m)
@@ -244,6 +250,13 @@ struct PlotWorkspaceView:View {
                 }
             }
             let ordinary = m.workspace.object("marketAgent").isEmpty
+            if !embedded && ordinary && !m.isDots && m.focusMode == "chat" && m.focusedWorkflowResult == nil {
+                Button(L("研究交接…"), systemImage:"list.clipboard") {
+                    handoff = ResearchHandoffScope.capture(m)
+                }
+                .disabled(!ResearchHandoffScope.available(m))
+                .accessibilityIdentifier("chat.handoff")
+            }
             if !embedded || ordinary || m.teamEnabled {
                 Divider()
                 ChatAgentOptions(allowsTeam:ordinary || m.teamEnabled,

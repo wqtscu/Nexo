@@ -295,6 +295,8 @@ struct HistoryView:View {
                     .environment(\.openURL,OpenURLAction{url in if url.scheme=="research-assistant",url.host=="literature"{citationSelection=LiteratureCitationSelection(id:url.lastPathComponent,model:m);return .handled};return .systemAction})
                 }
                 if !user {
+                    let receipt=message.raw.object("tableCalculation")
+                    if !receipt.objects("metrics").isEmpty { MeasurementEvidence(receipt:receipt) }
                     ChatEvidenceLinks(message:message)
                 }
                 if !user, let draftID = message.raw.object("toolDraft")["id"] as? String, !draftID.isEmpty {

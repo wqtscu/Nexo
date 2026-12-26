@@ -1,0 +1,159 @@
+{
+  "182": {
+    "name": "Concrete Slump Test",
+    "repository_url": "https://archive.ics.uci.edu/dataset/182/concrete+slump+test",
+    "dataset_doi": "10.24432/C5FG7D",
+    "year_of_dataset_creation": 2007,
+    "last_updated": "Thu Apr 30 2009",
+    "creators": [
+      "I-Cheng Yeh"
+    ],
+    "url": "https://archive.ics.uci.edu/static/public/182/concrete+slump+test.zip",
+    "metadata_url": "https://archive.ics.uci.edu/api/dataset?id=182",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "2026-12-26",
+    "sha256": "68d6a6813261bf8ecf79d8d7cc82b665bd5e9e6800c7705a16e671688c78e491",
+    "bytes": 3504
+  },
+  "851": {
+    "name": "Steel Industry Energy Consumption",
+    "repository_url": "https://archive.ics.uci.edu/dataset/851/steel+industry+energy+consumption",
+    "dataset_doi": "10.24432/C52G8C",
+    "year_of_dataset_creation": 2021,
+    "last_updated": "Mon Aug 14 2023",
+    "creators": [
+      "Sathishkumar V E",
+      "Changsun Shin",
+      "Yongyun Cho"
+    ],
+    "url": "https://archive.ics.uci.edu/static/public/851/steel+industry+energy+consumption.zip",
+    "metadata_url": "https://archive.ics.uci.edu/api/dataset?id=851",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "2026-12-26",
+    "sha256": "d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef",
+    "bytes": 481973
+  },
+  "198": {
+    "name": "Steel Plates Faults",
+    "repository_url": "https://archive.ics.uci.edu/dataset/198/steel+plates+faults",
+    "dataset_doi": "10.24432/C5J88N",
+    "year_of_dataset_creation": 2010,
+    "last_updated": "Tue Apr 09 2024",
+    "creators": [
+      "M Buscema",
+      "S Terzi",
+      "W Tastle"
+    ],
+    "url": "https://archive.ics.uci.edu/static/public/198/steel+plates+faults.zip",
+    "metadata_url": "https://archive.ics.uci.edu/api/dataset?id=198",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "2026-12-26",
+    "sha256": "cb8eb9859198b63f053e443513036b401746fa517ef58bd17c846c6741c93919",
+    "bytes": 100890
+  },
+  "501": {
+    "name": "Beijing Multi-Site Air Quality",
+    "repository_url": "https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data",
+    "dataset_doi": "10.24432/C5RK5G",
+    "year_of_dataset_creation": 2017,
+    "last_updated": "Sun Mar 10 2024",
+    "creators": [
+      "Song Chen"
+    ],
+    "url": "https://archive.ics.uci.edu/static/public/501/beijing+multi+site+air+quality+data.zip",
+    "metadata_url": "https://archive.ics.uci.edu/api/dataset?id=501",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "2026-12-26",
+    "sha256": "b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4",
+    "bytes": 8192212
+  },
+  "294": {
+    "name": "Combined Cycle Power Plant",
+    "repository_url": "https://archive.ics.uci.edu/dataset/294/combined+cycle+power+plant",
+    "dataset_doi": "10.24432/C5002N",
+    "year_of_dataset_creation": 2014,
+    "last_updated": "Mon Mar 04 2024",
+    "creators": [
+      "Pnar Tfekci",
+      "Heysem Kaya"
+    ],
+    "url": "https://archive.ics.uci.edu/static/public/294/combined+cycle+power+plant.zip",
+    "metadata_url": "https://archive.ics.uci.edu/api/dataset?id=294",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "2026-12-26",
+    "sha256": "cc7b2a4977c0a44e8221c91d9a7e5746b3c68186cff7e5c61c70af6432b98c7a",
+    "bytes": 3674852
+  },
+  "464": {
+    "name": "Superconductivty Data",
+    "repository_url": "https://archive.ics.uci.edu/dataset/464/superconductivty+data",
+    "dataset_doi": "10.24432/C53P47",
+    "year_of_dataset_creation": 2018,
+    "last_updated": "Fri Mar 29 2024",
+    "creators": [
+      "Kam Hamidieh"
+    ],
+    "url": "https://archive.ics.uci.edu/static/public/464/superconductivty+data.zip",
+    "metadata_url": "https://archive.ics.uci.edu/api/dataset?id=464",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "2026-12-26",
+    "sha256": "87f4490d73390ff94ee01dbf0d7d32abc80b22f2c803d471765cfc46a9f6371e",
+    "bytes": 8300005
+  },
+  "551": {
+    "name": "Gas Turbine CO and NOx Emission Data Set",
+    "repository_url": "https://archive.ics.uci.edu/dataset/551/gas+turbine+co+and+nox+emission+data+set",
+    "dataset_doi": "10.24432/C5WC95",
+    "year_of_dataset_creation": 2019,
+    "last_updated": "Fri Mar 29 2024",
+    "creators": [],
+    "url": "https://archive.ics.uci.edu/static/public/551/gas+turbine+co+and+nox+emission+data+set.zip",
+    "metadata_url": "https://archive.ics.uci.edu/api/dataset?id=551",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "2026-12-26",
+    "sha256": "55fdb1acc25f05bd9c77aac285c424e9154ffb0dbf1bbadb56b69a1142231295",
+    "bytes": 1090294
+  },
+  "849": {
+    "name": "Power Consumption of Tetouan City",
+    "repository_url": "https://archive.ics.uci.edu/dataset/849/power+consumption+of+tetouan+city",
+    "dataset_doi": "10.24432/C5B034",
+    "year_of_dataset_creation": 2018,
+    "last_updated": "Fri Mar 08 2024",
+    "creators": [
+      "Abdulwahed Salam",
+      "Abdelaaziz El Hibaoui"
+    ],
+    "url": "https://archive.ics.uci.edu/static/public/849/power+consumption+of+tetouan+city.zip",
+    "metadata_url": "https://archive.ics.uci.edu/api/dataset?id=849",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "2026-12-26",
+    "sha256": "3c4bf684161180937043a9fb65701a83d44b740b0d42f0492b6e7aec57ddbbfe",
+    "bytes": 1401688
+  },
+  "426021980": {
+    "name": "Air Quality System, hourly NO₂, 1980, parameter 42602",
+    "repository_url": "https://aqs.epa.gov/aqsweb/airdata/download_files.html",
+    "dataset_doi": null,
+    "year_of_dataset_creation": 1980,
+    "last_updated": "2026-06-25",
+    "creators": [
+      "U.S. Environmental Protection Agency"
+    ],
+    "url": "https://aqs.epa.gov/aqsweb/airdata/hourly_42602_1980.zip",
+    "metadata_url": "https://aqs.epa.gov/aqsweb/airdata/FileFormats.html",
+    "license": "Public domain",
+    "license_url": "https://www.epa.gov/outdoor-air-quality-data/do-i-need-request-permission-use-monitoring-data-and-graphics-airdata",
+    "snapshot": "2026-12-26",
+    "sha256": "8d9844da4861bc91e9300798966f6e1ec38e7162cf0bc915068223b396bb0edb",
+    "bytes": 13667824
+  }
+}

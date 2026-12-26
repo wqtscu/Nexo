@@ -11,14 +11,17 @@ function searchTerms(text){
 function notebookNotes(payload) {
  return [payload.notes,payload.captureText].filter(text=>typeof text==='string' && text.length).join('\n\n');
 }
-function query(state,{query='',offset=0,limit=20,includeArchived=false,includeProtocols=false}={},linkedIds=[]){
+function query(state,{query='',offset=0,limit=20,includeArchived=false,includeProtocols=false,handoff}={},linkedIds=[]){
  if(typeof query!=='string'||query.length>300||!Number.isInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>30||typeof includeArchived!=='boolean'||typeof includeProtocols!=='boolean')throw Error('项目查询参数无效');
  const records=(state.records||[]).filter(r=>!state.project_id||r.project_id===state.project_id);
+ const entries=records.filter(r=>['operation','experiment','test'].includes(r.kind)&&
+  (includeArchived||r.payload.status!=='archived')&&(includeProtocols||r.payload.entryType!=='protocol'));
+ if(handoff!==undefined)return require('./record-handoff.cjs').query({
+  projectId:state.project_id,entries,records,notebookNotes,focus:handoff,query,offset,limit
+ });
  const needle=query.trim().normalize('NFKC').toLowerCase(),terms=searchTerms(needle);
  const preferred=new Set(linkedIds),all=[];
- for(const r of records){
-  if(!['operation','experiment','test'].includes(r.kind)||(!includeArchived&&r.payload.status==='archived')||
-   (!includeProtocols&&r.payload.entryType==='protocol'))continue;
+ for(const r of entries){
   const linked=preferred.has(r.id);
   const text=[r.payload.name,notebookNotes(r.payload),r.payload.experimentDate,JSON.stringify(r.payload.parameters||{})].join(' ').normalize('NFKC').toLowerCase();
   const score=needle&&text.includes(needle)?terms.length+1:terms.filter(term=>text.includes(term)).length;
