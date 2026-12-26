@@ -1227,11 +1227,12 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
   const measures=require('../analysis/attachment-measures.cjs');
   const slot=attachmentsScope[0];
   const scientific=science.eligible(text);
+  const ambiguous=!scientific&&science.ambiguous(text)&&/[.]csv$/i.test(slot?.name);
   const pendingUpdate=()=>s.messages.some(m=>m.runId===runId&&m.kind==='agent_supplement'&&m.delivery==='pending');
   if(!handoff&&!team&&!taskResume&&!resume&&!unavailable&&!storeBuild&&!locked&&!s.marketAgent&&!s.databaseContext&&!s.experimentContext&&
      !editTarget&&!extensionContext&&!focusedRun&&!canAuthorApplication&&!imageReferences.length&&!retryFolderId&&
      workflowFiles.length===1&&visibleFiles.length===1&&selectedReferences.length===1&&attachmentsScope.length===1&&
-     !fieldNote&&science.canRead(text)&&goal.permitsTableResult()&&!pendingUpdate()&&(scientific||measures.eligible(text))){
+     !fieldNote&&science.canRead(text)&&goal.permitsTableResult()&&!pendingUpdate()&&(scientific||ambiguous||measures.eligible(text))){
    let profile;
    const read=async(action,params={})=>{
     controller.signal.throwIfAborted();
@@ -1249,8 +1250,10 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    const preferCustom=!!(projectRoot&&['darwin','win32'].includes(process.platform)&&permissions.profile(s)!=='read_only');
    const options={slot,text,read,preferCustom,signal:controller.signal,interrupted:pendingUpdate,
       request:(body,signal)=>streamingRequest(body,signal,{focused:true})};
-   let result=await (scientific?science:measures).calculate(options);
-   if(!result&&scientific&&profile&&preferCustom&&!pendingUpdate()){
+   if(ambiguous)options.scope=await science.resolveScope(options);
+   const reviewer=(scientific||options.scope)?science:(ambiguous?null:measures);
+   let result=await reviewer?.calculate(options);
+   if(!result&&reviewer===science&&profile&&preferCustom&&!pendingUpdate()){
     result=await require('../analysis/isolated-review.cjs').calculate({...options,profile,projectRoot,
      directory:path.join(getRoot(),'table-compute'),
      authorize:()=>approvalBroker.authorize(s,runId,'run_table_code',{title:slot.name},controller.signal,{

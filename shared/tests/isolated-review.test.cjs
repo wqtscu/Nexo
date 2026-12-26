@@ -147,3 +147,21 @@ test('calendar hints distinguish ordinals, day of year and encoded dates without
  assert.deepEqual(JSON.parse(result.answer),{count:2,mean:6,reason:'只有两次观测'});
  assert.equal(result.proof.attempts,2);
 });
+test('a standalone table decision still needs approval after disambiguation',{
+ skip:process.platform!=='darwin'
+},async()=>{
+ const {resolveScope}=require('../../app/analysis/scientific-review.cjs');
+ const text='根据整表计算相对上次读数的变化，评估稳定性。';
+ let pending=false;
+ const request=async()=>({choices:[{message:{content:JSON.stringify({
+   selfContained:true,tableOnly:true,needsAction:false,needsHistory:false
+ })}}]});
+ const intent={...opts,text,interrupted:()=>pending};
+ const scope=await resolveScope({...intent,request});
+ assert(scope);
+ const denied={...intent,scope,authorize:async()=>{throw Error('denied')},readBytes:assert.fail,request:assert.fail};
+ await assert.rejects(()=>calculate(denied),/denied/);
+ assert.equal(await calculate({...denied,authorize:async()=>{pending=true}}),undefined);
+ pending=false;
+ assert.equal(await resolveScope({...intent,request:async()=>{pending=true;return request()}}),undefined);
+});

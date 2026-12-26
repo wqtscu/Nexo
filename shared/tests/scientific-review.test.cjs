@@ -174,3 +174,25 @@ test('storage constraints and proposed policies are not instructions to edit pro
    '计算误差，验证后才修改质检规则.csv','请修改规则后重新计算误差，判断变化。'])
   assert(!eligible(s));
 });
+test('disambiguation sees only the new question and cannot grant edits or reuse a prior decision',async()=>{
+ const {resolveScope,ambiguous}=require('../../app/analysis/scientific-review.cjs');
+ const question='按整表计算每行与上次读数的差，评估漂移。';
+ assert(!eligible(question)&&ambiguous(question));
+ const accepted={selfContained:true,tableOnly:true,needsAction:false,needsHistory:false};
+ const opts={text:question,slot:{name:'private-measurements.csv'},interrupted:()=>false,signal:new AbortController().signal};
+ const scope=await resolveScope({...opts,request:async body=>{
+  assert.deepEqual(JSON.parse(body.messages[1].content),{question});
+  assert(!JSON.stringify(body).includes('private-measurements'));
+  return reply(accepted);
+ }});
+ assert(eligible(question,scope));
+ assert(!eligible(question+'请再画图',scope));
+ for(const update of [{needsHistory:true},{needsAction:true},{tableOnly:false},{selfContained:false},{extra:0},{needsAction:'false'}]){
+  assert.equal(await resolveScope({...opts,request:async()=>reply({...accepted,...update})}),undefined);
+ }
+ for(const text of ['整表分层计算并保存结果，评估风险','用上次的回答评估整表误差','不要计算附件的上次读数，验证误差','整表统计后请制图并判断风险']){
+  assert.equal(await resolveScope({...opts,text,request:assert.fail}),undefined);
+  assert(!eligible(text,{text}));
+ }
+ assert.equal(await resolveScope({...opts,interrupted:()=>true,request:assert.fail}),undefined);
+});
