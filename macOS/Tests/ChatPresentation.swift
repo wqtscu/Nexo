@@ -25,6 +25,15 @@ import Combine
     func size(_ evidence:IsolatedEvidence) -> CGSize {
         NSHostingView(rootView:evidence.frame(width:280)).fittingSize
     }
+    var reviewed = receipt
+    reviewed["review"] = String(repeating:"时间上相邻的观测不能直接视为独立样本。", count:5)
+    reviewed["bindings"] = ["delta":"delta"]
+    let folded = IsolatedEvidence(receipt:reviewed,expanded:true)
+    let expanded = size(IsolatedEvidence(receipt:reviewed,expanded:true,reviewExpanded:true))
+    check(folded.results.first == "delta = 0.123456789" &&
+          size(IsolatedEvidence(receipt:reviewed)).height == size(view).height &&
+          expanded.height > size(folded).height + 40 && abs(expanded.width-280)<1,
+          "model review is separate from the result, folded by default and wraps at narrow widths")
     let closed=size(view)
     let details=size(IsolatedEvidence(receipt:receipt,expanded:true))
     let source=size(IsolatedEvidence(receipt:receipt,expanded:true,codeExpanded:true))

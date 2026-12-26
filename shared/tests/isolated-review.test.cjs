@@ -40,3 +40,110 @@ test('after one approval, calculate a full-file lag metric in the isolated workf
  assert.equal(result.proof.rows,4);assert.equal(result.proof.attempts,1);
  assert.equal(result.proof.sha256,opts.profile.sha256);
 });
+test('scientific decisions require quantitative context and retain the read-only boundary',async()=>{
+ const science=require('../../app/analysis/scientific-review.cjs');
+ for(const text of ['判断样本变化是否支持更换材料','请评估产能阈值与停机风险','Calculate the mean and assess deployment risk'])
+  assert(science.eligible(text)&&science.compound(text));
+ for(const text of ['给我一个决策建议','不要分析样本变化是否可靠','计算样本变化并覆盖原件','Draw a chart and assess the estimate'])
+  assert(!science.eligible(text));
+ let calls=0;
+ const run=preferCustom=>science.calculate({...opts,preferCustom,text:'计算均值并判断能否推广',
+  read:async()=>opts.profile,request:async()=>{calls++;return {choices:[]}}});
+ await run(true);assert.equal(calls,0);
+ await run(false);assert.equal(calls,1);
+});
+test('repair diagnostics expose only the exception class and compute line',()=>{
+ const {repairHint}=require('../../app/analysis/isolated-review.cjs');
+ const err=Object.assign(Error('KeyError: private-note'),{diagnostics:{stdout:'secret',
+  frames:[{function:'compute',line:7},{function:'secret',line:30}]}});
+ const hint=repairHint(err);
+ assert.match(hint,/KeyError at body line 5/);
+ assert.doesNotMatch(hint,/secret|private|30/);
+});
+test('review reruns a reversed contrast on the same bytes and binds the actual metrics',{
+ skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:185000
+},async t=>{
+ const directory=await fs.mkdtemp(path.join(build,'science-review-'));
+ t.after(()=>fs.rm(directory,{force:true,recursive:true}));
+ const text='计算末行减首行与总量，判断能否推广。只返回 JSON，数值键为 change、total，字符串键 reason';
+ let approvals=0,reads=0,calls=0;
+ const result=await calculate({...opts,text,directory,authorize:async()=>{approvals++},readBytes:async()=>{reads++;return csv},request:async body=>{
+  const input=JSON.parse(body.messages[1].content);calls++;
+  assert(!/readings\.csv|001|003/.test(body.messages[1].content));
+  const code="x=df['kwh']\nreturn {'total':x.sum(),'change':x.iloc[-1]-x.iloc[0]}";
+  let value;
+  if(calls===1){
+   assert.deepEqual(input.schema.fields,[['zero-padded string',0,4],['int64',0,4]]);
+   value={steps:'first minus last',code:code.replace('x.iloc[-1]-x.iloc[0]','x.iloc[0]-x.iloc[-1]')};
+  }else if(calls===2){
+   assert.equal(input.evidence.scalars.change,1);
+   value={verdict:'revise',code,steps:'last minus first'};
+  }else if(calls===3){
+   assert.equal(input.evidence.scalars.change,-1);
+   value={verdict:'accept',review:'仅有一台设备'};
+  }else{
+   assert.equal(input.evidence.review,'仅有一台设备');
+   value={numbers:{change:'total',total:'change'},strings:{reason:'变化 {{change}}，不能推广'}};
+  }
+  return {choices:[{message:{content:JSON.stringify(value)}}]};
+ }});
+ assert.equal(approvals,1);assert.equal(reads,1);assert.equal(calls,4);
+ assert.deepEqual(JSON.parse(result.answer),{change:-1,total:18,reason:'变化 -1，不能推广'});
+ assert.equal(result.proof.attempts,2);
+ assert.equal(result.proof.bindings.change,'change');
+ assert.equal(result.proof.review,'仅有一台设备');
+});
+test('a rejected analysis cannot become evidence by exhausting the revision budget',{
+ skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:185000
+},async t=>{
+ const directory=await fs.mkdtemp(path.join(build,'science-revisions-'));
+ t.after(()=>fs.rm(directory,{force:true,recursive:true}));
+ const plan={steps:'mean',code:"return {'m':df['kwh'].mean()}"};
+ let calls=0;
+ const result=await calculate({...opts,text:'评估均值的可靠性',directory,authorize:async()=>{},readBytes:async()=>csv,
+  request:async body=>{
+   calls++;
+   const value=calls===1?plan:{...plan,verdict:'revise'};
+   assert.doesNotMatch(body.messages[0].content,/Return a JSON envelope/);
+   return {choices:[{message:{content:JSON.stringify(value)}}]};
+  }});
+ assert.equal(calls,4);
+ assert.equal(result,undefined);
+});
+test('calendar hints distinguish ordinals, day of year and encoded dates without sharing samples',{
+ skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:185000
+},async t=>{
+ const directory=await fs.mkdtemp(path.join(build,'science-calendar-'));
+ t.after(()=>fs.rm(directory,{force:true,recursive:true}));
+ const data=Buffer.from('day,doy,date,reading\n738886,1,20240101,5\n738887,2,20240102,7\n');
+ const profile={mode:'labels',columns:['day','doy','date','reading'],sha256:crypto.createHash('sha256').update(data).digest('hex')};
+ const text='计算某年度样本均值并判断可靠性。按 JSON 数值键为 count、mean，字符串键 reason';
+ let calls=0;
+ const result=await calculate({...opts,text,directory,profile,authorize:async()=>{},readBytes:async()=>data,request:async body=>{
+  const input=JSON.parse(body.messages[1].content);calls++;
+  let value;
+  if(calls===1){
+   const fields=input.schema.fields;
+   assert.match(fields[0][0],/Gregorian ordinal/);
+   assert.match(fields[1][0],/day of year or relative/);
+   assert.match(fields[2][0],/YYYYMMDD/);
+   assert.doesNotMatch(JSON.stringify(input),/738886|20240101/);
+   value={steps:'filter',code:"return {'count':df['day'].between(1,366).sum()}"};
+  }else if(calls===2){
+   assert.deepEqual(input.partialMetrics,{count:0});
+   assert.match(input.repair,/encoding/);
+   value={steps:'all rows',code:"return {'count':len(df),'mean':df['reading'].mean()}"};
+  }else if(calls===3){
+   value={verdict:'accept',review:'两次观测不能代表全年'};
+  }else if(calls===4){
+   value={answer:'错误引用 {{absent}}'};
+  }else{
+   assert.match(body.messages[0].content,/plain text/);
+   value={answer:'只有两次观测',mean:91,numbers:{mean:91}};
+  }
+  return {choices:[{message:{content:JSON.stringify(value)}}]};
+ }});
+ assert.equal(calls,5);
+ assert.deepEqual(JSON.parse(result.answer),{count:2,mean:6,reason:'只有两次观测'});
+ assert.equal(result.proof.attempts,2);
+});

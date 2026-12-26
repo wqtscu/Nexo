@@ -1246,15 +1246,16 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
      catch(error){controller.signal.throwIfAborted();return null}
     });
    };
-   const options={slot,text,read,signal:controller.signal,interrupted:pendingUpdate,
+   const preferCustom=!!(projectRoot&&['darwin','win32'].includes(process.platform)&&permissions.profile(s)!=='read_only');
+   const options={slot,text,read,preferCustom,signal:controller.signal,interrupted:pendingUpdate,
       request:(body,signal)=>streamingRequest(body,signal,{focused:true})};
    let result=await (scientific?science:measures).calculate(options);
-   if(!result&&scientific&&profile&&projectRoot&&permissions.profile(s)!=='read_only'&&!pendingUpdate()){
+   if(!result&&scientific&&profile&&preferCustom&&!pendingUpdate()){
     result=await require('../analysis/isolated-review.cjs').calculate({...options,profile,projectRoot,
      directory:path.join(getRoot(),'table-compute'),
      authorize:()=>approvalBroker.authorize(s,runId,'run_table_code',{title:slot.name},controller.signal,{
       title:'隔离计算整张表',detail:slot.name+' · '+model,singleDecision:true,
-      scope:'仅本次。模型根据问题和列名编写计算步骤，在本机隔离环境读取附件。只向模型返回计算指标，失败时可修正一次。'}),
+      scope:'仅本次。模型可查看列名、字段统计和计算指标。模型复核计算方法，最多在本机隔离环境计算三次。'}),
      readBytes:()=>files.useForAgent(attachmentsScope,async resolve=>{
       const file=await resolve(slot.id,slot.name);
       if((await fs.stat(file)).size>16*1024**2)return;

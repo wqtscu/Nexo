@@ -6,11 +6,13 @@ struct IsolatedEvidence: View {
     let receipt:[String:Any]
     @State private var expanded:Bool
     @State private var codeExpanded:Bool
+    @State private var reviewExpanded:Bool
 
-    init(receipt:[String:Any], expanded:Bool = false, codeExpanded:Bool = false) {
+    init(receipt:[String:Any], expanded:Bool = false, codeExpanded:Bool = false, reviewExpanded:Bool = false) {
         self.receipt = receipt
         _expanded = State(initialValue:expanded)
         _codeExpanded = State(initialValue:codeExpanded)
+        _reviewExpanded = State(initialValue:reviewExpanded)
     }
 
     var summary:String {
@@ -23,7 +25,7 @@ struct IsolatedEvidence: View {
         let keys = Set(values.keys).union(bindings.values.compactMap { $0 as? String })
         return keys.sorted().map { key in
             let fields = bindings.keys.filter { bindings.string($0) == key }.sorted()
-            let names = fields.isEmpty ? key : fields.joined(separator:", ")+" → "+key
+            let names = fields.isEmpty || fields == [key] ? key : fields.joined(separator:", ")+" → "+key
             let number = values[key] as? NSNumber
             let value = number?.doubleValue.isFinite == true ? number?.stringValue : nil
             return names+" = "+(value ?? "—")
@@ -42,6 +44,15 @@ struct IsolatedEvidence: View {
                         .foregroundStyle(Ink.muted)
                     let heading = receipt.object("bindings").isEmpty ? L("指标"):L("字段")+" → "+L("指标")
                     section(heading,results.joined(separator:"\n"))
+                    if !receipt.string("review").isEmpty {
+                        DisclosureGroup(isExpanded:$reviewExpanded) {
+                            if reviewExpanded {
+                                literal(receipt.string("review")).padding(.top,4)
+                            }
+                        } label: {
+                            Text(verbatim:L("模型复核意见")).fontWeight(.medium)
+                        }.accessibilityIdentifier("chat.isolated.review")
+                    }
                     if !receipt.string("code").isEmpty {
                         DisclosureGroup(isExpanded:$codeExpanded) {
                             if codeExpanded {

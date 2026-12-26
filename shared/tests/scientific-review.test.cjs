@@ -165,3 +165,12 @@ test('coverage in a scientific question is not a request to overwrite files',()=
  for(const q of ['分析工况覆盖与分层差','不同站点同场超标的频率','给出筛查召回率，说明覆盖情况'])assert(eligible(q));
  assert(!eligible('分层后覆盖源文件'));
 });
+test('storage constraints and proposed policies are not instructions to edit project files',()=>{
+ for(const s of ['设备最多保存八个读数。估计丢失比例，判断方案能否部署。',
+   '误差低于目标才修改质检策略。判断是否合格。','统计超限比例，是否修改阈值？'])
+  assert(eligible(s));
+ for(const s of ['拟合回归并保存','计算样本均值，判断是否正常并保存结果。',
+   '计算异常比例并评估风险，帮我修改阈值。','仅能保存一个记录文件。评估样本质量。',
+   '计算误差，验证后才修改质检规则.csv','请修改规则后重新计算误差，判断变化。'])
+  assert(!eligible(s));
+});
