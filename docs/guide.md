@@ -12,7 +12,7 @@ Nexo 是本地科研工作台。用对话交代研究问题，附上数据，在
 
 复核涉及机理和试点的建议时，可分别检查什么观测会推翻解释、什么结果会改变决策。对需要复算且涉及实验验证的提问，Nexo 会增加一次模型请求，仅根据问题预先设计对照。计算和裁决完成后，撰写结论时再对照这份设想。它不能证明试验已做过。时间序列中，数据集的发布期与实际分析窗口可能不同。若需按时段筛选，请注明时区、起止点及边界是否计入。
 
-开发者可用四组各 100 道的科学决策题检查多步分析与实际判断，包括[初测](../benchmarks/frontier/README.md)、[复验](../benchmarks/confirmation/README.md)、[独立留出](../benchmarks/replication/README.md)和[决策复算](../benchmarks/fieldstudy/README.md)。公开后均用于回归。用[公开数据表](../benchmarks/research-tables/README.md)核对数值计算，用[模拟涂布记录](../benchmarks/research-handoff/README.md)检查交接、版本和项目隔离。
+开发者可用五组各 100 道的科学决策题检查多步分析与实际判断，包括[初测](../benchmarks/frontier/README.md)、[复验](../benchmarks/confirmation/README.md)、[独立留出](../benchmarks/replication/README.md)、[决策复算](../benchmarks/fieldstudy/README.md)和[实验设计](../benchmarks/prospective/README.md)。公开后均用于回归。用[公开数据表](../benchmarks/research-tables/README.md)核对数值计算，用[模拟涂布记录](../benchmarks/research-handoff/README.md)检查交接、版本和项目隔离。
 
 ## 先运行离线检查
 
