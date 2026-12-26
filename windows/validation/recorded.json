@@ -1,0 +1,442 @@
+{
+  "astronomy-1": {
+    "origin": "patch02",
+    "expected": 17,
+    "sha256": "ecfbd95c0019bc38c3e93a92b1d0100a6a3ba0894f2bc6184a725d09ecaf8491",
+    "code": "mask = (df['zHD'] >= 1) & (df['FITPROB'] >= 0.05)\nreturn int(mask.sum())",
+    "metric": "高红移通过筛选的光变曲线",
+    "unit": "条"
+  },
+  "astronomy-2": {
+    "origin": "publish55",
+    "expected": 0.12884,
+    "sha256": "ecfbd95c0019bc38c3e93a92b1d0100a6a3ba0894f2bc6184a725d09ecaf8491",
+    "code": "hi = df.loc[df['zHD'] >= 0.5, 'x1'].dropna()\nlo = df.loc[(df['zHD'] >= 0.1) & (df['zHD'] < 0.2), 'x1'].dropna()\nif len(hi) == 0 or len(lo) == 0:\n    raise ValueError('分组后有效观测不足')\nreturn float(hi.median() - lo.median())",
+    "metric": "红移分组的 x1 中位数差",
+    "unit": "无量纲"
+  },
+  "astronomy-3": {
+    "origin": "publish55",
+    "expected": -0.018471428571428847,
+    "sha256": "ecfbd95c0019bc38c3e93a92b1d0100a6a3ba0894f2bc6184a725d09ecaf8491",
+    "code": "sub = df[df['IS_CALIBRATOR'] == 1]\nresid = sub['MU_SH0ES'] - sub['CEPH_DIST']\nresid = resid.dropna()\nif len(resid) == 0:\n    raise ValueError('无有效观测')\nreturn float(resid.mean())",
+    "metric": "校准样本平均残差",
+    "unit": "mag"
+  },
+  "astronomy-4": {
+    "origin": "publish55",
+    "expected": 157.82652703748744,
+    "sha256": "ecfbd95c0019bc38c3e93a92b1d0100a6a3ba0894f2bc6184a725d09ecaf8491",
+    "code": "sub = df[df['USED_IN_SH0ES_HF'] == 1]\nmu = sub['MU_SH0ES'].dropna()\nassert len(mu) > 0, 'no valid observations'\nd = 10 ** ((mu - 25) / 5)\nreturn float(d.median())",
+    "metric": "哈勃流样本中位光度距离",
+    "unit": "Mpc"
+  },
+  "astronomy-5": {
+    "origin": "publish55",
+    "expected": 0.05650000000000155,
+    "sha256": "ecfbd95c0019bc38c3e93a92b1d0100a6a3ba0894f2bc6184a725d09ecaf8491",
+    "code": "g = df.groupby('CID')['m_b_corr']\ncounts = g.size()\nranges = g.max() - g.min()\nranges = ranges[counts >= 2]\nreturn float(ranges.median())",
+    "metric": "重复编号的星等极差中位数",
+    "unit": "mag"
+  },
+  "climatology-1": {
+    "origin": "publish55",
+    "expected": 53.643410852713174,
+    "sha256": "34f890c4d169d999cee5ed23d20442481d6b865849442626c8354e5e5e4696d1",
+    "code": "early = df.loc[df['year'].between(1880, 1909), 'total_ci95_c']\nlate = df.loc[df['year'].between(1991, 2020), 'total_ci95_c']\nearly = early.dropna()\nlate = late.dropna()\nif len(early) == 0 or len(late) == 0:\n    raise ValueError('早期或晚期时段无有效观测')\nearly_mean = early.mean()\nlate_mean = late.mean()\nreturn float((early_mean - late_mean) / early_mean * 100)",
+    "metric": "观测不确定性降幅",
+    "unit": "%"
+  },
+  "climatology-2": {
+    "origin": "publish55",
+    "expected": 1888,
+    "sha256": "34f890c4d169d999cee5ed23d20442481d6b865849442626c8354e5e5e4696d1",
+    "code": "s = df.loc[df['year'].between(1880, 2020), ['year', 'total_ci95_c']].sort_values('year').reset_index(drop=True)\ns = s.dropna(subset=['total_ci95_c'])\nd = s['total_ci95_c'].diff().abs()\nvalid = d.notna()\nif not valid.any():\n    raise ValueError('无有效相邻年份观测')\nmaxd = d[valid].max()\ncand = s.loc[valid & (d == maxd), 'year']\nreturn float(cand.min())",
+    "metric": "不确定性突变年",
+    "unit": "年"
+  },
+  "climatology-3": {
+    "origin": "publish55",
+    "expected": 0.19149321266968328,
+    "sha256": "34f890c4d169d999cee5ed23d20442481d6b865849442626c8354e5e5e4696d1",
+    "code": "sub = df[(df['year'] >= 1970) & (df['year'] <= 2020)][['year','annual_anomaly_c']].dropna()\nif len(sub) < 3:\n    raise ValueError('有效观测不足')\nx = sub['year'].to_numpy(dtype=float)\ny = sub['annual_anomaly_c'].to_numpy(dtype=float)\nX = np.column_stack([np.ones_like(x), x])\nbeta, *_ = np.linalg.lstsq(X, y, rcond=None)\nreturn float(beta[1] * 10.0)",
+    "metric": "年均温度线性趋势",
+    "unit": "°C/十年"
+  },
+  "climatology-4": {
+    "origin": "publish55",
+    "expected": 2005,
+    "sha256": "34f890c4d169d999cee5ed23d20442481d6b865849442626c8354e5e5e4696d1",
+    "code": "base = df[(df['year'] >= 1951) & (df['year'] <= 1980)]['annual_anomaly_c'].mean()\ns = df.sort_values('year').set_index('year')['annual_anomaly_c'] - base\nroll = s.rolling(window=10, min_periods=10).mean()\nhit = roll[roll >= 0.50]\nif hit.empty:\n    raise ValueError('没有完整10年窗口达到或超过0.50°C')\nreturn float(hit.index[0])",
+    "metric": "十年均值首次达标年",
+    "unit": "年"
+  },
+  "climatology-5": {
+    "origin": "publish55",
+    "expected": 5,
+    "sha256": "34f890c4d169d999cee5ed23d20442481d6b865849442626c8354e5e5e4696d1",
+    "code": "mask = (df['year'] >= 1880) & (df['year'] <= 2020) & (df['annual_anomaly_c'] >= 0.50) & (df['total_ci95_c'] <= 0.04)\nsub = df.loc[mask]\nreturn int(sub['year'].nunique())",
+    "metric": "同时满足两个条件的年份",
+    "unit": "个"
+  },
+  "geophysics-1": {
+    "origin": "publish55",
+    "expected": 26.08695652173913,
+    "sha256": "669f27bf0f6e5556db3449c876cf08a5ebd69f90832c7bea7611eef4567e9b60",
+    "code": "vals = df['duration_min']\nmask = vals.isin([2, 3, 4])\nreturn float(mask.sum() / len(df) * 100)",
+    "metric": "整分钟编码候选占比",
+    "unit": "%"
+  },
+  "geophysics-2": {
+    "origin": "publish55",
+    "expected": 25.611419508326733,
+    "sha256": "669f27bf0f6e5556db3449c876cf08a5ebd69f90832c7bea7611eef4567e9b60",
+    "code": "d = df.sort_values('event').reset_index(drop=True)\nnext_wait = d['wait_before_min'].shift(-1)\nvalid = next_wait.notna()\nlong_mask = valid & (d['duration_min'] >= 3)\nshort_mask = valid & (d['duration_min'] < 3)\nlong_mean = next_wait[long_mask].mean()\nshort_mean = next_wait[short_mask].mean()\nreturn float(long_mean - short_mean)",
+    "metric": "长短喷发后间隔均值差",
+    "unit": "分钟"
+  },
+  "geophysics-3": {
+    "origin": "publish55",
+    "expected": 0.8884868645392417,
+    "sha256": "669f27bf0f6e5556db3449c876cf08a5ebd69f90832c7bea7611eef4567e9b60",
+    "code": "d = df.sort_values('event').reset_index(drop=True)\nx = d['duration_min'].iloc[:-1].to_numpy(dtype=float)\ny = d['wait_before_min'].iloc[1:].to_numpy(dtype=float)\nmask = np.isfinite(x) & np.isfinite(y)\nx = x[mask]\ny = y[mask]\nif x.size < 2:\n    raise ValueError('有效配对不足')\nr = float(np.corrcoef(x, y)[0, 1])\nreturn r",
+    "metric": "时长与后续间隔相关系数",
+    "unit": "无量纲"
+  },
+  "geophysics-4": {
+    "origin": "publish55",
+    "expected": -27.020311149524634,
+    "sha256": "669f27bf0f6e5556db3449c876cf08a5ebd69f90832c7bea7611eef4567e9b60",
+    "code": "d = df.sort_values('event')['duration_min'].to_numpy()\nlong = d >= 3\nif len(d) < 3:\n    raise ValueError('有效观测不足')\nfirst, second, third = long[:-2], long[1:-1], long[2:]\nmask_a = (~first) & second\nmask_b = first & second\nif mask_a.sum() == 0 or mask_b.sum() == 0:\n    raise ValueError('分母为空')\np_a = third[mask_a].mean()\np_b = third[mask_b].mean()\nreturn float((p_a - p_b) * 100)",
+    "metric": "二阶长喷发概率差",
+    "unit": "个百分点"
+  },
+  "geophysics-5": {
+    "origin": "publish55",
+    "expected": 5.797979797979798,
+    "sha256": "669f27bf0f6e5556db3449c876cf08a5ebd69f90832c7bea7611eef4567e9b60",
+    "code": "d = df.sort_values('event').reset_index(drop=True)\npred_idx = d[(d['event'] >= 200) & (d['event'] <= 298)].index\ntrue_idx = d[(d['event'] >= 201) & (d['event'] <= 299)].index\nassert len(pred_idx) == len(true_idx) == 99\npred = np.where(d.loc[pred_idx, 'duration_min'].to_numpy() >= 3, 80.0, 55.0)\ntrue = d.loc[true_idx, 'wait_before_min'].to_numpy(dtype=float)\nassert np.isfinite(pred).all() and np.isfinite(true).all()\nreturn float(np.mean(np.abs(pred - true)))",
+    "metric": "末段间隔预测 MAE",
+    "unit": "分钟"
+  },
+  "economics-1": {
+    "origin": "publish55",
+    "expected": 6.146017252997993,
+    "sha256": "7e9eb8c7c753c3c649f4c6e867034f082c9016ab1bd5360543feb66d9b566b12",
+    "code": "sub = df[(df['countrycode'] == 'CHN') & (df['year'] >= 2000) & (df['year'] <= 2019)][['year', 'rgdpna', 'pop']].dropna().sort_values('year')\nsub = sub[(sub['pop'] > 0) & (sub['rgdpna'] > 0)]\nif len(sub) != 20:\n    raise ValueError('CHN 2000-2019 有效观测不足 20 年')\nif list(sub['year']) != list(range(2000, 2020)):\n    raise ValueError('年份不连续')\npc = sub['rgdpna'].to_numpy() / sub['pop'].to_numpy()\ngrowth = pc[1:] / pc[:-1] - 1.0\nif len(growth) != 19 or np.any(growth <= -1):\n    raise ValueError('增长期数量或取值异常')\ncagr = (pc[-1] / pc[0]) ** (1.0 / 19.0) - 1.0\nreturn float(cagr * 100.0)",
+    "metric": "中国实际人均 GDP 年复合增速",
+    "unit": "%"
+  },
+  "economics-2": {
+    "origin": "publish55",
+    "expected": 93.42037318318737,
+    "sha256": "7e9eb8c7c753c3c649f4c6e867034f082c9016ab1bd5360543feb66d9b566b12",
+    "code": "sub = df[(df['year'] == 2019) & (df['countrycode'].isin(['DEU', 'USA']))][['countrycode', 'rgdpo', 'emp', 'avh']].dropna()\nsub = sub[(sub['rgdpo'] > 0) & (sub['emp'] > 0) & (sub['avh'] > 0)]\nif set(sub['countrycode']) != {'DEU', 'USA'}:\n    return '缺少 2019 年德国或美国的有效 rgdpo/emp/avh 观测'\nsub['prod'] = sub['rgdpo'] / (sub['emp'] * sub['avh'])\ndeu = float(sub.loc[sub['countrycode'] == 'DEU', 'prod'].iloc[0])\nusa = float(sub.loc[sub['countrycode'] == 'USA', 'prod'].iloc[0])\nreturn deu / usa * 100",
+    "metric": "德国相对美国的每工时产出",
+    "unit": "%"
+  },
+  "economics-3": {
+    "origin": "publish55",
+    "expected": -0.04235506057739258,
+    "sha256": "7e9eb8c7c753c3c649f4c6e867034f082c9016ab1bd5360543feb66d9b566b12",
+    "code": "sub = df[df['year'].isin([2000, 2019])][['countrycode','year','labsh']].dropna(subset=['labsh'])\npiv = sub.pivot_table(index='countrycode', columns='year', values='labsh', aggfunc='first')\npiv = piv.dropna(subset=[2000, 2019])\nif len(piv) == 0:\n    raise ValueError('无同时报告 2000 和 2019 年劳动报酬占比的经济体')\ndiff = (piv[2019] - piv[2000]) * 100\nreturn float(diff.median())",
+    "metric": "劳动报酬占比变化中位数",
+    "unit": "个百分点"
+  },
+  "economics-4": {
+    "origin": "publish55",
+    "expected": 49.18032786885246,
+    "sha256": "7e9eb8c7c753c3c649f4c6e867034f082c9016ab1bd5360543feb66d9b566b12",
+    "code": "sub = df[df['year'].isin([2008, 2009])][['countrycode', 'year', 'rgdpna']].dropna(subset=['rgdpna'])\npiv = sub.pivot_table(index='countrycode', columns='year', values='rgdpna', aggfunc='first')\npiv = piv.dropna(subset=[2008, 2009])\nassert len(piv) > 0\nshare = (piv[2009] < piv[2008]).mean() * 100\nreturn float(share)",
+    "metric": "2009 年实际 GDP 收缩面",
+    "unit": "%"
+  },
+  "economics-5": {
+    "origin": "publish55",
+    "expected": -0.492746059910239,
+    "sha256": "7e9eb8c7c753c3c649f4c6e867034f082c9016ab1bd5360543feb66d9b566b12",
+    "code": "sub = df[(df['year'] == 2019) & df['hc'].notna() & df['avh'].notna()][['countrycode','hc','avh']].copy()\nif len(sub) < 3:\n    raise ValueError('2019 年两项齐全的经济体不足 3 个，无法计算相关系数')\nrho = sub['hc'].rank(method='average').corr(sub['avh'].rank(method='average'))\nreturn float(rho)",
+    "metric": "人力资本与年工时的秩相关",
+    "unit": "ρ"
+  },
+  "education-1": {
+    "origin": "publish55",
+    "expected": 26.449090000000012,
+    "sha256": "7ec3823636c59b55438c4b9e0e2618838fe5eb0e325bc1064f9df464c8e1f21c",
+    "code": "sub = df[(df['sourcetest'] == 'PISA') & (df['year'] == 2015) & (df['level'] == 'sec') & (df['subject'] == 'reading') & (df['n_res'] == 1)]\nsub = sub.dropna(subset=['hlo_f', 'hlo_m'])\nif len(sub) == 0:\n    raise ValueError('无符合条件的有效观测')\ndiff = sub['hlo_f'] - sub['hlo_m']\nreturn float(diff.median())",
+    "metric": "阅读成绩性别差中位数",
+    "unit": "HLO 分"
+  },
+  "education-2": {
+    "origin": "publish55",
+    "expected": -1.7990329411764625,
+    "sha256": "7ec3823636c59b55438c4b9e0e2618838fe5eb0e325bc1064f9df464c8e1f21c",
+    "code": "sub = df[(df['sourcetest'] == 'PISA') & (df['subject'] == 'math') & (df['level'] == 'sec') & (df['n_res'] == 1) & (df['year'].isin([2012, 2015]))]\npiv = sub.pivot_table(index='code', columns='year', values='hlo', aggfunc='mean')\npiv = piv.dropna(subset=[2012, 2015])\nif len(piv) == 0:\n    raise ValueError('无同时具备 2012 和 2015 年 PISA 中学数学全国代表性记录的经济体')\ndiff = piv[2015] - piv[2012]\nreturn float(diff.mean())",
+    "metric": "固定经济体数学分数变化",
+    "unit": "HLO 分"
+  },
+  "education-3": {
+    "origin": "publish55",
+    "expected": 524.615449212923,
+    "sha256": "7ec3823636c59b55438c4b9e0e2618838fe5eb0e325bc1064f9df464c8e1f21c",
+    "code": "mask = (df['year'] == 2016) & (df['sourcetest'] == 'PIRLS') & (df['level'] == 'pri') & (df['n_res'] == 1) & (df['hlo_se'] > 0)\nsub = df.loc[mask, ['hlo', 'hlo_se']].dropna()\nif len(sub) == 0:\n    raise ValueError('无有效观测')\nw = 1.0 / (sub['hlo_se'] ** 2)\nreturn float((sub['hlo'] * w).sum() / w.sum())",
+    "metric": "阅读成绩逆方差加权均值",
+    "unit": "HLO 分"
+  },
+  "education-4": {
+    "origin": "publish55",
+    "expected": 0.9418369824248666,
+    "sha256": "7ec3823636c59b55438c4b9e0e2618838fe5eb0e325bc1064f9df464c8e1f21c",
+    "code": "sub = df[(df['sourcetest'] == 'TIMSS') & (df['year'] == 2015) & (df['level'] == 'sec') & (df['n_res'] == 1)]\nmath = sub[sub['subject'] == 'math'][['code', 'hlo']].dropna().rename(columns={'hlo': 'math_hlo'})\nsci = sub[sub['subject'] == 'science'][['code', 'hlo']].dropna().rename(columns={'hlo': 'sci_hlo'})\nmerged = math.merge(sci, on='code', how='inner')\nif len(merged) < 3:\n    raise ValueError('有效配对观测不足')\nr = merged['math_hlo'].corr(merged['sci_hlo'])\nreturn float(r)",
+    "metric": "数学与科学成绩相关系数",
+    "unit": "r"
+  },
+  "education-5": {
+    "origin": "publish55",
+    "expected": 53.695065,
+    "sha256": "7ec3823636c59b55438c4b9e0e2618838fe5eb0e325bc1064f9df464c8e1f21c",
+    "code": "g = df.groupby(['code','year','level','subject'], sort=False)\ndiffs = []\nfor key, sub in g:\n    a = sub.loc[sub['n_res'] == 1, 'hlo']\n    b = sub.loc[sub['n_res'] == 0, 'hlo']\n    if len(a) > 0 and len(b) > 0:\n        for x in a:\n            for y in b:\n                diffs.append(abs(x - y))\nif len(diffs) == 0:\n    return float('nan')\nreturn float(np.mean(diffs))",
+    "metric": "异口径并存组的平均绝对差",
+    "unit": "HLO 分"
+  },
+  "linguistics-1": {
+    "origin": "publish55",
+    "expected": 75.8745476477684,
+    "sha256": "b99b588ad44afc6996e48dccd288638d11ba90960763cf0d0b0613917a5472f3",
+    "code": "sub = df[df['GB024'].isin([1, 2]) & df['GB025'].isin([1, 2])]\nif len(sub) == 0:\n    raise ValueError('分母为空')\nsame = ((sub['GB024'] == 1) & (sub['GB025'] == 1)) | ((sub['GB024'] == 2) & (sub['GB025'] == 2))\nreturn float(same.sum() / len(sub) * 100)",
+    "metric": "数词与指示词同侧率",
+    "unit": "%"
+  },
+  "linguistics-2": {
+    "origin": "publish55",
+    "expected": 23.30778735056435,
+    "sha256": "b99b588ad44afc6996e48dccd288638d11ba90960763cf0d0b0613917a5472f3",
+    "code": "sub = df[df['GB020'].notna() & df['GB021'].notna()]\ng1 = sub[sub['GB020'] == 1]\ng0 = sub[sub['GB020'] == 0]\nassert len(g1) > 0 and len(g0) > 0\np1 = g1['GB021'].mean()\np0 = g0['GB021'].mean()\nreturn float((p1 - p0) * 100)",
+    "metric": "不定冠词使用率组间差",
+    "unit": "个百分点"
+  },
+  "linguistics-3": {
+    "origin": "publish55",
+    "expected": 12,
+    "sha256": "b99b588ad44afc6996e48dccd288638d11ba90960763cf0d0b0613917a5472f3",
+    "code": "sub = df[(df['GB043'] == 1) & (df['GB044'] == 0)]\nreturn float(len(sub))",
+    "metric": "双数存在而复数缺失的反例",
+    "unit": "种语言"
+  },
+  "linguistics-4": {
+    "origin": "publish55",
+    "expected": 3.3163841807909606,
+    "sha256": "b99b588ad44afc6996e48dccd288638d11ba90960763cf0d0b0613917a5472f3",
+    "code": "sub = df[df['GB262'].notna() & df['GB263'].notna()]\nend_only = int(((sub['GB263'] == 1) & (sub['GB262'] == 0)).sum())\nstart_only = int(((sub['GB262'] == 1) & (sub['GB263'] == 0)).sum())\nif start_only == 0:\n    raise ValueError('有句首而无句末助词的语言数为 0，无法计算倍数')\nreturn float(end_only / start_only)",
+    "metric": "句末与句首互斥组之比",
+    "unit": "倍"
+  },
+  "linguistics-5": {
+    "origin": "publish55",
+    "expected": 7.924775381850853,
+    "sha256": "b99b588ad44afc6996e48dccd288638d11ba90960763cf0d0b0613917a5472f3",
+    "code": "sub = df[(df['macroarea'] == 'Africa') & df['family_id'].notna() & df['GB291'].notna()].copy()\nif sub.empty:\n    raise ValueError('筛选后无有效观测')\nsub['GB291'] = pd.to_numeric(sub['GB291'], errors='coerce')\nsub = sub[sub['GB291'].notna()]\nif sub.empty:\n    raise ValueError('GB291 无有效观测')\ng = sub.groupby('family_id')['GB291'].agg(['mean', 'count'])\nif g.empty:\n    raise ValueError('无可用语系')\nreturn float(g['mean'].mean() * 100)",
+    "metric": "非洲语系等权声调标问比例",
+    "unit": "%"
+  },
+  "transport-1": {
+    "origin": "publish55",
+    "expected": 64.42531838260952,
+    "sha256": "537e98e2c8b8f53e3094d953f847788b1dc224764a4a1e538b3e1ec4e30dac8a",
+    "code": "g = df.groupby('yr')['cnt'].mean()\nbase = g.loc[0]\ncur = g.loc[1]\nreturn float((cur - base) / base * 100)",
+    "metric": "日均租车量同比",
+    "unit": "%"
+  },
+  "transport-2": {
+    "origin": "publish55",
+    "expected": 18.434718974014622,
+    "sha256": "537e98e2c8b8f53e3094d953f847788b1dc224764a4a1e538b3e1ec4e30dac8a",
+    "code": "g = df.groupby('workingday')[['casual','cnt']].sum()\nif 0 not in g.index or 1 not in g.index:\n    raise ValueError('缺少工作日或非工作日分组')\nif g.loc[0,'cnt'] <= 0 or g.loc[1,'cnt'] <= 0:\n    raise ValueError('分母为空')\np_nonwork = g.loc[0,'casual'] / g.loc[0,'cnt']\np_work = g.loc[1,'casual'] / g.loc[1,'cnt']\nreturn float((p_nonwork - p_work) * 100)",
+    "metric": "临时用户份额差",
+    "unit": "百分点"
+  },
+  "transport-3": {
+    "origin": "publish55",
+    "expected": 6005.5,
+    "sha256": "537e98e2c8b8f53e3094d953f847788b1dc224764a4a1e538b3e1ec4e30dac8a",
+    "code": "sub = df[(df['yr'] == 1) & (df['workingday'] == 1)]\nw1 = sub.loc[sub['weathersit'] == 1, 'cnt']\nw3 = sub.loc[sub['weathersit'] == 3, 'cnt']\nif len(w1) == 0 or len(w3) == 0:\n    raise ValueError('等级1或等级3在2012年工作日中无有效观测')\nreturn float(w1.median() - w3.median())",
+    "metric": "恶劣天气骑行缺口",
+    "unit": "次/日"
+  },
+  "transport-4": {
+    "origin": "publish55",
+    "expected": 7988,
+    "sha256": "537e98e2c8b8f53e3094d953f847788b1dc224764a4a1e538b3e1ec4e30dac8a",
+    "code": "s = df.sort_values('dteday')['cnt'].astype(float)\nroll = s.rolling(window=7, min_periods=7).mean()\nreturn float(roll.max())",
+    "metric": "七日滚动峰值",
+    "unit": "次/日"
+  },
+  "transport-5": {
+    "origin": "publish55",
+    "expected": 32,
+    "sha256": "537e98e2c8b8f53e3094d953f847788b1dc224764a4a1e538b3e1ec4e30dac8a",
+    "code": "d = df[['dteday','cnt']].copy()\nd['dteday'] = pd.to_datetime(d['dteday'])\nd = d.sort_values('dteday').reset_index(drop=True)\nprev = d.set_index('dteday')['cnt'].shift(7, freq='D')\ncur = d.set_index('dteday')['cnt']\nvalid = prev.notna() & (prev > 0)\ndrop_ratio = (prev - cur) / prev\nreturn int((valid & (drop_ratio >= 0.5)).sum())",
+    "metric": "同星期骤降天数",
+    "unit": "天"
+  },
+  "food-1": {
+    "origin": "publish55",
+    "expected": 8.070504457282535,
+    "sha256": "ff63fd50eecd219384c0d42f2c6792f7cd6c093610688c4878227b0f208bd020",
+    "code": "white = df[df['kind'] == 'white']\nred = df[df['kind'] == 'red']\nassert len(white) > 0 and len(red) > 0\nwhite_rate = (white['quality'] >= 7).mean()\nred_rate = (red['quality'] >= 7).mean()\nreturn float((white_rate - red_rate) * 100)",
+    "metric": "高分比例差",
+    "unit": "百分点"
+  },
+  "food-2": {
+    "origin": "patch02",
+    "expected": 1.9000000000000004,
+    "sha256": "ff63fd50eecd219384c0d42f2c6792f7cd6c093610688c4878227b0f208bd020",
+    "code": "red = df[df['kind'] == 'red']\nhigh = red.loc[red['quality'] >= 7, 'alcohol'].dropna()\nlow = red.loc[red['quality'] <= 5, 'alcohol'].dropna()\nif len(high) == 0 or len(low) == 0:\n    raise ValueError('高分组或低分组无有效观测')\nreturn float(high.median() - low.median())",
+    "metric": "红酒酒精度差",
+    "unit": "百分点"
+  },
+  "food-3": {
+    "origin": "publish55",
+    "expected": 14,
+    "sha256": "ff63fd50eecd219384c0d42f2c6792f7cd6c093610688c4878227b0f208bd020",
+    "code": "x = df.loc[df['kind'] == 'white', 'residual_sugar'].dropna().to_numpy()\nif x.size == 0:\n    raise ValueError('白酒样本为空')\nreturn float(np.percentile(x, 90, method='linear'))",
+    "metric": "白酒残糖 P90",
+    "unit": "g/L"
+  },
+  "food-4": {
+    "origin": "publish55",
+    "expected": 0.8389664549045834,
+    "sha256": "ff63fd50eecd219384c0d42f2c6792f7cd6c093610688c4878227b0f208bd020",
+    "code": "sub = df[df['kind'] == 'white']\npair = sub[['residual_sugar', 'density']].dropna()\nif len(pair) < 3:\n    raise ValueError('白酒样品中残糖与密度的有效配对观测不足')\nr = pair['residual_sugar'].corr(pair['density'], method='pearson')\nreturn float(r)",
+    "metric": "残糖与密度相关性",
+    "unit": "r"
+  },
+  "food-5": {
+    "origin": "publish55",
+    "expected": 0,
+    "sha256": "ff63fd50eecd219384c0d42f2c6792f7cd6c093610688c4878227b0f208bd020",
+    "code": "cols = ['fixed_acidity','volatile_acidity','citric_acid','residual_sugar','chlorides','free_sulfur_dioxide','total_sulfur_dioxide','density','pH','sulphates','alcohol']\nsub = df[['kind'] + cols + ['quality']].dropna()\ng = sub.groupby(['kind'] + cols, dropna=False)['quality'].nunique()\nreturn int((g > 1).sum())",
+    "metric": "评分冲突特征组合",
+    "unit": "组"
+  },
+  "power-1": {
+    "origin": "publish55",
+    "expected": 426.088,
+    "sha256": "926dc88b3186b90916cfc7c1353d9294e5bfc22671a258cc1b852142954ce773",
+    "code": "s = df.loc[df['temp'] > 30, 'power'].dropna()\nif len(s) == 0:\n    return 'clarification: 无 temp>30 的有效记录'\nreturn float(np.percentile(s, 5, method='linear'))",
+    "metric": "高温低端净输出",
+    "unit": "MW"
+  },
+  "power-2": {
+    "origin": "publish55",
+    "expected": -2.171319958517793,
+    "sha256": "926dc88b3186b90916cfc7c1353d9294e5bfc22671a258cc1b852142954ce773",
+    "code": "x = df['temp'].astype(float)\ny = df['power'].astype(float)\nmask = x.notna() & y.notna()\nx = x[mask]\ny = y[mask]\nn = len(x)\nif n < 2:\n    raise ValueError('有效观测不足')\nxm = x.mean()\nym = y.mean()\nsxx = ((x - xm) ** 2).sum()\nif sxx == 0:\n    raise ValueError('temp 无变异')\nsxy = ((x - xm) * (y - ym)).sum()\nslope = sxy / sxx\nreturn float(slope)",
+    "metric": "气温回归斜率",
+    "unit": "MW/°C"
+  },
+  "power-3": {
+    "origin": "publish55",
+    "expected": 2.1693405493632554,
+    "sha256": "926dc88b3186b90916cfc7c1353d9294e5bfc22671a258cc1b852142954ce773",
+    "code": "m = (df['temp'] >= 18) & (df['temp'] < 22)\nhi = m & (df['pressure'] >= 1015)\nlo = m & (df['pressure'] < 1015)\nif hi.sum() == 0 or lo.sum() == 0:\n    raise ValueError('筛选后存在空组，无法计算均值差')\nreturn float(df.loc[hi, 'power'].mean() - df.loc[lo, 'power'].mean())",
+    "metric": "限定温度的气压组差",
+    "unit": "MW"
+  },
+  "power-4": {
+    "origin": "publish55",
+    "expected": -0.4075177466317191,
+    "sha256": "926dc88b3186b90916cfc7c1353d9294e5bfc22671a258cc1b852142954ce773",
+    "code": "d = df[['temp','vacuum','power']].dropna()\nif len(d) < 3:\n    raise ValueError('有效观测不足')\nX = np.column_stack([np.ones(len(d)), d['temp'].to_numpy(dtype=float)])\ny1 = d['vacuum'].to_numpy(dtype=float)\ny2 = d['power'].to_numpy(dtype=float)\nb1, *_ = np.linalg.lstsq(X, y1, rcond=None)\nb2, *_ = np.linalg.lstsq(X, y2, rcond=None)\nr1 = y1 - X @ b1\nr2 = y2 - X @ b2\nif np.std(r1) == 0 or np.std(r2) == 0:\n    raise ValueError('残差无变异')\nr = float(np.corrcoef(r1, r2)[0, 1])\nreturn r",
+    "metric": "控制温度的偏相关",
+    "unit": "r"
+  },
+  "power-5": {
+    "origin": "publish55",
+    "expected": 564,
+    "sha256": "926dc88b3186b90916cfc7c1353d9294e5bfc22671a258cc1b852142954ce773",
+    "code": "import numpy as np\nx = df['temp'].to_numpy(dtype=float)\ny = df['power'].to_numpy(dtype=float)\nX = np.column_stack([np.ones_like(x), x])\nbeta, *_ = np.linalg.lstsq(X, y, rcond=None)\nresid = y - X @ beta\nreturn int(np.sum(np.abs(resid) > 10))",
+    "metric": "待复核偏差点",
+    "unit": "条"
+  },
+  "civil-1": {
+    "origin": "publish55",
+    "expected": 19,
+    "sha256": "2e3f9d800e579c114610ff1fac36ac777c396887a512ab7930a6c20da7944bb1",
+    "code": "mask = (df['slump'] >= 15) & (df['strength'] >= 40)\nreturn float(mask.sum())",
+    "metric": "双条件合格数",
+    "unit": "个"
+  },
+  "civil-2": {
+    "origin": "publish55",
+    "expected": 33,
+    "sha256": "2e3f9d800e579c114610ff1fac36ac777c396887a512ab7930a6c20da7944bb1",
+    "code": "sub = df[df['flow'] >= 50]\nif sub.empty:\n    raise ValueError('无满足 flow >= 50 的观测')\nsub = sub.sort_values(['strength', 'id'], ascending=[False, True])\nreturn float(sub.iloc[0]['id'])",
+    "metric": "大扩展度候选编号",
+    "unit": "号"
+  },
+  "civil-3": {
+    "origin": "publish55",
+    "expected": 41.54,
+    "sha256": "2e3f9d800e579c114610ff1fac36ac777c396887a512ab7930a6c20da7944bb1",
+    "code": "sub = df[df['slump'] == 0]['strength'].dropna()\nif len(sub) == 0:\n    raise ValueError('零坍落度样品无有效强度观测')\nreturn float(sub.median())",
+    "metric": "零坍落度组强度",
+    "unit": "MPa"
+  },
+  "civil-4": {
+    "origin": "publish55",
+    "expected": -0.7502999334267366,
+    "sha256": "2e3f9d800e579c114610ff1fac36ac777c396887a512ab7930a6c20da7944bb1",
+    "code": "binder = df['cement'] + df['slag'] + df['flyash']\nw_b = df['water'] / binder\nmask = w_b.notna() & df['strength'].notna() & np.isfinite(w_b) & np.isfinite(df['strength'])\nx = w_b[mask]\ny = df['strength'][mask]\nif len(x) < 3:\n    raise ValueError('有效观测不足')\nr = np.corrcoef(x, y)[0, 1]\nreturn float(r)",
+    "metric": "水胶比与强度",
+    "unit": "r"
+  },
+  "civil-5": {
+    "origin": "publish55",
+    "expected": 4,
+    "sha256": "2e3f9d800e579c114610ff1fac36ac777c396887a512ab7930a6c20da7944bb1",
+    "code": "vals = df[['flow','strength']].to_numpy(dtype=float)\nn = vals.shape[0]\ncount = 0\nfor i in range(n):\n    dominated = False\n    for j in range(n):\n        if i == j:\n            continue\n        if (vals[j,0] >= vals[i,0] and vals[j,1] >= vals[i,1] and (vals[j,0] > vals[i,0] or vals[j,1] > vals[i,1])):\n            dominated = True\n            break\n    if not dominated:\n        count += 1\nreturn float(count)",
+    "metric": "非支配配合比数",
+    "unit": "个"
+  },
+  "materials-1": {
+    "origin": "publish55",
+    "expected": 51.07,
+    "sha256": "33e4f3f584ff8055ab69e0c9a0f429a14511667aa688f56728ad73144ada1f4d",
+    "code": "a = df.loc[df['elements'] >= 5, 'tc']\nb = df.loc[df['elements'] <= 2, 'tc']\nif len(a) == 0 or len(b) == 0:\n    raise ValueError('分组后存在空集，无法计算中位数')\nreturn float(a.median() - b.median())",
+    "metric": "多元素与少元素组差",
+    "unit": "K"
+  },
+  "materials-2": {
+    "origin": "publish55",
+    "expected": 99.72165991902834,
+    "sha256": "33e4f3f584ff8055ab69e0c9a0f429a14511667aa688f56728ad73144ada1f4d",
+    "code": "sub = df[df['tc'] >= 77]\nif len(sub) == 0:\n    raise ValueError('Tc>=77 K 的子集为空')\ntarget = sub[(sub['cu'] == 1) & (sub['oxygen'] == 1)]\nreturn float(len(target) / len(sub) * 100)",
+    "metric": "高温组铜氧共现率",
+    "unit": "%"
+  },
+  "materials-3": {
+    "origin": "publish55",
+    "expected": 46.219999999999985,
+    "sha256": "33e4f3f584ff8055ab69e0c9a0f429a14511667aa688f56728ad73144ada1f4d",
+    "code": "sub = df[(df['iron'] == 1) & (df['cu'] == 0)]['tc'].dropna()\nif len(sub) == 0:\n    raise ValueError('筛选后无有效观测')\nreturn float(sub.quantile(0.95, interpolation='linear'))",
+    "metric": "含铁无铜 Tc 上分位",
+    "unit": "K"
+  },
+  "materials-4": {
+    "origin": "publish55",
+    "expected": 252,
+    "sha256": "33e4f3f584ff8055ab69e0c9a0f429a14511667aa688f56728ad73144ada1f4d",
+    "code": "g = df.groupby('formula')['tc']\ndiff = g.max() - g.min()\nreturn int((diff > 20).sum())",
+    "metric": "同式跨记录大温差",
+    "unit": "种"
+  },
+  "materials-5": {
+    "origin": "publish55",
+    "expected": -1.083904780378866,
+    "sha256": "33e4f3f584ff8055ab69e0c9a0f429a14511667aa688f56728ad73144ada1f4d",
+    "code": "g = df.groupby('formula', sort=False)['tc'].median()\nweighted = g.mean()\noverall = df['tc'].mean()\nreturn float(weighted - overall)",
+    "metric": "改用化学式等权的差值",
+    "unit": "K"
+  }
+}

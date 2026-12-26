@@ -1,0 +1,246 @@
+{
+  "id": "nature_2026_gcd",
+  "kind": "panel_replica",
+  "sample": "samples/binder_gcd.csv",
+  "config": {
+    "schema_version": 1,
+    "plot_type": "gcd",
+    "template": "nature_2026",
+    "current_unit": "A",
+    "capacity_unit": "mAh_g",
+    "y_mode": "capacity",
+    "reference_cycle": 0,
+    "rate_axis": "C",
+    "rate_presentation": "by_cycle",
+    "cells": [
+      "CPC"
+    ],
+    "cycles": [
+      1,
+      2,
+      3
+    ],
+    "phases": [
+      "charge",
+      "discharge"
+    ],
+    "layers": [],
+    "derived_series": [],
+    "style": {
+      "palette": "accessible",
+      "legend": "none",
+      "line_pt": 0.65,
+      "font_pt": 7,
+      "width_mm": 70.50823271130625,
+      "height_mm": 54.237102085620194,
+      "xlim": [
+        0,
+        200
+      ],
+      "ylim": [
+        2,
+        4.4
+      ],
+      "legend_labels": {
+        "cycle:1": "1",
+        "cycle:2": "2",
+        "cycle:3": "3"
+      },
+      "title": "",
+      "xlabel": "Specific capacity (mAh g⁻¹)",
+      "ylabel": "Voltage (V)",
+      "legend_title": "",
+      "legend_columns": 1,
+      "legend_font_pt": 7,
+      "title_font_pt": null,
+      "label_font_pt": 7,
+      "tick_font_pt": 7,
+      "font_family": "Arial",
+      "palette_colors": [
+        "#277ab9",
+        "#69a5cf",
+        "#b3d2e7"
+      ],
+      "minor_tick_length": 1.0,
+      "minor_tick_width": 0.6,
+      "xminortick_step": 25,
+      "yminortick_step": 0.2,
+      "y2minortick_step": null,
+      "legend_pair_axes": false,
+      "legend_border_pad": 0.1,
+      "legend_handle_text_pad": 0.6,
+      "rate_show_ce": false,
+      "rate_annotations": true,
+      "point_highlights": [],
+      "point_styles": [],
+      "legend_styles": {},
+      "marker": "none",
+      "marker_pt": 2.4,
+      "marker_face": "series",
+      "line_style": "-",
+      "colors": {},
+      "font_weight": "normal",
+      "font_style": "normal",
+      "title_color": null,
+      "label_color": "#000000",
+      "tick_color": "#000000",
+      "xlabel_pad": null,
+      "ylabel_pad": null,
+      "title_pad": null,
+      "tick_length": 2.0,
+      "tick_width": 0.6,
+      "tick_pad": 2,
+      "xlabel_position": [
+        0.5,
+        -0.10651505052856794
+      ],
+      "ylabel_position": [
+        -0.12243068783068783,
+        0.5
+      ],
+      "y2label_position": null,
+      "title_position": null,
+      "xtick_labels": null,
+      "ytick_labels": null,
+      "y2tick_labels": null,
+      "y2tick_rotation": 0,
+      "legend_title_font_pt": null,
+      "legend_facecolor": "#ffffff",
+      "legend_edgecolor": "#333333",
+      "legend_alpha": 1.0,
+      "legend_handle_length": 1.8,
+      "legend_label_spacing": 0.3,
+      "gcd_legend_mode": "by_cycle",
+      "series_styles": {},
+      "grid": false,
+      "grid_style": ":",
+      "grid_alpha": 0.25,
+      "background": "#ffffff",
+      "axes_background": "#ffffff",
+      "spine_color": "#000000",
+      "spine_pt": 0.6,
+      "tick_direction": "out",
+      "xticks": [
+        0,
+        50,
+        100,
+        150,
+        200
+      ],
+      "yticks": [
+        2,
+        2.4,
+        2.8,
+        3.2,
+        3.6,
+        4,
+        4.4
+      ],
+      "xscale": "linear",
+      "yscale": "linear",
+      "show_top": false,
+      "show_right": false,
+      "legend_frame": false,
+      "legend_bbox": [
+        0.03,
+        0.04
+      ],
+      "annotations": [
+        {
+          "text": "d",
+          "x": -0.24,
+          "y": 1.04,
+          "font_pt": 9,
+          "font_weight": "bold"
+        },
+        {
+          "text": "CPC",
+          "x": 0.07,
+          "y": 0.85,
+          "font_pt": 7,
+          "color": "#277ab9"
+        },
+        {
+          "text": "1st → 3rd",
+          "x": 0.57,
+          "y": 0.86,
+          "font_pt": 7,
+          "color": "#277ab9"
+        }
+      ],
+      "margins": [
+        0.20655270655270655,
+        0.9544159544159544,
+        0.17037037037037037,
+        0.9092592592592592
+      ],
+      "phase_key": false,
+      "zero_y_min": false,
+      "y2label": null,
+      "y2lim": null,
+      "y2ticks": null,
+      "shapes": [],
+      "xtick_step": null,
+      "ytick_step": null,
+      "y2tick_step": null,
+      "xtick_decimals": null,
+      "ytick_decimals": null,
+      "y2tick_decimals": null,
+      "xtick_rotation": 0,
+      "ytick_rotation": 0,
+      "invert_x": false,
+      "invert_y": false,
+      "y2scale": "linear",
+      "point_labels": {
+        "enabled": false,
+        "fields": [
+          "y"
+        ],
+        "decimals": 2,
+        "every": 1,
+        "offset": [
+          0,
+          6
+        ],
+        "font_pt": null,
+        "color": "#333333",
+        "series": [],
+        "overrides": []
+      }
+    }
+  },
+  "reference": {
+    "journal": "Nature",
+    "scope": "Nature main",
+    "year": 2026,
+    "doi": "10.1038/s41586-026-10732-z",
+    "url": "https://www.nature.com/articles/s41586-026-10732-z",
+    "figure": 2,
+    "panel": "d",
+    "crop": [
+      1140,
+      550,
+      1842,
+      1090
+    ],
+    "axes_box": [
+      1285,
+      599,
+      1810,
+      998
+    ],
+    "coordinate_unit": "source pixels",
+    "pt_per_unit": 0.28470919729984356,
+    "extraction": "raster",
+    "source_font": "not recoverable from raster; estimated sans serif",
+    "font_substitution": "Arial from licensed system installation (user-selected unified font); source glyph shapes may differ",
+    "precision": {
+      "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+      "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+    },
+    "data_bound_changes": [
+      "Sample names, units, rate groups and numeric axis extents follow actual public experimental data."
+    ],
+    "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+  }
+}

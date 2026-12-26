@@ -1,0 +1,48 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{once}=require('node:events');
+const test=require('node:test'),assert=require('node:assert/strict');
+const {createHub}=require('./server.cjs'),{provision}=require('./provision.cjs');
+const {install}=require('../../app/research/knowledge-service.cjs');
+test('loopback unit hub: authenticated clients, explicit publication, revocation and local privacy',async t=>{
+ const base=path.join(__dirname,'../../build/research-spaces');fs.mkdirSync(base,{recursive:true});
+ const dir=fs.mkdtempSync(path.join(base,'hub-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const credentials=()=>JSON.parse(fs.readFileSync(path.join(dir,'users.json'),'utf8'));
+ const hub=createHub({directory:dir,credentials});
+ hub.listen(0,'127.0.0.1');await once(hub,'listening');
+ t.after(()=>new Promise(resolve=>hub.close(resolve)));
+ const url='http://127.0.0.1:'+hub.address().port;
+ function client(actor,admin=false){
+  const local=path.join(dir,actor);fs.mkdirSync(local);
+  provision(dir,actor,url,path.join(local,'research-service.json'),admin);
+  const handlers={},settings={networkMode:'cloud'};
+  const service=install({handlers,getRoot:()=>local,authRoot:local,getSettings:()=>settings});
+  t.after(()=>service.close());
+  return {call:(action,p={})=>handlers.researchSpace({action,remote:true,...p}),settings};
+ }
+ const a=client('university',true),b=client('researcher'),guest=client('student');
+ const response=await fetch(url+'/v1/knowledge',{method:'POST',body:'{}'});
+ assert.equal(response.status,401);
+ const univ=await a.call('createSpace',{kind:'institution',name:'研究院'});
+ const group=await a.call('createSpace',{kind:'group',name:'A',parent:univ.id});
+ const space=group.id;
+ await assert.rejects(b.call('createSpace',{kind:'institution',name:'xx',actor:'university'}),/管理员/);
+ await a.call('member',{space,member:'researcher',role:'editor'});
+ await a.call('member',{space,member:'student',role:'reader'});
+ const before=await b.call('spaces');
+ assert.equal(before.spaces.length,2);assert.equal(before.spaces[1].name,'A');
+ const local=before.spaces[0].id;
+ const note=await b.call('save',{remote:false,space:local,kind:'experience',title:'个人笔记',body:'未分享的内容'});
+ await assert.rejects(guest.call('board',{space:local,actor:'researcher'}),/权限/);
+ assert.equal((await guest.call('board',{space})).objects.length,0);
+ const item=await b.call('publish',{remote:false,toRemote:true,to:space,space:local,id:note.id,version:1,confirm:true});
+ assert.equal(item.author,'researcher');assert.equal(item.origin,undefined);
+ await guest.call('follow',{space,query:'笔记',interval:1});
+ assert.equal((await guest.call('board',{space})).inbox.length,1);
+ await assert.rejects(guest.call('save',{space,title:'xxx',kind:'question',actor:'university'}),/权限/);
+ await a.call('member',{space,member:'student',role:'remove'});
+ await assert.rejects(guest.call('board',{space}),/权限/);
+ b.settings.networkMode='offline';
+ assert.equal((await b.call('spaces')).spaces.length,1);
+ await assert.rejects(b.call('board',{space}),/模式/);
+});

@@ -1,0 +1,714 @@
+{
+  "format": "nexo.agent-bundle/1",
+  "agent": {
+    "format": "nexo.agent/1",
+    "id": "nexo/cycling-report",
+    "version": "1.0.0",
+    "title": "电池循环报告",
+    "description": "导入标准化循环 CSV，核对完整循环，计算容量保持率并导出 CSV 报告。",
+    "category": "电化学",
+    "workflow": {
+      "id": "nexo/battery-cycling-report",
+      "version": "1.0.0",
+      "digest": "e6427c3610b658ad0408c8b2c2f208c6eb2979727cc45d5d956ff19a7bf084f6"
+    }
+  },
+  "workflow": {
+    "format": "nexo.bundle/1",
+    "entry": {
+      "id": "nexo/battery-cycling-report",
+      "version": "1.0.0",
+      "digest": "e6427c3610b658ad0408c8b2c2f208c6eb2979727cc45d5d956ff19a7bf084f6"
+    },
+    "workflows": [
+      {
+        "format": "nexo.workflow/1",
+        "id": "nexo/battery-cycling-report",
+        "version": "1.0.0",
+        "title": "电池循环报告",
+        "description": "调用同一套电池循环计算，并生成可用 Excel 查看和继续处理的逐行报告。",
+        "task": "battery/cycle-report",
+        "inputs": {
+          "file": {
+            "type": "file",
+            "semantic": "battery.normalized-cycling.v1",
+            "extensions": [
+              "csv"
+            ]
+          }
+        },
+        "outputs": {
+          "retention": {
+            "schema": {
+              "type": "array",
+              "semantic": "battery.cycle-retention.v1",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "cell_id": {
+                    "type": "string"
+                  },
+                  "cycle_index": {
+                    "type": "integer"
+                  },
+                  "source_rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "charge_capacity_mAh": {
+                    "type": "number",
+                    "semantic": "battery.capacity",
+                    "unit": "mAh"
+                  },
+                  "discharge_capacity_mAh": {
+                    "type": "number",
+                    "semantic": "battery.capacity",
+                    "unit": "mAh"
+                  },
+                  "reference_cycle": {
+                    "type": "integer"
+                  },
+                  "reference_source_rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "retention_percent": {
+                    "type": "number",
+                    "semantic": "battery.capacity-retention",
+                    "unit": "%"
+                  }
+                }
+              }
+            },
+            "bind": {
+              "from": "base.retention"
+            }
+          },
+          "excluded": {
+            "schema": {
+              "type": "array",
+              "semantic": "battery.excluded-cycles.v1",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "cell_id": {
+                    "type": "string"
+                  },
+                  "cycle_index": {
+                    "type": "integer"
+                  },
+                  "source_rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "bind": {
+              "from": "base.excluded"
+            }
+          },
+          "report": {
+            "schema": {
+              "type": "file",
+              "semantic": "battery.retention-report.v1",
+              "extensions": [
+                "csv"
+              ]
+            },
+            "bind": {
+              "from": "report.report"
+            }
+          }
+        },
+        "nodes": [
+          {
+            "id": "base",
+            "title": "电池循环质控与保持率",
+            "use": {
+              "id": "nexo/battery-cycling",
+              "version": "1.0.0",
+              "digest": "9e885bc2eaebb77a71c2c2613ee82036385760a219e52573b2daf0c1821c768d"
+            },
+            "bind": {
+              "file": {
+                "from": "inputs.file"
+              }
+            }
+          },
+          {
+            "id": "report",
+            "title": "导出保持率表",
+            "inputs": {
+              "retention": {
+                "type": "array",
+                "semantic": "battery.cycle-retention.v1",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "cell_id": {
+                      "type": "string"
+                    },
+                    "cycle_index": {
+                      "type": "integer"
+                    },
+                    "source_rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "charge_capacity_mAh": {
+                      "type": "number",
+                      "semantic": "battery.capacity",
+                      "unit": "mAh"
+                    },
+                    "discharge_capacity_mAh": {
+                      "type": "number",
+                      "semantic": "battery.capacity",
+                      "unit": "mAh"
+                    },
+                    "reference_cycle": {
+                      "type": "integer"
+                    },
+                    "reference_source_rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "retention_percent": {
+                      "type": "number",
+                      "semantic": "battery.capacity-retention",
+                      "unit": "%"
+                    }
+                  }
+                }
+              }
+            },
+            "outputs": {
+              "report": {
+                "type": "file",
+                "semantic": "battery.retention-report.v1",
+                "extensions": [
+                  "csv"
+                ]
+              }
+            },
+            "bind": {
+              "retention": {
+                "from": "base.retention"
+              }
+            },
+            "python": {
+              "source": "import base64\nimport csv\nimport io\n\n\ndef run(inputs):\n    summary = io.StringIO(newline='')\n    writer = csv.writer(summary)\n    writer.writerow(['cell_id', 'cycle_index', 'reference_cycle', 'discharge_capacity_mAh', 'retention_percent', 'source_rows', 'reference_source_rows'])\n    for item in inputs['retention']:\n        cell_id = item['cell_id']\n        if cell_id.startswith(('=', '+', '-', '@', '\\t', '\\r', '\\n')):\n            cell_id = \"'\" + cell_id\n        writer.writerow([cell_id, item['cycle_index'], item['reference_cycle'], item['discharge_capacity_mAh'], item['retention_percent'],\n                         ' '.join(map(str, item['source_rows'])), ' '.join(map(str, item['reference_source_rows']))])\n    return {'report': {'name': 'retention.csv', 'base64': base64.b64encode(summary.getvalue().encode('utf-8')).decode('ascii')}}\n",
+              "requires": []
+            }
+          }
+        ],
+        "examples": [
+          {
+            "id": "report_has_expected_name",
+            "inputs": {
+              "file": {
+                "name": "synthetic-cycling.csv",
+                "base64": "Y2VsbF9pZCxjeWNsZV9pbmRleCxzZWdtZW50X2lkLHBoYXNlLHN0ZXBfY2xvc2VkLGNhcGFjaXR5X3NvdXJjZSxjYXBhY2l0eV9tQWgsZW5lcmd5X1doClMxLDEsMixjaGFyZ2UsMSxyZWNvcmRlZCwxMSwwLjAzMwpTMSwxLDMsZGlzY2hhcmdlLDEscmVjb3JkZWQsMTAsMC4wMwpTMSwyLDQsY2hhcmdlLDEscmVjb3JkZWQsOSwwLjAyNwpTMSwyLDUsZGlzY2hhcmdlLDEscmVjb3JkZWQsOCwwLjAyNApTMSwzLDYsY2hhcmdlLDEscmVjb3JkZWQsNiwwLjAxODAwMDAwMDAwMDAwMDAwMgpTMSwzLDcsZGlzY2hhcmdlLDAscmVjb3JkZWQsNSwwLjAxNQ=="
+              }
+            },
+            "checks": [
+              {
+                "port": "report",
+                "path": [
+                  "name"
+                ],
+                "equals": "retention.csv"
+              },
+              {
+                "port": "retention",
+                "path": [
+                  1,
+                  "retention_percent"
+                ],
+                "equals": 80,
+                "tolerance": 1e-10
+              },
+              {
+                "port": "excluded",
+                "path": [
+                  0,
+                  "cycle_index"
+                ],
+                "equals": 3
+              }
+            ]
+          }
+        ],
+        "parent": {
+          "id": "nexo/battery-cycling",
+          "version": "1.0.0",
+          "digest": "9e885bc2eaebb77a71c2c2613ee82036385760a219e52573b2daf0c1821c768d"
+        }
+      },
+      {
+        "format": "nexo.workflow/1",
+        "id": "nexo/battery-cycling",
+        "version": "1.0.0",
+        "title": "电池循环质控与保持率",
+        "description": "读取规范化循环 CSV，按第 1 圈计算放电容量保持率，返回被排除的工步和原始行号。",
+        "task": "battery/cycle-retention",
+        "inputs": {
+          "file": {
+            "type": "file",
+            "semantic": "battery.normalized-cycling.v1",
+            "extensions": [
+              "csv"
+            ]
+          }
+        },
+        "outputs": {
+          "retention": {
+            "schema": {
+              "type": "array",
+              "semantic": "battery.cycle-retention.v1",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "cell_id": {
+                    "type": "string"
+                  },
+                  "cycle_index": {
+                    "type": "integer"
+                  },
+                  "source_rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "charge_capacity_mAh": {
+                    "type": "number",
+                    "semantic": "battery.capacity",
+                    "unit": "mAh"
+                  },
+                  "discharge_capacity_mAh": {
+                    "type": "number",
+                    "semantic": "battery.capacity",
+                    "unit": "mAh"
+                  },
+                  "reference_cycle": {
+                    "type": "integer"
+                  },
+                  "reference_source_rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "retention_percent": {
+                    "type": "number",
+                    "semantic": "battery.capacity-retention",
+                    "unit": "%"
+                  }
+                }
+              }
+            },
+            "bind": {
+              "from": "retention.retention"
+            }
+          },
+          "excluded": {
+            "schema": {
+              "type": "array",
+              "semantic": "battery.excluded-cycles.v1",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "cell_id": {
+                    "type": "string"
+                  },
+                  "cycle_index": {
+                    "type": "integer"
+                  },
+                  "source_rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "bind": {
+              "from": "summarize.excluded"
+            }
+          }
+        },
+        "nodes": [
+          {
+            "id": "read",
+            "title": "读取规范化 CSV",
+            "inputs": {
+              "file": {
+                "type": "file",
+                "semantic": "battery.normalized-cycling.v1",
+                "extensions": [
+                  "csv"
+                ]
+              }
+            },
+            "outputs": {
+              "records": {
+                "type": "array",
+                "semantic": "battery.cycle-measurements.v1",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source_row": {
+                      "type": "integer"
+                    },
+                    "cell_id": {
+                      "type": "string"
+                    },
+                    "cycle_index": {
+                      "type": "integer"
+                    },
+                    "segment_id": {
+                      "type": "string"
+                    },
+                    "phase": {
+                      "type": "string"
+                    },
+                    "step_closed": {
+                      "type": "integer"
+                    },
+                    "capacity_source": {
+                      "type": "string"
+                    },
+                    "capacity_mAh": {
+                      "type": "number",
+                      "semantic": "battery.capacity",
+                      "unit": "mAh"
+                    },
+                    "energy_Wh": {
+                      "type": "number",
+                      "semantic": "battery.energy",
+                      "unit": "Wh"
+                    }
+                  }
+                }
+              }
+            },
+            "bind": {
+              "file": {
+                "from": "inputs.file"
+              }
+            },
+            "python": {
+              "source": "\"\"\"Read a documented normalized cycling table without guessing columns.\"\"\"\n\nimport base64\nimport csv\nimport io\nimport math\n\n\ndef run(inputs):\n    content = base64.b64decode(inputs['file']['base64'], validate=True).decode('utf-8-sig')\n    reader = csv.DictReader(io.StringIO(content, newline=''))\n    columns = ('cell_id', 'cycle_index', 'segment_id', 'phase', 'step_closed', 'capacity_source', 'capacity_mAh', 'energy_Wh')\n    if not reader.fieldnames or any(column not in reader.fieldnames for column in columns) or len(set(reader.fieldnames)) != len(reader.fieldnames):\n        raise ValueError('CSV 列缺失或重复，需要规范化的电池逐点数据')\n    rows = []\n    for row in reader:\n        if len(rows) >= 60000 or None in row or any(row.get(column) is None or not row[column].strip() for column in columns):\n            raise ValueError(f'CSV 第 {reader.line_num} 行缺少字段，或超过 60000 行')\n        record = {key: row[key].strip() for key in columns}\n        record['cycle_index'] = int(record['cycle_index'])\n        record['step_closed'] = int(record['step_closed'])\n        for key in ('capacity_mAh', 'energy_Wh'):\n            record[key] = float(record[key])\n            if not math.isfinite(record[key]) or record[key] < 0:\n                raise ValueError(f'CSV 第 {reader.line_num} 行的 {key} 无效')\n        if record['cycle_index'] < 1 or record['step_closed'] not in (0, 1) or record['phase'] not in ('charge', 'discharge', 'rest'):\n            raise ValueError(f'CSV 第 {reader.line_num} 行的循环、工步状态或相位无效')\n        if record['capacity_source'] not in ('recorded', 'reader_reconstructed'):\n            raise ValueError(f'CSV 第 {reader.line_num} 行需要声明容量来源')\n        record['source_row'] = reader.line_num\n        rows.append(record)\n    if not rows:\n        raise ValueError('CSV 未包含测试记录')\n    return {'records': rows}\n",
+              "requires": []
+            }
+          },
+          {
+            "id": "summarize",
+            "title": "识别可配对的完整循环",
+            "inputs": {
+              "records": {
+                "type": "array",
+                "semantic": "battery.cycle-measurements.v1",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source_row": {
+                      "type": "integer"
+                    },
+                    "cell_id": {
+                      "type": "string"
+                    },
+                    "cycle_index": {
+                      "type": "integer"
+                    },
+                    "segment_id": {
+                      "type": "string"
+                    },
+                    "phase": {
+                      "type": "string"
+                    },
+                    "step_closed": {
+                      "type": "integer"
+                    },
+                    "capacity_source": {
+                      "type": "string"
+                    },
+                    "capacity_mAh": {
+                      "type": "number",
+                      "semantic": "battery.capacity",
+                      "unit": "mAh"
+                    },
+                    "energy_Wh": {
+                      "type": "number",
+                      "semantic": "battery.energy",
+                      "unit": "Wh"
+                    }
+                  }
+                }
+              }
+            },
+            "outputs": {
+              "cycles": {
+                "type": "array",
+                "semantic": "battery.closed-cycles.v1",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "cell_id": {
+                      "type": "string"
+                    },
+                    "cycle_index": {
+                      "type": "integer"
+                    },
+                    "source_rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "charge_capacity_mAh": {
+                      "type": "number",
+                      "semantic": "battery.capacity",
+                      "unit": "mAh"
+                    },
+                    "discharge_capacity_mAh": {
+                      "type": "number",
+                      "semantic": "battery.capacity",
+                      "unit": "mAh"
+                    }
+                  }
+                }
+              },
+              "excluded": {
+                "type": "array",
+                "semantic": "battery.excluded-cycles.v1",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "cell_id": {
+                      "type": "string"
+                    },
+                    "cycle_index": {
+                      "type": "integer"
+                    },
+                    "source_rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "bind": {
+              "records": {
+                "from": "read.records"
+              }
+            },
+            "python": {
+              "source": "from collections import defaultdict\n\ndef summarize(rows):\n    \"\"\"Sum each closed step's terminal accumulator ONCE, in recorded order.\n\n    Exclude leading unpaired discharge, an unfinished final step, reconstructed\n    endpoints, accumulator resets, and charge/discharge order anomalies.\n    \"\"\"\n    grouped = defaultdict(list)\n    for r in rows: grouped[(r['cell_id'], int(r['cycle_index']))].append(r)\n    summaries, excluded = [], []\n    for (cell, cycle), records in grouped.items():\n        active = [r for r in records if r['phase'] != 'rest']\n        if not active: continue\n        segments = []\n        for r in active:\n            if not segments or segments[-1][-1]['segment_id'] != r['segment_id']: segments.append([])\n            segments[-1].append(r)\n        phases = [s[0]['phase'] for s in segments]\n        reason = None\n        if phases[0] != 'charge' or 'discharge' not in phases: reason = '缺少按顺序配对的充放电'\n        elif 'charge' in phases[phases.index('discharge'):]: reason = '循环内充放电顺序不明确'\n        elif any(int(s[-1]['step_closed']) != 1 for s in segments): reason = '末工步尚无结束边界'\n        elif any(s[-1]['capacity_source'] != 'recorded' for s in segments): reason = '工步终值由读取库重建，未用于循环汇总'\n        elif any(any(float(b['capacity_mAh']) < float(a['capacity_mAh']) - 1e-6 for a, b in zip(s, s[1:])) for s in segments): reason = '工步内容量回退'\n        if reason:\n            excluded.append({'cell_id': cell, 'cycle_index': cycle, 'reason': reason}); continue\n        item = {'cell_id': cell, 'cycle_index': cycle}\n        for phase in ('charge', 'discharge'):\n            parts = [s for s in segments if s[0]['phase'] == phase]\n            item[phase + '_capacity_mAh'] = sum(float(s[-1]['capacity_mAh']) for s in parts)\n            item[phase + '_energy_Wh'] = sum(float(s[-1]['energy_Wh']) for s in parts)\n        if item['charge_capacity_mAh'] <= 0:\n            excluded.append({'cell_id': cell, 'cycle_index': cycle, 'reason': '充电容量非正'}); continue\n        summaries.append(item)\n    return summaries, excluded\n\ndef run(inputs):\n    cycles, excluded = summarize(inputs['records'])\n    rows = {}\n    for point in inputs['records']:\n        key = (point['cell_id'], point['cycle_index'])\n        rows.setdefault(key, []).append(point['source_row'])\n    for item in cycles + excluded:\n        item['source_rows'] = rows[(item['cell_id'], item['cycle_index'])]\n    return {'cycles': cycles, 'excluded': excluded}\n",
+              "requires": []
+            }
+          },
+          {
+            "id": "retention",
+            "title": "按所选基准圈计算保持率",
+            "inputs": {
+              "cycles": {
+                "type": "array",
+                "semantic": "battery.closed-cycles.v1",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "cell_id": {
+                      "type": "string"
+                    },
+                    "cycle_index": {
+                      "type": "integer"
+                    },
+                    "source_rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "charge_capacity_mAh": {
+                      "type": "number",
+                      "semantic": "battery.capacity",
+                      "unit": "mAh"
+                    },
+                    "discharge_capacity_mAh": {
+                      "type": "number",
+                      "semantic": "battery.capacity",
+                      "unit": "mAh"
+                    }
+                  }
+                }
+              },
+              "reference": {
+                "type": "integer"
+              }
+            },
+            "outputs": {
+              "retention": {
+                "type": "array",
+                "semantic": "battery.cycle-retention.v1",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "cell_id": {
+                      "type": "string"
+                    },
+                    "cycle_index": {
+                      "type": "integer"
+                    },
+                    "source_rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "charge_capacity_mAh": {
+                      "type": "number",
+                      "semantic": "battery.capacity",
+                      "unit": "mAh"
+                    },
+                    "discharge_capacity_mAh": {
+                      "type": "number",
+                      "semantic": "battery.capacity",
+                      "unit": "mAh"
+                    },
+                    "reference_cycle": {
+                      "type": "integer"
+                    },
+                    "reference_source_rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "retention_percent": {
+                      "type": "number",
+                      "semantic": "battery.capacity-retention",
+                      "unit": "%"
+                    }
+                  }
+                }
+              }
+            },
+            "bind": {
+              "cycles": {
+                "from": "summarize.cycles"
+              },
+              "reference": {
+                "value": 1
+              }
+            },
+            "python": {
+              "source": "def run(inputs):\n    reference = inputs['reference']\n    if reference < 1:\n        raise ValueError('基准圈需要是正整数')\n    baseline = {item['cell_id']: item for item in inputs['cycles'] if item['cycle_index'] == reference}\n    result = []\n    for item in inputs['cycles']:\n        cell = item['cell_id']\n        same_cell = baseline.get(cell)\n        if not same_cell or same_cell['discharge_capacity_mAh'] <= 0:\n            raise ValueError(f'{cell} 缺少可用的基准圈 {reference}')\n        result.append({**item, 'reference_cycle': reference,\n                       'reference_source_rows': same_cell['source_rows'],\n                       'retention_percent': 100 * item['discharge_capacity_mAh'] / same_cell['discharge_capacity_mAh']})\n    return {'retention': result}\n",
+              "requires": []
+            }
+          }
+        ],
+        "examples": [
+          {
+            "id": "retention_80_percent",
+            "inputs": {
+              "file": {
+                "name": "synthetic-cycling.csv",
+                "base64": "Y2VsbF9pZCxjeWNsZV9pbmRleCxzZWdtZW50X2lkLHBoYXNlLHN0ZXBfY2xvc2VkLGNhcGFjaXR5X3NvdXJjZSxjYXBhY2l0eV9tQWgsZW5lcmd5X1doClMxLDEsMixjaGFyZ2UsMSxyZWNvcmRlZCwxMSwwLjAzMwpTMSwxLDMsZGlzY2hhcmdlLDEscmVjb3JkZWQsMTAsMC4wMwpTMSwyLDQsY2hhcmdlLDEscmVjb3JkZWQsOSwwLjAyNwpTMSwyLDUsZGlzY2hhcmdlLDEscmVjb3JkZWQsOCwwLjAyNApTMSwzLDYsY2hhcmdlLDEscmVjb3JkZWQsNiwwLjAxODAwMDAwMDAwMDAwMDAwMgpTMSwzLDcsZGlzY2hhcmdlLDAscmVjb3JkZWQsNSwwLjAxNQ=="
+              }
+            },
+            "checks": [
+              {
+                "port": "retention",
+                "path": [
+                  1,
+                  "retention_percent"
+                ],
+                "equals": 80,
+                "tolerance": 1e-10
+              },
+              {
+                "port": "retention",
+                "path": [
+                  1,
+                  "reference_source_rows"
+                ],
+                "equals": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "port": "excluded",
+                "path": [
+                  0,
+                  "cycle_index"
+                ],
+                "equals": 3
+              },
+              {
+                "port": "excluded",
+                "path": [
+                  0,
+                  "source_rows"
+                ],
+                "equals": [
+                  6,
+                  7
+                ]
+              }
+            ]
+          },
+          {
+            "id": "retention_66_percent",
+            "inputs": {
+              "file": {
+                "name": "synthetic-cycling.csv",
+                "base64": "Y2VsbF9pZCxjeWNsZV9pbmRleCxzZWdtZW50X2lkLHBoYXNlLHN0ZXBfY2xvc2VkLGNhcGFjaXR5X3NvdXJjZSxjYXBhY2l0eV9tQWgsZW5lcmd5X1doClMxLDEsMixjaGFyZ2UsMSxyZWNvcmRlZCw0LDAuMDEyClMxLDEsMyxkaXNjaGFyZ2UsMSxyZWNvcmRlZCwzLDAuMDA5MDAwMDAwMDAwMDAwMDAxClMxLDIsNCxjaGFyZ2UsMSxyZWNvcmRlZCwzLDAuMDA5MDAwMDAwMDAwMDAwMDAxClMxLDIsNSxkaXNjaGFyZ2UsMSxyZWNvcmRlZCwyLDAuMDA2"
+              }
+            },
+            "checks": [
+              {
+                "port": "retention",
+                "path": [
+                  1,
+                  "retention_percent"
+                ],
+                "equals": 66.66666666666667,
+                "tolerance": 1e-10
+              },
+              {
+                "port": "excluded",
+                "equals": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

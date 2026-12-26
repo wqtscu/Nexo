@@ -1,0 +1,50 @@
+{
+  "kind": "table",
+  "source_url": "https://allisonhorst.github.io/palmerpenguins/",
+  "documentation_url": "https://allisonhorst.github.io/palmerpenguins/reference/penguins.html",
+  "doi": "10.5281/zenodo.3960218",
+  "paper_doi": "10.1371/journal.pone.0090081",
+  "creator": "Kristen B. Gorman and Palmer Station Antarctica LTER; package by Allison M. Horst, Alison P. Hill and Kristen B. Gorman",
+  "license": "CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/",
+  "license_source_url": "https://allisonhorst.github.io/palmerpenguins/LICENSE.html",
+  "source_file": "inst/extdata/penguins.csv",
+  "source_commit": "8957207b78d6ccd1b4654a9dd9c9041b657478ab",
+  "download_url": "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/8957207b78d6ccd1b4654a9dd9c9041b657478ab/inst/extdata/penguins.csv",
+  "download_sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+  "source_file_sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+  "downloaded_at": "2026-10-17",
+  "normalization_script": "scripts/research11_samples.py",
+  "conditions": "344 adult foraging penguins; 3 species, 3 islands in Palmer Archipelago, Antarctica; study years 2007–2009. Observational data, not a controlled intervention.",
+  "units": {
+    "bill_length_mm": "mm",
+    "bill_depth_mm": "mm",
+    "flipper_length_mm": "mm",
+    "body_mass_g": "g"
+  },
+  "warnings": [
+    "Missing measurements are preserved; calculations use only explicitly selected complete fields and report omitted rows.",
+    "Study year is a collection year, not elapsed time or a longitudinal identifier."
+  ],
+  "id": "palmer_penguins_344",
+  "title": "Palmer Penguins · 南极企鹅形态测量",
+  "rows": 344,
+  "species_counts": {
+    "Adelie": 152,
+    "Gentoo": 124,
+    "Chinstrap": 68
+  },
+  "missing_counts": {
+    "species": 0,
+    "island": 0,
+    "bill_length_mm": 2,
+    "bill_depth_mm": 2,
+    "flipper_length_mm": 2,
+    "body_mass_g": 2,
+    "sex": 11,
+    "year": 0
+  },
+  "data_sha256": "1867a776a83379df4219f227bb1effb967da12adb13732127c8c8d120434c29b",
+  "transformations": [
+    "Replace source NA tokens with empty CSV fields; retain all 344 records, original row order, original headers and all non-missing values unchanged."
+  ]
+}

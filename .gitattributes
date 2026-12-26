@@ -1,0 +1,25 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.command text eol=lf
+*.onnx binary
+*.glb binary
+*.png binary
+*.icns binary
+*.ttf binary
+*.csv -text
+*.tsv -text
+*.xra -text
+# Preserve distributed bytes checked by the release manifest on both platforms.
+resources/** -text
+docs/** -text
+windows/Check-Nexo.cmd -text
+windows/ui/pdfjs/** -text
+windows/ui/katex/** -text
+windows/ocr/** -text
+*.bcmap binary
+*.pfb binary
+*.woff binary
+*.woff2 binary
+*.wasm binary
+*.ico binary
+*.gz binary

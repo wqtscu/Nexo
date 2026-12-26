@@ -1,0 +1,20 @@
+{
+  "active_mass_g": null,
+  "active_mass_source": null,
+  "source_url": "https://zenodo.org/records/8049151",
+  "doi": "10.5281/zenodo.8049151",
+  "license": "CC0-1.0",
+  "publication_date": "2023-06-16",
+  "conditions": "Room temperature; LFP electrodes; source-labelled scan rates 0.1 / 0.5 mV/s; actual Potential(V) and Current(mA) fields.",
+  "warnings": [
+    "Potential electrode reference is not specified in these TSV headers; no Zn or Na reference is substituted."
+  ],
+  "kind": "cv",
+  "title": "LFP electrodes with CPC/PVDF binders — measured CV",
+  "capabilities": [
+    "cv"
+  ],
+  "current_origin": "Author column Current (mA) divided by 1000 to A; no mass normalization.",
+  "id": "binder_cv",
+  "creator": "Gordon Pace; My Linh Le; Raphaële Clément; Rachel Segalman"
+}

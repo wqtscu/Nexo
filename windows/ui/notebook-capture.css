@@ -1,0 +1,40 @@
+.nb-page .nb-capture { min-width:0; border-top:1px solid var(--line); padding-top:12px; }
+.nb-page .nb-capture summary { font-weight:550; padding:4px 0; overflow-wrap:anywhere; }
+.nb-page .nb-capture .nc-original { min-height:120px; width:100%; line-height:1.65; resize:vertical; }
+.nb-page .nc-body,.nb-page .nc-files,.nb-page .nc-review,.nb-page .nc-analysis,.nb-page .nc-consent,.nb-page .nc-sources {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:10px;
+}
+.nb-page .nc-body {padding:10px 0 0}
+.nb-page .nc-body :is(.nc-files,.nc-review,.nc-analysis,.nc-consent,.nc-notice):empty {display:none}
+.nb-page .nc-body :is(.nc-review,.nc-analysis,.nc-consent) {padding:12px; border-radius:12px; background:var(--side)}
+.nb-page .nc-body :is(.nc-review,.nc-consent,.nc-files) {margin-top:4px}
+.nb-page .nc-consent {border:1px solid var(--blue)}
+.nb-page .nc-asset {background:var(--card); padding:8px 12px; border:1px solid var(--line); border-radius:12px; min-width:0}
+.nb-page .nc-asset[open]>summary {margin-bottom:6px}
+.nb-page .nc-asset .nc-hash {font-size:12px; min-width:0; max-width:100%; color:var(--muted); overflow-wrap:anywhere}
+.nb-page .nc-asset .nc-hash summary {font-weight:400}
+.nb-page .nc-hash code {user-select:text}
+.nb-page .nc-asset-preview img {display:block; max-width:100%; max-height:320px; margin:10px auto; border-radius:6px; object-fit:contain}
+.nb-page .nc-asset-preview {font-size:13px; color:var(--muted); overflow-wrap:anywhere}
+.nb-page .nc-body pre,.nb-page .nc-analysis blockquote {font:inherit; font-size:13px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; overflow-y:auto; max-height:205px; user-select:text; margin:10px 0}
+.nb-page .nc-analysis blockquote {padding-left:12px; border-left:2px solid var(--blue)}
+.nb-page .nc-analysis details {min-width:0; font-size:13px}
+.nb-page .nc-analysis details details {padding-left:14px}
+.nb-page .nc-review .nc-transcript {width:100%; resize:vertical; min-height:112px; line-height:1.65}
+.nb-page .nc-notice {font-size:13px; line-height:1.6; color:var(--blue)}
+.nb-page .nc-asset :is(button,.nb-check) {max-width:100%; white-space:normal; overflow-wrap:anywhere}
+.nb-page .nc-asset select.field {width:auto; min-width:96px; font-size:13px}
+.nb-page .nc-review .nb-check {min-width:0}
+@container research (max-width: 640px) {
+  .nb-page .nc-asset {padding:8px}
+  .nb-page .nc-body :is(.nc-review,.nc-analysis,.nc-consent) {padding:10px}
+  .nb-page .nc-asset .nb-space {display:none}
+}
+.nc-audio audio,.nc-sound-modal audio {display:block;width:100%;height:40px;margin:10px 0 13px}
+.nb-page .nc-audio .nc-audio-label {font-size:13px;font-weight:550}
+.nb-page .nc-audio .nc-audio-text {padding:12px;background:var(--side);border-radius:10px;color:var(--ink);font-size:14px}
+.nb-page .nc-audio .nb-hint {margin:4px 0}
+dialog.nc-sound-modal {max-width:min(430px,92vw);width:100%;color:var(--ink);background:var(--card);padding:20px;border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.nc-sound-modal>p {font-size:14px;color:var(--muted);line-height:1.6;margin:10px 0 14px}
+.nc-sound-modal h3 {font-size:16px;font-weight:600}
+.nc-sound-modal .nb-row {display:flex;justify-content:flex-end;gap:10px}

@@ -1,0 +1,233 @@
+{
+  "id": "am_2025_gcd",
+  "kind": "panel_replica",
+  "sample": "samples/binder_gcd.csv",
+  "config": {
+    "schema_version": 1,
+    "plot_type": "gcd",
+    "template": "am_2025",
+    "current_unit": "A",
+    "capacity_unit": "mAh_g",
+    "y_mode": "capacity",
+    "reference_cycle": 0,
+    "rate_axis": "C",
+    "rate_presentation": "by_cycle",
+    "cells": [
+      "CPC"
+    ],
+    "cycles": [
+      1,
+      2,
+      3
+    ],
+    "phases": [
+      "charge",
+      "discharge"
+    ],
+    "layers": [],
+    "derived_series": [],
+    "style": {
+      "palette": "accessible",
+      "legend": "lower left",
+      "line_pt": 0.72,
+      "font_pt": 6.5,
+      "width_mm": 42.61739926739927,
+      "height_mm": 38.48287545787546,
+      "xlim": [
+        0,
+        200
+      ],
+      "ylim": [
+        2,
+        4.5
+      ],
+      "legend_labels": {
+        "cycle:1": "1",
+        "cycle:2": "2",
+        "cycle:3": "3"
+      },
+      "title": "",
+      "xlabel": "Specific capacity (mAh g⁻¹)",
+      "ylabel": "Voltage (V)",
+      "legend_title": "",
+      "legend_columns": 1,
+      "legend_font_pt": 5.5,
+      "title_font_pt": null,
+      "label_font_pt": 6.5,
+      "tick_font_pt": 6.5,
+      "font_family": "Arial",
+      "palette_colors": [
+        "#e9c66d",
+        "#a6dfe5",
+        "#a5a5a5"
+      ],
+      "minor_tick_length": 1.0,
+      "minor_tick_width": 0.65,
+      "xminortick_step": null,
+      "yminortick_step": null,
+      "y2minortick_step": null,
+      "legend_pair_axes": false,
+      "legend_border_pad": 0.1,
+      "legend_handle_text_pad": 0.6,
+      "rate_show_ce": false,
+      "rate_annotations": true,
+      "point_highlights": [],
+      "point_styles": [],
+      "legend_styles": {},
+      "marker": "none",
+      "marker_pt": 2.4,
+      "marker_face": "series",
+      "line_style": "-",
+      "colors": {},
+      "font_weight": "normal",
+      "font_style": "normal",
+      "title_color": null,
+      "label_color": "#000000",
+      "tick_color": "#000000",
+      "xlabel_pad": null,
+      "ylabel_pad": null,
+      "title_pad": null,
+      "tick_length": 2.5,
+      "tick_width": 0.65,
+      "tick_pad": 2,
+      "xlabel_position": [
+        0.5,
+        -0.1202697427236973
+      ],
+      "ylabel_position": [
+        -0.18039477472835555,
+        0.5
+      ],
+      "y2label_position": null,
+      "title_position": null,
+      "xtick_labels": null,
+      "ytick_labels": null,
+      "y2tick_labels": null,
+      "y2tick_rotation": 0,
+      "legend_title_font_pt": null,
+      "legend_facecolor": "#ffffff",
+      "legend_edgecolor": "#333333",
+      "legend_alpha": 1.0,
+      "legend_handle_length": 1,
+      "legend_label_spacing": 0.3,
+      "gcd_legend_mode": "by_cycle",
+      "series_styles": {},
+      "grid": false,
+      "grid_style": ":",
+      "grid_alpha": 0.25,
+      "background": "#ffffff",
+      "axes_background": "#ffffff",
+      "spine_color": "#000000",
+      "spine_pt": 0.65,
+      "tick_direction": "in",
+      "xticks": [
+        0,
+        50,
+        100,
+        150,
+        200
+      ],
+      "yticks": [
+        2,
+        2.5,
+        3,
+        3.5,
+        4,
+        4.5
+      ],
+      "xscale": "linear",
+      "yscale": "linear",
+      "show_top": true,
+      "show_right": true,
+      "legend_frame": false,
+      "legend_bbox": [
+        0.03,
+        0.04
+      ],
+      "annotations": [
+        {
+          "text": "e",
+          "x": -0.16,
+          "y": 1.04,
+          "font_pt": 7.5,
+          "font_weight": "bold",
+          "va": "bottom",
+          "color": "#000000"
+        }
+      ],
+      "margins": [
+        0.21641791044776118,
+        0.9253731343283582,
+        0.19008264462809918,
+        0.9256198347107438
+      ],
+      "phase_key": false,
+      "zero_y_min": false,
+      "y2label": null,
+      "y2lim": null,
+      "y2ticks": null,
+      "shapes": [],
+      "xtick_step": null,
+      "ytick_step": null,
+      "y2tick_step": null,
+      "xtick_decimals": null,
+      "ytick_decimals": null,
+      "y2tick_decimals": null,
+      "xtick_rotation": 0,
+      "ytick_rotation": 0,
+      "invert_x": false,
+      "invert_y": false,
+      "y2scale": "linear",
+      "point_labels": {
+        "enabled": false,
+        "fields": [
+          "y"
+        ],
+        "decimals": 2,
+        "every": 1,
+        "offset": [
+          0,
+          6
+        ],
+        "font_pt": null,
+        "color": "#333333",
+        "series": [],
+        "overrides": []
+      }
+    }
+  },
+  "reference": {
+    "journal": "Advanced Materials",
+    "scope": "Advanced Materials",
+    "year": 2025,
+    "doi": "10.1002/adma.202501659",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12075905/",
+    "figure": 4,
+    "panel": "e",
+    "crop": [
+      140,
+      245,
+      274,
+      366
+    ],
+    "axes_box": [
+      169,
+      254,
+      264,
+      343
+    ],
+    "coordinate_unit": "source pixels",
+    "pt_per_unit": 0.9015315393268151,
+    "extraction": "raster",
+    "source_font": "not recoverable from raster; estimated sans serif",
+    "font_substitution": "Arial from licensed system installation (user-selected unified font); source glyph shapes may differ",
+    "precision": {
+      "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+      "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+    },
+    "data_bound_changes": [
+      "Sample names, units, rate groups and numeric axis extents follow actual public experimental data."
+    ],
+    "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+  }
+}

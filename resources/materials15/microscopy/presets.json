@@ -1,0 +1,201 @@
+[
+  {
+    "id": "stem_zoom",
+    "title": "STEM · 局部放大",
+    "description": "原图保留框选，局部图保持原始分辨率",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "ZrO₂ STEM · Guo 2021",
+    "tags": [
+      "CC BY 4.0",
+      "本地计算"
+    ],
+    "scientific_note": "原子分辨ZrO2，非电池样品；无物理像素标定，使用px。候选位置未用实测真值验证，不推断元素。",
+    "file": "../materials15/microscopy/stem_zro2.tif",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "zoom",
+        "roi": [
+          400,
+          400,
+          656,
+          656
+        ]
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "marker_pt": 4,
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "stem_fft",
+    "title": "STEM · 区域 FFT",
+    "description": "原图框选与窗函数、频率采样可追溯",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "ZrO₂ STEM · Guo 2021",
+    "tags": [
+      "CC BY 4.0",
+      "本地计算"
+    ],
+    "scientific_note": "原子分辨ZrO2，非电池样品；无物理像素标定，使用px。候选位置未用实测真值验证，不推断元素。",
+    "file": "../materials15/microscopy/stem_zro2.tif",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "fft",
+        "roi": [
+          400,
+          400,
+          656,
+          656
+        ],
+        "colormap": "magma"
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "marker_pt": 4,
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "stem_atoms",
+    "title": "STEM · 原子列候选",
+    "description": "局部极值与有界高斯拟合；颜色不表示元素",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "ZrO₂ STEM · Guo 2021",
+    "tags": [
+      "CC BY 4.0",
+      "本地计算"
+    ],
+    "scientific_note": "原子分辨ZrO2，非电池样品；无物理像素标定，使用px。候选位置未用实测真值验证，不推断元素。",
+    "file": "../materials15/microscopy/stem_zro2.tif",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "atoms",
+        "roi": [
+          400,
+          400,
+          656,
+          656
+        ],
+        "atom_min_distance_px": 7,
+        "atom_threshold_rel": 0.22,
+        "atom_fit_radius_px": 3,
+        "atom_color_by": "intensity",
+        "colormap": "viridis"
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "marker_pt": 4,
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "stem_pseudocolor",
+    "title": "STEM · 强度伪彩",
+    "description": "强度映射色彩，原始像素不变",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "ZrO₂ STEM · Guo 2021",
+    "tags": [
+      "CC BY 4.0",
+      "本地计算"
+    ],
+    "scientific_note": "原子分辨ZrO2，非电池样品；无物理像素标定，使用px。候选位置未用实测真值验证，不推断元素。",
+    "file": "../materials15/microscopy/stem_zro2.tif",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "pseudocolor",
+        "roi": [
+          400,
+          400,
+          656,
+          656
+        ],
+        "colormap": "inferno"
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "marker_pt": 4,
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "stem_profile",
+    "title": "STEM · 强度线剖面",
+    "description": "选定采样带，原始强度与全图坐标对应",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "ZrO₂ STEM · Guo 2021",
+    "tags": [
+      "CC BY 4.0",
+      "本地计算"
+    ],
+    "scientific_note": "原子分辨ZrO2，非电池样品；无物理像素标定，使用px。候选位置未用实测真值验证，不推断元素。",
+    "file": "../materials15/microscopy/stem_zro2.tif",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "profile",
+        "roi": [
+          400,
+          400,
+          656,
+          656
+        ],
+        "profile_line": [
+          420,
+          500,
+          620,
+          500
+        ],
+        "profile_width_px": 3
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "marker_pt": 4,
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  }
+]

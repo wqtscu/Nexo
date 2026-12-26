@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "transport": "stdio-jsonl",
+  "request": {
+    "id": "UUID",
+    "method": "handler name",
+    "params": {}
+  },
+  "reply": {
+    "id": "same UUID",
+    "result": "JSON or error string"
+  },
+  "event": {
+    "event": "studio:startup, studio:progress, studio:stream, studio:message, studio:session, studio:context, studio:approval, or host",
+    "data": "Session events contain id. studio:startup contains only a fixed phase identifier (workspace_lock/folders/settings/chats/research_index/restore/folder_index/ready), without paths or user content; it is diagnostic progress, not proof of readiness. studio:stream carries runId and replaceable provisional public text. studio:session carries an authoritative saved session snapshot. No private reasoning/tool argument stream is displayed."
+  },
+  "chat_history": {
+    "bootstrap": "bootstrap {summaries:true,historyPageSize?:number}. Desktop requests 80, accepted range 20..200. Omitting this setting on a fresh host preserves full legacy replies.",
+    "read": "sessionGet {id,beforeMessageId?,aroundMessageId?} returns messages and optional historyPage {earlier,newer,total}. A turn may span more than one nominal page.",
+    "branch": "branchChat {id,messageId,before?:boolean,referenceIds?:string[]} creates an independent chat through messageId. Editing uses before:true for a user message, then chat on the new id. Original messages and receipts remain intact.",
+    "tools": "marketStart {id,ref} binds a tool in place. marketStart {id,detach:true} unpins it. Without id the legacy dedicated chat remains available.",
+    "exports": "Tool JSON exports include _nexo when input fingerprints are available. resultDigest covers the original output fields only. A replay has its own receipt. Embedded metadata alone does not verify file integrity."
+  },
+  "references": {
+    "attach": "attachWorkflowChatFiles {id,paths} or {id,files:[{name,base64}]} uses one transport per request and validates file content. Only approved local selections accept paths.",
+    "request": "referenceIndex {id:workspaceId}",
+    "chat": "chat {id,text,references:[stable IDs]}",
+    "scope": "workspace-local; 12 max; deleted/foreign references rejected before model calls"
+  },
+  "secret": "API key sent only over inherited stdin; core holds in memory; never in session JSON, CLI arguments or export",
+  "scientific_boundary": "Validated scientific tools plus macOS sandboxed Python plotting; original inputs read-only, saved source and immutable successful figure versions. No unrestricted shell/network.",
+  "ui_dependencies": "SwiftUI/AppKit. The decorative ocean uses bundled local Canvas via WebKit.",
+  "hosts": "The macOS host calls the local Node server. File dialogs are native host requests.",
+  "provider_reachability": {
+    "request": "providerReachability {force?:boolean}; read-only and dispatched outside the mutation queue",
+    "response": "{checkedAt:number,nextCheckAt:number,providers:[{id,label,state,checkedAt,latencyMs?,reason?}]}; timestamps are Unix milliseconds",
+    "providers": "deepseek/DeepSeek, qwen/Qwen, openai/GPT, anthropic/Claude, moonshot/Kimi (internal service id: kimi)",
+    "states": "reachable: any HTTP response including 401/403/404/405/redirect; unreachable: DNS/TLS/network/timeout; offline: strict offline, disabled preference or closed core; checking: host's initial state before a response",
+    "safety": "HEAD / on the effective generation API origin, including credential-file Qwen region override; no key, request body, model generation or redirect following; HTTP reachability does not assert API authorization or successful model use",
+    "schedule": "host polls only while visible with an empty chat (unsent draft allowed), not busy or navigating; 60-second cache and shared in-flight work, at most 5 probes, 4-second deadlines; no persistent/background timer",
+    "preference": "providerSharksEnabled:boolean, default true; disabled/offline abort in-flight work and return checkedAt:0,nextCheckAt:0,reason:disabled/offline; reduceMotion controls host motion only",
+    "privacy": "results never persisted; failure reason is only dns/tls/timeout/network; no underlying error messages, URLs or secrets are returned"
+  },
+  "folder_projects": {
+    "list": "folderProjects {} lists the same project IDs as notebookState; authorized directories are optional",
+    "pick": "projectOpen {projectId?,activate?} invokes the native directory picker and reuses canonical projects",
+    "chat": "createSession {projectId?}; blank drafts reused within scope only",
+    "edit": "projectUpdate {projectId,name?,pinned?}; updates the shared project title",
+    "remove": "projectRemove {projectId}; revokes a directory grant and preserves the project, chats and source files",
+    "files": "projectFolderFiles {projectId,folderId,query?,offset?} lists authorized research files for Database",
+    "move": "moveSession {id,projectId}; empty projectId detaches",
+    "pin": "pinSession {id,pinned}"
+  },
+  "folder_batch": {
+    "import": "importFiles {id,rootId,files:[{path,sheet?,headerRow?,cellRange?,layout?}]} returns complete/requested/imported and per-file status, reused, compact dataset; 1-32 files; preflights authorized paths; records partial errors explicitly.",
+    "plot": "plotBatch {id,instruction?,plots:[validated native patches],composition?:{title?,layout?}}; 1-12 plots; local calls require explicit compatible dataset IDs, do not call cloud mapping. Every panel renders in a working copy, then optional composition; validation/render failure leaves existing figures unchanged.",
+    "layers": "Nonempty layers is the complete input list, INCLUDING the primary dataset. Missing or incompatible explicit dataset IDs must not silently fall back.",
+    "agent": "Native Agent tools import_files / plot_batch use the same handlers; plotting commits only the full successful batch. Per-file import progress is persisted and safe retries reuse identical data/options/sidecar metadata.",
+    "result": "Local plotBatch adds an assistant local_batch message linked to the final artifact. No cloud-generated completion is fabricated."
+  },
+  "general_plotting": {
+    "run": "runPlotCode {id,datasetIds,code,title,figureId?}",
+    "read": "readPlotCode {id,figureId}",
+    "platform": "macOS OS sandbox",
+    "globals": "plt,np,pd,data,inputs,style,palette,apply_style,base_figure,output_dir; assign fig",
+    "scope": "imported datasets in this chat and explicit references; no regrant inside existing scope",
+    "versions": "atomic successful snapshots; failed runs retain previous figure",
+    "exports": [
+      "png",
+      "svg",
+      "pdf",
+      "pptx"
+    ],
+    "limits": "90s CPU / 120s wall; 1.5GB sampled RSS; no network or subprocess; read-only source copies"
+  },
+  "agent_runtime": {
+    "mode": "Agent only; agentMode compatibility RPC cannot disable Agent",
+    "permissions": "agentPermission {id,profile:workspace|confirm|read_only}; persists per chat, rejects changes while running",
+    "approval": "agentApproval {id,runId,requestId,decision:allow_once|allow_run|deny}; bypasses serial mutation queue; IDs must match a live pending request, no replay",
+    "events": "studio:approval {id,approval:null|{id,runId,tool,title,scope,detail,code?,createdAt}}; studio:context {id,usage?,compacting?}",
+    "context": "contextStatus {id} returns current estimate or latest matching-model request usage; session.contextUsage includes capacity,usedTokens,remainingTokens,reservedOutputTokens,usedPercent,basis,scope,compactions",
+    "meter": "basis reported = actual last request input+output; estimated = local heuristic, not billing total or exact tokenizer; originals retained through compaction",
+    "limits": "24 initial tool steps with 12-step renewals on new results, bounded to 48 or 120 for targeted automatic work. Three identical attempts without intervening progress pause the run. Required results need evidence."
+  },
+  "reference_style": {
+    "import": "importReferenceStyleImage {id,path,source?} accepts static PNG/JPEG, <=12MB/24MP; copied reference only, no numeric digitization",
+    "analyze": "analyzeReferenceStyle {id,referenceId,model?,source?}; configured vision model, strict appearance whitelist, source SHA/model provenance",
+    "preview": "previewReferenceStyle {id,draftId}; real render of frozen inputs; no version commit; 15-minute drafts tied to figure/config",
+    "apply": "applyReferenceStyle {id,draftId}; new undoable version; original labels, data, units, limits preserved; composition changes frozen chart copies only",
+    "save": "saveReferenceStyle {id,draftId,name?}; reusable local Skill with provenance",
+    "state": "referenceStyleState {id}; persisted reference images, live drafts",
+    "chat": "extract_reference_style / apply_reference_style; visual references remain distinct from quantitative image analysis; explicit image references do not replace scientific table scope"
+  },
+  "literature": {
+    "projects": "literatureProjects, literatureProjectCreate/Update/Archive; archive is reversible and retains cited PDF revisions",
+    "imports": "literatureImport {projectId,paths?:[PDF paths],folder?:path}; durable background job; literatureJob/JobCancel/JobResume",
+    "sources": "librarySourcePreview/Items/Import/Close; read-only Zotero snapshot and EndNote RIS + attachments; no native .enl reader",
+    "bind": "literatureBind {id:chatId,projectId}; empty projectId clears; busy chat rejects changes",
+    "retrieve": "search_literature/read_literature model tools only within selected chat project; local page-level FTS5/RRF, no vectors or OCR",
+    "citations": "Host emits immutable citation IDs with document SHA256, indexRevision and PDF physical page; literatureCitation {id,citationId} resolves saved assistant evidence in that chat, including archived source and text-index revisions",
+    "structure": "Evidence preserves original sectionTitle, optional sectionRole, pageLabel and qualityWarnings. read_literature supplies detected document.outline for physical-page navigation; section labels are extraction heuristics, not a forced journal template.",
+    "privacy": "Local import and indexing; reading and research can use excerpts from any indexed paper when model networking is enabled",
+    "ui": "macOS outermost navigation rail below Home; project/document/detail panes, section navigation and expandable extraction warnings; chat project selector and source PDF sheet; Windows UI not implemented",
+    "downloads": "Automatically attaches verified open-access PDFs. Papers requiring sign-in can be opened in the system browser, then attached as a local PDF."
+  },
+  "task_dispatch": {
+    "navigation": "Read operations and createSession are independent of long model requests. Distinct chats may run concurrently.",
+    "mutation": "One active mutation per chat; mutations of its context and global settings are rejected while a conflicting task is active. Cancel/approval remain responsive.",
+    "figureSnapshot": "{id,figureId,artifactId?} returns immutable saved image paths without selecting its figure/version.",
+    "host_ui": "Desktop hosts show a single active status, preserve per-chat drafts and offer details on demand. Paged clients omit provisional stream text."
+  }
+}

@@ -1,0 +1,11 @@
+GSAS-II optional local engine runtime notices
+
+This product includes software produced by UChicago Argonne, LLC under Contract No. DE-AC02-06CH11357 with the Department of Energy.
+
+The complete unmodified GSAS-II source tree and included native libraries are retained in work/rietveld15/gsas-source in the portable core. The pinned upstream source commit, native archive checksums and dependency versions are recorded in work/rietveld15/installation.json. The GSAS-II license and all included exceptions/notices are in LICENSE-GSAS-II.txt and the source tree LICENSE.
+
+The native runtime includes libgfortran and libgcc_s. The GCC runtime notices and Runtime Library Exception appear in ../materials-licenses/scipy/LICENSE.txt. The separate libquadmath library uses LGPL 2.1 or later. Its notice appears in that same file and the full LGPL 2.1 text is in ../GCC-LIBQUADMATH-LICENSE.txt.
+
+The GSAS-II archive contains the arm64 Sonoma GCC 12.4.0 bottle rebuild 2 library. The SciPy wheel contains the arm64 Sonoma GCC 13.4.0 bottle rebuild 4 library. Each shipped library matches the UUID and all six file-backed Mach-O sections of its Homebrew bottle member. Packaging changes the load commands and signature.
+
+libquadmath-sources.json lists the compiler release sources, exact Homebrew recipe and Darwin patches for each library, with immutable recipe commits, archive hashes and checksums for every source input. Apply each recipe's patches in their listed order. The GCC 13 recipe reads its patch at Patches/gcc/gcc-13.4.0.diff in the Homebrew core checkout. See the source tree's INSTALL directory and each formula's install method for the build procedure.

@@ -1,0 +1,21 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto');
+const {root,build,output}=require('./test-paths.cjs');const base=path.join(build,'canonical-battery-'+Date.now()),folder=path.join(base,'synthetic');let calls=0,expectedIds=[];
+require('../../app/models/services.cjs').callDeepSeek=async(_auth,_model,body)=>{
+ if(body.messages[0]?.content?.startsWith('Name a scientific'))return {choices:[{finish_reason:'stop',message:{content:'{"title":"Synthetic canonical batch"}'}}]};
+ calls++;const tools=body.messages.filter(m=>m.role==='tool');assert(tools.length,'canonical native work must precede model summary');const r=JSON.parse(tools.at(-1).content);assert.equal(r.plotted,3);assert.equal(r.excluded,1);assert.equal(r.figures.length,3);assert(r.composition.figureId);assert.deepEqual(r.files.map(f=>f.datasetId),expectedIds);
+ return {choices:[{finish_reason:'stop',message:{content:'已保留三张独立的前10圈充放电图，并合成a/b/c组图；静置文件不适用。所有输入为合成测试数据。'}}]};
+};
+test('canonical request creates three real native figures and composition before model can falsely finish; permissions remain enforced',async()=>{
+ await fs.mkdir(folder,{recursive:true});const names=['a','b','c','rest'];
+ for(const [n,name] of names.entries()){const lines=['cell_id,cycle_index,segment_id,phase,control,segment_time_s,voltage_V,capacity_mAh,current_A'];for(let cycle=1;cycle<=12;cycle++)for(const phase of name==='rest'?['rest']:['charge','discharge'])for(let point=0;point<4;point++)lines.push([name,cycle,cycle+'-'+phase,phase,'CC',point*30,phase==='charge'?3+point/3:4-point/3,point*(1+n*.1),phase==='rest'?0:phase==='charge'?.001:-.001].join(','));await fs.writeFile(path.join(folder,name+'.csv'),lines.join('\n')+'\n');await fs.writeFile(path.join(folder,name+'.metadata.json'),JSON.stringify({id:'synthetic-canonical-'+name,kind:'timeseries',title:'SYNTHETIC '+name,source_url:'synthetic fixture',license:'CC0',capabilities:name==='rest'?['voltage_time']:['gcd'],active_mass_g:null,rate_reference_A:null,ce_pairing:null}));}
+ const hash=async()=>Promise.all(names.map(async n=>crypto.createHash('sha256').update(await fs.readFile(path.join(folder,n+'.csv'))).digest('hex'))),before=await hash();
+ const studio=require('../studio-core.cjs').createStudio({projectRoot:root,dataRoot:path.join(base,'workspace'),emit:()=>{},dialog:async()=>({canceled:false,filePaths:[folder]}),openPath:async()=>{},openExternal:async()=>{}});
+ try{await studio.initialize();const h=studio.handlers;await h.settingsSave({model:'deepseek-flash',apiKey:'synthetic-fake-only'});let s=await h.createSession();s=await h.agentGrantFolder({id:s.id});const imported=await h.importFiles({id:s.id,rootId:s.agentFolders[0].id,files:names.map(n=>({path:n+'.csv'}))});assert(imported.complete,JSON.stringify(imported));expectedIds=imported.results.map(r=>r.dataset.id);
+ const prompt='请每个文件单独绘制前10个已记录循环的充放电曲线，保留三张独立图，再合成带 a、b、c 标识的大图，容量保持 mAh。静置文件明确说明不适用。';
+ s=await h.chat({id:s.id,text:prompt});assert.equal(s.agentRun.status,'completed',s.messages.at(-1).text);assert.equal(calls,1);assert.equal(s.agentRun.completion.completion.requested,4);assert.equal(s.agentRun.completion.completion.succeeded,3);assert.equal(s.agentRun.completion.completion.inapplicable,1);assert.equal(s.figures.filter(f=>f.hasArtifact).length,4);assert.equal(s.figures.filter(f=>f.plotType==='gcd').length,3);assert.equal(s.config.composition.panels.length,3);
+ for(const figure of s.figures.filter(f=>f.plotType==='gcd')){const selected=await h.selectFigure({id:s.id,figureId:figure.id});assert.deepEqual(selected.config.cycles,[1,2,3,4,5,6,7,8,9,10]);assert.equal(selected.config.capacity_unit,'mAh');}
+ const figureIds=s.figures.map(f=>f.id);await h.agentPermission({id:s.id,mode:'read_only'});s=await h.chat({id:s.id,text:prompt});assert.equal(s.agentRun.status,'denied');assert.equal(calls,1);assert.deepEqual(s.figures.map(f=>f.id),figureIds);assert.deepEqual(await hash(),before);
+ await fs.writeFile(path.join(output,'battery-canonical-core.json'),JSON.stringify({passed:true,syntheticOnly:true,cloud:false,figures:3,composition:1,cycles:10,restExcluded:true,originalHashesUnchanged:true,readOnlyDenied:true,modelSummaryAfterNativeObservation:true},null,2));
+ }finally{await studio.close();}
+});

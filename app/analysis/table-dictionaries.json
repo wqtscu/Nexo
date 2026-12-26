@@ -1,0 +1,26 @@
+{
+  "7e9eb8c7c753c3c649f4c6e867034f082c9016ab1bd5360543feb66d9b566b12": {
+    "dictionary": "PWT 10.01，countrycode 是 ISO 三字代码。rgdpo 产出侧链式购买力平价 GDP，rgdpna 不变国内价格 GDP，均为百万 2017 年美元。pop、emp 为总人口、就业人数，单位百万人，avh 就业者年均工时，labsh 劳动报酬占比 0 到 1，hc 人力资本指数。",
+    "doi": "10.1257/aer.20130954"
+  },
+  "7ec3823636c59b55438c4b9e0e2618838fe5eb0e325bc1064f9df464c8e1f21c": {
+    "dictionary": "HLO，code 为经济体代码，pri 小学，sec 中学。n_res 是全国代表性标志，1 为是，0 为否。hlo 为统一量尺分数，hlo_se 标准误，_f 和 _m 分别表示女生和男生。",
+    "doi": "10.1038/s41586-021-03323-7"
+  },
+  "ff63fd50eecd219384c0d42f2c6792f7cd6c093610688c4878227b0f208bd020": {
+    "dictionary": "kind 是样品类型，white 白葡萄酒，red 红葡萄酒。residual_sugar 残糖 g/L，quality 为品评得分。",
+    "doi": "10.1016/j.dss.2009.05.016"
+  },
+  "669f27bf0f6e5556db3449c876cf08a5ebd69f90832c7bea7611eef4567e9b60": {
+    "dictionary": "event 是原始观测顺序，wait_before_min 自前一次喷发起的间隔，duration_min 当次喷发持续时间，单位分钟。",
+    "doi": "10.2307/2347385"
+  },
+  "b99b588ad44afc6996e48dccd288638d11ba90960763cf0d0b0613917a5472f3": {
+    "dictionary": "Grambank v1.0。GB020 定冠词或特指冠词，GB021 常用不定冠词，GB024 数词与名词语序，GB025 指示词与名词语序，GB043 名词有能产的双数形态标记，GB044 名词有能产的复数形态标记，GB262 句首是非问助词，GB263 句末是非问助词，GB291 声调标记是非问。语序 1 在名词前，2 在名词后，3 两种皆可。其他类型 1 有，0 无。缺测未知。",
+    "doi": "10.1126/sciadv.adg6175"
+  },
+  "926dc88b3186b90916cfc7c1353d9294e5bfc22671a258cc1b852142954ce773": {
+    "dictionary": "每行代表一小时的满负荷观测，无时间顺序。temp 环境温度 °C，vacuum 排气真空 cm Hg，pressure 气压 mbar，humidity 相对湿度 %，power 净输出 MW。",
+    "doi": "10.1016/j.ijepes.2014.02.027"
+  }
+}

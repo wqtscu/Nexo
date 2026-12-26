@@ -1,0 +1,66 @@
+VoltFigure Studio bundled public experimental samples (checked 2026-10-12)
+
+1. Gordon Pace; My Linh Le; Raphaële Clément; Rachel Segalman (2023).
+A coacervate-based mixed-conducting binder for high-power, high-energy batteries.
+DOI 10.5281/zenodo.8049151; https://zenodo.org/records/8049151
+License: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+Changes: selected author TSV records converted to explicit CSV; author-recorded mAh/g retained without inferred mass; Current(mA) explicitly converted to A; source-defined rate groups retained; 23 independently matched charge/discharge pairs per electrode used for documented CE calculation. Raw outliers/CE >100% retained, missing CE left empty. Source file and row references preserved. No smoothing or source-curve digitization.
+
+2. Chang-Hui Chen et al. (2020).
+Dataset for Development of Experimental Techniques for Parameterization of Multi-scale Lithium-ion Battery Models.
+DOI 10.5281/zenodo.4032561; https://zenodo.org/records/4032561
+Pinned repack retrieval: https://zenodo.org/records/21631502
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: reviewed LG M50 cell02 test, 2019-06-02. Ah to mAh, explicit CC/CV phase/time/voltage/current fields; initial preparation excluded from rate summary. Energy subset uses final source-recorded Q/Wh accumulators and complete chronological charge N-1 to discharge N pairs. No active-material mass inferred. 2026 repack date is not the experiment date.
+
+3. Manuel Moertelmaier, Keysight Technologies (Austria), 2025.
+Battery EIS dataset; https://zenodo.org/records/15422339 ; DOI 10.5281/zenodo.15422339
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: 3 of 54 measured cells (ID01/02/03), 44 points each; explicit Hz/Ohm fields; signed imaginary convention from source schema retained. Nyquist -Im(Z), Bode hypot/atan2 are documented deterministic calculations. No equivalent-circuit fit, temperature or amplitude guessed.
+
+4. Arimo font: Copyright 2026 The Arimo Project Authors.
+https://github.com/google/fonts/tree/main/ofl/arimo ; SIL OFL 1.1.
+Variable wght instantiated at 400 and 700. Full license in docs/ARIMO_FONT_LICENSE.txt.
+Arimo substitutes source proprietary Helvetica/Arial; glyph identity is not claimed. Fonts in SVG/PPTX require a corresponding font in the external editor; PPTX does not embed them.
+
+Reference papers and replacement numerical data are separate. Publisher images, photos, logos, article screenshots, NC/ND source figures or data are not included in the application. No publisher authorization is claimed.
+Oxford ODbL/DbCL data remain only in source tests, with separate notices in docs/RESEARCH_DATA_NOTICES.txt.
+
+
+UCI Iris — research workspace examples (added in 0.10)
+R. A. Fisher / UCI Machine Learning Repository; DOI 10.24432/C56C76.
+Source: https://archive.ics.uci.edu/dataset/53/iris
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Downloaded archive: https://archive.ics.uci.edu/static/public/53/iris.zip
+Selected file: bezdekIris.data (150 rows, 4 centimetre measurements, 3 species).
+Changes: added headers and one-based original-row sample_index; removed Iris- prefix
+from species labels; numerical measurements unchanged. iris-long.csv unpivots the
+four measurement columns, without aggregation. Per-file metadata records hashes,
+source, licence and transformations. Sample order is not a time series.
+
+Palmer Penguins — scientific gallery examples (added in 0.11, checked 2026-10-17)
+Data: Kristen B. Gorman and Palmer Station Antarctica LTER.
+Package: Allison M. Horst, Alison P. Hill, Kristen B. Gorman (2020).
+https://allisonhorst.github.io/palmerpenguins/ ; DOI 10.5281/zenodo.3960218.
+Original study: Gorman, Williams & Fraser (2014), PLoS ONE 9(3):e90081.
+https://doi.org/10.1371/journal.pone.0090081
+Data licence: CC0 1.0 Universal
+https://allisonhorst.github.io/palmerpenguins/LICENSE.html
+https://creativecommons.org/publicdomain/zero/1.0/
+Pinned GitHub commit: 8957207b78d6ccd1b4654a9dd9c9041b657478ab
+Original file: inst/extdata/penguins.csv, retained in research/source/.
+Original SHA256: f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93
+344 adult penguins, 3 species, 3 islands; collection years 2007–2009.
+Source units: bill length/depth and flipper length in mm; body mass in g.
+Changes: NA tokens become empty cells; all rows, order and observed values retained.
+penguins-summary.csv explicitly derives species mean body mass and sample SD
+(ddof=1; not a confidence interval), with n=151/68/123 for Adelie/Chinstrap/Gentoo.
+Two missing body-mass observations are excluded from this specific summary.
+The exact local normalization and summary code is scripts/research11_samples.py.
+No artwork, logos or figures from palmerpenguins are bundled. Only source data,
+licence text and newly rendered editable scientific plots are included.
+
+VoltFigure 0.14 materials examples, 2026-10-18
+opXRD v11 (2025), Daniel Hollarek / Pascal Friederich et al.; INT data contributor Ben Breitung, KIT. https://zenodo.org/records/15298026. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Six experimental patterns exported from JSON to CSV without smoothing/resampling; measured in 2020, no confirmed phase labels.
+Carinthia-S (2025), Corinna Kofler / Vahidin Hasić. https://zenodo.org/records/16895427. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Eight original SEM images with eight published masks; renamed only. Semiconductor defects, not lithium battery particles. Analysis results and overlays are our derivatives and do not imply author endorsement. Per-file source, archive member, transformations and hashes accompany each sample.

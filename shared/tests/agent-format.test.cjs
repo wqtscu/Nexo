@@ -1,0 +1,4 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{parseCommand}=require('../../app/agent/workspace-agent.cjs');
+const response=content=>({choices:[{message:{content}}]});
+test('Agent format accepts one valid tool or final message',()=>{assert.deepEqual(parseCommand(response('{"tool":"list_workspace","args":{}}')),{tool:'list_workspace',args:{}});assert.deepEqual(parseCommand(response('{"message":"done"}')),{message:'done'})});
+test('Agent format rejects concatenated commands, fenced JSON and unsupported operations before execution',()=>{for(const text of ['{"tool":"list_workspace","args":{}}\n{"message":"done"}','```json\n{}\n```','{"tool":"shell","args":{}}','{"tool":"plot","args":[]}','{"message":"done","tool":"plot","args":{}}','null'])assert.throws(()=>parseCommand(response(text)));});

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "providers": {
+    "deepseek": {
+      "apiKey": ""
+    },
+    "openai": {
+      "apiKey": ""
+    },
+    "anthropic": {
+      "apiKey": ""
+    },
+    "qwen": {
+      "apiKey": "",
+      "region": "cn"
+    },
+    "kimi": {
+      "apiKey": ""
+    }
+  }
+}

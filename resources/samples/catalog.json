@@ -1,0 +1,167 @@
+{
+  "checked_on": "2026-10-12",
+  "datasets": [
+    {
+      "file": "binder.zip",
+      "md5_verified": true,
+      "checksum": "md5:2755c111855a54647e1b0132981ea0ec"
+    },
+    {
+      "file": "cv.zip",
+      "md5_verified": true,
+      "checksum": "md5:26fdf85f05947890fa7f187dc507781d"
+    },
+    {
+      "id": "binder_cycling",
+      "rows": 991,
+      "fields": [
+        "cell_id",
+        "cycle_index",
+        "discharge_capacity_mAh_g",
+        "source_file",
+        "source_row"
+      ],
+      "sha256": "eaea33190ef656a8fe32d15e186d7607fd3583670fb030f3e84b02c0f4a5fbb3",
+      "license": "CC0-1.0",
+      "source_url": "https://zenodo.org/records/8049151",
+      "status": "downloaded, checksum checked, converted and inspected"
+    },
+    {
+      "id": "binder_gcd",
+      "rows": 9692,
+      "fields": [
+        "cell_id",
+        "cycle_index",
+        "segment_id",
+        "phase",
+        "voltage_V",
+        "capacity_mAh_g",
+        "source_file",
+        "source_row"
+      ],
+      "sha256": "62b6c44bb1e9dd43bcce973a1f37bd6ddd864672ce6d24fd977ec160c73c1ae3",
+      "license": "CC0-1.0",
+      "source_url": "https://zenodo.org/records/8049151",
+      "status": "downloaded, checksum checked, converted and inspected"
+    },
+    {
+      "id": "binder_paired_specific",
+      "rows": 46,
+      "fields": [
+        "cell_id",
+        "cycle_index",
+        "charge_capacity_mAh_g",
+        "discharge_capacity_mAh_g",
+        "source_file",
+        "charge_first_row",
+        "charge_last_row",
+        "discharge_first_row",
+        "discharge_last_row"
+      ],
+      "sha256": "ea763e5dff1b9add36c54fb96e4ae71054084b49f4669f0e53566e11486354c1",
+      "license": "CC0-1.0",
+      "source_url": "https://zenodo.org/records/8049151",
+      "status": "downloaded, checksum checked, converted and inspected"
+    },
+    {
+      "id": "binder_rate",
+      "rows": 80,
+      "fields": [
+        "cell_id",
+        "cycle_index",
+        "discharge_capacity_mAh_g",
+        "rate_C",
+        "source_file",
+        "source_row",
+        "efficiency_percent"
+      ],
+      "sha256": "b8f59770c5444e9a2addc6288c4416f18cd323ec19f3e0c4225735c1550a7493",
+      "license": "CC0-1.0",
+      "source_url": "https://zenodo.org/records/8049151",
+      "status": "downloaded, checksum checked, converted and inspected"
+    },
+    {
+      "id": "binder_cv",
+      "rows": 24018,
+      "fields": [
+        "cell_id",
+        "cycle_index",
+        "voltage_V",
+        "current_A",
+        "source_file",
+        "source_row"
+      ],
+      "sha256": "b5abe5114a986ca0ccc8c38bfb3a9278c8d10a9dd7d447866a94ecac49a09bcf",
+      "license": "CC0-1.0",
+      "source_url": "https://zenodo.org/records/8049151",
+      "status": "downloaded, checksum checked, converted and inspected"
+    },
+    {
+      "id": "binder_paired",
+      "rows": 79,
+      "fields": [
+        "cell_id",
+        "cycle_index",
+        "charge_capacity_mAh",
+        "discharge_capacity_mAh",
+        "charge_energy_Wh",
+        "discharge_energy_Wh",
+        "source_file",
+        "first_source_row",
+        "last_source_row"
+      ],
+      "sha256": "2532cdbe1d3d298a4d53ee03bd60d7839b4d8631033e4d6ef13889b65651c0ca",
+      "license": "CC0-1.0",
+      "source_url": "https://zenodo.org/records/8049151",
+      "status": "diagnostic only, not bundled or used in templates; source-derived efficiencies >400% require further protocol review"
+    },
+    {
+      "id": "keysight_eis",
+      "rows": 132,
+      "fields": [
+        "cell_id",
+        "cycle_index",
+        "frequency_Hz",
+        "z_real_Ohm",
+        "z_imag_Ohm",
+        "source_file",
+        "source_row"
+      ],
+      "sha256": "b0d0666d0f2671e7c402c1170137f065cc59f720cda39316ab0b7cfb58c1f052",
+      "license": "CC-BY-4.0",
+      "source_url": "https://zenodo.org/records/15422339",
+      "status": "downloaded, checksum checked, converted and inspected"
+    },
+    {
+      "id": "lgm50_paired",
+      "rows": 4,
+      "fields": [
+        "cell_id",
+        "cycle_index",
+        "charge_capacity_mAh",
+        "discharge_capacity_mAh",
+        "charge_energy_Wh",
+        "discharge_energy_Wh",
+        "charge_source_cycle",
+        "discharge_source_cycle",
+        "charge_last_source_row",
+        "discharge_last_source_row"
+      ],
+      "sha256": "9fc89238fd9dd4d07785de28a5460bbf37b330aa5e3c6a12f9ed3896b6ea071f",
+      "license": "CC-BY-4.0",
+      "source_url": "https://zenodo.org/records/4032561",
+      "status": "downloaded, checksum checked, converted and inspected"
+    }
+  ],
+  "excluded": [
+    {
+      "source": "https://www.nature.com/articles/s41467-025-63879-0",
+      "status": "downloaded and inspected, excluded from software samples",
+      "reason": "Article CC-BY-NC-ND-4.0; commercial/adaptation permission not established"
+    },
+    {
+      "source": "https://datadryad.org/dataset/doi:10.5061/dryad.8pk0p2ntz",
+      "status": "metadata checked, data download blocked 401/403; not used"
+    }
+  ]
+}

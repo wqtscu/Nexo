@@ -1,0 +1,48 @@
+{
+  "kind": "table",
+  "source_url": "https://allisonhorst.github.io/palmerpenguins/",
+  "documentation_url": "https://allisonhorst.github.io/palmerpenguins/reference/penguins.html",
+  "doi": "10.5281/zenodo.3960218",
+  "paper_doi": "10.1371/journal.pone.0090081",
+  "creator": "Kristen B. Gorman and Palmer Station Antarctica LTER; package by Allison M. Horst, Alison P. Hill and Kristen B. Gorman",
+  "license": "CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/",
+  "license_source_url": "https://allisonhorst.github.io/palmerpenguins/LICENSE.html",
+  "source_file": "inst/extdata/penguins.csv",
+  "source_commit": "8957207b78d6ccd1b4654a9dd9c9041b657478ab",
+  "download_url": "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/8957207b78d6ccd1b4654a9dd9c9041b657478ab/inst/extdata/penguins.csv",
+  "download_sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+  "source_file_sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+  "downloaded_at": "2026-10-17",
+  "normalization_script": "scripts/research11_samples.py",
+  "conditions": "344 adult foraging penguins; 3 species, 3 islands in Palmer Archipelago, Antarctica; study years 2007–2009. Observational data, not a controlled intervention.",
+  "units": {
+    "mean_body_mass_g": "g",
+    "sd_body_mass_g": "g",
+    "n": "observations"
+  },
+  "warnings": [
+    "Missing measurements are preserved; calculations use only explicitly selected complete fields and report omitted rows.",
+    "Study year is a collection year, not elapsed time or a longitudinal identifier."
+  ],
+  "id": "palmer_penguins_body_mass_summary",
+  "title": "Palmer Penguins · 体重均值与样本标准差",
+  "rows": 3,
+  "derived": true,
+  "data_sha256": "41aa1395384a3e555dfc7447e9f9573b00a417ddec0648099724fcf45fd7e157",
+  "source_table": "penguins.csv",
+  "source_table_sha256": "1867a776a83379df4219f227bb1effb967da12adb13732127c8c8d120434c29b",
+  "statistics": {
+    "estimate": "arithmetic mean",
+    "interval": "mean ± sample standard deviation (SD, ddof=1); NOT a confidence interval",
+    "missing": "Exclude only records with missing body_mass_g within each species; 342 measurements used from 344 source records",
+    "n_by_species": {
+      "Adelie": 151,
+      "Chinstrap": 68,
+      "Gentoo": 123
+    }
+  },
+  "transformations": [
+    "Normalize the pinned source as penguins.csv, group by species, omit missing body_mass_g, compute statistics.mean and statistics.stdev (sample SD with denominator n−1).",
+    "Sort species alphabetically and write n, mean and sample SD at 17 significant digits. No confidence interval, effect size, p-value, weighting or causal interpretation computed."
+  ]
+}

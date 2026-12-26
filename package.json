@@ -1,0 +1,22 @@
+{
+  "name": "nexo",
+  "version": "0.63.6",
+  "private": true,
+  "bugs": {
+    "url": "https://curious-maker-space.pages.dev/projects/nexo.html"
+  },
+  "description": "Local research agent and portable professional workflow runtime",
+  "scripts": {
+    "start": "node shared/launch.cjs",
+    "build:mac": "zsh macOS/build.sh",
+    "build:workflows": "node scripts/build-official-workflows.cjs",
+    "workflow": "node app/workflows/cli.cjs",
+    "test:workflows": "node --test tests/workflow-framework.test.cjs",
+    "test:data": "node scripts/test-data.cjs",
+    "test:native": "node --test shared/tests/*.test.cjs",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

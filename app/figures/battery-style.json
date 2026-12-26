@@ -1,0 +1,77 @@
+{
+  "name": "Battery · Soft blue & gold",
+  "description": "User reference, 2026-11-05. Appearance only; no fixed scientific units, limits, cycles or invented labels.",
+  "types": [
+    "cycling",
+    "cycling_ce",
+    "rate",
+    "gcd",
+    "coulombic_efficiency",
+    "voltage_time",
+    "current_time",
+    "dqdv",
+    "dvdq",
+    "energy",
+    "energy_efficiency",
+    "cv",
+    "nyquist",
+    "bode_magnitude",
+    "bode_phase"
+  ],
+  "style": {
+    "font_family": "Arial",
+    "font_pt": 11,
+    "label_font_pt": 12,
+    "tick_font_pt": 10.5,
+    "legend_font_pt": 10,
+    "line_pt": 1.25,
+    "marker": "none",
+    "line_style": "-",
+    "palette_colors": [
+      "#FFF0BD",
+      "#F5CB67",
+      "#7584FF",
+      "#C9D0FF",
+      "#83BEC5",
+      "#D6A39A",
+      "#8F9EAD",
+      "#B7AB7A",
+      "#AB8BC5",
+      "#6EABD5",
+      "#D9A55D",
+      "#86AE97"
+    ],
+    "show_top": true,
+    "show_right": true,
+    "spine_color": "#202020",
+    "spine_pt": 1.1,
+    "tick_direction": "in",
+    "tick_length": 4,
+    "tick_width": 1,
+    "minor_tick_length": 2,
+    "minor_tick_width": 0.8,
+    "minor_ticks": true,
+    "grid": false,
+    "background": "#FFFFFF",
+    "axes_background": "#FFFFFF",
+    "axes_gradient": [
+      "#FFF9F4",
+      "#FCEFE8",
+      "#EFF9FC",
+      "#C8EEFA"
+    ],
+    "legend": "best",
+    "legend_frame": false,
+    "legend_handle_length": 1.8,
+    "legend_label_spacing": 0.4,
+    "width_mm": 118,
+    "height_mm": 98,
+    "phase_key": false
+  },
+  "overrides": {
+    "gcd": {
+      "legend": "lower left",
+      "gcd_legend_mode": "by_cycle"
+    }
+  }
+}

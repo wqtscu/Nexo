@@ -1,0 +1,15 @@
+// Headless integration check. Never logs key material or changes application sessions.
+const {app,safeStorage}=require('electron');const fs=require('node:fs/promises');const path=require('node:path');const {spawn}=require('node:child_process');const {payload,parsePatch,callDeepSeek,requestPatch}=require('../app/models/services.cjs');
+app.setName('voltfigure-studio');
+app.whenReady().then(async()=>{
+ app.dock?.hide();const root=path.resolve(__dirname,'..');const user=path.join(root,'user-data');const settings=JSON.parse(await fs.readFile(path.join(user,'settings.json'),'utf8'));const key=safeStorage.decryptString(Buffer.from(settings.key,'base64'));
+ const engine=req=>new Promise((resolve,reject)=>{const p=spawn(path.join(root,'work/.venv/bin/python'),[path.join(root,'backend/worker.py')],{env:{...process.env,MPLCONFIGDIR:path.join(root,'work/font-cache-api'),VOLTF_FONT_PATH:path.join(root,'resources/fonts/NotoSansSC-Regular.ttf'),VOLTF_SOURCE_DIR:path.join(root,'backend'),VOLTF_NOTICE_DIR:path.join(root,'docs')},stdio:['pipe','pipe','pipe']});let data='';p.stdout.on('data',d=>data+=d);p.stderr.on('data',()=>{});p.on('close',()=>{try{const r=JSON.parse(data);r.ok?resolve(r.result):reject(Error(r.error))}catch(e){reject(e)}});p.stdin.end(JSON.stringify(req))});
+ const file=path.join(root,'resources/faraday_rate_curves.csv');const data=await engine({action:'inspect',path:file});let config=await engine({action:'defaults'});config.template='am_clear';const evidence=[];const runId=Date.now();let image=null;
+ for(const [name,instruction] of [['rate','绘制倍率性能，容量单位 Ah，使用全部已核实的倍率循环'],['gcd','帮我绘制随意一个充放电曲线图'],['refine','线宽改为1.1，图例放左下角，蓝红配色'],['labels','把图例标签说明改为 ABC'],['axis_zero','y轴从0开始'],['vision','看着当前图，把标题改成 LG M50 测试，图例放左下角，保留数据和图型']]){
+  const model=name==='vision'?'deepseek-flash':settings.model;const body=payload(instruction,config,data.context,evidence.map(x=>x.instruction),model,name==='vision'?image:null);const patch=await requestPatch(key,model,body);config=await engine({action:'validate',config,patch});const out=path.join(root,'outputs/api-'+runId+'/'+name);const result=await engine({action:'render',path:file,config,out,instruction});
+  image=result.png;evidence.push({name,instruction,patch,config,image_sent:name==='vision',rows:result.rows,plot_data_sha256:result.project.plot_data_sha256,model,passed:true});
+ }
+ if(evidence[0].rows!==4)throw Error('倍率图未覆盖四个已核实循环');if(evidence[1].plot_data_sha256!==evidence[2].plot_data_sha256||evidence[1].plot_data_sha256!==evidence[3].plot_data_sha256||evidence[1].plot_data_sha256!==evidence[4].plot_data_sha256||evidence[1].plot_data_sha256!==evidence[5].plot_data_sha256)throw Error('样式微调改变了绘图数据');
+ if(!evidence[4].config.style.zero_y_min&&evidence[4].config.style.ylim?.[0]!==0)throw Error('y轴从0开始未生效');
+ await fs.writeFile(path.join(root,'outputs/api-smoke.json'),JSON.stringify({checkedAt:new Date().toISOString(),live:true,evidence},null,2));console.log('Live DeepSeek: rate, GCD, continuous refinement and real image input passed; numerical data unchanged.');app.quit();
+}).catch(e=>{console.error('API integration failed: '+e.message);app.exit(1)});

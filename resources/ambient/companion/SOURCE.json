@@ -1,0 +1,91 @@
+[
+  {
+    "asset": "research-companion",
+    "file": "research-companion.gif",
+    "model": "gpt-image-2.6-flare",
+    "method": "OpenAI Images API /v1/images/edits",
+    "prompt": "Use the attached Nexo owl logo as the exact character identity: navy owl, cream face, open cream book and small turquoise bookmark. Create a beautiful understated 9-frame seamless looping animation for a professional macOS scientific research assistant. The owl gently blinks once, looks down at the book and a single page softly lifts and settles back. Fixed camera, fixed silhouette, consistent features, no morphing. Small, smooth motion only, no spinning, flashing or sparkles. Pure solid charcoal #191919 background matching a dark app. Centered owl occupies 72% of the square with comfortable margins. Crisp refined flat illustration with subtly softened edges, no text, letters, numbers, borders or additional characters. First and last frames should join naturally. This is a calm reading companion, not a progress meter.",
+    "parameters": {
+      "model": "gpt-image-2.6-flare",
+      "output_format": "gif",
+      "size": "384x384",
+      "quality": "medium",
+      "complexity": "low",
+      "n": "1",
+      "frame_count": "9",
+      "frame_duration_ms": "200"
+    },
+    "sha256": "552206932371ba2f0a238dbac49d22f54327b90d4cf1b6131fe63e0b91d50bf1",
+    "bytes": 231982,
+    "elapsedSeconds": 27.82,
+    "usage": {
+      "input_tokens": 1721,
+      "input_tokens_details": {
+        "image_tokens": 1521,
+        "text_tokens": 200
+      },
+      "output_tokens": 1584,
+      "output_tokens_details": {
+        "image_tokens": 1584,
+        "text_tokens": 0
+      },
+      "total_tokens": 3305
+    },
+    "requestId": "req_fc726c7455b545d7a1dadd697be4cceb",
+    "originalSha256": "552206932371ba2f0a238dbac49d22f54327b90d4cf1b6131fe63e0b91d50bf1",
+    "originalBytes": 231982
+  },
+  {
+    "asset": "library-observatory",
+    "file": "library-observatory.png",
+    "model": "gpt-image-2.6-flare",
+    "method": "OpenAI Images API /v1/images/edits",
+    "prompt": "Create a refined editorial illustration for the empty state of Nexo, a premium native macOS scientific research app. Use the attached navy and cream owl with turquoise bookmark as a small character sitting beside three cream research papers arranged into a constellation, connected by a few very thin muted turquoise lines; a small cobalt bar chart on one paper, abstract marks only. Calm, intelligent, a little playful. Restrained navy, warm cream, teal and soft cobalt palette. Clear silhouette and generous negative space. Flat dimensional paper-cut illustration, very subtle shadows, no glossy 3D, no gradients across the background. Transparent background. Centered compact composition occupying the central 75%. No text, words, numbers or fake scientific claims. Preserve the owl identity, do not redesign the logo.",
+    "parameters": {
+      "model": "gpt-image-2.6-flare",
+      "output_format": "png",
+      "size": "1024x1024",
+      "quality": "medium",
+      "complexity": "low",
+      "n": "1",
+      "background": "transparent"
+    },
+    "sha256": "5199ecb9834e0c4226235092b5801569a6ce448f807767c2ee7cf54d17e5a0c2",
+    "bytes": 125450,
+    "elapsedSeconds": 24.79,
+    "usage": {
+      "input_tokens": 1692,
+      "input_tokens_details": {
+        "image_tokens": 1521,
+        "text_tokens": 171
+      },
+      "output_tokens": 1449,
+      "output_tokens_details": {
+        "image_tokens": 1449,
+        "text_tokens": 0
+      },
+      "total_tokens": 3141
+    },
+    "requestId": "req_9a4db4471da14d6b9b060530768f7edd",
+    "originalSha256": "b6d32085e588c89fc6b3a1a0d24236371a674e47f9a80440d2d69c32f89c509b",
+    "originalBytes": 926795,
+    "derivation": "1024x1024 original resized to 512x512, transparent PNG"
+  },
+  {
+    "asset": "research-companion-reduced-motion",
+    "file": "research-companion.png",
+    "derivedFrom": "research-companion.gif",
+    "derivation": "First frame; used when Reduce Motion is enabled or the window is inactive",
+    "sha256": "a618058e52dab5e537a067002f3fc94a5a164143324f6fdf68d77b0e706c6282",
+    "bytes": 49271
+  },
+  {
+    "asset": "paper-question-owl",
+    "file": "reader-owl.png",
+    "derivedFrom": "research-companion.gif",
+    "derivation": "Same AI-generated frames, background removed and resized to a 96 px horizontal sprite strip. Played once when the reader question opens.",
+    "frames": 9,
+    "bytes": 131624,
+    "sha256": "7ae6ce2aadb849a02f6f1bbb41bf0ffe83bf21629562145fbef973a1ec32ebd9"
+  }
+]

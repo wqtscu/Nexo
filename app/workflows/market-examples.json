@@ -1,0 +1,264 @@
+{
+  "a446e941a444ffda95becfe7f6fcadb73720bbbf20e7117705284b89e357bce3": {
+    "id": "different_upper_voltage",
+    "kind": "custom",
+    "inputs": [
+      {
+        "title": "循环原始数据",
+        "columns": [],
+        "rows": [
+          [
+            "synthetic-cycling.csv"
+          ]
+        ]
+      },
+      {
+        "title": "实验条件",
+        "columns": [
+          "电池构型",
+          "电压参照",
+          "截止电压下限 (V)",
+          "截止电压上限 (V)"
+        ],
+        "rows": [
+          [
+            "half-cell",
+            "Li/Li+",
+            "2.8",
+            "4.3"
+          ]
+        ]
+      },
+      {
+        "title": "论文条件表 PDF",
+        "columns": [],
+        "rows": [
+          [
+            "cycling-comparison-paper.pdf"
+          ]
+        ]
+      }
+    ],
+    "results": [
+      {
+        "title": "对照结论",
+        "columns": [],
+        "rows": [
+          [
+            "已列条件存在差异"
+          ]
+        ],
+        "kind": "conclusion"
+      },
+      {
+        "title": "实验保持率",
+        "columns": [],
+        "rows": [
+          [
+            "80 %"
+          ]
+        ]
+      },
+      {
+        "title": "论文保持率",
+        "columns": [],
+        "rows": [
+          [
+            "90 %"
+          ]
+        ]
+      },
+      {
+        "title": "条件差异（实验 / 论文）",
+        "kind": "comparisonCondition",
+        "columns": [],
+        "rows": [
+          [
+            "Upper voltage (V)  4.3 / 4.5"
+          ]
+        ]
+      },
+      {
+        "title": "基准圈原始行",
+        "columns": [],
+        "rows": [
+          [
+            "2, 3"
+          ]
+        ],
+        "kind": "evidence"
+      },
+      {
+        "title": "对照圈原始行",
+        "columns": [],
+        "rows": [
+          [
+            "4, 5"
+          ]
+        ],
+        "kind": "evidence"
+      },
+      {
+        "title": "排除的循环数",
+        "columns": [],
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      }
+    ]
+  },
+  "e6427c3610b658ad0408c8b2c2f208c6eb2979727cc45d5d956ff19a7bf084f6": {
+    "id": "report_has_expected_name",
+    "kind": "report",
+    "filename": "synthetic-cycling.csv",
+    "records": [
+      {
+        "row": 2,
+        "cycle": 1,
+        "phase": "charge",
+        "capacity": 11,
+        "closed": true
+      },
+      {
+        "row": 3,
+        "cycle": 1,
+        "phase": "discharge",
+        "capacity": 10,
+        "closed": true
+      },
+      {
+        "row": 4,
+        "cycle": 2,
+        "phase": "charge",
+        "capacity": 9,
+        "closed": true
+      },
+      {
+        "row": 5,
+        "cycle": 2,
+        "phase": "discharge",
+        "capacity": 8,
+        "closed": true
+      },
+      {
+        "row": 6,
+        "cycle": 3,
+        "phase": "charge",
+        "capacity": 6,
+        "closed": true
+      },
+      {
+        "row": 7,
+        "cycle": 3,
+        "phase": "discharge",
+        "capacity": 5,
+        "closed": false
+      }
+    ],
+    "retention": [
+      {
+        "cycle": 1,
+        "value": 100,
+        "discharge": 10
+      },
+      {
+        "cycle": 2,
+        "value": 80,
+        "discharge": 8
+      }
+    ],
+    "excluded": [
+      {
+        "cycle": 3,
+        "rows": [
+          6,
+          7
+        ],
+        "reason": "末工步尚无结束边界"
+      }
+    ],
+    "report": "retention.csv"
+  },
+  "152791825ab2ae6c797f7f83c3970424409c97e7d52ca733dfc215565f04a252": {
+    "id": "synthetic_nda",
+    "kind": "quality",
+    "filename": "synthetic-cycling.nda",
+    "records": [
+      {
+        "row": 1,
+        "cycle": 1,
+        "phase": "charge",
+        "capacity": 11,
+        "closed": true
+      },
+      {
+        "row": 2,
+        "cycle": 1,
+        "phase": "discharge",
+        "capacity": 10,
+        "closed": true
+      },
+      {
+        "row": 3,
+        "cycle": 2,
+        "phase": "charge",
+        "capacity": 9,
+        "closed": true
+      },
+      {
+        "row": 4,
+        "cycle": 2,
+        "phase": "discharge",
+        "capacity": 8,
+        "closed": true
+      },
+      {
+        "row": 5,
+        "cycle": 3,
+        "phase": "charge",
+        "capacity": 6,
+        "closed": false
+      }
+    ],
+    "retention": [
+      {
+        "cycle": 1,
+        "value": 100,
+        "discharge": 10
+      },
+      {
+        "cycle": 2,
+        "value": 80,
+        "discharge": 8
+      }
+    ],
+    "excluded": [
+      {
+        "cycle": 3,
+        "rows": [
+          5
+        ],
+        "reason": "缺少按顺序配对的充放电"
+      }
+    ]
+  },
+  "6734e830f6b3ff381cb927678e20d81e3a5a6863507f2f5fbe96157878e154f1": {
+    "id": "area_from_calibration",
+    "kind": "region",
+    "width": 100,
+    "height": 100,
+    "pixelSize": 0.5,
+    "regions": [
+      {
+        "id": "particle",
+        "left": 10,
+        "top": 12,
+        "right": 20,
+        "bottom": 28,
+        "area": 40
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "active_mass_g": null,
+  "active_mass_source": null,
+  "source_url": "https://zenodo.org/records/8049151",
+  "doi": "10.5281/zenodo.8049151",
+  "license": "CC0-1.0",
+  "publication_date": "2023-06-16",
+  "conditions": "Room temperature; five .1C formation cycles followed by author variable-rate sequence. Only independently matched full pairs included; cycle numbers refer to rate-summary rows.",
+  "warnings": [
+    "CE exceeding 100% is present in the source-derived paired values, retained without clipping or cleaning. It must not be represented as ideal 100% CE.",
+    "This is a mixed-rate subset of 23 matched pairs per electrode, not a 500-cycle CE dataset."
+  ],
+  "capacity_basis": "recorded_mAh_g",
+  "capacity_origin": "Author TSV column Q_Specific_mAh/g or Capacity (mAh/g), used directly with original recorded normalization; active mass unknown; conversion to absolute capacity forbidden.",
+  "kind": "cycling_summary",
+  "title": "CPC / PVDF — independently matched paired Q–V cycles",
+  "capabilities": [
+    "cycling"
+  ],
+  "ce_pairing": "Adjacent author Q–V charge/discharge branches, separate accumulator resets, charge ends >=3.98V, discharge starts >=3.9V and ends <=2.1V; discharge endpoint matches exactly one original rate-summary cycle to <1e-8 mAh/g. Same-cell, same source normalization. CE=100*Qd/Qc. Original source row ranges recorded. Only these 23 matched pairs per electrode are used, not extrapolated to all 500 cycles.",
+  "id": "binder_paired_specific",
+  "creator": "Gordon Pace; My Linh Le; Raphaële Clément; Rachel Segalman"
+}

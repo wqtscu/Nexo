@@ -1,0 +1,21 @@
+{
+  "id": "uci_iris_long",
+  "kind": "table",
+  "title": "Iris · 原始测量长表",
+  "source_url": "https://archive.ics.uci.edu/dataset/53/iris",
+  "doi": "10.24432/C56C76",
+  "creator": "R. A. Fisher; distributed by UCI Machine Learning Repository",
+  "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/",
+  "source_file": "bezdekIris.data",
+  "download_url": "https://archive.ics.uci.edu/static/public/53/iris.zip",
+  "download_sha256": "d11fe30213d36434a0879aab7cb00ce3c812eb7ba2495874438abff7b7b762e9",
+  "source_file_sha256": "0fed2a99db77ec533a62dc66894d3ec6df3b58b6a8f3cf4a6b47e4086b7f97dc",
+  "conditions": "150 flowers; 50 per species; measurements in centimetres. sample_index is original row order, NOT time.",
+  "transformations": [
+    "Add named headers and one-based sample_index; remove Iris- prefix from species labels; numerical measurements unchanged.",
+    "Unpivot four centimetre columns; 600 observations; no aggregation in source file."
+  ],
+  "warnings": [],
+  "normalization_script": "scripts/research11_samples.py",
+  "data_sha256": "1618d30c1b6cb65a14236800be08c6db810b6a3cf7add503142d6664f7f1a4d0"
+}

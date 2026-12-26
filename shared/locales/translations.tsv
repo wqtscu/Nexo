@@ -1,0 +1,1667 @@
+设置	設定	Settings	設定	설정
+关闭设置	關閉設定	Close settings	設定を閉じる	설정 닫기
+模型与连接	模型與連線	Models & connections	モデルと接続	모델 및 연결
+语言与外观	語言與外觀	Language & appearance	言語と外観	언어 및 모양
+Agent 权限	Agent 權限	Agent access	Agent のアクセス権	Agent 접근 권한
+存储与数据	儲存與資料	Storage & data	ストレージとデータ	저장소 및 데이터
+订阅登录	訂閱登入	Subscription sign-in	サブスクリプション認証	구독 로그인
+关于	關於	About	このアプリについて	정보
+查看隐私说明	查看隱私說明	Review privacy information	プライバシー情報を確認	개인정보 안내 보기
+隐私说明	隱私說明	Privacy information	プライバシー情報	개인정보 안내
+隐私政策	隱私政策	Privacy policy	プライバシーポリシー	개인정보 처리방침
+联系支持	聯絡支援	Contact support	サポートに問い合わせる	지원 문의
+分析与复核	分析與複核	Analyze and review	分析と確認	분석 및 검토
+交给 Codex…	交給 Codex…	Hand off to Codex…	Codex に引き継ぐ…	Codex에 넘기기…
+关系操作	關係操作	Relationship actions	関係の操作	관계 작업
+返回关系图	返回關係圖	Back to map	関係図に戻る	관계도로 돌아가기
+取消转写	取消轉錄	Cancel transcription	文字起こしをキャンセル	전사 취소
+授权文献集合	授權文獻集合	Authorized collection	許可する文献コレクション	승인할 문헌 컬렉션
+客户端可查阅此文献集合，并按自身设置联网处理资料。	用戶端可查閱此文獻集合，並依自身設定連線處理資料。	The client can read this collection and process its contents online according to its settings.	クライアントはこの文献コレクションを閲覧でき、自身の設定に従ってオンラインで資料を処理できます。	클라이언트는 이 문헌 컬렉션을 읽고 자체 설정에 따라 온라인에서 자료를 처리할 수 있습니다.
+该资料所属范围当前无法授权。	目前無法授權此資料所屬的範圍。	Access to this material’s scope is unavailable.	この資料が属する範囲には現在アクセスを許可できません。	현재 이 자료의 범위에 대한 접근을 승인할 수 없습니다.
+请先断开当前连接，再授权此文献集合。	請先中斷目前的連線，再授權此文獻集合。	Disconnect the current session before authorizing this collection.	現在の接続を切断してから、この文献コレクションへのアクセスを許可してください。	현재 연결을 해제한 뒤 이 문헌 컬렉션에 대한 접근을 승인하세요.
+可授权一个项目或文献集合。客户端可按自身设置联网处理获得的资料。	可授權一個專案或文獻集合。用戶端可依自身設定連線處理取得的資料。	Grant access to one project or literature collection. The client can process the shared material online according to its settings.	1 件のプロジェクトまたは文献コレクションを許可できます。クライアントは自身の設定に従い、受け取った資料をオンラインで処理できます。	프로젝트 또는 문헌 컬렉션 하나의 접근을 허용할 수 있습니다. 클라이언트는 자체 설정에 따라 공유된 자료를 온라인에서 처리할 수 있습니다.
+客户端可查阅此项目和关联文献，并按自身设置联网处理资料。	用戶端可查閱此專案和關聯文獻，並依自身設定連線處理資料。	The client can read this project and its linked literature and process that material online according to its settings.	クライアントはこのプロジェクトと関連文献を読み取り、自身の設定に従って資料をオンラインで処理できます。	클라이언트는 이 프로젝트와 연결된 문헌을 읽고 자체 설정에 따라 자료를 온라인에서 처리할 수 있습니다.
+服务商	服務商	Provider	プロバイダー	제공업체
+模型	模型	Model	モデル	모델
+推理强度	推理強度	Reasoning effort	推論の強度	추론 강도
+服务地域	服務地區	Service region	サービス地域	서비스 지역
+中国内地	中國內地	China mainland	中国本土	중국 본토
+国际站	國際站	International	国際	글로벌
+已配置，留空保持当前密钥	已設定，留空保留目前金鑰	Configured; leave blank to keep the key	設定済み。空欄で現在のキーを保持	설정됨. 비워두면 현재 키 유지
+输入 API Key	輸入 API Key	Enter API key	API キーを入力	API 키 입력
+保存在系统安全存储	儲存至系統安全儲存區	Save in system secure storage	システムの安全な領域に保存	시스템 보안 저장소에 저장
+默认仅本次运行使用。保存密钥时，系统可能要求授权。	預設僅本次執行使用。儲存金鑰時系統可能要求授權。	Keys are session-only by default. Saving may require system authorization.	既定では今回の起動中のみ使用します。保存時にシステムの許可が必要な場合があります。	기본적으로 이번 실행에서만 사용합니다. 저장 시 시스템 승인이 필요할 수 있습니다.
+保存设置	儲存設定	Save settings	設定を保存	설정 저장
+测试已保存连接	測試已儲存連線	Test saved connection	保存した接続をテスト	저장된 연결 테스트
+测试连接会产生一次少量模型用量。	測試連線會產生一次少量模型用量。	A connection test uses a small model request.	接続テストでは少量のモデル利用が発生します。	연결 테스트에는 소량의 모델 사용량이 발생합니다.
+各服务商使用独立密钥。仅发送指令和必要数据，科研计算在本机执行。	各服務商使用獨立金鑰。僅傳送指令與必要資料，科研計算在本機執行。	Each provider uses its own key. Only instructions and required data are sent; scientific computation runs locally.	各プロバイダーのキーを個別に使用します。指示と必要なデータのみを送信し、科学計算はローカルで行います。	제공업체별로 별도 키를 사용합니다. 지시와 필요한 데이터만 전송하며 과학 계산은 로컬에서 실행합니다.
+界面语言	介面語言	Interface language	表示言語	인터페이스 언어
+即时切换界面；图中的文字和原始数据保持原样。	即時切換介面；圖中文字與原始資料保持原樣。	Updates the interface immediately; figure labels and original data stay unchanged.	表示言語はすぐに切り替わります。図中の文字と元データは変更されません。	인터페이스가 즉시 바뀝니다. 그림의 텍스트와 원본 데이터는 유지됩니다.
+主题	主題	Theme	テーマ	테마
+浅色	淺色	Light	ライト	밝게
+深色	深色	Dark	ダーク	어둡게
+跟随系统	跟隨系統	System	システムに合わせる	시스템 설정
+保存外观	儲存外觀	Save appearance	外観を保存	모양 저장
+Agent 可连续查看工作区数据和图片、检索授权文件夹、运行本地分析并绘图。	Agent 可連續查看工作區資料與圖片、檢索授權資料夾、執行本機分析並繪圖。	Agent can inspect workspace data and images, search authorized folders, run local analysis and create figures.	Agent は作業領域のデータと画像を確認し、許可されたフォルダーを検索して、ローカル分析と作図を進めます。	Agent가 작업 공간의 데이터와 이미지를 확인하고 승인된 폴더 검색, 로컬 분석 및 그래프 생성을 수행합니다.
+原始文件只读；计算使用已验证的本地工具。每次最多 12 步，可随时停止。	原始檔案唯讀；使用已驗證的本機工具計算。每次最多 12 步，可隨時停止。	Source files are read-only. Verified local tools perform calculations. Up to 12 steps per request; stop at any time.	元ファイルは読み取り専用です。検証済みのローカルツールで計算します。1 回最大 12 ステップで、いつでも停止できます。	원본 파일은 읽기 전용입니다. 검증된 로컬 도구로 계산합니다. 요청당 최대 12단계이며 언제든 중지할 수 있습니다.
+授权数据文件夹…	授權資料夾…	Authorize data folder…	データフォルダーを許可…	데이터 폴더 승인…
+撤销	撤銷	Revoke	解除	해제
+尚未授权外部文件夹	尚未授權外部資料夾	No external folders authorized	外部フォルダーは未許可です	승인된 외부 폴더 없음
+官方已开放订阅用量接入。商业应用仍需合作资格；本项目尚未获批，当前使用 API Key。	官方已開放訂閱用量接入。商業應用仍需合作資格；本專案尚未獲批，目前使用 API Key。	Official plan access exists, but commercial apps need eligibility. This project is not approved; use an API key for now.	公式のプラン連携は提供されていますが、商用アプリには利用資格が必要です。本プロジェクトは未承認のため、現在は API キーを使用します。	공식 구독 연동은 제공되지만 상용 앱은 자격 승인이 필요합니다. 이 프로젝트는 미승인 상태이므로 현재는 API 키를 사용합니다.
+查看官方接入条件	查看官方接入條件	View official eligibility	公式の利用条件を見る	공식 연동 조건 보기
+第三方产品使用 Claude 订阅登录须事先获得批准。当前提供独立 API Key 连接。	第三方產品使用 Claude 訂閱登入須事先獲准。目前提供獨立 API Key 連線。	Third-party Claude subscription sign-in requires prior approval. API key connections are available.	第三者製品での Claude サブスクリプション認証には事前承認が必要です。現在は API キーで接続できます。	타사 제품의 Claude 구독 로그인에는 사전 승인이 필요합니다. 현재 API 키 연결을 제공합니다.
+查看 Claude 官方说明	查看 Claude 官方說明	View Claude documentation	Claude の公式説明を見る	Claude 공식 안내 보기
+打开文件夹	開啟資料夾	Open folder	フォルダーを開く	폴더 열기
+更改位置…	變更位置…	Change location…	保存先を変更…	위치 변경…
+清空聊天保留图表与数据；每张图保留最近 3 个版本。	清空聊天保留圖表與資料；每張圖保留最近 3 個版本。	Clearing chat keeps figures and data. Each figure retains its latest 3 versions.	チャットを消去しても図とデータは残ります。各図は最新 3 バージョンを保持します。	채팅을 비워도 그래프와 데이터는 유지됩니다. 그림마다 최근 3개 버전을 보관합니다.
+恢复	還原	Restore	復元	복원
+原生界面与共享科研核心	原生介面與共享科研核心	Native interface · shared scientific core	ネイティブ UI・共通の科学計算コア	네이티브 UI · 공유 과학 계산 코어
+第三方许可与商用说明	第三方授權與商用說明	Licenses & commercial notes	ライセンスと商用利用について	라이선스 및 상용 이용 안내
+选择模型	選擇模型	Select model	モデルを選択	모델 선택
+返回推理强度	返回推理強度	Back to reasoning effort	推論強度に戻る	추론 강도로 돌아가기
+快速	快速	Fast	高速	빠르게
+推理	推理	Thinking	思考	추론
+关闭推理，适合日常改图	關閉推理，適合日常改圖	No reasoning, for everyday figure edits	推論なし。日常的な図の編集向け	추론 없이 일상적인 그림 편집
+轻度推理，兼顾速度与分析	輕度推理，兼顧速度與分析	Light reasoning, balanced speed	軽い推論で速度を重視	가벼운 추론으로 속도 유지
+深入推理，适合复杂指令	深入推理，適合複雜指令	Deeper reasoning for complex requests	複雑な指示に向けた深い推論	복잡한 요청을 위한 깊은 추론
+更充分推理，耗时与用量更高	更充分推理，耗時與用量更高	More reasoning, higher latency and usage	より多く推論。時間と使用量が増加	더 많은 추론, 시간 및 사용량 증가
+平衡速度与分析深度	平衡速度與分析深度	Balance speed and reasoning depth	速度と推論の深さを両立	속도와 분석 깊이 균형
+更多推理，用于复杂任务	更多推理，用於複雜任務	Extra reasoning for difficult tasks	難しい課題向けに推論を強化	어려운 작업을 위한 추가 추론
+启用思考模式	啟用思考模式	Enable thinking mode	思考モードを有効化	추론 모드 사용
+快速模式	快速模式	Fast mode	高速モード	빠른 모드
+切换到快速模式	切換到快速模式	Switch to fast mode	高速モードに切り替え	빠른 모드로 전환
+恢复默认推理强度	還原預設推理強度	Reset reasoning effort	推論強度をリセット	추론 강도 초기화
+恢复默认强度：快速	還原預設強度：快速	Reset to Fast	高速にリセット	빠르게로 초기화
+推理强度滑杆	推理強度滑桿	Reasoning effort slider	推論強度スライダー	추론 강도 슬라이더
+API 设置…	API 設定…	API settings…	API 設定…	API 설정…
+读图开启时请使用 Flash	讀圖開啟時請使用 Flash	Choose a vision-capable model	画像対応モデルを選択	이미지 지원 모델 선택
+图表	圖表	Figures	図	그래프
+数据	資料	Data	データ	데이터
+解读	解讀	Insights	解釈	해석
+方法	方法	Methods	方法	분석 방법
+文件	檔案	Files	ファイル	파일
+工作区	工作區	Workspace	ワークスペース	작업 공간
+项目导航	專案導覽	Project navigation	プロジェクトナビゲーション	프로젝트 탐색
+图形库	圖形庫	Figure gallery	図のギャラリー	그래프 갤러리
+研究对话	研究對話	Research chat	研究チャット	연구 대화
+新建工作区	新增工作區	New workspace	新規ワークスペース	새 작업 공간
+选择工作区	選擇工作區	Choose workspace	ワークスペースを選択	작업 공간 선택
+重命名工作区	重新命名工作區	Rename workspace	ワークスペース名を変更	작업 공간 이름 변경
+移入回收站	移至回收筒	Move to trash	ゴミ箱に移動	휴지통으로 이동
+搜索图表与文件	搜尋圖表與檔案	Search figures and files	図とファイルを検索	그래프 및 파일 검색
+添加图表	新增圖表	Add figure	図を追加	그래프 추가
+恢复已删除图表	還原已刪除圖表	Restore deleted figures	削除した図を復元	삭제된 그래프 복원
+保存在本机	儲存在本機	Saved on this device	この端末に保存	이 기기에 저장됨
+重命名	重新命名	Rename	名前を変更	이름 변경
+重命名图表	重新命名圖表	Rename figure	図の名前を変更	그래프 이름 변경
+在对话中引用	在對話中引用	Reference in chat	チャットで参照	대화에서 참조
+删除图表	刪除圖表	Delete figure	図を削除	그래프 삭제
+导出	匯出	Export	エクスポート	내보내기
+导出当前图	匯出目前圖表	Export current figure	現在の図をエクスポート	현재 그래프 내보내기
+导出全部图表	匯出全部圖表	Export all figures	すべての図をエクスポート	모든 그래프 내보내기
+显示聊天记录	顯示聊天記錄	Show chat history	チャット履歴を表示	대화 기록 보기
+关闭提示	關閉提示	Dismiss notice	通知を閉じる	알림 닫기
+添加到当前工作区	新增至目前工作區	Add to current workspace	現在のワークスペースに追加	현재 작업 공간에 추가
+新的研究	新的研究	New research	新しい研究	새 연구
+科研工作区	科研工作區	Research workspace	研究ワークスペース	연구 작업 공간
+添加数据	新增資料	Add data	データを追加	데이터 추가
+浏览图形库	瀏覽圖形庫	Browse gallery	ギャラリーを見る	갤러리 보기
+导入数据，选择图形，用对话完成每一次修改。	匯入資料、選擇圖形，用對話完成每次修改。	Import data, choose a figure, refine it through conversation.	データを読み込み、図を選び、対話で仕上げましょう。	데이터를 가져오고 그래프를 선택한 뒤 대화로 다듬으세요.
+描述要绘制或修改的内容，@ 引用图表、数据、图片…	描述要繪製或修改的內容，@ 引用圖表、資料、圖片…	Describe your plot or edit. @ reference figures, data and images…	作図や変更を説明してください。@ で図・データ・画像を参照…	그릴 내용이나 수정 사항을 입력하세요. @로 그래프, 데이터, 이미지 참조…
+导入文件…	匯入檔案…	Import files…	ファイルを読み込む…	파일 가져오기…
+导入文件夹…	匯入資料夾…	Import folder…	フォルダーを読み込む…	폴더 가져오기…
+@ 引用	@ 引用	@ Reference	@ 参照	@ 참조
+引用工作区对象	引用工作區物件	Reference workspace items	ワークスペースの項目を参照	작업 공간 항목 참조
+移除引用	移除引用	Remove reference	参照を削除	참조 제거
+停止	停止	Stop	停止	중지
+发送指令	傳送指令	Send instruction	指示を送信	지시 전송
+发送	傳送	Send	送信	전송
+对话	對話	Chat	チャット	대화
+Agent 模式	Agent 模式	Agent mode	Agent モード	Agent 모드
+聊天模式	聊天模式	Chat mode	チャットモード	채팅 모드
+授权文件夹	授權資料夾	Authorized folders	許可したフォルダー	승인된 폴더
+查看数据、图片并连续处理任务	查看資料、圖片並連續處理任務	Inspect data and images, then act across steps	データと画像を確認してタスクを継続	데이터와 이미지를 확인하며 연속 작업
+读图	讀圖	Vision	画像を読む	이미지 읽기
+读图：将当前图预览发送给模型	讀圖：將目前圖表預覽傳送給模型	Vision: send the current preview to the model	画像を読む：現在のプレビューをモデルに送信	이미지 읽기: 현재 미리보기를 모델로 전송
+你	你	You	あなた	사용자
+清空聊天	清空聊天	Clear chat	チャットを消去	대화 비우기
+关闭聊天	關閉聊天	Close chat	チャットを閉じる	대화 닫기
+清空聊天，保留图和数据	清空聊天，保留圖與資料	Clear chat; keep figures and data	図とデータを残してチャットを消去	그래프와 데이터를 유지하고 대화 비우기
+图片	圖片	Image	画像	이미지
+暂无结果	尚無結果	No results yet	結果はまだありません	결과 없음
+科学图表	科學圖表	Scientific plots	科学グラフ	과학 그래프
+材料表征	材料表徵	Materials	材料分析	재료 분석
+期刊参考	期刊參考	Journal styles	論文スタイル	학술지 스타일
+选择一个起点，继续用对话完善它。	選擇一個起點，再用對話完善。	Choose a starting point, then refine it in chat.	出発点を選んで、対話で仕上げましょう。	시작점을 선택하고 대화로 완성하세요.
+搜索图型	搜尋圖型	Search plot types	図の種類を検索	그래프 유형 검색
+关闭图形库	關閉圖形庫	Close gallery	ギャラリーを閉じる	갤러리 닫기
+独立重绘 · 文献风格参考	獨立重繪 · 文獻風格參考	Independently redrawn · paper style reference	独自に再描画・論文スタイル参考	독립 재작성 · 논문 스타일 참고
+保存	儲存	Save	保存	저장
+取消	取消	Cancel	キャンセル	취소
+模型连接成功	模型連線成功	Model connection successful	モデルに接続できました	모델 연결 성공
+已就绪	已就緒	Ready	準備完了	준비됨
+操作未完成	操作未完成	Action incomplete	操作が完了していません	작업 미완료
+正在理解指令…	正在理解指令…	Understanding your request…	指示を理解しています…	요청을 이해하는 중…
+正在回复…	正在回覆…	Responding…	返信中…	응답 중…
+补充本轮任务…	補充這次的任務…	Add to this request…	今回の依頼への補足を入力…	현재 요청에 내용 추가…
+本地科研工作区	本機科研工作區	Local research workspace	ローカル研究ワークスペース	로컬 연구 작업 공간
+启动未完成	啟動未完成	Startup incomplete	起動が完了していません	시작 미완료
+导入工作区	匯入工作區	Import to workspace	ワークスペースに読み込む	작업 공간으로 가져오기
+引用图表、数据或图片	引用圖表、資料或圖片	Reference figures, data or images	図・データ・画像を参照	그래프, 데이터 또는 이미지 참조
+紧凑窗口	精簡視窗	Compact window	コンパクト表示	작은 창
+标准窗口	標準視窗	Standard window	標準表示	표준 창
+宽屏窗口	寬螢幕視窗	Wide window	ワイド表示	넓은 창
+导入数据…	匯入資料…	Import data…	データを読み込む…	데이터 가져오기…
+图形样例…	圖形範例…	Figure examples…	図のサンプル…	그래프 예제…
+设置…	設定…	Settings…	設定…	설정…
+移除当前服务商密钥	移除目前服務商金鑰	Remove provider key	プロバイダーのキーを削除	공급자 키 제거
+请先保存设置	請先儲存設定	Save settings first	先に設定を保存してください	먼저 설정을 저장하세요
+已保存	已儲存	Saved	保存済み	저장됨
+连接成功	連線成功	Connected	接続済み	연결됨
+日常绘图与图像理解	日常繪圖與圖像理解	Everyday plots and image understanding	日常の作図と画像理解	일상 그래프 및 이미지 이해
+复杂文字指令与数据解读	複雜文字指令與資料解讀	Complex instructions and data insights	複雑な指示とデータ解釈	복잡한 지시 및 데이터 해석
+快速多模态分析	快速多模態分析	Fast multimodal analysis	高速なマルチモーダル分析	빠른 멀티모달 분석
+复杂分析与长文理解	複雜分析與長文理解	Complex analysis and long documents	複雑な分析と長文理解	복잡한 분석 및 긴 문서 이해
+视觉分析与科研指令	視覺分析與科研指令	Visual analysis and scientific tasks	画像分析と科学研究	시각 분석 및 과학 연구
+数据解读与多步分析	資料解讀與多步分析	Data insights and multistep analysis	データ解釈と複数ステップの分析	데이터 해석 및 다단계 분석
+长上下文与图片分析	長上下文與圖片分析	Long context and image analysis	長いコンテキストと画像分析	긴 문맥 및 이미지 분석
+请选择支持读图的模型	請選擇支援讀圖的模型	Choose a vision-capable model	画像対応モデルを選択	이미지 지원 모델 선택
+让数据成为\n清晰的科学表达。	讓資料成為\n清晰的科學表達。	Turn your data into\nclear scientific figures.	データを、わかりやすい\n科学の図へ。	데이터를 명확한\n과학 그래프로.
+图表会显示在这里	圖表會顯示在這裡	Your figures appear here	図がここに表示されます	그래프가 여기에 표시됩니다
+导入的文件会显示在这里	匯入的檔案會顯示在這裡	Imported files appear here	読み込んだファイルをここに表示	가져온 파일이 여기에 표시됩니다
+计算方法与图形参数	計算方法與圖形參數	Methods and figure settings	計算方法と図の設定	계산 방법 및 그래프 설정
+数据解读	資料解讀	Data insights	データ解釈	데이터 해석
+在下方继续提问，查询变量、分组与区间。	在下方繼續提問，查詢變數、分組與區間。	Ask below about variables, groups and ranges.	下で変数、グループ、範囲について質問できます。	아래에서 변수, 그룹, 범위를 질문하세요.
+清空聊天记录（保留图和数据）	清空聊天記錄（保留圖與資料）	Clear history (keep figures and data)	図とデータを残して履歴を消去	그림과 데이터를 유지하고 기록 비우기
+关闭聊天记录	關閉聊天記錄	Close history	履歴を閉じる	기록 닫기
+这里保留当前工作区的讨论和修改记录。	這裡保留目前工作區的討論和修改記錄。	Discussions and edits for this workspace appear here.	このワークスペースの対話と編集履歴が表示されます。	이 작업 공간의 대화와 수정 기록이 표시됩니다.
+数据预览	資料預覽	Data preview	データプレビュー	데이터 미리보기
+选择数据	選擇資料	Choose data	データを選択	데이터 선택
+原始测量值保持不变 · 预览最多 50 行	原始測量值保持不變 · 預覽最多 50 列	Original values preserved · Preview up to 50 rows	元の測定値を保持・最大 50 行を表示	원본 측정값 유지 · 최대 50행 미리보기
+添加精修结构与仪器文件…	新增精修結構與儀器檔案…	Add refinement structure and instrument files…	精密化用の構造・装置ファイルを追加…	정련용 구조 및 기기 파일 추가…
+聊天记录	聊天記錄	Chat history	チャット履歴	대화 기록
+所有图 · PNG + PPTX	所有圖 · PNG + PPTX	All figures · PNG + PPTX	すべての図 · PNG + PPTX	모든 그래프 · PNG + PPTX
+当前图 · PNG + PPTX	目前圖 · PNG + PPTX	Current figure · PNG + PPTX	現在の図 · PNG + PPTX	현재 그래프 · PNG + PPTX
+当前图 · SVG 矢量	目前圖 · SVG 向量	Current figure · SVG vector	現在の図 · SVG ベクター	현재 그래프 · SVG 벡터
+当前图 · PDF	目前圖 · PDF	Current figure · PDF	現在の図 · PDF	현재 그래프 · PDF
+完整项目（图 / 数据 / 元数据 / 代码）	完整專案（圖 / 資料 / 中繼資料 / 程式碼）	Full project (figures / data / metadata / code)	プロジェクト全体（図・データ・メタデータ・コード）	전체 프로젝트 (그림 / 데이터 / 메타데이터 / 코드)
+更多导出格式	更多匯出格式	More export formats	その他の形式	다른 내보내기 형식
+当前科研图表	目前科研圖表	Current scientific figure	現在の科学グラフ	현재 과학 그래프
+↵ 发送  /  ⇧↵ 换行	↵ 傳送  /  ⇧↵ 換行	↵ Send  /  ⇧↵ New line	↵ 送信  /  ⇧↵ 改行	↵ 전송  /  ⇧↵ 줄 바꿈
+↵ 发送 / ⇧↵ 换行	↵ 傳送 / ⇧↵ 換行	↵ Send / ⇧↵ New line	↵ 送信 / ⇧↵ 改行	↵ 전송 / ⇧↵ 줄 바꿈
+↑ ↓ 选择  ·  esc	↑ ↓ 選擇  ·  esc	↑ ↓ Select  ·  esc	↑ ↓ 選択  ·  esc	↑ ↓ 선택  ·  esc
+↑ ↓ 选择 · esc	↑ ↓ 選擇 · esc	↑ ↓ Select · esc	↑ ↓ 選択 · esc	↑ ↓ 선택 · esc
+没有匹配项，请先导入数据或生成图表。	沒有符合項目，請先匯入資料或產生圖表。	No matches. Import data or create a figure first.	該当なし。データの読込または作図を行ってください。	일치 항목이 없습니다. 먼저 데이터를 가져오거나 그래프를 만드세요.
+新建工作区 Ctrl N	新增工作區 Ctrl N	New workspace Ctrl N	新規ワークスペース Ctrl N	새 작업 공간 Ctrl N
+＋  添加图表	＋  新增圖表	＋  Add figure	＋  図を追加	＋  그래프 추가
+＋ 添加图表	＋ 新增圖表	＋ Add figure	＋ 図を追加	＋ 그래프 추가
+＋ 添加数据	＋ 新增資料	＋ Add data	＋ データを追加	＋ 데이터 추가
+切换工作区或图表	切換工作區或圖表	Switch workspace or figure	ワークスペース・図を切り替え	작업 공간 또는 그래프 전환
+聊天记录 Ctrl J	聊天記錄 Ctrl J	Chat history Ctrl J	チャット履歴 Ctrl J	대화 기록 Ctrl J
+导出 ↗	匯出 ↗	Export ↗	エクスポート ↗	내보내기 ↗
+快速⌄	快速⌄	Fast⌄	高速⌄	빠르게⌄
+添加文件或文件夹	新增檔案或資料夾	Add files or folder	ファイル・フォルダーを追加	파일 또는 폴더 추가
+引用工作区对象 Ctrl K	引用工作區物件 Ctrl K	Reference workspace items Ctrl K	ワークスペース参照 Ctrl K	작업 공간 항목 참조 Ctrl K
+显示侧栏	顯示側欄	Show sidebar	サイドバーを表示	사이드바 표시
+引用此图	引用此圖	Reference this figure	この図を参照	이 그래프 참조
+科学图表与材料表征	科學圖表與材料表徵	Scientific plots & materials	科学グラフと材料分析	과학 그래프 및 재료 분석
+期刊风格参考	期刊風格參考	Journal style references	論文スタイル参考	학술지 스타일 참고
+导入科研数据或图片	匯入科研資料或圖片	Import research data or images	研究データ・画像を読み込む	연구 데이터 또는 이미지 가져오기
+导入文件夹内的数据	匯入資料夾內的資料	Import data from a folder	フォルダー内のデータを読み込む	폴더의 데이터 가져오기
+导入结果	匯入結果	Import results	読込結果	가져오기 결과
+已就绪 · 本地计算	已就緒 · 本機計算	Ready · local computation	準備完了・ローカル計算	준비됨 · 로컬 계산
+绘图指令，输入 @ 引用工作区对象	繪圖指令，輸入 @ 引用工作區物件	Plot instructions; type @ to reference workspace items	作図指示。@ でワークスペースの項目を参照	그래프 지시. @로 작업 공간 항목 참조
+Agent 会按需将数据片段和图片发送给所选云端模型。	Agent 會按需將資料片段和圖片傳送給所選雲端模型。	Agent sends relevant data excerpts and images to your selected cloud model as needed.	Agent は必要に応じてデータの一部と画像を選択したクラウドモデルへ送信します。	Agent는 필요한 데이터 일부와 이미지를 선택한 클라우드 모델로 전송합니다.
+查看工作区	查看工作區	Inspect workspace	ワークスペースを確認	작업 공간 확인
+检索文件	檢索檔案	Search files	ファイルを検索	파일 검색
+读取文件	讀取檔案	Read file	ファイルを読む	파일 읽기
+导入文件	匯入檔案	Import file	ファイルを読み込む	파일 가져오기
+查看数据	查看資料	Inspect data	データを確認	데이터 확인
+查看图片	查看圖片	View image	画像を確認	이미지 확인
+分析数据	分析資料	Analyze data	データを分析	데이터 분석
+绘制图表	繪製圖表	Plot figure	作図	그래프 그리기
+已完成	已完成	Completed	完了	완료
+未完成	未完成	Incomplete	未完了	미완료
+正在处理	正在處理	Working	処理中	처리 중
+版本	版本	Version	バージョン	버전
+分组散点	分組散點	Grouped scatter	グループ別散布図	그룹별 산점도
+均值与误差线	均值與誤差線	Mean and error bars	平均とエラーバー	평균 및 오차 막대
+箱线分布	盒鬚分布	Box plot	箱ひげ図	상자 그림
+相关矩阵	相關矩陣	Correlation matrix	相関行列	상관 행렬
+原始序列	原始序列	Original sequence	元のデータ列	원본 순서
+小提琴分布	小提琴分布	Violin distribution	バイオリンプロット	바이올린 분포
+频数直方图	頻數直方圖	Frequency histogram	度数ヒストグラム	빈도 히스토그램
+均值热图	均值熱圖	Mean heatmap	平均値のヒートマップ	평균 히트맵
+形态关系	形態關係	Morphological relationships	形態の関係	형태 관계
+分组线性回归	分組線性迴歸	Grouped linear regression	グループ別線形回帰	그룹별 선형 회귀
+原始观测点	原始觀測點	Raw observations	元の観測点	원시 관측점
+雨云分布	雨雲分布	Raincloud distribution	レインクラウドプロット	레인클라우드 분포
+经验累积分布	經驗累積分布	Empirical cumulative distribution	経験累積分布	경험적 누적 분포
+均值与离散范围	均值與離散範圍	Mean and spread	平均とばらつき	평균 및 산포
+体重频数分布	體重頻數分布	Body mass frequencies	体重の度数分布	체중 빈도 분포
+岛屿分布比较	島嶼分布比較	Distributions by island	島別の分布比較	섬별 분포 비교
+形态相关结构	形態相關結構	Morphological correlations	形態変数の相関	형태 변수 상관
+子集箱线比较	子集盒鬚比較	Subset box plot	部分集合の箱ひげ比較	부분집합 상자 그림
+XRD · 原始衍射谱	XRD · 原始繞射譜	XRD · Measured pattern	XRD · 実測パターン	XRD · 측정 회절 패턴
+XRD · 背景与峰位	XRD · 背景與峰位	XRD · Background and peaks	XRD · 背景とピーク	XRD · 배경 및 피크
+XRD · 局部峰拟合	XRD · 局部峰擬合	XRD · Local peak fit	XRD · 局所ピークフィット	XRD · 국소 피크 피팅
+XRD · 结构精修	XRD · 結構精修	XRD · Structure refinement	XRD · 構造精密化	XRD · 구조 정련
+SEM · 降噪对照	SEM · 降噪對照	SEM · Denoising comparison	SEM · ノイズ除去比較	SEM · 잡음 제거 비교
+SEM · 区域测量	SEM · 區域測量	SEM · Region measurement	SEM · 領域測定	SEM · 영역 측정
+STEM · 局部放大	STEM · 局部放大	STEM · Region zoom	STEM · 領域の拡大	STEM · 영역 확대
+STEM · 区域 FFT	STEM · 區域 FFT	STEM · Region FFT	STEM · 領域 FFT	STEM · 영역 FFT
+STEM · 原子列候选	STEM · 原子柱候選	STEM · Atomic column candidates	STEM · 原子カラム候補	STEM · 원자열 후보
+STEM · 强度伪彩	STEM · 強度偽彩	STEM · Intensity pseudocolor	STEM · 強度の擬似カラー	STEM · 강도 의사색
+STEM · 强度线剖面	STEM · 強度線剖面	STEM · Intensity profile	STEM · 強度プロファイル	STEM · 강도 프로파일
+EIS · 等效电路拟合	EIS · 等效電路擬合	EIS · Equivalent circuit fit	EIS · 等価回路フィット	EIS · 등가 회로 피팅
+花萼与花瓣长度 · 150 个原始观测	花萼與花瓣長度 · 150 個原始觀測	Sepal and petal length · 150 observations	がく片長と花弁長・150 観測	꽃받침 및 꽃잎 길이 · 관측값 150개
+每组 50 个测量值 · mean ± SD	每組 50 個測量值 · mean ± SD	50 measurements per group · mean ± SD	各群 50 測定値・mean ± SD	그룹당 측정값 50개 · mean ± SD
+中位数、四分位数与原始离群值	中位數、四分位數與原始離群值	Median, quartiles and original outliers	中央値、四分位数、元の外れ値	중앙값, 사분위수 및 원본 이상값
+四个形态变量 · Pearson r	四個形態變數 · Pearson r	Four morphological variables · Pearson r	形態変数 4 項目・Pearson r	형태 변수 4개 · Pearson r
+保留源文件顺序 · 不代表时间	保留來源檔案順序 · 不代表時間	Source row order preserved · not a time axis	元の行順を保持・時間軸ではありません	원본 행 순서 유지 · 시간축이 아님
+花瓣长度的密度轮廓与中位数	花瓣長度的密度輪廓與中位數	Petal length density and median	花弁長の密度と中央値	꽃잎 길이의 밀도 및 중앙값
+共享等宽分箱 · 比较三组频数	共用等寬分箱 · 比較三組頻數	Shared equal-width bins · three groups	共通の等幅ビン・3 群を比較	공유 등간격 구간 · 세 그룹 비교
+物种 × 测量变量 · 按均值聚合	物種 × 測量變數 · 按均值彙總	Species × measured variables · means	種 × 測定変数・平均で集約	종 × 측정 변수 · 평균 집계
+鳍肢长度 × 体重 · 三个物种	鰭肢長度 × 體重 · 三個物種	Flipper length × body mass · three species	翼長 × 体重・3 種	날개 길이 × 체중 · 세 종
+原始散点 + 各物种的 OLS 拟合	原始散點 + 各物種的 OLS 擬合	Raw points + OLS fit per species	元の散布点 + 種ごとの OLS フィット	원시 관측점 + 종별 OLS 피팅
+每个点都保留 · 确定性横向错位	保留每個點 · 確定性橫向錯位	All observations · deterministic horizontal jitter	全観測点・再現可能な横ジッター	모든 관측점 · 결정론적 수평 지터
+半小提琴 + 箱线 + 全部原始点	半小提琴 + 盒鬚 + 全部原始點	Half violin + box + all observations	半バイオリン + 箱ひげ + 全観測点	반 바이올린 + 상자 + 모든 관측점
+无需分箱 · 逐级展示观测比例	無需分箱 · 逐級顯示觀測比例	No bins · cumulative observed proportions	ビン不要・累積観測割合を表示	구간 없이 누적 관측 비율 표시
+横向区间 · mean ± sample SD	橫向區間 · mean ± sample SD	Horizontal ranges · mean ± sample SD	横方向の区間・mean ± sample SD	수평 범위 · mean ± sample SD
+共享分箱 · 展示物种间分布重叠	共用分箱 · 顯示物種間分布重疊	Shared bins · overlap between species	共通ビン・種間の分布の重なり	공유 구간 · 종간 분포 중첩
+鳍肢长度 · 按采集岛屿分组	鰭肢長度 · 按採集島嶼分組	Flipper length · grouped by island	翼長・採集島ごとにグループ化	날개 길이 · 수집 섬별 그룹
+四个测量变量 · 标注 Pearson r	四個測量變數 · 標示 Pearson r	Four measurements · annotated Pearson r	4 測定変数・Pearson r を表示	측정 변수 4개 · Pearson r 표시
+Gentoo 子集 · 按性别比较体重	Gentoo 子集 · 按性別比較體重	Gentoo subset · body mass by sex	Gentoo 部分集合・性別の体重比較	Gentoo 부분집합 · 성별 체중 비교
+实测谱线、原始强度与已记录波长	實測譜線、原始強度與已記錄波長	Measured pattern, original intensity and recorded wavelength	実測パターン、元の強度、記録された波長	실측 패턴, 원본 강도 및 기록된 파장
+AsLS 背景、候选峰位与可查询峰表	AsLS 背景、候選峰位與可查詢峰表	AsLS background, candidate peaks and peak table	AsLS 背景、ピーク候補、照会可能なピーク表	AsLS 배경, 후보 피크 및 조회 가능한 피크 표
+有边界的 pseudo-Voigt 拟合，报告失败峰	有邊界的 pseudo-Voigt 擬合，回報失敗峰	Bounded pseudo-Voigt fit with failed peaks reported	有界 pseudo-Voigt フィット・失敗ピークも報告	경계가 있는 pseudo-Voigt 피팅 및 실패 피크 보고
+Observed / Calculated / Difference 与 Bragg 反射，查询晶胞和拟合指标	Observed / Calculated / Difference 與 Bragg 反射，可查詢晶胞與擬合指標	Observed / calculated / difference, Bragg reflections and refinement metrics	実測・計算・差分、Bragg 反射、格子と精密化指標	관측 / 계산 / 차이, Bragg 반사 및 정련 지표
+原始图、非局部均值结果与差值并排核查	原始圖、非局部均值結果與差值並排核查	Compare original, non-local means and difference	元画像・非局所平均・差分を比較	원본, 비국소 평균 및 차이 비교
+二维阈值分割、可编辑轮廓与像素面积表	二維閾值分割、可編輯輪廓與像素面積表	2D thresholding, editable contours and pixel areas	2D しきい値分割、編集可能な輪郭、画素面積	2D 임계값 분할, 편집 가능한 윤곽 및 픽셀 면적
+原图保留框选，局部图保持原始分辨率	原圖保留框選，局部圖保持原始解析度	Keep selection on source; preserve region resolution	元画像に選択枠を保持・領域の解像度を維持	원본에 선택 영역 유지 · 영역 해상도 보존
+原图框选与窗函数、频率采样可追溯	原圖框選、窗函數與頻率取樣可追溯	Traceable source region, window and frequency sampling	領域・窓関数・周波数サンプリングを記録	영역, 창 함수 및 주파수 샘플링 추적 가능
+局部极值与有界高斯拟合；颜色不表示元素	局部極值與有界高斯擬合；色彩不代表元素	Local maxima and bounded Gaussian fits; colors do not identify elements	局所極大と有界ガウスフィット・色は元素を示しません	국소 극대 및 유계 가우스 피팅 · 색은 원소를 식별하지 않음
+强度映射色彩，原始像素不变	強度映射色彩，原始像素不變	Intensity mapped to color; original pixels preserved	強度を色に変換・元の画素を保持	강도를 색으로 매핑 · 원본 픽셀 유지
+选定采样带，原始强度与全图坐标对应	選定取樣帶，原始強度與全圖座標對應	Selected sampling band with source intensity and coordinates	選択した測定帯・元の強度と全体座標に対応	선택한 샘플링 띠 · 원본 강도 및 전체 좌표 대응
+实测阻抗、电路响应与可查询参数 / 残差	實測阻抗、電路響應與可查詢參數 / 殘差	Measured impedance, circuit response, parameters and residuals	実測インピーダンス、回路応答、パラメータ、残差	실측 임피던스, 회로 응답, 매개변수 및 잔차
+授权 Agent 读取科研数据文件夹	授權 Agent 讀取科研資料夾	Authorize Agent to read a research folder	Agent に研究フォルダーの読取を許可	Agent의 연구 폴더 읽기 허용
+新聊天	新對話	New chat	新しいチャット	새 채팅
+聊天	對話	Chats	チャット	채팅
+搜索聊天	搜尋對話	Search chats	チャットを検索	채팅 검색
+收起侧栏	收起側欄	Hide sidebar	サイドバーを閉じる	사이드바 숨기기
+从数据开始，探索新的发现。	從資料開始，探索新的發現。	Start with data. Explore what’s next.	データから、新しい発見へ。	데이터에서 새로운 발견으로.
+在下方描述任务，或用 + 导入数据、选择模板。	在下方描述任務，或用 + 匯入資料、選擇範本。	Describe a task below, or use + to add data and templates.	下にタスクを入力するか、+ でデータやテンプレートを追加。	아래에 작업을 입력하거나 +로 데이터와 템플릿을 추가하세요.
+添加与工具	新增與工具	Add & tools	追加とツール	추가 및 도구
+读图已开启	讀圖已開啟	Image context enabled	画像参照が有効	이미지 참조 켜짐
+关闭读图	關閉讀圖	Disable image context	画像参照を無効にする	이미지 참조 끄기
+开启读图	開啟讀圖	Enable image context	画像参照を有効にする	이미지 참조 켜기
+导入数据或选择模板，然后在下方描述你的任务。	匯入資料或選擇範本，然後在下方描述任務。	Import data or choose a template, then describe your task below.	データやテンプレートを選び、下にタスクを入力。	데이터나 템플릿을 선택하고 아래에 작업을 입력하세요.
+Agent 已开启，点击关闭	Agent 已開啟，點擊關閉	Agent enabled. Click to turn off.	Agent 有効。クリックで無効化。	Agent 켜짐. 클릭하여 끄기.
+开启 Agent 连续处理任务	開啟 Agent 連續處理任務	Enable Agent for multi-step tasks	Agent で複数の処理を実行	여러 단계 작업에 Agent 사용
+开启 Agent	開啟 Agent	Enable Agent	Agent を有効化	Agent 켜기
+关闭 Agent	關閉 Agent	Disable Agent	Agent を無効化	Agent 끄기
+描述想比较或展示的内容，让 AI 推荐图型…	描述想比較或展示的內容，讓 AI 推薦圖型…	Describe your comparison or message for AI recommendations…	比較や表現の目的を入力して AI に提案してもらう…	비교하거나 표현할 내용을 입력해 AI 추천을 받으세요…
+推荐模板	推薦範本	Suggest templates	テンプレートを提案	템플릿 추천
+使用此方案	使用此方案	Use this approach	この方法を使う	이 방식 사용
+打开样例	開啟範例	Open example	サンプルを開く	예제 열기
+请先在设置中配置 API Key	請先在設定中配置 API Key	Configure an API key in Settings first	設定で API キーを入力してください	먼저 설정에서 API 키를 입력하세요
+导入数据	匯入資料	Import data	データを読み込む	데이터 가져오기
+模板	範本	Templates	テンプレート	템플릿
+工作区内容	工作區內容	Workspace contents	ワークスペースの内容	작업 공간 콘텐츠
+最近回复	最近回覆	Latest reply	最新の返信	최근 답변
+展开对话	展開對話	Expand conversation	会話を開く	대화 펼치기
+展开完整对话	展開完整對話	Open full conversation	会話全体を開く	전체 대화 열기
+尚无回复，可以继续描述你的任务。	尚無回覆，可以繼續描述你的任務。	No reply yet. Continue describing your task.	まだ返信はありません。タスクの説明を続けてください。	아직 답변이 없습니다. 작업 설명을 계속해 주세요.
+完整对话	完整對話	Conversation	会話	전체 대화
+收起对话	收起對話	Collapse conversation	会話を閉じる	대화 접기
+回到最新	回到最新	Jump to latest	最新へ移動	최신 메시지로
+在画布中查看	在畫布中檢視	View on canvas	キャンバスで表示	캔버스에서 보기
+当前版本	目前版本	Current version	現在のバージョン	현재 버전
+让数据成为\n清晰的科学表达。	讓資料成為\n清晰的科學表達。	Turn your data into\nclear scientific figures.	データを、わかりやすい\n科学の図へ。	데이터를 명확한\n과학 그래프로.
+基于当前版本的本地数值摘要	目前版本的本機數值摘要	Local summary of the current version	現在のバージョンのローカル要約	현재 버전의 로컬 요약
+暂无可用的数值摘要	暫無可用的數值摘要	No numerical summary available	数値の要約はありません	수치 요약이 없습니다
+当前结果尚无可核实的测量统计。可以在下方继续提问，或选择含测量结果的图表。	目前結果尚無可核實的測量統計。可在下方繼續提問，或選擇含測量結果的圖表。	No verified measurement summary is available. Ask a follow-up below or select a chart with measured results.	検証済みの測定要約はありません。下で質問するか、測定結果のある図を選択してください。	검증된 측정 요약이 없습니다. 아래에서 질문하거나 측정 결과가 있는 차트를 선택하세요.
+数据来源	資料來源	Data sources	データソース	데이터 출처
+图型	圖型	Chart type	図の種類	차트 유형
+变量	變數	Variable	変数	변수
+有效值	有效值	Valid values	有効値	유효 값
+均值	平均值	Mean	平均	평균
+范围	範圍	Range	範囲	범위
+绘图坐标数	繪圖座標數	Plot coordinates	描画座標数	플롯 좌표 수
+估计值条目	估計值項目	Estimate entries	推定値の件数	추정값 항목
+测量结果行数	測量結果列數	Measurement rows	測定結果の行数	측정 결과 행 수
+有效记录	有效紀錄	Valid records	有効レコード	유효 레코드
+数据行数	資料列數	Data rows	データ行数	데이터 행 수
+缺失而未使用	因缺失而未使用	Omitted due to missing values	欠損値により除外	결측값으로 제외
+分组数	群組數	Groups	グループ数	그룹 수
+此来源没有可展示的数值统计。	此來源沒有可顯示的數值統計。	No numerical statistics are available for this source.	このソースには数値統計がありません。	이 출처에 표시할 수치 통계가 없습니다.
+全部记录	全部紀錄	All records	全レコード	전체 레코드
+首值 → 末值	首值 → 末值	First → last	最初 → 最後	처음 → 마지막
+此处仅显示部分变量或分组；可在下方指定内容继续查询。	此處僅顯示部分變數或群組；可在下方指定內容繼續查詢。	Only some variables or groups are shown. Ask about a specific subset below.	一部の変数やグループを表示しています。詳細は下で質問してください。	일부 변수나 그룹만 표시됩니다. 아래에서 특정 항목을 질문하세요.
+这里统计的是绘图坐标，不是独立实验样本；首末值遵循原曲线顺序。	此處統計的是繪圖座標，並非獨立實驗樣本；首末值遵循原曲線順序。	Counts describe plot coordinates, not independent experimental samples. Endpoints follow stored curve order.	集計対象は描画座標で、独立実験標本ではありません。端点は保存時の曲線順序です。	플롯 좌표를 집계하며 독립 실험 표본 수가 아닙니다. 끝점은 저장된 곡선 순서입니다.
+条目数表示输入的估计值数量，不是底层样本量；误差含义沿用原始数据。	項目數表示輸入的估計值數量，並非底層樣本量；誤差意義沿用原始資料。	Entries count supplied estimates, not underlying samples. Errors retain their source meaning.	件数は入力された推定値の数です。元の標本数ではなく、誤差は元データの意味を保ちます。	항목 수는 입력된 추정값 수이며 원래 표본 수가 아닙니다. 오차는 원본의 의미를 유지합니다.
+测量结果或拟合参数不等同于独立重复实验，也不自动构成物相或元素鉴定。	測量結果或擬合參數不等同於獨立重複實驗，也不自動構成物相或元素鑑定。	Measured results and fitted parameters are not independent replicates or automatic phase or element identification.	測定結果や適合パラメータは独立反復実験ではなく、自動的な相・元素同定でもありません。	측정 결과와 피팅 매개변수는 독립 반복 실험이나 자동 상·원소 식별이 아닙니다.
+统计范围为当前图所用数据；记录数不自动等于独立重复实验次数。	統計範圍為目前圖所用資料；紀錄數不自動等於獨立重複實驗次數。	The summary covers the current figure inputs. Record counts do not imply independent experimental replicates.	現在の図の入力データを要約しています。レコード数は独立反復実験数を意味しません。	현재 그림에 사용된 데이터를 요약합니다. 레코드 수는 독립 반복 실험 수를 의미하지 않습니다.
+数据许可	資料授權	Data license	データライセンス	데이터 라이선스
+来源与许可	來源與授權	Source and license	出典とライセンス	출처 및 라이선스
+此处仅显示部分来源，未将不同来源合并统计。	此處僅顯示部分來源，未合併不同來源的統計。	Only some sources are shown; sources have not been pooled.	一部のソースを表示しています。異なるソースの集計は統合していません。	일부 출처만 표시하며 서로 다른 출처를 합산하지 않았습니다.
+描述统计用于说明数据分布，不直接证明显著性或因果关系。	描述統計用於說明資料分布，不直接證明顯著性或因果關係。	Descriptive statistics describe distributions; they do not establish significance or causation.	記述統計はデータの分布を示し、有意性や因果関係を証明しません。	기술 통계는 데이터 분포를 설명하며 유의성이나 인과관계를 입증하지 않습니다.
+比较各组的均值与范围	比較各組的平均值與範圍	Compare group means and ranges	各グループの平均と範囲を比較	그룹별 평균과 범위 비교
+有哪些缺失值？	有哪些缺失值？	Which values are missing?	欠損値はどれですか？	어떤 결측값이 있나요?
+按我指定的区间重新解读	按我指定的區間重新解讀	Interpret the range I specify	指定した範囲を解釈	지정한 범위를 해석
+当前图的处理流程与绘图设置	目前圖的處理流程與繪圖設定	Processing steps and chart settings	現在の図の処理手順と設定	현재 그림의 처리 단계와 설정
+组图排版	組圖排版	Panel layout	パネル配置	패널 배치
+面板数	面板數	Panels	パネル数	패널 수
+列数	欄數	Columns	列数	열 수
+各面板使用选定版本，排版不改变原始测量值。	各面板使用選定版本，排版不改變原始測量值。	Panels retain selected versions. Layout does not change measured values.	各パネルは選択したバージョンを使用します。配置は測定値を変更しません。	각 패널은 선택한 버전을 유지합니다. 배치는 측정값을 변경하지 않습니다.
+组成面板	組成面板	Included panels	含まれるパネル	포함된 패널
+分组变量	群組變數	Group by	グループ変数	그룹 변수
+绘图设置	繪圖設定	Chart settings	図の設定	차트 설정
+数据范围	資料範圍	Data selection	データ範囲	데이터 범위
+循环	循環	Cycles	サイクル	사이클
+样品	樣品	Samples	試料	시료
+阶段	階段	Phases	段階	단계
+处理步骤	處理步驟	Processing steps	処理手順	처리 단계
+此图未记录额外计算步骤。	此圖未記錄額外計算步驟。	No additional calculation steps were recorded.	追加の計算手順は記録されていません。	추가 계산 단계가 기록되지 않았습니다.
+此处仅显示主要处理步骤；完整记录保存在项目导出中。	此處僅顯示主要處理步驟；完整紀錄保存在專案匯出中。	Only the main steps are shown. Full records are included in the project export.	主な手順のみ表示します。完全な記録はプロジェクト出力に含まれます。	주요 단계만 표시합니다. 전체 기록은 프로젝트 내보내기에 포함됩니다.
+斜率	斜率	Slope	傾き	기울기
+截距	截距	Intercept	切片	절편
+拟合结果	擬合結果	Fit results	フィット結果	피팅 결과
+图宽	圖寬	Width	幅	너비
+图高	圖高	Height	高さ	높이
+版式	版式	Layout	レイアウト	레이아웃
+完整参数、数据与可复现代码可通过“完整项目”导出。	完整參數、資料與可重現程式碼可透過「完整專案」匯出。	Export “Full project” to include parameters, data and reproducible code.	完全なパラメータ、データ、再現用コードは「完全なプロジェクト」で出力できます。	매개변수, 데이터, 재현 코드는 전체 프로젝트로 내보낼 수 있습니다.
+范围与注意事项	範圍與注意事項	Scope and notes	範囲と注意事項	범위 및 참고 사항
+继续探索	繼續探索	Explore further	さらに調べる	더 살펴보기
+回答	回答	Answer	回答	답변
+按必需字段处理缺失值	依必要欄位處理缺失值	Handle missing required values	必須項目の欠損値を処理	필수 필드의 결측값 처리
+计算描述统计	計算描述統計	Calculate descriptive statistics	記述統計を計算	기술 통계 계산
+逐列描述统计	逐欄描述統計	Summarize each column	列ごとに統計を要約	열별 통계 요약
+按指定条件筛选	依指定條件篩選	Apply specified filters	指定条件で絞り込み	지정 조건으로 필터링
+直接绘制测量值	直接繪製測量值	Plot measured values directly	測定値をそのまま描画	측정값을 직접 표시
+按组计算均值	依群組計算平均值	Calculate group means	グループ平均を計算	그룹 평균 계산
+计算 Pearson 相关系数	計算 Pearson 相關係數	Calculate Pearson correlation	Pearson 相関を計算	Pearson 상관계수 계산
+按指定变量排列热图	依指定變數排列熱圖	Arrange a heatmap by selected variables	指定変数でヒートマップを配置	지정 변수로 히트맵 배치
+使用固定版本排版组图	使用固定版本排版組圖	Assemble frozen panel versions	固定バージョンでパネルを配置	고정 버전으로 패널 배치
+箱线图：四分位数与 1.5 IQR 须线	箱形圖：四分位數與 1.5 IQR 鬚線	Box plot: quartiles and 1.5 IQR whiskers	箱ひげ図：四分位数と 1.5 IQR のひげ	상자 그림: 사분위수와 1.5 IQR 수염
+小提琴图：高斯核密度估计	小提琴圖：高斯核密度估計	Violin plot: Gaussian kernel density	バイオリン図：ガウスカーネル密度	바이올린 그림: 가우스 커널 밀도
+雨云图：原始观测、密度与箱线图	雨雲圖：原始觀測、密度與箱形圖	Raincloud: observations, density and box plot	レインクラウド：観測値・密度・箱ひげ図	레인클라우드: 관측값, 밀도, 상자 그림
+展示原始观测，水平错开重叠点	顯示原始觀測，水平錯開重疊點	Show observations with horizontal jitter	重複点を水平方向にずらして表示	겹치는 점을 수평으로 이동해 표시
+计算经验累积分布	計算經驗累積分布	Calculate empirical cumulative distribution	経験累積分布を計算	경험적 누적 분포 계산
+按等宽区间统计频数	依等寬區間統計頻數	Count values in equal-width bins	等幅区間で度数を集計	동일 너비 구간의 빈도 집계
+展示给定估计值及原有误差区间	顯示給定估計值及原有誤差區間	Show supplied estimates and error intervals	与えられた推定値と誤差区間を表示	제공된 추정값과 오차 구간 표시
+进行无权重线性最小二乘拟合	進行無權重線性最小平方法擬合	Fit unweighted linear least squares	重みなし線形最小二乗フィット	비가중 선형 최소제곱 피팅
+按指定变换生成派生曲线	依指定轉換產生衍生曲線	Apply explicit derived-curve transforms	指定変換で派生曲線を生成	지정 변환으로 파생 곡선 생성
+使用 GSAS-II 进行结构精修	使用 GSAS-II 進行結構精修	Run structural refinement with GSAS-II	GSAS-II で構造精密化	GSAS-II로 구조 정밀화
+按已选参数处理 XRD 强度与峰	依已選參數處理 XRD 強度與峰	Process XRD intensity and peaks with selected parameters	選択した設定で XRD 強度とピークを処理	선택한 설정으로 XRD 강도와 피크 처리
+使用固定等效电路拟合阻抗	使用固定等效電路擬合阻抗	Fit impedance using a fixed equivalent circuit	固定等価回路でインピーダンスをフィット	고정 등가 회로로 임피던스 피팅
+已记录的本地计算	已記錄的本機計算	Recorded local calculation	記録されたローカル計算	기록된 로컬 계산
+组图保留各面板的独立数据；请选择其中的原始图表查看数值解读。	組圖保留各面板的獨立資料；請選擇其中的原始圖表查看數值解讀。	Panels retain independent data. Select an original chart to inspect its numerical summary.	各パネルは独立したデータを保持します。数値の要約は元の図を選択してください。	각 패널은 독립 데이터를 유지합니다. 수치 요약은 원본 차트를 선택하세요.
+组图	組圖	Multi-panel figure	組図	다중 패널 그림
+循环与效率	循環與效率	Cycling and efficiency	サイクルと効率	사이클 및 효율
+散点分布	散點分布	Strip plot	ストリップ図	스트립 플롯
+累积分布	累積分布	Cumulative distribution	累積分布	누적 분포
+显微图像	顯微影像	Micrograph	顕微鏡画像	현미경 이미지
+暂无可预览的数据，请选择一个文件。	暫無可預覽的資料，請選擇一個檔案。	No preview available. Select a file.	プレビューできるデータがありません。ファイルを選択してください。	미리 볼 데이터가 없습니다. 파일을 선택하세요.
+工作区文件	工作區檔案	Workspace files	ワークスペースのファイル	작업공간 파일
+使用顶部“导入数据”添加文件。	使用頂部「匯入資料」加入檔案。	Add files using Import data above.	上部の「データを読み込む」でファイルを追加します。	상단의 데이터 가져오기로 파일을 추가하세요。
+预览	預覽	Preview	プレビュー	미리 보기
+AI 整理	AI 整理	Refine with AI	AIで整える	AI 정리
+保存当前组图排版？	儲存目前組圖排版？	Save this panel layout?	現在のレイアウトを保存しますか？	현재 배치를 저장할까요?
+先导入图片或绘制图表，再加入组图。	先匯入圖片或繪製圖表，再加入組圖。	Import images or create charts to assemble them here.	画像を読み込むかグラフを作成して追加してください。	이미지를 가져오거나 그래프를 만든 후 추가하세요.
+列	欄	columns	列	열
+加入组图	加入組圖	Add panel	パネルを追加	패널 추가
+吸附网格	貼齊格線	Snap to grid	グリッドにスナップ	격자에 맞춤
+处理记录	處理記錄	Activity	処理の記録	처리 기록
+完成排版	完成排版	Finish layout	レイアウトを終了	배치 완료
+应用组图	套用組圖	Apply layout	レイアウトを適用	배치 적용
+拖动移动，右下角缩放；也可在聊天中描述排版。	拖曳移動，右下角縮放；也可在聊天中描述排版。	Drag to move, resize from the corner, or describe your layout in chat.	ドラッグで移動、右下で拡大縮小。チャットでも配置を指示できます。	드래그로 이동하고 모서리로 크기를 조절하거나 채팅으로 배치를 설명하세요.
+排列	排列	Arrange	整列	정렬
+描述排版要求，AI 会依据当前布局整理…	描述排版要求，AI 會依據目前佈局整理…	Describe how to refine this layout…	現在の配置に対する調整を入力…	현재 배치를 어떻게 다듬을지 설명하세요…
+撤销排版	復原排版	Undo layout	配置を元に戻す	배치 실행 취소
+放弃修改	放棄修改	Discard changes	変更を破棄	변경 취소
+组图名称	組圖名稱	Figure title	組図の名前	조합 그림 이름
+继续编辑	繼續編輯	Keep editing	編集を続ける	계속 편집
+缩放面板	縮放面板	Resize panel	パネルのサイズ変更	패널 크기 조절
+移除面板	移除面板	Remove panel	パネルを削除	패널 제거
+排版	排版	Layout	レイアウト	배치
+自由布局	自由佈局	Free layout	自由配置	자유 배치
+按当前布局整理对齐、间距与面板标签，保留相对位置和大小。	依目前佈局整理對齊、間距與面板標籤，保留相對位置和大小。	Refine alignment, spacing and panel labels while preserving relative positions and sizes.	相対的な位置とサイズを保ち、整列、間隔、パネルラベルを整えてください。	상대 위치와 크기를 유지하며 정렬, 간격 및 패널 레이블을 다듬으세요.
+在设置的“工作区工具”中导入文件，也可以直接描述项目中的数据。	在設定的「工作區工具」中匯入檔案，也可以直接描述專案中的資料。	Import files in Settings → Workspace tools, or describe the data in your project.	設定の「ワークスペースツール」でファイルを読み込むか、プロジェクトのデータについて説明してください。	설정의 작업 공간 도구에서 파일을 가져오거나 프로젝트 데이터를 설명하세요.
+置顶聊天	置頂對話	Pinned	ピン留めしたチャット	고정된 채팅
+最近聊天	最近對話	Recents	最近のチャット	최근 채팅
+组图画布	組圖畫布	Composition canvas	組図キャンバス	패널 캔버스
+添加面板	新增面板	Add panel	パネルを追加	패널 추가
+智能吸附	智慧吸附	Smart snapping	スマートスナップ	스마트 맞춤
+网格、边缘、中心与等间距吸附；Option 临时关闭	格線、邊緣、中心與等間距吸附；Option 暫時關閉	Snap to grid, edges, centres and equal gaps; hold Option to bypass	グリッド・端・中心・等間隔にスナップ。Option で一時解除	격자·가장자리·중심·동일 간격 맞춤; Option으로 일시 해제
+退出专注	退出專注	Exit focus	集中表示を終了	집중 모드 종료
+专注画布	專注畫布	Focus canvas	キャンバスに集中	캔버스 집중
+缩小画布	縮小畫布	Zoom out	縮小	축소
+放大画布	放大畫布	Zoom in	拡大	확대
+适合窗口	符合視窗	Fit	全体表示	맞춤
+从“添加面板”选择图表或图片	從「新增面板」選擇圖表或圖片	Choose a chart or image from Add panel	「パネルを追加」から図表や画像を選択	패널 추가에서 차트나 이미지 선택
+滚轮或双指捏合缩放，双指滑动平移；空格拖动平移，Shift 等比缩放，Option 暂停吸附	滾輪或雙指捏合縮放，雙指滑動平移；空白鍵拖曳平移，Shift 等比縮放，Option 暫停吸附	Wheel or pinch to zoom; two-finger scroll or Space-drag to pan. Shift: keep ratio. Option: bypass snapping.	ホイール・ピンチでズーム、2本指スクロール・Space ドラッグで移動。Shift: 比率維持、Option: スナップ解除	휠·핀치로 확대, 두 손가락 스크롤·Space 드래그로 이동. Shift: 비율 유지, Option: 맞춤 해제
+滚轮缩放，空格或中键拖动平移；Shift 等比缩放，Alt 暂停吸附	滾輪縮放，空白鍵或中鍵拖曳平移；Shift 等比縮放，Alt 暫停吸附	Wheel to zoom; Space or middle-drag to pan. Shift: keep ratio. Alt: bypass snapping.	ホイールでズーム、Space・中ボタンドラッグで移動。Shift: 比率維持、Alt: スナップ解除	휠 확대, Space·가운데 버튼 드래그로 이동. Shift: 비율 유지, Alt: 맞춤 해제
+查看	檢視	View	表示	보기
+图组适配	圖組適配	Fit panels	パネルに合わせる	패널 맞춤
+整页适配	整頁適配	Fit page	ページ全体	페이지 맞춤
+平移画布	平移畫布	Pan canvas	キャンバスを移動	캔버스 이동
+缩小图片	縮小圖片	Shrink image	画像を縮小	이미지 축소
+放大图片	放大圖片	Enlarge image	画像を拡大	이미지 확대
+全部图片	全部圖片	All images	すべての画像	모든 이미지
+所选图片	所選圖片	Selected image	選択中の画像	선택한 이미지
+居中	置中	Center	中央に配置	가운데 정렬
+加减按钮或捏合调整图片大小；选中一张图只改该图，未选择时调整全部。画布保持铺满。	加減按鈕或捏合調整圖片大小；選中一張圖只改該圖，未選擇時調整全部。畫布保持鋪滿。	Buttons or pinch resize the selected image, or all images when none is selected. The canvas stays full size.	ボタンやピンチで選択画像のサイズを変更。未選択時は全画像を変更。キャンバスは固定。	버튼이나 핀치로 선택한 이미지 크기 조절. 미선택 시 모두 조절. 캔버스 크기는 유지.
+加减按钮调整图片大小；选中一张图只改该图，未选择时调整全部。画布保持铺满。	加減按鈕調整圖片大小；選中一張圖只改該圖，未選擇時調整全部。畫布保持鋪滿。	Buttons resize the selected image, or all images when none is selected. The canvas stays full size.	ボタンで選択画像のサイズを変更。未選択時は全画像を変更。キャンバスは固定。	버튼으로 선택한 이미지 크기 조절. 미선택 시 모두 조절. 캔버스 크기는 유지.
+图表优先	圖表優先	Chart focus	グラフ中心	차트 중심
+聊天优先	聊天優先	Chat focus	チャット中心	채팅 중심
+打开项目	開啟專案	Open project	プロジェクトを開く	프로젝트 열기
+项目文件	專案檔案	Project files	プロジェクトのファイル	프로젝트 파일
+搜索文件，回车刷新	搜尋檔案，按 Enter 更新	Search files, press Enter	ファイルを検索、Enterで更新	파일 검색 후 Enter
+按需读取文件，原件不会被修改。	按需讀取檔案，原件不會被修改。	Files are read as needed; originals stay unchanged.	必要なファイルを読み込みます。元データは変更しません。	필요한 파일을 읽습니다. 원본은 변경되지 않습니다.
+"请检查项目文件："	"請檢查專案檔案："	"Inspect this project file: "	"このプロジェクトファイルを確認："	"이 프로젝트 파일 확인: "
+个匹配文件	個符合的檔案	matching files	件のファイル	개 일치 파일
+首页	首頁	First page	最初のページ	첫 페이지
+下一页	下一頁	Next page	次のページ	다음 페이지
+目录过大，部分内容未扫描。请选择更具体的子文件夹。	目錄過大，部分內容未掃描。請選擇更具體的子資料夾。	Scan limit reached. Select a more specific subfolder.	検索上限に達しました。サブフォルダを選択してください。	검색 한도에 도달했습니다. 하위 폴더를 선택하세요.
+点击文件，将它加入下一条指令。	點選檔案，將它加入下一條指令。	Select a file to add it to your next instruction.	ファイルを選ぶと次の指示に追加されます。	파일을 선택하여 다음 지시에 추가하세요.
+解除项目文件夹关联	解除專案資料夾關聯	Disconnect project folder	フォルダの関連付けを解除	프로젝트 폴더 연결 해제
+项目 · 按需读取	專案 · 按需讀取	Project · read on demand	プロジェクト · 必要に応じて読込	프로젝트 · 필요 시 읽기
+从一个问题开始，或打开文件夹项目。	從一個問題開始，或開啟資料夾專案。	Ask a question, or open a project folder.	質問するか、プロジェクトフォルダを開いてください。	질문하거나 프로젝트 폴더를 열어보세요.
+加载绘图规则	載入繪圖規則	Load plotting rules	描画ルールを読み込む	그래프 규칙 불러오기
+保存当前绘图流程…	儲存目前繪圖流程…	Save plot workflow…	作図ワークフローを保存…	플롯 워크플로 저장…
+修改对比	修改對比	Compare changes	変更を比較	변경 비교
+删除流程	刪除流程	Delete workflow	ワークフローを削除	워크플로 삭제
+单点	單點	Single point	単一の点	단일 점
+只撤销此项	僅復原此項	Undo this group	この項目だけ元に戻す	이 항목만 실행 취소
+复用当前流程的字段、单位、计算与样式。字段不兼容的数据会报告原因，不自动替换。最多 8 份。	沿用目前流程的欄位、單位、計算與樣式。不相容資料會說明原因，不自動替換。最多 8 份。	Reuse fields, units, calculations and style. Incompatible inputs are reported, never substituted. Up to 8 datasets.	項目・単位・計算・スタイルを再利用します。非互換データは置換せず理由を表示します。最大8件。	필드, 단위, 계산 및 스타일을 재사용합니다. 호환되지 않는 입력은 대체하지 않고 이유를 표시합니다. 최대 8개입니다.
+密集曲线已抽样点选	密集曲線已取樣點選	Dense points sampled for selection	密集した点は選択用に間引き	밀집된 점은 선택용으로 샘플링됨
+常用微调	常用微調	Quick adjustments	簡易調整	빠른 조정
+应用到数据…	套用至資料…	Apply to datasets…	データに適用…	데이터에 적용…
+撤销全部修改	復原全部修改	Undo all changes	変更をすべて元に戻す	모든 변경 실행 취소
+整图	整張圖	Whole figure	図全体	전체 그림
+整条曲线	整條曲線	Whole series	系列全体	전체 계열
+显微区域	顯微區域	Image region	画像領域	이미지 영역
+本次变化	本次變更	What changed	変更内容	변경 사항
+流程	流程	Workflows	ワークフロー	워크플로
+约束	限制	Constraints	制約	제약
+运行流程	執行流程	Run workflow	ワークフローを実行	워크플로 실행
+这个对象请通过聊天描述修改	請透過聊天描述此物件的修改	Describe this edit in chat	この編集はチャットで指定してください	채팅으로 이 편집을 설명하세요
+数据与方法	資料與方法	Data and methods	データと手法	데이터 및 방법
+曲线与点	曲線與點	Series and points	系列と点	계열 및 점
+点选对象	點選物件	Select object	対象を選択	개체 선택
+框选区域	框選區域	Select region	領域を選択	영역 선택
+选择曲线	選擇曲線	Select series	系列を選択	계열 선택
+修改前	修改前	Before	変更前	변경 전
+修改后	修改後	After	変更後	변경 후
+保存绘图流程	儲存繪圖流程	Save workflow	ワークフローを保存	워크플로 저장
+参数	參數	Parameter	パラメータ	매개변수
+文字	文字	Text	テキスト	텍스트
+坐标	座標	Axes	座標軸	축
+样式	樣式	Style	スタイル	스타일
+图例字体	圖例字型	Legend font	凡例の文字	범례 글꼴
+线宽	線寬	Line width	線幅	선 너비
+字体	字型	Font	フォント	글꼴
+标记大小	標記大小	Marker size	マーカーサイズ	마커 크기
+标注	標註	Annotations	注釈	주석
+完成	完成	Done	完了	완료
+从讨论中整理方法，换一份数据也能复用。当前指令始终优先。	從討論中整理方法，換一份資料也能重用。目前指令始終優先。	Turn your discussion into reusable guidance for new data. Current instructions always take priority.	対話から方法を整理し、新しいデータにも再利用できます。現在の指示が優先されます。	대화에서 방법을 정리하여 새 데이터에도 재사용합니다. 현재 지시가 우선합니다.
+方法（每行一条，可修改）	方法（每行一條，可修改）	Method (one step per line, editable)	方法（1行に1項目、編集可能）	방법 (한 줄에 한 단계, 편집 가능)
+同时记住这些长期偏好	同時記住這些長期偏好	Also remember these lasting preferences	これらの継続的な設定も記憶する	이 장기 기본 설정도 기억
+返回	返回	Back	戻る	뒤로
+保存 Skill	儲存 Skill	Save Skill	Skill を保存	Skill 저장
+从当前对话整理 Skill	從目前對話整理 Skill	Create a Skill from this conversation	この対話から Skill を作成	현재 대화에서 Skill 만들기
+使用	使用	Use	使用	사용
+编辑	編輯	Edit	編集	편집
+删除	刪除	Delete	削除	삭제
+还没有 Skill。调整一张满意的图后，在这里整理保存。	尚無 Skill。調整一張滿意的圖後，在這裡整理儲存。	No Skills yet. Refine a figure, then save its approach here.	Skill はまだありません。図を調整してから方法を保存してください。	아직 Skill이 없습니다. 그림을 조정한 후 여기에 방법을 저장하세요.
+已记住的偏好	已記住的偏好	Remembered preferences	記憶した設定	기억된 기본 설정
+忘记	忘記	Forget	削除	잊기
+回收站	資源回收筒	Trash	ゴミ箱	휴지통
+全选	全選	Select all	すべて選択	모두 선택
+清空回收站	清空資源回收筒	Empty trash	ゴミ箱を空にする	휴지통 비우기
+删除所选	刪除所選	Delete selected	選択項目を削除	선택 항목 삭제
+回收站为空	資源回收筒為空	Trash is empty	ゴミ箱は空です	휴지통이 비어 있습니다
+撤销上一步修改	復原上一步修改	Undo last edit	直前の編集を元に戻す	마지막 편집 취소
+编辑约束	編輯限制	Edit constraints	編集制約	편집 제한
+导出所有图…	匯出所有圖…	Export all figures…	すべての図を書き出す…	모든 그림 내보내기…
+更多操作	更多操作	More actions	その他の操作	추가 작업
+保存位置	儲存位置	Save location	保存先	저장 위치
+选择保存位置	選擇儲存位置	Choose save location	保存先を選択	저장 위치 선택
+保存选项	儲存選項	Save options	保存オプション	저장 옵션
+图	圖	Figure	図	그림
+拖动框选，或点击图中元素	拖動框選，或點擊圖中元素	Drag to select, or click an element	ドラッグで範囲を選択、または要素をクリック	드래그하여 영역을 선택하거나 요소 클릭
+框选后描述修改；⌘ 或 Shift 点击可多选，Option 点击点可选整条线。Esc 清除。	框選後描述修改；⌘ 或 Shift 點擊可多選，Option 點擊點可選整條線。Esc 清除。	After selecting, describe your edit. ⌘ or Shift-click to add, Option-click a point for the series. Esc clears.	選択後に変更を入力。⌘ または Shift で複数選択、Option で系列を選択。Esc で解除。	선택 후 변경을 입력하세요. ⌘ 또는 Shift로 다중 선택, Option으로 계열 선택. Esc로 해제.
+只修改选中对象；点 × 恢复整图编辑	只修改選中物件；點 × 恢復整圖編輯	Only selected objects are edited; × clears the selection	選択した要素のみ編集。× で解除	선택한 요소만 편집합니다. ×로 해제
+清除选择	清除選擇	Clear selection	選択解除	선택 해제
+框选	框選	Rectangle	矩形選択	사각 선택
+圈画	圈畫	Freehand	フリーハンド	자유 선택
+圈住或划过对象，然后描述修改	圈住或劃過物件，然後描述修改	Circle or brush over objects, then describe the change	囲むか線でなぞって、変更を指示	객체를 둘러싸거나 그은 다음 변경 사항을 입력하세요
+圈选	圈選	Lasso	なげなわ	올가미
+画笔	畫筆	Brush	ブラシ	브러시
+圈住目标，松开后描述修改	圈住目標，放開後描述修改	Circle objects, release, then describe the change	対象を囲み、離して変更を指示	대상을 둘러싸고 놓은 다음 변경을 입력하세요
+划过目标，松开后描述修改	劃過目標，放開後描述修改	Brush over objects, release, then describe the change	対象をなぞり、離して変更を指示	대상을 그은 후 놓고 변경을 입력하세요
+模型密钥文件	模型金鑰檔案	Model key file	モデルキーのファイル	모델 키 파일
+打开文件	開啟檔案	Open file	ファイルを開く	파일 열기
+重新读取	重新讀取	Reload	再読み込み	다시 읽기
+保存到密钥文件	儲存至金鑰檔案	Save to key file	キーファイルに保存	키 파일에 저장
+已从密钥文件读取	已從金鑰檔案讀取	Loaded from key file	キーファイルから読み込み済み	키 파일에서 불러옴
+本机明文 JSON，文件配置优先；不包含在图表导出和源码包中。	本機明文 JSON，檔案設定優先；不包含在圖表匯出和原始碼套件中。	Local plaintext JSON takes priority; excluded from figure exports and source packages.	ローカルの平文 JSON を優先します。図の書き出しやソースパッケージには含めません。	로컬 일반 텍스트 JSON을 우선 사용하며, 그림 내보내기 및 소스 패키지에는 포함하지 않습니다.
+从一个问题开始	從一個問題開始	Start with a question	まずは質問から	질문으로 시작하세요
+继续你的研究	繼續你的研究	Continue your research	研究を続ける	연구를 계속하세요
+描述你的想法，或导入数据开始分析。	描述你的想法，或匯入資料開始分析。	Describe your idea, or import data to start an analysis.	アイデアを入力するか、データを読み込んで分析を始めましょう。	아이디어를 설명하거나 데이터를 가져와 분석을 시작하세요.
+描述你的任务，助手会按需读取项目中的文件。	描述你的任務，助手會按需讀取專案中的檔案。	Describe your task. The assistant will read project files as needed.	タスクを入力すると、必要に応じてプロジェクトのファイルを参照します。	작업을 설명하면 도우미가 필요한 프로젝트 파일을 읽습니다.
+数据和图表已在这里，描述你想继续分析或调整的内容。	資料和圖表已在這裡，描述你想繼續分析或調整的內容。	Your data and figures are here. Describe what to analyze or adjust next.	データと図は準備できています。次に分析・調整したい内容を入力してください。	데이터와 차트가 준비되어 있습니다. 다음으로 분석하거나 조정할 내용을 설명하세요.
+减少动态效果	減少動態效果	Reduce motion	視差効果を減らす	동작 줄이기
+服务商网络鲨鱼	服務商網路鯊魚	Provider connection sharks	プロバイダー接続シャーク	제공업체 연결 상어
+服务商网络连接	服務商網路連線	Provider network connections	プロバイダーへのネットワーク接続	제공업체 네트워크 연결
+网络可达	網路可達	Reachable	接続可能	연결 가능
+网络不可达	網路不可達	Unreachable	接続不可	연결 불가
+检测中	檢測中	Checking	確認中	확인 중
+严格离线	嚴格離線	Offline mode	オフラインモード	오프라인 모드
+静态显示	靜態顯示	Motion reduced	静止表示	정지 표시
+显示五个服务商的网络状态，不验证 API Key 或模型额度。	顯示五個服務商的網路狀態，不驗證 API Key 或模型額度。	Show network reachability for five providers; API keys and account quota are not checked.	5つのプロバイダーの接続状態を表示します。APIキーや利用枠は検証しません。	제공업체 다섯 곳의 네트워크 상태를 표시합니다. API 키나 계정 한도는 확인하지 않습니다.
+开启后，鲨鱼静态显示，连接状态仍以文字更新。系统的减少动态设置也会生效。	開啟後，鯊魚靜態顯示，連線狀態仍以文字更新。系統的減少動態設定也會生效。	Keep sharks still while connection labels continue to update. System motion preferences also apply.	サメを静止させ、接続状態はテキストで更新します。システムの視差効果設定も適用されます。	상어를 정지 표시하고 연결 상태 문구는 계속 갱신합니다. 시스템 동작 설정도 적용됩니다.
+开启后鲨鱼保持静态，网络状态仍会更新。系统的减少动态设置也会生效。	開啟後鯊魚保持靜態，網路狀態仍會更新。系統的減少動態設定也會生效。	Keep sharks still while network status continues to update. System motion preferences also apply.	サメを静止させても接続状態は更新されます。システムの視差効果設定も適用されます。	상어가 정지해 있어도 네트워크 상태는 계속 갱신됩니다. 시스템 동작 설정도 적용됩니다.
+锤头鲨	錘頭鯊	Hammerhead	シュモクザメ	귀상어
+斑点长尾鲨	斑點長尾鯊	Spotted longtail	斑点と長い尾	점무늬 긴꼬리 상어
+经典鲨	經典鯊	Classic shark	クラシック	기본 상어
+虎纹鲨	虎紋鯊	Tiger shark	イタチザメ	범무늬 상어
+细长尾鲨	細長尾鯊	Thresher	オナガザメ	긴꼬리 상어
+打盹气泡表示暂时无法连接；省略号表示正在检测，横线气泡表示严格离线。鲨鱼外观固定对应图示服务商。	打盹氣泡表示暫時無法連接；省略號表示正在偵測，橫線氣泡表示嚴格離線。鯊魚外觀固定對應圖示服務商。	A sleeping bubble means temporarily unreachable; dots mean checking, and dashes mean strict offline mode. Each appearance represents the provider shown here.	眠る吹き出しは一時的に接続不可、点は確認中、横線は完全オフラインを示します。外見は以下のサービスに対応します。	졸음 말풍선은 일시적 연결 불가, 점은 확인 중, 가로선은 엄격한 오프라인 모드를 뜻합니다. 각 모습은 아래 제공업체와 연결됩니다.
+开启后，鲨鱼保持静态，气泡仍反映连接状态。系统的减少动态设置也会生效。	開啟後，鯊魚保持靜態，氣泡仍反映連接狀態。系統的減少動態設定也會生效。	Sharks stay still while bubbles continue to show connection status. The system reduced-motion preference also applies.	サメは静止し、吹き出しで接続状態を示します。システムの視差効果設定も反映されます。	상어는 멈추지만 말풍선은 연결 상태를 계속 보여 줍니다. 시스템의 동작 줄이기 설정도 적용됩니다.
+仅在空白聊天中显示，发送第一条消息后自动隐藏。	僅在空白聊天中顯示，傳送第一則訊息後自動隱藏。	Shown only in empty chats; hidden as soon as the first message is sent.	空のチャットでのみ表示し、最初のメッセージを送信すると非表示になります。	빈 채팅에서만 표시되며 첫 메시지를 보내면 자동으로 숨겨집니다.
+仅在空白聊天中显示，发送第一条消息后自动隐藏。五条鲨鱼分别表示服务商网络连接，能连接时游动，不能连接时停留。关闭后停止探测。每分钟检查一次，不调用模型、不消耗额度；不验证密钥或服务额度。	僅在空白聊天中顯示，傳送第一則訊息後自動隱藏。五條鯊魚分別表示服務商網路連線，能連線時游動，不能連線時停留。關閉後停止探測。每分鐘檢查一次，不呼叫模型、不消耗額度；不驗證金鑰或服務額度。	Shown only in empty chats; hidden as soon as the first message is sent. Five sharks show provider reachability: swimming when reachable, still otherwise. Turning this off stops checks. Checks run once a minute without model calls or credits; they do not validate keys or account quota.	空のチャットでのみ表示し、最初のメッセージを送信すると非表示になります。5匹のサメが各プロバイダーへの接続状態を示します。接続可能なときは泳ぎ、それ以外は静止します。オフにすると確認を停止します。毎分確認し、モデルや利用枠を使用しません。キーや残高の検証は行いません。	빈 채팅에서만 표시되며 첫 메시지를 보내면 자동으로 숨겨집니다. 상어 다섯 마리가 각 제공업체의 연결 상태를 나타냅니다. 연결되면 헤엄치고 그렇지 않으면 멈춥니다. 끄면 확인을 중지합니다. 매분 확인하며 모델이나 크레딧을 사용하지 않고 키나 계정 한도를 검증하지 않습니다.
+保存在本机的明文 JSON，重启后自动读取。不包含在图表导出和源码包中。	儲存在本機的明文 JSON，重新啟動後自動讀取。不包含在圖表匯出和原始碼套件中。	Stored locally as plain-text JSON and loaded automatically after restart. Excluded from figure exports and source packages.	この端末に平文の JSON として保存され、再起動後に自動で読み込まれます。図の書き出しやソースコードのパッケージには含まれません。	이 기기에 일반 텍스트 JSON으로 저장되며 재시작 후 자동으로 읽습니다. 그림 내보내기와 소스 패키지에는 포함되지 않습니다.
+原始文件只读；绘图脚本无法联网或安装软件。每次最多 24 步，可随时停止。	原始檔案唯讀；繪圖指令碼無法連網或安裝軟體。每次最多 24 步，可隨時停止。	Original files are read-only. Plot scripts cannot access the network or install software. Up to 24 steps per run; stop at any time.	元のファイルは読み取り専用です。描画スクリプトはネットワークへの接続やソフトウェアのインストールを行えません。1回最大24ステップで、いつでも停止できます。	원본 파일은 읽기 전용입니다. 그래프 스크립트는 네트워크에 연결하거나 소프트웨어를 설치할 수 없습니다. 실행당 최대 24단계이며 언제든 중지할 수 있습니다.
+新建…	新增…	New…	新規…	새로 만들기…
+选中对象帮助定位；也可直接描述间距和布局。点 × 清除	選取物件以協助定位；也可直接描述間距和版面配置。點 × 清除	Select objects to identify them, or describe spacing and layout directly. Click × to clear.	対象を選択して指定するか、間隔やレイアウトを直接説明してください。×で選択を解除します。	개체를 선택해 대상을 지정하거나 간격과 레이아웃을 직접 설명하세요. ×를 누르면 선택이 해제됩니다.
+描述你的任务，@ 引用数据、图片或图表…	描述你的任務，@ 引用資料、圖片或圖表…	Describe your task; use @ to reference data, images, or figures…	タスクを説明し、@でデータ、画像、グラフを参照…	작업을 설명하고 @로 데이터, 이미지 또는 그래프를 참조하세요…
+引用此页	引用此頁	Cite page	このページを引用	이 페이지 인용
+引用摘录	引用摘錄	Cite selection	選択箇所を引用	선택한 부분 인용
+引用到实验记录	引用到實驗記錄	Cite in an experiment record	実験記録に引用	실험 기록에 인용
+来源详情	來源詳情	Source details	出典詳細	출처 세부 정보
+来源详情与阅读提示	來源詳情與閱讀提示	Source details and reading notes	出典詳細と閲覧上の注意	출처 세부 정보 및 읽기 참고 사항
+文献操作	文獻操作	Paper actions	文献の操作	논문 작업
+文献列表	文獻清單	Paper list	文献一覧	논문 목록
+补充材料	補充資料	Supplementary material	補足資料	보충 자료
+加入条件对照	加入條件對照	Add to condition comparison	条件比較に追加	조건 비교에 추가
+已关联实验	已關聯實驗	Linked experiments	関連する実験	연결된 실험
+打开原文	開啟原文	Open PDF	原文 PDF を開く	원문 PDF 열기
+跳到原文章节	跳到原文章節	Jump to a section	セクションへ移動	문서 섹션으로 이동
+第 %@ / %@ 页	第 %@ / %@ 頁	Page %@ of %@	%@ / %@ ページ	%@ / %@쪽
+第 %@ 页	第 %@ 頁	Page %@	%@ ページ	%@쪽
+审核 Codex 草稿	審核 Codex 草稿	Review Codex Draft	Codex の下書きを確認	Codex 초안 검토
+重试打开草稿	重試開啟草稿	Retry Opening Draft	下書きを開き直す	초안 열기 다시 시도
+打开 Codex 已保存的草稿	開啟 Codex 已儲存的草稿	Open the draft saved by Codex	Codex が保存した下書きを開く	Codex가 저장한 초안 열기
+稍后审核	稍後審核	Review Later	後で確認	나중에 검토
+待审核	待審核	Pending Review	確認待ち	검토 대기
+当前范围没有待审核草稿	目前範圍內沒有待審核草稿	No drafts pending review in this view	この表示範囲に確認待ちの下書きはありません	이 보기에 검토 대기 중인 초안이 없습니다
+返回实验记录列表	返回實驗記錄清單	Back to Experiment Records	実験記録一覧に戻る	실험 기록 목록으로 돌아가기
+上一页	上一頁	Previous page	前のページ	이전 페이지
+行号	列號	Row number	行番号	행 번호
+正在读取数据预览…	正在讀取資料預覽…	Loading data preview…	データのプレビューを読み込み中…	데이터 미리 보기 불러오는 중…
+这个版本没有数据行	這個版本沒有資料列	This version has no rows	このバージョンにデータ行はありません	이 버전에는 데이터 행이 없습니다
+第 %@–%@ 行 · 共 %@ 行	第 %@–%@ 列 · 共 %@ 列	Rows %@–%@ of %@	全%3$@行の%1$@〜%2$@行	%@–%@행 · 총 %@행
+无法确认归档数据的版本。	無法確認封存資料的版本。	The archived data version could not be verified.	アーカイブされたデータのバージョンを確認できません。	보관된 데이터 버전을 확인할 수 없습니다.
+数据页与请求的归档版本不一致。	資料頁與請求的封存版本不一致。	These rows do not match the requested archive version.	このデータ行は要求したアーカイブのバージョンと一致しません。	이 데이터 행은 요청한 보관 버전과 일치하지 않습니다.
+重试	重試	Retry	再試行	다시 시도
+返回数据库	返回資料庫	Back to Database	データベースに戻る	데이터베이스로 돌아가기
+返回文献库	返回文獻庫	Back to Library	文献ライブラリに戻る	문헌 라이브러리로 돌아가기
+返回实验记录	返回實驗記錄	Back to Experiment Record	実験記録に戻る	실험 기록으로 돌아가기
+原始数据	原始資料	Raw Data	元データ	원본 데이터
+记录操作	記錄操作	Record Actions	記録の操作	기록 작업
+电池工具	電池工具	Battery Tools	電池ツール	배터리 도구
+版本历史	版本歷史	Version History	変更履歴	버전 기록
+所属研究项目 %@	所屬研究專案 %@	Linked research project %@	関連研究プロジェクト %@	연결된 연구 프로젝트 %@
+实验记录正在保存，请稍后再打开	實驗記錄正在儲存，請稍後再開啟	Experiment records are saving. Try opening again shortly.	実験記録を保存しています。しばらくしてから開いてください。	실험 기록을 저장하고 있습니다. 잠시 후 다시 열어 주세요.
+关联到实验记录	關聯到實驗記錄	Link to Experiment Record	実験記録に関連付ける	실험 기록에 연결
+文献证据	文獻證據	Literature Evidence	文献の根拠	문헌 근거
+研究项目	研究專案	Research Project	研究プロジェクト	연구 프로젝트
+实验记录	實驗記錄	Experiment Record	実験記録	실험 기록
+选择项目	選擇專案	Choose Project	プロジェクトを選択	프로젝트 선택
+选择记录	選擇記錄	Choose Record	記録を選択	기록 선택
+正在读取实验记录…	正在讀取實驗記錄…	Loading experiment records…	実験記録を読み込み中…	실험 기록 불러오는 중…
+项目中暂无记录	專案中暫無記錄	No records in this project	プロジェクトに記録がありません	이 프로젝트에 기록이 없습니다
+新建实验记录…	新增實驗記錄…	New Experiment Record…	新しい実験記録…	새 실험 기록…
+新记录名称	新記錄名稱	New record name	新しい記録の名前	새 기록 이름
+用途	用途	Purpose	用途	용도
+补充说明（可选）	補充說明（選填）	Additional note (optional)	補足（任意）	추가 메모(선택 사항)
+请先创建研究项目	請先建立研究專案	Create a research project first	先に研究プロジェクトを作成してください	먼저 연구 프로젝트를 만들어 주세요
+添加关联	新增關聯	Add Link	リンクを追加	연결 추가
+请选择研究项目和实验记录	請選擇研究專案和實驗記錄	Choose a research project and an experiment record	研究プロジェクトと実験記録を選択してください	연구 프로젝트와 실험 기록을 선택해 주세요
+请输入新记录名称	請輸入新記錄名稱	Enter a name for the new record	新しい記録の名前を入力してください	새 기록 이름을 입력해 주세요
+记录已不可关联，请重新选择	記錄已無法關聯，請重新選擇	This record is unavailable for linking. Choose another.	この記録には関連付けられません。別の記録を選択してください。	이 기록에 연결할 수 없습니다. 다른 기록을 선택해 주세요.
+相关文献	相關文獻	Related paper	関連文献	관련 문헌
+方法参考	方法參考	Method reference	手法の参照	방법 참고
+结果对照	結果對照	Result comparison	結果の比較	결과 대조
+支持证据	支持證據	Supporting evidence	支持する証拠	지지 근거
+相反证据	相反證據	Contrary evidence	反対の証拠	상반되는 근거
+待验证假设	待驗證假設	Hypothesis to test	検証する仮説	검증할 가설
+当前检索片段 · 整段引用，并非手选摘录	目前檢索片段 · 整段引用，並非手選摘錄	Search excerpt · Entire retrieved passage	検索結果・取得した一節全体を引用	검색 발췌 · 검색된 구절 전체를 인용
+仅引用当前页 · 未附摘录，可取消后在 PDF 中选择原句	僅引用目前頁面 · 未附摘錄，可取消後在 PDF 中選擇原句	Page citation · Select text in the PDF to include an excerpt	ページの引用・抜粋を添えるには PDF で原文を選択してください	페이지 인용 · 발췌문을 포함하려면 PDF에서 원문을 선택하세요
+PDF 手选原文 · 保留精确摘录	PDF 手選原文 · 保留精確摘錄	PDF selection · Exact excerpt	PDF の選択範囲・原文をそのまま引用	PDF 선택 영역 · 원문 그대로 인용
+页面引用 · 未附摘录	頁面引用 · 未附摘錄	Page citation	ページの引用	페이지 인용
+来源原文片段 · 请核对页码和上下文	來源原文片段 · 請核對頁碼和上下文	Source excerpt · Check the page and context	出典の抜粋・ページと文脈を確認してください	출처 발췌 · 페이지와 문맥을 확인하세요
+正在断开…	正在中斷連線…	Disconnecting…	接続を解除中…	연결 해제 중…
+正在本机索引	正在本機建立索引	Indexing locally	ローカルで索引を作成中	로컬에서 색인 중
+正在本机索引 %@ 篇 · 已保存 %@ / %@ 篇	正在本機為 %@ 篇建立索引 · 已儲存 %@ / %@ 篇	Indexing %@ locally · %@ of %@ saved	%@ 件をローカルで索引作成中・%@ / %@ 件保存済み	%@편 로컬 색인 중 · %@ / %@편 저장됨
+原文献集合已不可用。	原文獻集合已無法使用。	The original collection is unavailable.	元の文献コレクションは利用できません。	원래 문헌 컬렉션을 사용할 수 없습니다.
+原页不可用，已打开当前版本的第一页。	原頁無法使用，已開啟目前版本的第一頁。	The previous page is unavailable. The current version opens on its first page.	元のページを表示できません。現在のバージョンの最初のページを開きました。	이전 페이지를 사용할 수 없어 현재 버전의 첫 페이지를 열었습니다.
+收起集合侧栏	收合收藏集側邊欄	Collapse collection sidebar	コレクションのサイドバーを閉じる	컬렉션 사이드바 접기
+展开集合侧栏	展開收藏集側邊欄	Show collection sidebar	コレクションのサイドバーを開く	컬렉션 사이드바 펼치기
+中文译文	中文譯文	Chinese translation	中国語訳	중국어 번역
+同步滚动原文与译文	同步捲動原文與譯文	Sync original and translation scrolling	原文と訳文のスクロールを同期	원문과 번역 스크롤 동기화
+暂停双向同步滚动	暫停雙向同步捲動	Pause synchronized scrolling	スクロールの同期を一時停止	스크롤 동기화 일시 중지
+开启	開啟	On	オン	켜짐
+关闭	關閉	Off	オフ	꺼짐
+数据库	資料庫	Database	データベース	데이터베이스
+选择数据库	選擇資料庫	Choose a database	データベースを選択	데이터베이스 선택
+新建数据库…	新增資料庫…	New database…	新規データベース…	새 데이터베이스…
+新数据库名称	新資料庫名稱	New database name	新しいデータベース名	새 데이터베이스 이름
+选择实验记录	選擇實驗記錄	Choose an experiment record	実験記録を選択	실험 기록 선택
+创建并写入	建立並寫入	Create and save	作成して保存	만들고 저장
+写入	寫入	Save	保存	저장
+写入实验记录	寫入實驗記錄	Save to experiment record	実験記録に保存	실험 기록에 저장
+完整结果（JSON）	完整結果（JSON）	Full result (JSON)	全結果（JSON）	전체 결과(JSON)
+Agent 市场	Agent 市集	Agent Marketplace	Agent マーケット	Agent 마켓
+目录	目錄	Catalog	カタログ	카탈로그
+发现	探索	Discover	探す	둘러보기
+已安装	已安裝	Installed	インストール済み	설치됨
+还没有已安装的 Agent	尚未安裝任何 Agent	No Agents installed yet	インストール済みの Agent はありません	아직 설치한 Agent가 없습니다
+没有符合条件的 Agent	沒有符合條件的 Agent	No matching Agents	該当する Agent がありません	일치하는 Agent가 없습니다
+描述手头的输入和想得到的结果	描述手上的輸入和想得到的結果	Describe your input and the result you need	入力データと希望する結果を記述	입력 데이터와 원하는 결과를 설명하세요
+搜索本机 Agent 名称、用途或文件格式	搜尋本機 Agent 名稱、用途或檔案格式	Search local Agents by name, task, or file type	名前、用途、ファイル形式でローカル Agent を検索	이름, 용도 또는 파일 형식으로 로컬 Agent 검색
+显示全部 Agent	顯示全部 Agent	Show all Agents	すべての Agent を表示	모든 Agent 보기
+向 AI 询问 Agent	向 AI 詢問 Agent	Ask AI to find an Agent	AI に Agent を探してもらう	AI에게 Agent 찾기 요청
+搜索本机 Agent	搜尋本機 Agent	Search local Agents	ローカル Agent を検索	로컬 Agent 검색
+本机目录里还没有 Agent。	本機目錄裡還沒有 Agent。	The local catalog has no Agents yet.	ローカルカタログにはまだ Agent がありません。	로컬 카탈로그에 아직 Agent가 없습니다.
+本机目录中没有 Agent 声明支持 %@ 格式。	本機目錄中沒有 Agent 宣告支援 %@ 格式。	No local Agent lists support for %@.	%@ に対応するローカル Agent はありません。	%@ 형식을 지원하는 로컬 Agent가 없습니다.
+没有匹配的 Agent，可换用工具名称或文件格式搜索。	沒有相符的 Agent，可改用工具名稱或檔案格式搜尋。	No matching Agents. Try a tool name or file type.	該当する Agent がありません。ツール名かファイル形式で検索してください。	일치하는 Agent가 없습니다. 도구 이름이나 파일 형식으로 검색하세요.
+Nexo 官方	Nexo 官方	Nexo official	Nexo 公式	Nexo 공식
+输入与预期输出	輸入與預期輸出	Example input and expected output	入力例と期待される出力	입력 예시 및 예상 출력
+输入	輸入	Input	入力	입력
+输出	輸出	Output	出力	출력
+返回市场	返回市集	Back to marketplace	マーケットに戻る	마켓으로 돌아가기
+在聊天中使用	在聊天中使用	Use in chat	チャットで使う	채팅에서 사용
+试用此 Agent	試用此 Agent	Try this Agent	この Agent を試す	이 Agent 체험
+安装	安裝	Install	インストール	설치
+Python 依赖	Python 相依套件	Python dependencies	Python の依存関係	Python 의존성
+运行时需要以上版本的依赖。	執行時需要以上版本的相依套件。	These package versions are required to run this Agent.	実行には上記のバージョンのパッケージが必要です。	실행 시 위 버전의 패키지가 필요합니다.
+第 %ld 圈	第 %ld 圈	Cycle %ld	サイクル %ld	사이클 %ld
+数据文件	資料檔案	Data file	データファイル	데이터 파일
+排除的循环	排除的循環	Excluded cycles	除外したサイクル	제외된 사이클
+容量保持率	容量保持率	Capacity retention	容量維持率	용량 유지율
+区域面积	區域面積	Region area	領域の面積	영역 면적
+报告	報告	Report	レポート	보고서
+已启用 %@	已啟用 %@	%@ enabled	%@ が有効	%@ 활성화됨
+用样例试跑	用範例試跑	Run sample	サンプルを実行	샘플 실행
+电化学	電化學	Electrochemistry	電気化学	전기화학
+图像分析	影像分析	Image analysis	画像解析	이미지 분석
+电池循环报告	電池循環報告	Battery cycling report	電池サイクルレポート	배터리 사이클 보고서
+新威数据质控	新威資料品管	Neware data quality control	Neware データの品質管理	Neware 데이터 품질 관리
+图像区域测量	影像區域量測	Image region measurement	画像領域の測定	이미지 영역 측정
+导入标准化循环 CSV，核对完整循环，计算容量保持率并导出 CSV 报告。	匯入標準化循環 CSV，核對完整循環，計算容量保持率並匯出 CSV 報告。	Import a normalized cycling CSV, check complete cycles, calculate capacity retention, and export a CSV report.	標準化したサイクル CSV を読み込み、完了サイクルを確認して容量維持率を計算し、CSV レポートを出力します。	표준화된 사이클 CSV를 불러와 완전한 사이클을 확인하고 용량 유지율을 계산한 후 CSV 보고서를 내보냅니다.
+检查 NDA / NDAX 的充放电工步和循环闭合情况，返回保持率、被排除的循环及原始记录号。	檢查 NDA / NDAX 的充放電工步及循環閉合情況，回傳保持率、排除的循環與原始記錄編號。	Check charge and discharge steps in NDA or NDAX files and identify complete cycles. Returns retention, excluded cycles, and original record numbers.	NDA・NDAX の充放電ステップとサイクルの完了を確認し、容量維持率、除外サイクル、元の記録番号を返します。	NDA 또는 NDAX의 충방전 단계와 사이클 완결 여부를 확인하고 유지율, 제외된 사이클과 원본 기록 번호를 반환합니다.
+依据标定值把像素矩形换算成实际面积。输入图像尺寸、像素大小和框选坐标。	依標定值將像素矩形換算成實際面積。輸入影像尺寸、像素大小和框選座標。	Convert pixel rectangles to calibrated areas using image dimensions, pixel size, and selection coordinates.	画像寸法、画素サイズ、選択範囲の座標から、校正値を用いて長方形の実面積を求めます。	이미지 크기, 픽셀 크기와 선택 좌표를 입력하면 보정값을 적용해 사각형의 실제 면적을 구합니다.
+电池循环质控与保持率	電池循環品管與保持率	Battery cycle quality and retention	電池サイクルの品質管理と容量維持率	배터리 사이클 품질과 유지율
+导出保持率表	匯出保持率表	Export retention table	維持率の表を書き出す	유지율 표 내보내기
+识别可配对的完整循环	辨識可配對的完整循環	Identify paired charge and discharge cycles	対になる充放電サイクルを特定	쌍을 이루는 충방전 사이클 식별
+按所选基准圈计算保持率	按所選基準圈計算保持率	Calculate retention against the reference cycle	基準サイクルから維持率を計算	기준 사이클 대비 유지율 계산
+读取规范化 CSV	讀取標準化 CSV	Read normalized CSV	標準化 CSV を読み込む	표준화된 CSV 읽기
+读取新威原始文件	讀取新威原始檔	Read Neware raw file	Neware の生ファイルを読み込む	Neware 원본 파일 읽기
+测量已标定的区域	量測已標定的區域	Measure calibrated regions	校正済み領域を測定	보정된 영역 측정
+%ld 个完整循环 · %ld 个排除循环	%ld 個完整循環 · %ld 個排除循環	Complete cycles: %ld · Excluded: %ld	完了サイクル %ld 件 · 除外 %ld 件	완전한 사이클 %ld개 · 제외 %ld개
+末次完整循环容量保持率 %.2f%%	末次完整循環容量保持率 %.2f%%	Final complete cycle capacity retention: %.2f%%	最後の完了サイクルの容量維持率 %.2f%%	마지막 완전한 사이클의 용량 유지율 %.2f%%
+查看实验记录	查看實驗記錄	View experiment record	実験記録を表示	실험 기록 보기
+查看已写入的实验记录	查看已寫入的實驗記錄	Open the saved experiment record	保存した実験記録を開く	저장한 실험 기록 열기
+运行记录 %@	執行記錄 %@	Run %@	実行記録 %@	실행 기록 %@
+实验记录正在保存，请重新选择后写入	實驗記錄正在儲存，請重新選取後寫入	The record is being saved. Select it again and retry.	実験記録を保存中です。選択し直してから書き込んでください。	실험 기록을 저장 중입니다. 다시 선택한 후 기록하세요.
+已保存 %@	已儲存 %@	Saved %@	%@ を保存しました	%@ 저장됨
+内置样例 · %@	內建範例 · %@	Built-in sample · %@	内蔵サンプル · %@	내장 샘플 · %@
+末次完整循环保持率	末次完整循環保持率	Final complete cycle retention	最後の完了サイクルの維持率	마지막 완전한 사이클의 유지율
+完整循环	完整循環	Complete cycles	完了サイクル	완전한 사이클
+排除循环	排除循環	Excluded cycles	除外サイクル	제외된 사이클
+测量区域	量測區域	Measured regions	測定した領域	측정한 영역
+%ld 条	%ld 筆	%ld items	%ld 件	%ld개
+查看输出摘要	查看輸出摘要	View output summary	出力の概要を表示	출력 요약 보기
+参数与运行凭据	參數與執行憑據	Parameters and run receipt	パラメータと実行証跡	매개변수 및 실행 기록
+输入、参数与运行凭据	輸入、參數與執行憑據	Inputs, parameters, and run receipt	入力、パラメータと実行証跡	입력, 매개변수 및 실행 기록
+旧版凭据中的部分来源或参数只有指纹。	舊版憑據中的部分來源或參數只有指紋。	Some sources or parameters in this older receipt have only a fingerprint.	この旧形式の証跡では、一部の出典またはパラメータに指紋だけが記録されています。	이전 형식의 실행 기록은 일부 출처나 매개변수의 지문만 포함합니다.
+运行 %@	執行 %@	Run %@	%@ を実行	%@ 실행
+输出 SHA-256 %@	輸出 SHA-256 %@	Output SHA-256 %@	出力 SHA-256 %@	출력 SHA-256 %@
+运行参数	執行參數	Run parameters	実行パラメータ	실행 매개변수
+运行	執行	Run	実行	실행
+使用样例运行 %@	使用範例執行 %@	Run %@ with sample data	サンプルデータで %@ を実行	샘플 데이터로 %@ 실행
+区域面积 %@ µm²	區域面積 %@ µm²	Region area %@ µm²	領域の面積 %@ µm²	영역 면적 %@ µm²
+%@ 不支持读图	%@ 不支援圖片輸入	%@ does not support image input	%@ は画像入力に対応していません	%@ 모델은 이미지 입력을 지원하지 않습니다
+AI 分析记录 · 尚未人工审核	AI 分析記錄 · 尚未人工審核	AI analysis · Awaiting review	AI 分析記録 · レビュー待ち	AI 분석 기록 · 검토 대기
+Agent 权限：%@	Agent 權限：%@	Agent permissions: %@	Agent の権限：%@	Agent 권한: %@
+Agent 结果 · 写入于 v%d	Agent 結果 · 寫入於 v%d	Agent result · Saved in v%d	Agent の結果 · v%d に保存	Agent 결과 · v%d에 저장됨
+Agent 运行结果 · 已关联实验记录	Agent 執行結果 · 已連結實驗記錄	Agent result · Linked to experiment record	Agent の実行結果 · 実験記録にリンク済み	Agent 실행 결과 · 실험 기록에 연결됨
+ChatGPT 套餐	ChatGPT 方案	ChatGPT plan	ChatGPT プラン	ChatGPT 요금제
+上下文窗口	上下文視窗	Context window	コンテキストウィンドウ	컨텍스트 창
+上次发送未完成	上次傳送未完成	Last message was not sent	前回の送信は完了していません	이전 메시지를 보내지 못했습니다
+下一实验建议	下一個實驗建議	Suggested next experiment	次の実験の提案	다음 실험 제안
+不关联文献	不連結文獻	Unlink collection	文献コレクションのリンクを解除	문헌 컬렉션 연결 해제
+仅作用于当前聊天；文件夹授权范围保持不变	僅套用至目前對話；資料夾授權範圍維持不變	Applies to this chat. Folder permissions stay the same.	このチャットに適用します。フォルダのアクセス権は変わりません。	이 채팅에 적용됩니다. 폴더 접근 권한은 유지됩니다.
+仅文献联网 · 可编辑草稿	僅文獻連線 · 可編輯草稿	Literature access only · Drafts available	文献のみオンライン · 下書き可能	문헌만 온라인 · 초안 작성 가능
+从侧栏移除	從側邊欄移除	Remove from sidebar	サイドバーから削除	사이드바에서 제거
+从模板新建…	從範本新增…	New from template…	テンプレートから作成…	템플릿으로 만들기…
+从记录移除附件	從記錄移除附件	Remove attachment from record	記録から添付ファイルを削除	기록에서 첨부 파일 제거
+任务结束后可切换	工作結束後可切換	Switch when the task finishes	タスク完了後に切り替え可能	작업이 끝나면 전환할 수 있습니다
+任务进行中	工作進行中	Task in progress	タスクを実行中	작업 진행 중
+依据实验记录 v%d	依據實驗記錄 v%d	Based on experiment record v%d	実験記録 v%d に基づく	실험 기록 v%d 기준
+信息	資訊	Info	情報	정보
+修改前确认	修改前確認	Ask before editing	変更前に確認	수정 전 확인
+停止录音	停止錄音	Stop recording	録音を停止	녹음 중지
+停止录音并转写	停止錄音並轉寫	Stop recording and transcribe	録音を停止して文字起こし	녹음 중지 및 전사
+关联本地文件夹与文献集合…	連結本機資料夾與文獻集合…	Link folders and collections…	フォルダと文献コレクションをリンク…	폴더 및 문헌 컬렉션 연결…
+关联资料	關聯資料	Related materials	関連資料	관련 자료
+关闭导入提示	關閉匯入提示	Dismiss import notice	読み込み通知を閉じる	가져오기 알림 닫기
+关闭导出结果	關閉匯出結果	Dismiss export result	書き出し結果を閉じる	내보내기 결과 닫기
+分析记录	分析記錄	Analysis record	分析記録	분석 기록
+刷新并返回首页	重新整理並返回首頁	Refresh and return to first page	更新して最初のページへ	새로고침 후 첫 페이지로
+前进	前進	Forward	進む	앞으로
+发送补充	傳送補充內容	Send follow-up	追加の指示を送信	추가 지시 보내기
+取消录音	取消錄音	Cancel recording	録音をキャンセル	녹음 취소
+取消编辑	取消編輯	Cancel editing	編集をキャンセル	편집 취소
+取消置顶	取消置頂	Unpin	ピン留めを解除	고정 해제
+只读分析	唯讀分析	Read-only analysis	読み取り専用で分析	읽기 전용 분석
+可以查看已导入的数据和已保存的图表。	可以查看已匯入的資料和已儲存的圖表。	Browse imported data and saved figures.	読み込んだデータや保存した図を確認できます。	가져온 데이터와 저장한 그림을 확인할 수 있습니다.
+可先修改方案。采纳后保存为待审核草稿，保留本次分析依据，尚未执行。	可先修改方案。採納後儲存為待審核草稿，保留本次分析依據，尚未執行。	Edit the proposal before saving it as a draft for review. The draft keeps the analysis evidence and awaits execution.	提案を編集してレビュー用の下書きとして保存できます。分析の根拠も保存され、実行は保留されます。	제안을 수정한 뒤 검토할 초안으로 저장할 수 있습니다. 분석 근거가 보존되며 실행은 보류됩니다.
+同意并应用	同意並套用	Approve and apply	承認して適用	승인 및 적용
+命名 / 选择项目…	命名 / 選擇專案…	Name or choose a project…	名前を付ける／プロジェクトを選ぶ…	이름 지정 또는 프로젝트 선택…
+在 Finder 中显示	在 Finder 中顯示	Show in Finder	Finder に表示	Finder에서 보기
+在这里起草指令，连接模型后发送。	在這裡草擬指令，連接模型後傳送。	Draft an instruction here and send it once a model is connected.	指示の下書きを作り、モデル接続後に送信できます。	여기서 지시를 작성한 뒤 모델을 연결하고 보내세요.
+外观	外觀	Appearance	外観	모양
+实验方案	實驗方案	Protocols	実験手順	실험 절차
+导入研究数据	匯入研究資料	Import research data	研究データを読み込む	연구 데이터 가져오기
+导入详情	匯入詳細資訊	Import details	読み込みの詳細	가져오기 세부 정보
+将本次实验的数据、图表和参考文献放在一起。	將本次實驗的資料、圖表與參考文獻放在一起。	Keep the data, figures and references for this experiment together.	この実験のデータ、図、参考文献をまとめられます。	이 실험의 데이터, 그림, 참고 문헌을 한곳에 모으세요.
+将此资料卡插入正文	將此資料卡插入正文	Insert material into notes	本文に資料カードを挿入	본문에 자료 카드 삽입
+尚未保存	尚未儲存	Unsaved	未保存	저장되지 않음
+展开项目 %@	展開專案 %@	Expand project %@	プロジェクト %@ を展開	프로젝트 %@ 펼치기
+工作区对话	工作區對話	Workspace chat	ワークスペースのチャット	작업 공간 채팅
+左右拖动调整宽度；双击恢复默认。	左右拖曳調整寬度；按兩下回復預設。	Drag to resize. Double-click to reset.	左右にドラッグして幅を調整します。ダブルクリックで元に戻します。	드래그해 너비를 조정하세요. 이중 클릭하면 초기화됩니다.
+已展开	已展開	Expanded	展開中	펼쳐짐
+已收起	已收合	Collapsed	折りたたみ済み	접힘
+已用 %d%% · 剩余 %d%%	已用 %d%% · 剩餘 %d%%	%d%% used · %d%% remaining	%d%% 使用 · 残り %d%%	%d%% 사용 · %d%% 남음
+开始研究	開始研究	Start your research	研究を始める	연구 시작
+引用项目文件	引用專案檔案	Reference a project file	プロジェクトファイルを参照	프로젝트 파일 참조
+当前会话 · 本地估算	目前對話 · 本機估算	Current chat · Estimated locally	現在のチャット · ローカルで推定	현재 채팅 · 로컬 추정치
+待办 / 切换完成	待辦 / 切換完成狀態	Toggle checklist item	チェック項目の状態を切り替える	체크 항목 완료 상태 전환
+快速记录	快速記錄	Quick entry	クイック記録	빠른 기록
+打开当前记录	開啟目前記錄	Open current record	現在の記録を開く	현재 기록 열기
+打开所属研究项目的实验记录	開啟所屬研究專案的實驗記錄	Open project notebook	プロジェクトの実験ノートを開く	프로젝트 실험 노트 열기
+打开所属研究项目的数据库	開啟所屬研究專案的資料庫	Open project database	プロジェクトのデータベースを開く	프로젝트 데이터베이스 열기
+打开文献库	開啟文獻庫	Open library	文献ライブラリを開く	문헌 라이브러리 열기
+打开此项目的数据库	開啟此專案的資料庫	Open this project’s database	このプロジェクトのデータベースを開く	이 프로젝트의 데이터베이스 열기
+找回指令与附件	還原指令與附件	Recover instruction and attachments	指示と添付ファイルを復元	지시와 첨부 파일 복구
+把原始数据、结果图和参考文献关联到这里，写记录时就能打开来源。	在這裡連結原始資料、結果圖與參考文獻，撰寫記錄時即可開啟來源。	Link raw data, figures and papers to open their sources while writing.	生データ、結果の図、文献をリンクすると、記録の作成中に出典を開けます。	원본 데이터, 결과 그림, 문헌을 연결하면 기록을 작성하며 출처를 열 수 있습니다.
+描述任务，或用 ＋ 添加数据文件…	描述工作，或用 ＋ 加入資料檔…	Describe a task or use + to add data files…	タスクを入力するか、＋でデータファイルを追加…	작업을 설명하거나 +로 데이터 파일 추가…
+描述你想继续分析或调整的内容。	描述你想繼續分析或調整的內容。	Describe what you want to analyze or adjust next.	続けて分析、調整したい内容を入力してください。	이어서 분석하거나 조정할 내용을 설명하세요.
+描述你的研究问题，或先整理本机资料。	描述你的研究問題，或先整理本機資料。	Describe your research question or organize your local files.	研究の問いを入力するか、ローカル資料を整理できます。	연구 질문을 입력하거나 로컬 자료를 정리하세요.
+描述要整理、填写或修改的内容。	描述要整理、填寫或修改的內容。	Describe what you want to organize, fill in or edit.	整理、記入、編集したい内容を入力してください。	정리하거나 작성하거나 수정할 내용을 설명하세요.
+搜索结果 · %d	搜尋結果 · %d	Search results · %d	検索結果 · %d	검색 결과 · %d
+收起	收合	Show less	折りたたむ	접기
+收起项目 %@	收合專案 %@	Collapse project %@	プロジェクト %@ を折りたたむ	프로젝트 %@ 접기
+数据文件夹	資料夾	Data folders	データフォルダ	데이터 폴더
+文献依据	文獻依據	Supporting references	根拠となる文献	근거 문헌
+文献库	文獻庫	Library	文献ライブラリ	문헌 라이브러리
+文献集合	文獻集合	Literature collection	文献コレクション	문헌 컬렉션
+新建	新增	New	新規	새로 만들기
+新建实验方案…	新增實驗方案…	New protocol…	実験手順を新規作成…	새 실험 절차…
+新建研究项目	新增研究專案	New research project	研究プロジェクトを作成	새 연구 프로젝트
+新建项目	新增專案	New project	新規プロジェクト	새 프로젝트
+方案 / 记录	方案 / 記錄	Protocols and entries	実験手順と記録	실험 절차 및 기록
+显示或隐藏侧栏	顯示或隱藏側邊欄	Show or hide sidebar	サイドバーを表示／非表示	사이드바 표시 또는 숨기기
+显示更多聊天	顯示更多對話	Show more chats	他のチャットを表示	채팅 더 보기
+暂不应用	暫不套用	Skip for now	今回は適用しない	지금은 건너뛰기
+最近一次请求 · 接口实测	上次要求 · 服務回報	Last request · Reported by provider	前回のリクエスト · プロバイダの報告値	최근 요청 · 제공업체 보고값
+未能在这条实验记录中定位到这次运行。	無法在這條實驗記錄中找到這次執行。	This run could not be located in this experiment record.	この実験記録に該当の実行結果が見つかりません。	이 실험 기록에서 해당 실행을 찾을 수 없습니다.
+本任务允许修改	此工作允許修改	Allow edits for this task	このタスクの変更を許可	이 작업의 수정 허용
+本地文件夹	本機資料夾	Local folders	ローカルフォルダ	로컬 폴더
+本次使用的实验记录	此次使用的實驗記錄	Experiment records used	使用した実験記録	사용한 실험 기록
+本次记录的资料	此記錄的資料	Materials for this record	この記録の資料	이 기록의 자료
+条件已有更新	條件已更新	Conditions updated	条件が更新されました	조건이 업데이트됨
+查看并采纳	檢視並採納	Review proposal	提案を確認	제안 검토
+查看绘图脚本	檢視繪圖指令碼	View plotting script	作図スクリプトを表示	그래프 스크립트 보기
+查看详情	檢視詳細資訊	View details	詳細を表示	자세히 보기
+模型与推理强度：%@	模型與推理強度：%@	Model and reasoning effort: %@	モデルと推論レベル：%@	모델 및 추론 강도: %@
+模型与连接…	模型與連線…	Models & connections…	モデルと接続…	모델 및 연결…
+模型设置	模型設定	Model settings	モデル設定	모델 설정
+正在准备录音	正在準備錄音	Preparing to record	録音を準備中	녹음 준비 중
+正在处理…	處理中…	Working…	処理中…	처리 중…
+正在本机转写	正在本機轉寫	Transcribing on this device	このデバイスで文字起こし中	이 기기에서 전사 중
+正在添加图片…	正在加入圖片…	Adding images…	画像を追加中…	이미지 추가 중…
+正在编辑旧消息，重发后保留原消息	正在編輯舊訊息，重送後保留原訊息	Editing an earlier message. Resending keeps the original.	以前のメッセージを編集中です。再送後も元のメッセージは残ります。	이전 메시지를 편집하고 있습니다. 다시 보내도 원본은 유지됩니다.
+正文	正文	Notes	本文	본문
+没有找到匹配的聊天	找不到符合的對話	No matching chats	一致するチャットがありません	일치하는 채팅 없음
+添加到当前项目	加入目前專案	Add to current project	現在のプロジェクトに追加	현재 프로젝트에 추가
+添加图片…	加入圖片…	Add images…	画像を追加…	이미지 추가…
+添加文件…	加入檔案…	Add files…	ファイルを追加…	파일 추가…
+添加本地文件夹	加入本機資料夾	Add local folder	ローカルフォルダを追加	로컬 폴더 추가
+添加附件	加入附件	Add attachment	添付ファイルを追加	첨부 파일 추가
+添加附件与上下文	加入附件與上下文	Add attachments and context	添付ファイルとコンテキストを追加	첨부 파일 및 컨텍스트 추가
+清除搜索	清除搜尋	Clear search	検索をクリア	검색 지우기
+电池研究卡片与本地分析工具	電池研究卡片與本機分析工具	Battery research cards and local analysis tools	電池研究カードとローカル分析ツール	배터리 연구 카드 및 로컬 분석 도구
+登录 ChatGPT 后可发送	登入 ChatGPT 後即可傳送	Sign in to ChatGPT to send messages	送信するには ChatGPT にサインインしてください	ChatGPT에 로그인하여 메시지를 보내세요
+相关分析与图表	相關分析與圖表	Related analyses and figures	関連する分析と図	관련 분석 및 그림
+确认：%@	確認：%@	Confirm: %@	確認：%@	확인: %@
+离线模式 · 可编辑草稿	離線模式 · 可編輯草稿	Offline · Drafts available	オフライン · 下書き可能	오프라인 · 초안 작성 가능
+移出文件夹	移出資料夾	Remove from folder	フォルダから外す	폴더에서 제거
+移至本地文件夹	移至本機資料夾	Move to local folder	ローカルフォルダに移動	로컬 폴더로 이동
+移除关联	移除連結	Remove link	リンクを解除	연결 해제
+空白记录	空白記錄	Blank entry	空の記録	빈 기록
+等待麦克风授权	等待麥克風授權	Waiting for microphone access	マイクの許可を待機中	마이크 접근 권한 대기 중
+粗体	粗體	Bold	太字	굵게
+结构化	結構化	Structured	構造化	구조화
+编号步骤	編號步驟	Numbered steps	番号付き手順	번호 매긴 단계
+置顶	置頂	Pin	ピン留め	고정
+置顶项目	置頂專案	Pin project	プロジェクトをピン留め	프로젝트 고정
+聊天不存在	找不到對話	Chat not found	チャットが見つかりません	채팅을 찾을 수 없습니다
+自动执行	自動執行	Run automatically	自動実行	자동 실행
+补充将在当前步骤完成后加入任务	補充內容會在目前步驟完成後加入工作	The follow-up will join the task after this step	現在のステップ完了後に追加の指示を反映します	현재 단계가 끝나면 추가 지시가 반영됩니다
+规划下一次实验	規劃下次實驗	Plan the next experiment	次の実験を計画	다음 실험 계획
+解除当前文件夹关联	解除目前資料夾連結	Unlink current folder	現在のフォルダのリンクを解除	현재 폴더 연결 해제
+记录实验	記錄實驗	Record an experiment	実験を記録	실험 기록하기
+试试更短的标题关键词，或清除搜索查看全部聊天。	試試較短的標題關鍵字，或清除搜尋以查看所有對話。	Try a shorter title or clear the search to see all chats.	短いタイトルで検索するか、検索をクリアしてすべてのチャットを表示してください。	더 짧은 제목을 검색하거나 검색을 지워 모든 채팅을 확인하세요.
+语音输入 · 本机转写	語音輸入 · 本機轉寫	Voice input · On-device transcription	音声入力 · デバイス上で文字起こし	음성 입력 · 기기에서 전사
+调整侧边栏宽度	調整側邊欄寬度	Resize sidebar	サイドバーの幅を調整	사이드바 너비 조정
+账户与设置	帳號與設定	Account and settings	アカウントと設定	계정 및 설정
+输入消息	輸入訊息	Message	メッセージ入力	메시지 입력
+返回聊天	返回對話	Back to chat	チャットに戻る	채팅으로 돌아가기
+还没有聊天	還沒有對話	No chats yet	まだチャットはありません	아직 채팅이 없습니다
+连接 Nexo 平台后可发送	連接 Nexo 平台後即可傳送	Connect to Nexo to send messages	送信するには Nexo に接続してください	Nexo에 연결하여 메시지를 보내세요
+选择文件夹…	選擇資料夾…	Choose folder…	フォルダを選択…	폴더 선택…
+选择研究项目	選擇研究專案	Choose research project	研究プロジェクトを選択	연구 프로젝트 선택
+选择读图模型	選擇圖像模型	Choose vision model	画像対応モデルを選択	이미지 지원 모델 선택
+配置服务商密钥后可发送	設定服務商金鑰後即可傳送	Add a provider API key to send messages	送信するにはプロバイダの API キーを設定してください	서비스 제공업체의 API 키를 추가하면 메시지를 보낼 수 있습니다
+采纳为实验草稿	採納為實驗草稿	Save as experiment draft	実験の下書きに保存	실험 초안으로 저장
+重做	重做	Redo	やり直す	다시 실행
+重命名文件夹入口	重新命名資料夾捷徑	Rename folder shortcut	フォルダのショートカット名を変更	폴더 바로 가기 이름 변경
+重新授权项目文件夹…	重新授權專案資料夾…	Reauthorize project folder…	プロジェクトフォルダを再認証…	프로젝트 폴더 권한 다시 부여…
+项目列表	專案列表	Projects	プロジェクト一覧	프로젝트 목록
+项目数据与结果…	專案資料與結果…	Project data and results…	プロジェクトのデータと結果…	프로젝트 데이터 및 결과…
+搜索本项目	搜尋此專案	Search this project	このプロジェクトを検索	이 프로젝트 검색
+新建文件夹	新增資料夾	New folder	新規フォルダ	새 폴더
+项目	專案	Project	プロジェクト	프로젝트
+最近记录	最近記錄	Recent entries	最近の記録	최근 기록
+方案列表	方案列表	Protocol list	実験手順一覧	실험 절차 목록
+创建记录后会显示在这里	建立的記錄會顯示在這裡	New entries appear here	作成した記録がここに表示されます	새 기록이 여기에 표시됩니다
+没有匹配的记录	沒有符合的記錄	No matching entries	一致する記録がありません	일치하는 기록 없음
+附件	附件	Attachments	添付ファイル	첨부 파일
+编辑后重发	編輯後重送	Edit and resend	編集して再送信	편집 후 다시 보내기
+在输入框修改后重新发送。原消息和已有结果会保留。	在輸入框修改後重新傳送。原訊息與已有結果會保留。	Edit in the message field and send again. The original message and results are kept.	入力欄で編集して再送信します。元のメッセージと結果は保持されます。	입력란에서 편집한 뒤 다시 보냅니다. 원래 메시지와 결과는 유지됩니다.
+返回上一级	返回上一層	Back to previous view	前の画面に戻る	이전 화면으로 돌아가기
+补充已加入本轮任务	補充內容已加入本次工作	Follow-up added to this task	このタスクに追加の指示を反映しました	이 작업에 추가 지시를 반영했습니다
+补充已发送 · 当前步骤后处理	補充內容已傳送 · 完成目前步驟後處理	Follow-up sent · Queued after this step	追加の指示を送信しました · 現在のステップの後に処理します	추가 지시를 보냈습니다 · 현재 단계가 끝나면 처리합니다
+实验依据 · %ld 条	實驗依據 · %ld 筆	Experiment evidence (%ld)	実験の根拠 · %ld 件	실험 근거 %ld건
+查看下一实验建议	查看下一個實驗建議	View suggested next experiment	次の実験の提案を表示	다음 실험 제안 보기
+已执行 %ld 步	已執行 %ld 步	Completed steps: %ld	完了したステップ：%ld	완료한 단계: %ld
+1 条	1 筆	1 item	1 件	1개
+引用此页到实验记录	將本頁引用至實驗記錄	Cite this page in an experiment record	このページを実験記録に引用	이 페이지를 실험 기록에 인용
+引用摘录到实验记录	將節錄引用至實驗記錄	Cite selection in an experiment record	選択した箇所を実験記録に引用	선택한 구절을 실험 기록에 인용
+Nexo（内索）隐私说明 · 本机验收稿	Nexo（內索）隱私說明 · 本機驗收稿	Nexo privacy information · Local review copy	Nexo プライバシー情報 · ローカル検証版	Nexo 개인정보 안내 · 로컬 검토본
+本机工作区	本機工作區	Local workspace	ローカルワークスペース	로컬 작업 공간
+项目、数据、文献、实验记录和聊天保存在这台 Mac。导入、绘图和科研计算可离线进行。导入 Zotero 或 RIS/TXT 时，Nexo 读取你选定的题录来源，把所选题录和符合条件的 PDF 归档到本机工作区。选择记住 Zotero 目录时会保存 macOS 的只读书签，可在导入界面移除。	項目、數據、文獻、實驗記錄和聊天保存在這台 Mac。導入、繪圖和科研計算可離線進行。導入 Zotero 或 RIS/TXT 時，Nexo 讀取你選定的題錄來源，把所選題錄和符合條件的 PDF 歸檔到本機工作區。選擇記住 Zotero 目錄時會保存 macOS 的只讀書簽，可在導入界面移除。	Projects, data, papers, experiment records and chats are stored on this Mac. Import, plotting and scientific computation work offline. When importing Zotero or RIS/TXT, Nexo reads the selected bibliography and copies the selected records and eligible PDFs into the workspace. Remembering a Zotero folder saves a read-only macOS bookmark. You can remove it in the import screen.	プロジェクト、データ、論文、実験記録、チャットはこの Mac に保存されます。取り込み、作図、科学計算はオフラインで行えます。Zotero または RIS/TXT の取り込み時は指定した書誌情報を読み、選択した項目と対象 PDF をローカルにコピーします。Zotero フォルダを記憶すると、macOS の読み取り専用ブックマークが保存されます。取り込み画面で削除できます。	프로젝트, 데이터, 논문, 실험 기록, 채팅은 이 Mac에 저장됩니다. 가져오기, 그래프 작성, 과학 계산은 오프라인에서 사용할 수 있습니다. Zotero 또는 RIS/TXT를 가져올 때 선택한 서지 자료를 읽고 선택 항목과 해당 PDF를 로컬 작업 공간에 복사합니다. Zotero 폴더를 기억하면 macOS 읽기 전용 책갈피가 저장되며 가져오기 화면에서 제거할 수 있습니다.
+为方便下次继续阅读，Nexo 在本机工作区记录上次打开的文献集合及其归档状态，并按集合保存文献标识、PDF 页码、索引版本和是否打开中英对照。	為方便下次繼續閱讀，Nexo 在本機工作區記錄上次打開的文獻集合及其歸檔狀態，並按集合保存文獻標識、PDF 頁碼、索引版本和是否打開中英對照。	To resume reading, Nexo records the last collection and its archive status locally. It saves the paper ID, PDF page, index version and bilingual reading setting per collection.	読書を再開するため、最後に開いたコレクションとアーカイブ状態をローカルに記憶し、コレクションごとに論文 ID、PDF ページ、索引の版、対訳表示の状態を保存します。	읽던 위치를 복구하기 위해 마지막으로 연 컬렉션과 보관 상태를 로컬에 기록합니다. 컬렉션별로 논문 ID, PDF 페이지, 색인 버전, 대역 보기 설정을 저장합니다.
+点击语音输入并授权麦克风后，Nexo 在本机录音和转写。转写完成或取消时清理临时录音。转写文字进入聊天输入框，可编辑后发送。	點擊語音輸入並授權麥克風後，Nexo 在本機錄音和轉寫。轉寫完成或取消時清理臨時錄音。轉寫文字進入聊天輸入框，可編輯後發送。	After you choose voice input and grant microphone access, audio is recorded and transcribed on this Mac. Nexo clears temporary audio when transcription finishes or is cancelled. The transcript goes into the chat composer for you to edit and send.	音声入力を選びマイクへのアクセスを許可すると、この Mac で録音し文字に起こします。完了またはキャンセル時に一時音声を削除します。文字起こしはチャットの入力欄に入り、編集してから送信できます。	음성 입력을 선택하고 마이크 사용을 허용하면 이 Mac에서 녹음하고 받아씁니다. 받아쓰기가 끝나거나 취소되면 임시 녹음 파일을 지웁니다. 받아쓴 내용은 채팅 입력란에서 편집한 뒤 전송할 수 있습니다.
+文献对照阅读与提问	文獻對照閱讀與提問	Bilingual reading and paper questions	論文の対訳と質問	논문 대역 읽기와 질문
+打开或恢复中英对照时，Nexo 先读取已保存的译文。启用云端模型后，Nexo 优先翻译当前页，分批向所选模型发送待译的原文，包括机构订阅文献。已识别的参考文献及作者声明会跳过。译文、对应原文和词句对照缓存在本机。选词高亮需要模型判断时，会发送选中的词句及所在的中英对照文本。	開啟或恢復中英對照時，Nexo 先讀取已儲存的譯文。啟用雲端模型後，Nexo 優先翻譯當前頁，分批向所選模型傳送待譯的原文，包括機構訂閱文獻。已識別的參考文獻及作者聲明會跳過。譯文、對應原文和詞句對照緩存在本機。選詞高亮需要模型判斷時，會傳送選中的詞句及所在的中英對照文本。	When you open or resume bilingual reading, Nexo loads saved translations first. With cloud models enabled, Nexo prioritizes the current page and sends text for translation in batches to your chosen model, including institutional subscription papers. Identified references and author declarations are skipped. Translations, corresponding source text, and phrase matches are cached on this device. When a model is needed to highlight a phrase, Nexo sends that phrase and its bilingual context.	対訳を開くか再開すると、Nexo は保存済みの翻訳を先に読み込みます。クラウドモデルが有効な場合、表示中のページを優先し、機関購読の論文を含む翻訳対象の原文を選択したモデルに分割して送信します。識別された参考文献と著者声明は除外されます。翻訳、対応する原文、語句の対応関係は端末に保存されます。語句の強調表示にモデルが必要な場合、選択範囲と対応する対訳テキストを送信します。	중영 대조 읽기를 열거나 다시 시작하면 Nexo는 저장된 번역을 먼저 불러옵니다. 클라우드 모델을 사용하면 현재 페이지를 우선 번역하고, 기관 구독 논문을 포함한 번역 대상 원문을 선택한 모델에 나누어 전송합니다. 식별된 참고 문헌과 저자 선언은 건너뜁니다. 번역문, 대응 원문, 구절 대응 정보는 이 기기에 저장합니다. 구절 강조에 모델 판단이 필요하면 선택한 구절과 해당 대조 문맥을 전송합니다.
+点击提问后，Nexo 在本机检索当前论文。中文问题会先发给模型生成英文检索词。为生成带出处的答复，模型会收到你的问题、检索命中的原文片段和页码，以及当前页的相关文本。若你选中了 PDF 原文，其中会包括选区及前后文。	點擊提問後，Nexo 在本機檢索當前論文。中文問題會先發給模型生成英文檢索詞。為生成帶出處的答復，模型會收到你的問題、檢索命中的原文片段和頁碼，以及當前頁的相關文本。若你選中了 PDF 原文，其中會包括選區及前後文。	When you ask a question, Nexo searches this paper locally. A Chinese question first goes to the model to generate English search terms. To answer with citations, the model receives your question, matched excerpts and page numbers, plus relevant text from the current page. A PDF selection includes the surrounding text.	質問すると、この論文をローカルで検索します。中国語の質問は先にモデルに送り、英語の検索語を生成します。出典付きの回答を作るため、質問、検索結果の抜粋とページ番号、現在のページの関連箇所を送信します。PDF の選択があれば前後の文章も含みます。	질문하면 이 논문을 로컬에서 검색합니다. 중국어 질문은 먼저 모델에 보내 영어 검색어를 생성합니다. 출처가 있는 답변을 생성할 때 질문, 검색된 원문 발췌와 페이지 번호, 현재 페이지의 관련 텍스트를 보냅니다. PDF에서 선택한 텍스트가 있으면 전후 문맥을 포함합니다.
+联网与模型	聯網與模型	Network access and models	ネットワークとモデル	네트워크와 모델
+商店构建首次启动使用严格离线模式。启用云端模型时，应用说明可能发送的内容并请你确认。执行云端任务时，请求可能包括指令、聊天上下文、选用的文献摘录、实验记录、数据片段或图片。接收方取决于你在「模型与连接」中选择的方式。	商店構建首次啓動使用嚴格離線模式。啓用雲端模型時，應用說明可能發送的內容並請你確認。執行雲端任務時，請求可能包括指令、聊天上下文、選用的文獻摘錄、實驗記錄、數據片段或圖片。接收方取決於你在「模型與連接」中選擇的方式。	The App Store build starts offline. Enabling cloud models asks for confirmation and explains what may be sent. Cloud tasks can include instructions, chat context, paper excerpts, experiment records, data samples or images. The recipient depends on the connection selected in Models & connections.	App Store 版は初回オフラインで起動します。クラウドモデルを有効にする際に送信し得る情報を示し、同意を求めます。指示、チャットの文脈、論文の抜粋、実験記録、データの一部、画像などが含まれます。受信者は「モデルと接続」で選んだ接続方法によります。	App Store 빌드는 처음에 오프라인으로 실행됩니다. 클라우드 모델을 켤 때 전송할 수 있는 내용을 설명하고 동의를 구합니다. 클라우드 작업에는 지시, 채팅 문맥, 논문 발췌, 실험 기록, 데이터 일부 또는 이미지가 포함될 수 있습니다. 수신자는 모델 및 연결 설정에 따라 결정됩니다.
+使用自己的 API 密钥时，Nexo 直接向所选服务商认证并发送请求。可选服务商包括 DeepSeek、OpenAI、Anthropic、千问和 Kimi。你可将密钥存入系统钥匙串、仅在本次运行中使用，或保存为本机明文兼容文件。云端模式下，服务商连接指示会检查公开服务地址，可在「语言与外观」中关闭。	使用自己的 API 密鑰時，Nexo 直接向所選服務商認證併發送請求。可選服務商包括 DeepSeek、OpenAI、Anthropic、千問和 Kimi。你可將密鑰存入系統鑰匙串、僅在本次運行中使用，或保存為本機明文兼容文件。雲端模式下，服務商連接指示會檢查公開服務地址，可在「語言與外觀」中關閉。	With your own API key, Nexo authenticates and sends requests directly to the chosen provider. Available providers include DeepSeek, OpenAI, Anthropic, Qwen and Kimi. You can use the system Keychain, keep a key for this session or save it in a local plaintext compatibility file. In cloud mode the connection indicators check public provider endpoints. You can disable the checks in Language & appearance.	自分の API キーを使う場合は、選んだ提供元で認証し直接リクエストを送ります。DeepSeek、OpenAI、Anthropic、Qwen、Kimi などが利用できます。キーはキーチェーン、セッション内、またはローカルの平文互換ファイルに保存できます。クラウド接続時は、接続表示が提供元の公開アドレスを確認します。「言語と外観」で停止できます。	개인 API 키를 사용하면 선택한 제공업체에 직접 인증하고 요청을 보냅니다. DeepSeek, OpenAI, Anthropic, Qwen, Kimi 등을 지원합니다. 키를 시스템 키체인, 이번 세션 또는 로컬 평문 호환 파일에 보관할 수 있습니다. 클라우드 모드에서 연결 표시기는 제공업체의 공개 주소를 확인하며 언어 및 모양 설정에서 끌 수 있습니다.
+使用 ChatGPT 套餐时，你在 OpenAI 的网页上登录并授权。OpenAI 会收到 Nexo 在本机生成并保存的随机客户端标识。Nexo 将账户标识、OpenAI 返回的邮箱和已授予的访问凭据保存在仅当前用户可读写的本机文件中。获得额度授权后，所选模型的请求直接发送给 OpenAI，套餐用量由 OpenAI 核算。退出该账户会清除本机保存的令牌和模型列表，保留用于识别该账户的记录。联网时 Nexo 也会尝试撤销远端授权，你可在 ChatGPT 设置中断开 Nexo。	使用 ChatGPT 套餐時，你在 OpenAI 的網頁上登錄並授權。OpenAI 會收到 Nexo 在本機生成並保存的隨機客戶端標識。Nexo 將賬戶標識、OpenAI 返回的郵箱和已授予的訪問憑據保存在僅當前用戶可讀寫的本機文件中。獲得額度授權後，所選模型的請求直接發送給 OpenAI，套餐用量由 OpenAI 核算。退出該賬戶會清除本機保存的令牌和模型列表，保留用於識別該賬戶的記錄。聯網時 Nexo 也會嘗試撤銷遠端授權，你可在 ChatGPT 設置中斷開 Nexo。	With a ChatGPT plan, you sign in and authorize on OpenAI’s website. OpenAI receives a random client ID generated and stored locally by Nexo. Nexo stores the account ID, the email returned by OpenAI and access credentials in local files restricted to your user account. With plan authorization, requests go directly to OpenAI, which meters usage. Signing out removes local tokens and model lists and retains the account identification record. When online, Nexo also tries to revoke remote access. You can disconnect Nexo in ChatGPT settings.	ChatGPT プランは OpenAI のウェブサイトでログインし、認可します。Nexo が端末で生成・保存したランダムなクライアント ID が OpenAI に渡ります。アカウント ID、OpenAI が返すメールアドレス、認証情報は現在のユーザーだけが読み書きできるローカルファイルに保存されます。プラン利用を許可すると、リクエストは OpenAI に直接送られ、同社が使用量を計測します。ログアウトするとローカルのトークンとモデル一覧が消去され、アカウント識別記録は残ります。オンライン時にはリモート認可の取り消しも試みます。ChatGPT 設定からも Nexo を切断できます。	ChatGPT 요금제는 OpenAI 웹사이트에서 로그인하고 승인합니다. OpenAI는 Nexo가 로컬에서 생성하고 저장한 임의의 클라이언트 ID를 받습니다. 계정 ID, OpenAI가 반환한 이메일, 인증 정보는 현재 사용자만 읽고 쓸 수 있는 로컬 파일에 보관됩니다. 요금제 사용을 승인하면 선택한 모델 요청이 OpenAI로 직접 전송되고 OpenAI가 사용량을 집계합니다. 로그아웃하면 로컬 토큰과 모델 목록을 지우고 계정 식별 기록은 보존합니다. 온라인이면 원격 승인 철회도 시도합니다. ChatGPT 설정에서도 Nexo 연결을 해제할 수 있습니다.
+只有在此服务已配置、你已连接 Nexo 账户并选择平台额度时，模型请求才会发给 Nexo 网关。网关使用平台密钥将任务转发给所选的 DeepSeek 或千问。网关会收到平台账户凭证、请求编号、模型、任务内容、界面语言及费率版本。其账本按账户保存请求编号、请求内容的哈希值、模型、时间、上游请求编号、用量、费率及结算状态。为在连接中断后重送已结算的结果，当前实现会短暂缓存加密的模型回复。	只有在此服務已配置、你已連接 Nexo 賬戶並選擇平台額度時，模型請求才會發給 Nexo 網關。網關使用平台密鑰將任務轉發給所選的 DeepSeek 或千問。網關會收到平台賬戶憑證、請求編號、模型、任務內容、界面語言及費率版本。其賬本按賬戶保存請求編號、請求內容的哈希值、模型、時間、上游請求編號、用量、費率及結算狀態。為在連接中斷後重送已結算的結果，當前實現會短暫緩存加密的模型回復。	Requests go to the Nexo gateway when the managed service is configured, your Nexo account is connected and platform credits are selected. The gateway forwards tasks to the selected DeepSeek or Qwen model using a platform key. It receives the platform account credential, request ID, model, task content, interface language and rate version. Its per-account ledger stores request IDs, content hashes, models, times, upstream request IDs, usage, rates and settlement status. The service briefly caches encrypted model responses to redeliver settled results after a disconnection.	マネージドサービスが設定済みで、Nexo アカウントを接続してプラットフォームのクレジットを選んだ場合は、Nexo ゲートウェイがリクエストを受け取り、プラットフォームのキーで選択した DeepSeek または Qwen に転送します。アカウント認証情報、リクエスト ID、モデル、タスク内容、表示言語、料金表の版を受け取ります。台帳にはアカウントごとのリクエスト ID、内容のハッシュ、モデル、時刻、上流 ID、使用量、料金、精算状態を保存します。切断後に精算済み結果を再送するため、暗号化した回答を短期間キャッシュします。	관리형 서비스가 구성되고 Nexo 계정에 연결하여 플랫폼 크레딧을 선택하면 요청은 Nexo 게이트웨이로 전송됩니다. 게이트웨이는 플랫폼 키를 사용해 선택된 DeepSeek 또는 Qwen으로 작업을 전달합니다. 플랫폼 계정 자격 증명, 요청 ID, 모델, 작업 내용, 인터페이스 언어와 요율 버전을 받습니다. 계정별 원장에는 요청 ID, 요청 내용의 해시, 모델, 시각, 상위 제공업체 요청 ID, 사용량, 요율, 정산 상태가 저장됩니다. 연결이 끊긴 뒤 정산된 결과를 다시 보내기 위해 암호화된 모델 응답을 잠시 캐시합니다.
+Nexo 在本机按模型通道累计已返回响应的请求次数和服务商报告的 token 数，包括输入、输出、总量及缓存命中和未命中量。最近一次记录还含模型、时间及请求编号。平台模式会记录已确认的扣量、回执编号，或标为待结算。自带密钥与 ChatGPT 套餐的实际账单或额度请以相应服务商账户为准。	Nexo 在本機按模型通道累計已返回響應的請求次數和服務商報告的 token 數，包括輸入、輸出、總量及緩存命中和未命中量。最近一次記錄還含模型、時間及請求編號。平台模式會記錄已確認的扣量、回執編號，或標為待結算。自帶密鑰與 ChatGPT 套餐的實際賬單或額度請以相應服務商賬戶為準。	Nexo tracks completed requests and provider-reported token usage locally by model channel, including input, output, total, cache hits and misses. The most recent entry also includes the model, timestamp and request ID. Managed usage records confirmed debits and receipts or a pending status. Check your provider account for charges on personal API keys and usage under ChatGPT plans.	応答済みのリクエスト数と提供元の報告するトークン数を、モデル接続先別にローカルで集計します。入力、出力、合計、キャッシュのヒットとミスを含みます。直近の記録にはモデル、時刻、リクエスト ID も含みます。プラットフォームの利用には確定消費量と受領番号、または精算待ちが記録されます。自分の API キーの料金と ChatGPT プランの使用量は各提供元で確認できます。	Nexo는 응답이 반환된 요청 수와 제공업체가 보고한 토큰 수를 모델 채널별로 로컬 집계합니다. 입력, 출력, 합계, 캐시 적중 및 실패를 포함합니다. 최근 기록에는 모델, 시간, 요청 ID도 포함됩니다. 플랫폼 모드는 확정된 차감량과 영수증 번호 또는 정산 대기 상태를 기록합니다. 개인 API 키 비용 및 ChatGPT 요금제 사용량은 해당 제공업체 계정에서 확인할 수 있습니다.
+文献联网	文獻聯網	Literature networking	文献のネット接続	문헌 네트워크
+「仅文献联网」模式可查询公开题录、获取开放全文。检索会向 Crossref 或 Europe PMC 发送查询词。查询关系或全文时，Crossref、PubMed Central、OpenAlex 等来源会收到 DOI 或论文标识。题录和检索结果保存于本机。	「僅文獻聯網」模式可查詢公開題錄、獲取開放全文。檢索會向 Crossref 或 Europe PMC 發送查詢詞。查詢關係或全文時，Crossref、PubMed Central、OpenAlex 等來源會收到 DOI 或論文標識。題錄和檢索結果保存於本機。	Literature-only networking allows public bibliography searches, and open full-text retrieval. Search terms are sent to Crossref or Europe PMC. Services such as Crossref, PubMed Central and OpenAlex receive DOIs or paper identifiers for relationship and full-text requests. Records and search results are stored locally.	文献専用のネット接続では、公開書誌検索と公開全文の取得を利用できます。検索語は Crossref または Europe PMC に送信します。論文の関係や全文の取得では Crossref、PubMed Central、OpenAlex などが DOI または論文 ID を受け取ります。書誌情報と検索結果はローカルに保存します。	문헌 전용 네트워크 모드에서는 공개 서지 검색과 공개 원문 가져오기을 사용할 수 있습니다. 검색어는 Crossref 또는 Europe PMC로 전송됩니다. 논문 관계나 원문 조회 시 Crossref, PubMed Central, OpenAlex 등이 DOI 또는 논문 ID를 받습니다. 서지 정보와 검색 결과는 로컬에 저장됩니다.
+Codex 接入	Codex 接入	Codex access	Codex 接続	Codex 연결
+选择一个研究项目或文献集合后，Nexo 可通过本机接口向持有本次配置的客户端提供授权范围内的实验记录、数据预览、题录和可查阅的文献摘录。本机接口可在严格离线时使用，客户端按自身设置联网或在本机处理资料。实验草稿保存在 Nexo，供用户审核。断开连接或退出 Nexo 会撤销本次配置的访问权限，已交给客户端的内容由该客户端管理。	選擇一個研究項目或文獻集合後，Nexo 可通過本機接口向持有本次配置的客戶端提供授權範圍內的實驗記錄、數據預覽、題錄和可查閱的文獻摘錄。本機接口可在嚴格離線時使用，客戶端按自身設置聯網或在本機處理資料。實驗草稿保存在 Nexo，供用戶審核。斷開連接或退出 Nexo 會撤銷本次配置的訪問權限，已交給客戶端的內容由該客戶端管理。	When you select a research project or literature collection, Nexo can share scoped experiment records, data previews, references and accessible excerpts over a local interface with a client holding that configuration. The local interface is available offline. Clients use their own settings for local or online processing. Experiment drafts stay in Nexo for your review. Disconnecting or quitting Nexo revokes access through that configuration. The client manages any content already received.	プロジェクトまたは文献コレクションを選択すると、Nexo はその構成を持つクライアントに対し、許可範囲内の実験記録、データプレビュー、書誌、閲覧可能な抜粋をローカルインターフェイス経由で提供します。オフラインでも使用でき、クライアントは自身の設定に従って端末上またはオンラインで処理します。実験の下書きはレビュー用に Nexo に保存されます。切断または終了すると構成のアクセス権は取り消されます。既に渡した情報はクライアントが管理します。	프로젝트 또는 문헌 컬렉션을 선택하면 Nexo는 해당 구성을 보유한 클라이언트에 허용된 실험 기록, 데이터 미리보기, 서지 정보 및 접근 가능한 원문 발췌를 로컬 인터페이스로 제공합니다. 오프라인에서도 사용할 수 있고 클라이언트가 자체 설정에 따라 로컬 또는 온라인으로 처리합니다. 실험 초안은 사용자의 검토를 위해 Nexo에 저장됩니다. 연결을 해제하거나 Nexo를 종료하면 그 구성의 권한이 철회됩니다. 이미 전달된 내용은 클라이언트가 관리합니다.
+撤销与删除	撤銷與刪除	Revocation and deletion	同意の取り消しと削除	동의 철회 및 삭제
+在「模型与连接」切换到严格离线或仅文献联网可撤销后续模型请求的授权，也可移除当前服务商的密钥。应用删除的聊天进入回收站。在「存储与数据」清空回收站可删除这些聊天独占的本机副本。研究归档和你自行创建的备份在各自位置管理。已提交给模型服务商的内容按该服务商及账户的方式管理和删除。	在「模型與連接」切換到嚴格離線或僅文獻聯網可撤銷後續模型請求的授權，也可移除當前服務商的密鑰。應用刪除的聊天進入回收站。在「存儲與數據」清空回收站可刪除這些聊天獨佔的本機副本。研究歸檔和你自行創建的備份在各自位置管理。已提交給模型服務商的內容按該服務商及賬戶的方式管理和刪除。	Switch to offline or literature-only networking in Models & connections to revoke authorization for future model requests. You can also remove a provider key. Deleted chats go to Trash. Emptying Trash in Storage & data removes local copies exclusive to these chats. Research archives and your own backups are managed in their respective locations. Manage content already sent to a provider through that provider and account.	「モデルと接続」でオフラインまたは文献専用に切り替えると、以降のモデルへの送信許可を取り消せます。提供元のキーも削除できます。削除したチャットはゴミ箱に入り、「ストレージとデータ」でゴミ箱を空にすると、それらのチャットだけが使うローカルコピーを削除できます。研究アーカイブと自分で作ったバックアップは個別に管理します。提供元へ送信済みの内容は各社のアカウントと手続きで管理・削除できます。	모델 및 연결 설정에서 오프라인 또는 문헌 전용 모드로 전환하면 이후 모델 요청에 대한 동의를 철회할 수 있습니다. 제공업체 키도 제거할 수 있습니다. 삭제한 채팅은 휴지통으로 이동합니다. 저장 공간 및 데이터에서 휴지통을 비우면 해당 채팅만 사용하는 로컬 사본이 삭제됩니다. 연구 아카이브와 직접 만든 백업은 각각의 위치에서 관리합니다. 제공업체에 이미 보낸 내용은 해당 업체의 계정과 절차를 통해 관리하고 삭제합니다.
+正式公开前，仍需由发行人确认运营主体、隐私联系方式及网址，核实各接收方的保护措施、留存期限和删除渠道。如启用托管服务，还须确认生产环境的账本、日志及备份留存安排。	正式公開前，仍需由發行人確認運營主體、隱私聯繫方式及網址，核實各接收方的保護措施、留存期限和刪除渠道。如啓用托管服務，還須確認生產環境的賬本、日誌及備份留存安排。	Before publication the publisher must confirm the operating entity, privacy contact and policy URL, and verify recipients’ safeguards, retention periods and deletion channels. A managed service also requires confirmation of retention for its production ledger, logs and backups.	公開前に、発行者が運営主体、プライバシーに関する連絡先と URL を確定し、受信者の保護対策、保存期間、削除窓口を確認する必要があります。マネージドサービスを提供する場合は本番の台帳、ログ、バックアップの保存条件も対象です。	정식 공개 전에 배포자가 운영 주체, 개인정보 문의처와 URL을 확정하고 각 수신자의 보호 조치, 보관 기간, 삭제 절차를 확인해야 합니다. 관리형 서비스가 있는 경우 운영 원장, 로그와 백업 보관 기준도 확인해야 합니다.
+模型连接方式	模型連接方式	Model connection	モデルの接続方法	모델 연결 방식
+Nexo 平台 API	Nexo 平台 API	Nexo platform API	Nexo プラットフォーム API	Nexo 플랫폼 API
+%@ · 自有 Key	%@ · 自有 Key	%@ · Personal key	%@ · 自分のキー	%@ · 개인 키
+使用 ChatGPT 登录	使用 ChatGPT 登錄	Sign in with ChatGPT	ChatGPT でサインイン	ChatGPT로 로그인
+联网策略	聯網策略	Network access	ネットワークアクセス	네트워크 접근
+仅文献联网	僅文獻聯網	Literature only	文献のみオンライン	문헌만 온라인
+云端模型与文献联网	雲端模型與文獻聯網	Cloud models and literature	クラウドモデルと文献	클라우드 모델 및 문헌
+允许向第三方模型发送内容？	允許向第三方模型發送內容？	Allow sharing with third-party models?	外部のモデルに内容を送信しますか？	외부 모델에 내용을 보내도록 허용할까요?
+云端任务可发送指令、聊天上下文和相关的实验记录、数据片段、图片或论文原文。打开或恢复对照阅读时，允许联网的论文会自动发送本页待译正文。	雲端任務可發送指令、聊天上下文和相關的實驗記錄、數據片段、圖片或論文原文。打開或恢復對照閱讀時，允許聯網的論文會自動發送本頁待譯正文。	Cloud tasks may send instructions, chat context and relevant experiment records, data samples, images or paper excerpts. Opening or resuming bilingual reading automatically sends untranslated text from the current page when the paper permits sharing.	クラウドでは、指示、チャットの文脈、関連する実験記録、データの一部、画像、論文の原文を送信する場合があります。対訳を開くか再開すると、外部送信が許可された論文では現在のページの未翻訳の本文を自動送信します。	클라우드 작업은 지시, 채팅 문맥과 관련 실험 기록, 데이터 일부, 이미지 또는 논문 원문을 보낼 수 있습니다. 대역 읽기를 열거나 재개하면 외부 공유가 허용된 논문은 현재 페이지의 미번역 원문을 자동 전송합니다.
+当前接收方：%@。切换模型后，请求会发送给新选择的服务商。	當前接收方：%@。切換模型後，請求會發送給新選擇的服務商。	Current recipient: %@. If you change models, requests go to the newly selected provider.	現在の送信先：%@。モデルを変更すると、新しく選んだ提供元にリクエストを送信します。	현재 수신자: %@. 모델을 변경하면 새로 선택한 제공업체에 요청을 보냅니다.
+Nexo 网关 → %@	Nexo 網關 → %@	Nexo gateway → %@	Nexo ゲートウェイ → %@	Nexo 게이트웨이 → %@
+在这里切回严格离线或仅文献联网，即可停止后续模型请求。	在這裡切回嚴格離線或僅文獻聯網，即可停止後續模型請求。	Switch back to offline or literature-only access here to stop future model requests.	ここでオフラインまたは文献のみの接続に戻すと、以降のモデルへの送信を停止できます。	여기에서 오프라인 또는 문헌 전용으로 전환하면 이후 모델 요청이 중지됩니다.
+同意并启用	同意並啓用	Allow and enable	同意して有効にする	동의하고 사용
+仅文献联网会向文献来源发送 DOI 或检索词，用于查询题录和获取开放全文。	僅文獻聯網會向文獻來源發送 DOI 或檢索詞，用於查詢題錄和獲取開放全文。	Literature-only access sends DOIs or search terms to literature services to find records and open full text.	文献のみの接続では、書誌検索と公開全文の取得のために DOI または検索語を文献サービスに送信します。	문헌 전용 모드는 서지 검색과 공개 원문 가져오기를 위해 문헌 서비스에 DOI나 검색어를 보냅니다.
+第三方许可	第三方許可	Third-party licenses	サードパーティーライセンス	타사 라이선스
+已启用云端模型。	已啓用雲端模型。	Cloud models are enabled.	クラウドモデルを有効にしました。	클라우드 모델을 켰습니다.
+已启用文献联网，可查询 DOI 和公开全文。	已啓用文獻聯網，可查詢 DOI 和公開全文。	Literature access is enabled for DOI lookup and open full text.	文献のネット接続を有効にしました。DOI と公開全文を検索できます。	DOI 조회와 공개 원문을 위한 문헌 네트워크 접근을 켰습니다.
+已切换为严格离线。	已切換為嚴格離線。	Switched to offline mode.	オフラインモードに切り替えました。	오프라인 모드로 전환했습니다.
+千问 / Qwen	千問 / Qwen	Qwen (Alibaba Cloud)	Qwen（Alibaba Cloud）	Qwen(Alibaba Cloud)
+录入实验说明，在本机转成可编辑文字。	錄下實驗說明，在這台 Mac 上轉成可編輯的文字。	Record a research note and transcribe it on this Mac so you can edit it.	実験メモを録音し、この Mac 上で編集できるテキストに変換します。	실험 메모를 녹음하고 이 Mac에서 편집할 수 있는 텍스트로 변환합니다.
+此安装尚未连接平台服务	此安裝尚未連接平台服務	The Nexo service is unavailable in this installation.	このインストールでは Nexo サービスを利用できません。	이 설치에서는 Nexo 서비스를 사용할 수 없습니다.
+改用自己的 API Key	改用自己的 API Key	Use my own API key	自分の API キーに切り替える	내 API 키로 전환
+这条旧引用缺少原文版本，请从文献库重新核对后引用。	這條舊引用缺少原文版本，請從文獻庫重新核對後引用。	This older citation has no source version. Check the paper in the library and cite it again.	この引用には原文のバージョン情報がありません。ライブラリで論文を確認して、もう一度引用してください。	이전 인용에 원문 버전이 없습니다. 문헌 라이브러리에서 논문을 확인한 뒤 다시 인용하세요.
+对照阅读	對照閱讀	Bilingual reading	対訳表示	대역 읽기
+阅读 PDF	閱讀 PDF	Read PDF	PDF を読む	PDF 읽기
+中英对照阅读	中英對照閱讀	Read in English and Chinese	英語と中国語の対訳で読む	영어·중국어 대역으로 읽기
+此文献暂无可用 PDF	這篇文獻尚無可用的 PDF	No PDF is available for this paper.	この文献の PDF はまだありません。	이 논문에는 아직 사용할 수 있는 PDF가 없습니다.
+新建实验方案	新增實驗方案	New protocol	新規実験計画	새 실험 프로토콜
+新建记录	新增記錄	New record	新規記録	새 기록
+名称	名稱	Name	名前	이름
+起始内容	起始內容	Template	テンプレート	서식
+创建	建立	Create	作成	만들기
+创建并选择	建立並選取	Create and select	作成して選択	만들고 선택
+切换数据库	切換資料庫	Switch database	データベースを切り替える	데이터베이스 전환
+数据库名称	資料庫名稱	Database name	データベース名	데이터베이스 이름
+实验记录名称	實驗記錄名稱	Record name	実験記録名	실험 기록 이름
+在聊天中分析	在聊天中分析	Analyze in chat	チャットで分析	채팅에서 분석
+添加实验记录或导入数据	新增實驗記錄或匯入資料	Add a record or import data	実験記録を追加するかデータを読み込んでください	실험 기록을 추가하거나 데이터를 가져오세요
+打开实验记录	開啟實驗記錄	Open experiment record	実験記録を開く	실험 기록 열기
+打开数据	開啟資料	Open data	データを開く	데이터 열기
+管理数据	管理資料	Manage data	データを管理	데이터 관리
+管理实验记录	管理實驗記錄	Manage experiment records	実験記録を管理	실험 기록 관리
+AI 建议连线	AI 建議連線	Suggest links with AI	AI で関連を提案	AI로 연결 제안
+已添加实验记录	已新增實驗記錄	Experiment record added	実験記録を追加しました	실험 기록이 추가되었습니다
+打开关联数据库	開啟關聯資料庫	Open linked database	関連データベースを開く	연결된 데이터베이스 열기
+打开数据库	開啟資料庫	Open database	データベースを開く	데이터베이스 열기
+数据库根目录	資料庫根目錄	Database root	データベースのルート	데이터베이스 최상위 폴더
+数据库资料	資料庫資料	Database details	データベースの詳細	데이터베이스 정보
+数据与结果	資料與結果	Data and results	データと結果	데이터 및 결과
+开始整理研究数据	開始整理研究資料	Organize your research data	研究データを整理	연구 데이터 정리
+数据库暂无数据	資料庫目前沒有資料	This database is empty	データベースにデータがありません	이 데이터베이스에 데이터가 없습니다
+正在读取数据库…	正在讀取資料庫…	Loading database…	データベースを読み込み中…	데이터베이스를 불러오는 중…
+暂无实验记录	尚無實驗記錄	No experiment records yet	実験記録はまだありません	아직 실험 기록이 없습니다
+请先创建数据库或文献集合。	請先建立資料庫或文獻集合。	Create a database or a literature collection first.	まずデータベースまたは文献コレクションを作成してください。	먼저 데이터베이스나 문헌 컬렉션을 만드세요.
+授权数据库	授權資料庫	Authorized database	許可したデータベース	허용한 데이터베이스
+搜索当前数据库	搜尋目前的資料庫	Search this database	このデータベースを検索	이 데이터베이스 검색
+从左侧选择数据库	從左側選取資料庫	Choose a database in the sidebar	サイドバーでデータベースを選択	사이드바에서 데이터베이스를 선택하세요
+请刷新数据库列表后重试	請重新整理資料庫列表後再試	Refresh the database list and try again.	データベース一覧を更新してから再試行してください。	데이터베이스 목록을 새로 고친 후 다시 시도하세요.
+所属数据库 %@	所屬資料庫 %@	Linked database %@	関連データベース %@	연결된 데이터베이스 %@
+请选择数据库和实验记录	請選取資料庫和實驗記錄	Choose a database and an experiment record	データベースと実験記録を選択	데이터베이스 및 실험 기록 선택
+命名 / 选择数据库…	命名 / 選取資料庫…	Name record or choose database…	記録名とデータベースを指定…	기록 이름 또는 데이터베이스 선택…
+连线	連線	Link	関連付け	연결
+可导入 %d 个文件 · 已跳过 %d 项	可匯入 %d 個檔案 · 已略過 %d 項	Files to import: %d · Skipped: %d	読み込み可能 %d 件 · スキップ %d 件	가져올 파일 %d개 · 건너뛴 파일 %d개
+跳过的文件	略過的檔案	Skipped files	スキップしたファイル	건너뛴 파일
+请选择不超过 100 MB 的普通文件。	請選取不超過 100 MB 的一般檔案。	Choose a regular file no larger than 100 MB.	100 MB 以下の通常のファイルを選択してください。	100 MB 이하의 일반 파일을 선택하세요.
+所选文件夹中没有可导入的文件。	所選資料夾中沒有可匯入的檔案。	The selected folder has no files to import.	選択したフォルダには読み込めるファイルがありません。	선택한 폴더에 가져올 파일이 없습니다.
+无法读取所选文件，请检查访问权限并选择原文件。	無法讀取所選檔案，請檢查存取權限並選取原始檔案。	This file could not be read. Check access permissions and select the original file.	ファイルを読み込めません。アクセス権を確認し、元のファイルを選択してください。	파일을 읽을 수 없습니다. 접근 권한을 확인하고 원본 파일을 선택하세요.
+暂无实验方案	尚無實驗方案	No protocols yet	実験計画はまだありません	아직 실험 프로토콜이 없습니다
+样例输入	範例輸入	Sample input	サンプル入力	예제 입력
+处理结果	處理結果	Result	処理結果	처리 결과
+完整 %ld 圈	完整 %ld 圈	%ld complete	完了 %ld サイクル	완료 %ld회
+排除 %ld 圈	排除 %ld 圈	%ld excluded	除外 %ld サイクル	제외 %ld회
+记录号	記錄號	Record	記録番号	기록 번호
+工步	工步	Step	ステップ	단계
+充电	充電	Charge	充電	충전
+放电	放電	Discharge	放電	방전
+已排除	已排除	Excluded	除外	제외됨
+末工步尚无结束边界	末工步尚無結束邊界	The final step has no recorded end	最終ステップの終了記録なし	마지막 단계의 종료 기록 없음
+缺少按顺序配对的充放电	缺少按順序配對的充放電	No matching charge–discharge pair	対応する充放電の組み合わせなし	대응하는 충방전 쌍 없음
+像素选区	像素選區	Pixel selection	ピクセル選択範囲	픽셀 선택 영역
+用样例试跑后可查看结果	用範例試跑後可查看結果	Run the sample to see its result	サンプルを実行すると結果を表示します	예제를 실행하면 결과를 볼 수 있습니다
+暂无可预览的数据	暫無可預覽的資料	No preview available	プレビューはありません	미리 볼 데이터 없음
+查看原有正文	查看原有正文	View original notes	元の本文を表示	기존 본문 보기
+写下实验步骤、条件或观察结果…	寫下實驗步驟、條件或觀察結果…	Write down the procedure, conditions, or observations…	手順、条件、観察結果を記入…	실험 절차, 조건 또는 관찰 결과 입력…
+实验原始记录	實驗原始記錄	Original observations	実験の原記録	실험 원문
+从本次整理中移除	從本次整理中移除	Remove from this summary	今回の要約から除外	이번 요약에서 제외
+AI 摘要	AI 摘要	AI summary	AI 要約	AI 요약
+原始材料已修改	原始資料已修改	Source material has changed	元の資料が変更されました	원본 자료가 변경됨
+关键量	關鍵量	Key measurements	主要な測定値	주요 측정값
+图中文字由本机识别	圖中文字由本機辨識	Image text recognized on this Mac	画像の文字はこの Mac で認識されました	이 Mac에서 이미지 문자 인식
+保存并用 AI 整理	儲存並用 AI 整理	Save and summarize with AI	保存して AI で要約	저장하고 AI로 정리
+AI 正在整理…	AI 正在整理…	AI is summarizing…	AI が要約中…	AI 정리 중…
+每次整理最多使用 6 张图片	每次整理最多使用 6 張圖片	Use up to six images per summary	1 回の要約につき画像は最大 6 枚です	요약당 이미지 6개까지 사용 가능
+添加实验图片或文本文件	加入實驗圖片或文字檔案	Add experiment images or text files	実験画像またはテキストファイルを追加	실험 이미지 또는 텍스트 파일 추가
+添加图片或文本	加入圖片或文字	Add images or text	画像またはテキストを追加	이미지 또는 텍스트 추가
+记录	記錄	Entry	記録	기록
+每批最多导入 200 个文件，请先移除部分文件，稍后分批导入。	每批最多匯入 200 個檔案，請分批選取。	Select up to 200 files per batch.	一度に選択できるファイルは 200 件までです。	한 번에 파일을 최대 200개까지 선택하세요.
+单个文件最多关联 100 条实验记录，请减少所选记录。	每個檔案最多關聯 100 筆實驗記錄。	Link up to 100 records per file.	1 ファイルにつき最大 100 件の記録を関連付けられます。	파일당 기록을 최대 100개까지 연결하세요.
+请为 %@ 选择工作表和数据范围。	請為 %@ 選取工作表與資料範圍。	Select a sheet and data range for %@.	%@ のシートと範囲を選んでください。	%@의 시트와 데이터 범위를 선택하세요.
+导入并分配	匯入並關聯	Import data	データを読み込む	데이터 가져오기
+切换数据库并清空本次实验关联？	切換資料庫並清除這次的實驗關聯？	Switch databases and clear these record links?	データベースを切り替えて今回の関連付けを解除しますか？	데이터베이스를 전환하고 이번 연결을 지울까요?
+切换后需为文件重新选择实验记录。	切換後需為檔案重新選擇實驗記錄。	Choose record links again after switching.	切り替え後に記録を選び直してください。	전환한 뒤 기록을 다시 선택하세요.
+将默认关联应用到全部未完成文件？	將預設關聯套用到所有未完成檔案？	Apply the default links to all remaining files?	残りのファイルに既定の関連付けを適用しますか？	남은 파일 모두에 기본 연결을 적용할까요?
+应用到全部未完成文件	套用到所有未完成檔案	Apply to remaining files	残りのファイルに適用	남은 파일에 적용
+将替换 %ld 个文件的关联设置。	將取代 %ld 個檔案的關聯設定。	This will replace individual links for %ld files.	%ld 件のファイルの個別設定を置き換えます。	파일 %ld개의 개별 연결을 바꿉니다.
+导入步骤	匯入步驟	Import options	読み込みオプション	가져오기 옵션
+文件队列	檔案佇列	Selected files	選択したファイル	선택한 파일
+实验关联	實驗關聯	Record links	実験記録との関連	실험 기록 연결
+创建中…	建立中…	Creating…	作成中…	만드는 중…
+创建后可在新数据库中选择实验记录。	建立後可在新資料庫中選取實驗記錄。	After creating the database, choose its record links.	作成後、新しいデータベースの記録を選べます。	데이터베이스를 만든 뒤 기록을 선택할 수 있습니다.
+已导入文件	已匯入檔案	Imported files	読み込み済みファイル	가져온 파일
+继续选择…	繼續選取…	Add files…	ファイルを追加…	파일 추가…
+批次默认关联	批次預設關聯	Default record links	既定の記録リンク	기본 기록 연결
+没有已导入的文件。	沒有已匯入的檔案。	No files imported.	読み込んだファイルはありません。	가져온 파일이 없습니다.
+还没有待导入文件。	尚無待匯入檔案。	No files selected.	選択したファイルはありません。	선택한 파일이 없습니다.
+从队列移除，不删除原文件	從佇列中移除，保留原始檔案	Remove from this import	今回の読み込みから外す	이번 가져오기에서 제외
+移除 %@	移除 %@	Remove %@	%@ を外す	%@ 제외
+关联记录 %ld	關聯記錄 %ld	Record links: %ld	関連記録 %ld 件	연결된 기록 %ld개
+此文件的实验关联	此檔案的實驗關聯	Links for this file	このファイルの関連記録	이 파일의 기록 연결
+在数据库的“管理关联”中调整该文件。	在資料庫的「管理關聯」中調整此檔案。	Edit these links in the database.	データベースで関連付けを変更できます。	데이터베이스에서 연결을 변경할 수 있습니다.
+勾选记录后只更改此文件。	勾選記錄後只變更此檔案。	These changes apply to this file.	このファイルに適用します。	이 파일에만 적용합니다.
+此文件使用自己的关联设置。	此檔案使用個別關聯設定。	This file has its own record links.	個別の関連付けを使用しています。	이 파일은 개별 연결을 사용합니다.
+恢复默认	恢復預設	Use defaults	既定値を使用	기본값 사용
+稍后关联	稍後關聯	Link later	後で関連付ける	나중에 연결
+Excel 读取设置	Excel 讀取設定	Excel import options	Excel 読み込み設定	Excel 가져오기 옵션
+清空默认	清除預設	Clear defaults	既定値を消去	기본값 지우기
+读取实验记录…	讀取實驗記錄…	Loading records…	記録を読み込み中…	기록 불러오는 중…
+读取记录失败：%@	讀取記錄失敗：%@	Couldn’t load records: %@	記録を読み込めませんでした：%@	기록을 불러올 수 없습니다: %@
+重新读取记录	重新載入記錄	Reload records	記録を再読み込み	기록 새로 고침
+可以先导入文件，稍后关联记录。	可以先匯入檔案，稍後關聯記錄。	Import now and link records later.	先にファイルを読み込み、後で記録を関連付けられます。	먼저 파일을 가져오고 나중에 기록을 연결할 수 있습니다.
+此数据库暂无实验记录，可在导入后关联。	此資料庫尚無實驗記錄，可在匯入後關聯。	This database has no records yet. You can link them later.	このデータベースにはまだ記録がありません。後で関連付けられます。	아직 실험 기록이 없습니다. 나중에 연결할 수 있습니다.
+搜索记录名称、样品编号或日期	搜尋記錄名稱、樣品編號或日期	Search by record, sample ID, or date	記録名、試料番号、日付で検索	기록 이름, 시료 번호 또는 날짜로 검색
+只看已选（%ld）	只顯示已選（%ld）	Selected only (%ld)	選択済みのみ（%ld）	선택 항목만 (%ld)
+没有匹配的记录。	沒有符合的記錄。	No matching records.	該当する記録はありません。	일치하는 기록이 없습니다.
+正在导入 %ld 个文件…	正在匯入 %ld 個檔案…	Importing %ld files…	%ld 件を読み込み中…	파일 %ld개 가져오는 중…
+重试时会核对已归档的文件。	重試時會核對已封存的檔案。	Retry checks for already archived files.	再試行時に保存済みのファイルを確認します。	다시 시도하면 보관된 파일을 확인합니다.
+正在导入…	正在匯入…	Importing…	読み込み中…	가져오는 중…
+重试未完成项（%ld）	重試未完成項目（%ld）	Retry remaining (%ld)	未完了を再試行（%ld）	남은 항목 재시도 (%ld)
+导入文件（%ld）	匯入檔案（%ld）	Import files (%ld)	ファイルを読み込む（%ld）	파일 가져오기 (%ld)
+数据库创建结果不完整，请关闭后刷新数据库列表确认，避免重复创建。	請重新整理資料庫清單，確認是否已建立。	Refresh the database list to check whether it was created.	一覧を更新してデータベースが作成されたか確認してください。	목록을 새로 고쳐 데이터베이스 생성 여부를 확인하세요.
+样品 %@	樣品 %@	Sample %@	試料 %@	시료 %@
+选择待导入的数据文件	選取要匯入的資料檔案	Choose data files	読み込むファイルを選択	가져올 데이터 파일 선택
+加入队列	加入佇列	Add files	ファイルを追加	파일 추가
+保存当前记录失败：%@	儲存目前記錄失敗：%@	Couldn’t save the current record: %@	現在の記録を保存できませんでした：%@	현재 기록을 저장할 수 없습니다: %@
+待导入	待匯入	Ready to import	読み込み待ち	가져오기 대기
+导入中	匯入中	Importing	読み込み中	가져오는 중
+已导入	已匯入	Imported	読み込み済み	가져옴
+已复用	已沿用	Reused	再利用済み	재사용됨
+待确认	待確認	Needs verification	要確認	확인 필요
+新增 %ld · 复用 %ld · 未完成 %ld	新增 %ld · 沿用 %ld · 未完成 %ld	Added %ld · Reused %ld · Incomplete %ld	追加 %ld · 再利用 %ld · 未完了 %ld	추가 %ld · 재사용 %ld · 미완료 %ld
+待确认 %ld	待確認 %ld	Needs verification: %ld	要確認 %ld	확인 필요 %ld
+未收到此文件的完整结果。可重试确认，已归档的相同文件会复用。	此檔案的結果不完整。重試會沿用已封存的副本。	No complete response for this file. Retry to check the archived copy.	結果が不完全です。再試行して保存済みのファイルを確認してください。	파일의 결과가 불완전합니다. 다시 시도해 보관본을 확인하세요.
+导入未完成，请检查文件后重试。	匯入未完成，請檢查檔案後重試。	Import incomplete. Check the file and retry.	読み込みが完了しませんでした。ファイルを確認して再試行してください。	가져오지 못했습니다. 파일을 확인하고 다시 시도하세요.
+返回结果不完整。可重试确认，已归档的相同文件会复用。	結果不完整。重試會沿用已封存的副本。	The response was incomplete. Retry to check the archived copy.	結果が不完全です。再試行して保存済みのファイルを確認してください。	결과가 불완전합니다. 다시 시도해 보관본을 확인하세요.
+暂不关联实验记录	暫不關聯實驗記錄	No record links	関連付けなし	연결된 기록 없음
+实验记录 %ld	實驗記錄 %ld	Records: %ld	実験記録 %ld 件	실험 기록 %ld개
+%@ 等 %ld 条记录	%@ 等 %ld 筆記錄	%@ (%ld total)	%@ ほか全 %ld 件	%@ 등 총 %ld개
+工作表	工作表	Worksheet	ワークシート	워크시트
+第一张工作表	第一張工作表	First worksheet	最初のシート	첫 번째 시트
+例如 A3:X63	例如 A3:X63	e.g. A3:X63	例：A3:X63	예: A3:X63
+Excel 数据范围	Excel 資料範圍	Excel data range	Excel データ範囲	Excel 데이터 범위
+用列字母作列名	以欄位字母作為欄名	Use column letters as headers	列記号を見出しに使用	열 문자를 머리글로 사용
+填写仅含数据的范围，起始行会作为第一行数据。	填寫僅含資料的範圍，起始列為第一筆資料。	Select data cells only. The first row is imported as data.	データのみの範囲を選択します。先頭行もデータとして読み込みます。	데이터 셀만 선택하세요. 첫 행도 데이터로 가져옵니다.
+范围可留空。若填写，首行须包含列名。	範圍可留空。若填寫，首列需包含欄名。	The range is optional. Include column headers in its first row.	範囲は任意です。指定する場合は先頭行に見出しを含めてください。	범위는 선택 사항입니다. 지정할 경우 첫 행에 머리글을 포함하세요.
+读取工作表…	讀取工作表…	Loading worksheets…	シートを読み込み中…	시트 불러오는 중…
+%@ · %ld 行 × %ld 列	%@ · %ld 列 × %ld 欄	%@ · %ld rows × %ld columns	%@ · %ld 行 × %ld 列	%@ · %ld행 × %ld열
+行	列	Row	行	행
+选择数据文件或文件夹	選取資料檔案或資料夾	Choose data files or folders	データファイルまたはフォルダを選択	데이터 파일 또는 폴더 선택
+下一步：分配	下一步：關聯	Review import	読み込み内容を確認	가져오기 검토
+选择文件夹可同时保留整组与单个文件的关联。	選取資料夾，可關聯整組或個別檔案。	Choose a folder to link the group or individual files.	フォルダ全体または個別のファイルを関連付けられます。	폴더 전체 또는 개별 파일을 연결할 수 있습니다.
+查看来源消息	檢視來源訊息	View source message	元のメッセージを表示	원본 메시지 보기
+来源消息已不可用	來源訊息已無法使用	Source message is no longer available	元のメッセージを表示できません	원본 메시지를 더 이상 볼 수 없습니다
+请等待当前操作完成	請等待目前操作完成	Wait for the current operation to finish	現在の操作が完了するまでお待ちください	현재 작업이 완료될 때까지 기다려 주세요
+样例试跑	範例試跑	Sample run	サンプル実行	예제 실행
+原始消息	原始訊息	Original message	元のメッセージ	원본 메시지
+已显示 %ld / %ld 条	已顯示 %ld / %ld 筆	Showing %ld of %ld	%2$ld 件中 %1$ld 件を表示	%2$ld개 중 %1$ld개 표시
+是	是	Yes	はい	예
+否	否	No	いいえ	아니요
+结果待确认：%@。重试会复用已归档的文件。	結果待確認：%@。重試會沿用已封存的檔案。	Result needs verification: %@. Retrying reuses archived files.	結果の確認が必要です：%@。再試行時は保存済みのファイルを再利用します。	결과 확인 필요: %@. 재시도하면 보관본을 재사용합니다.
+%@、%@	%@、%@	%@, %@	%@、%@	%@, %@
+跳过的项目	已略過的項目	Skipped items	スキップした項目	건너뛴 항목
+示例	範例	Example	例	예시
+与 Nexo 内置版本一致	與 Nexo 內建版本一致	Matches the version bundled with Nexo	Nexo 内蔵版と一致	Nexo 기본 제공 버전과 일치
+包内署名 %@（身份未经验证）	套件內署名 %@（身分未經驗證）	Author named in package: %@ (unverified)	パッケージ記載の作者：%@（未確認）	패키지에 표기된 작성자: %@ (미확인)
+此分享包包含将以本机隔离环境运行的工作流代码。	此分享包包含將在本機隔離環境中執行的工作流程程式碼。	This package contains workflow code that runs in a local isolated environment.	このパッケージのワークフローコードはローカルの隔離環境で実行されます。	이 패키지의 워크플로 코드는 로컬 격리 환경에서 실행됩니다.
+Tools	Tools	Tools	Tools	Tools
+工具编辑器	工具編輯器	Tool editor	ツールエディター	도구 편집기
+描述要做的研究工具	描述要製作的研究工具	Describe the research tool	作成する研究ツールを説明	만들 연구 도구 설명
+配套界面	配套介面	Companion interface	付属インターフェース	보조 인터페이스
+仅聊天	僅聊天	Chat only	チャットのみ	채팅만
+Gradio 应用	Gradio 應用程式	Gradio app	Gradio アプリ	Gradio 앱
+打开 Gradio 应用	開啟 Gradio 應用程式	Open Gradio app	Gradio アプリを開く	Gradio 앱 열기
+保存到工具	儲存到工具	Save tool	ツールに保存	도구 저장
+发送构建指令	傳送建置指令	Send build instruction	作成指示を送信	빌드 지시 보내기
+添加试跑数据	加入試跑資料	Add test data	試行データを追加	시험 데이터 추가
+试跑	試跑	Run test	試行	시험 실행
+验证样例	驗證範例	Verify example	例を検証	예제 검증
+中文版 PDF	中文版 PDF	Chinese PDF	中国語版 PDF	중국어판 PDF
+导出中文 PDF…	匯出中文 PDF…	Export Chinese PDF…	中国語版 PDF を書き出す…	중국어판 PDF 내보내기…
+中文版 · %ld 处保留原文	中文版 · %ld 處保留原文	Chinese edition · %ld passages left in the original	中国語版 · %ld 箇所は原文	중국어판 · %ld곳 원문 유지
+已导出 · %ld / %ld 页含译文	已匯出 · %ld / %ld 頁含譯文	Exported · %ld of %ld pages translated	書き出し済み · %ld / %ld ページ翻訳	내보냄 · %ld / %ld 페이지 번역
+%ld 个候选原子列	%ld 個候選原子列	%ld candidate atomic columns	候補原子カラム %ld 個	후보 원자열 %ld개
+原子列与取向叠加图	原子列與取向疊加圖	Atomic-column and orientation overlay	原子カラムと方位の重ね合わせ	원자열 및 방향 오버레이
+图像平面内的晶格条纹取向	影像平面內的晶格條紋取向	Projected lattice-row directions	画像平面内の格子縞の方位	영상 평면의 격자 줄 방향
+关于 Nexo	關於 Nexo	About Nexo	Nexo について	Nexo 정보
+正在排版中文版…	正在排版中文版…	Laying out Chinese edition…	中国語版を組版中…	중국어판 조판 중…
+中文版	中文版	Chinese edition	中国語版	중국어판
+本页显示原文	本頁顯示原文	Original text on this page	このページは原文を表示	이 페이지는 원문 표시
+请选择另存路径	請選擇另存路徑	Choose a different destination	別の保存先を選択してください	다른 저장 경로를 선택하세요
+没有可排入中文版的译文。	沒有可排入中文版的譯文。	No translated text can be placed on the source pages.	原文のページに配置できる翻訳がありません。	원본 페이지에 배치할 번역문이 없습니다.
+中文排版 PDF	中文排版 PDF	Typeset Chinese PDF	組版済み中国語 PDF	조판된 중국어 PDF
+草稿	草稿	Drafts	下書き	초안
+复制 Codex MCP 配置	複製 Codex MCP 設定	Copy Codex MCP configuration	Codex MCP 設定をコピー	Codex MCP 설정 복사
+描述输入、处理方式和预期结果…	描述輸入、處理方式和預期結果…	Describe inputs, processing and expected outputs…	入力、処理、想定結果を記述…	입력, 처리 방식, 예상 결과 설명…
+结果	結果	Results	結果	결과
+流程画布	流程畫布	Workflow canvas	ワークフローキャンバス	워크플로 캔버스
+试跑结果图	試跑結果圖	Test run image	試行結果画像	시험 실행 결과 이미지
+验证样例有未通过的检查项	驗證範例有未通過的檢查項	The test fixture has failing checks	テスト例に失敗した検査項目があります	예제 검증에 실패한 항목이 있습니다
+草稿已更新，可在右侧查看流程或添加数据试跑。	草稿已更新，可在右側查看流程或加入資料試跑。	Draft updated. Review the workflow or add test data on the right.	下書きが更新されました。右側でフローを確認するか、試行データを追加できます。	초안을 업데이트했습니다. 오른쪽에서 워크플로를 확인하거나 시험 데이터를 추가하세요.
+工具已保存。普通聊天会按任务和附件选择可用工具。	工具已儲存。一般聊天會按任務和附件選擇可用工具。	Tool saved. Regular chats can select a tool from the request and its attachments.	ツールを保存しました。通常のチャットで依頼内容と添付ファイルに応じてツールを選択できます。	도구를 저장했습니다. 일반 채팅에서 요청과 첨부 파일에 맞는 도구를 선택합니다.
+已复制当前工作流库的 MCP 配置。	已複製目前工作流程庫的 MCP 設定。	Copied the MCP configuration for this workflow library.	現在のワークフローライブラリの MCP 設定をコピーしました。	현재 워크플로 라이브러리의 MCP 설정을 복사했습니다.
+项目文件夹	專案資料夾	Project folders	プロジェクトフォルダ	프로젝트 폴더
+项目名称	專案名稱	Project name	プロジェクト名	프로젝트 이름
+添加项目	加入專案	Add project	プロジェクトを追加	프로젝트 추가
+移至项目	移至專案	Move to project	プロジェクトに移動	프로젝트로 이동
+移出项目	移出專案	Remove from project	プロジェクトから外す	프로젝트에서 제거
+重命名项目	重新命名專案	Rename project	プロジェクト名を変更	프로젝트 이름 변경
+在聊天中打开	在聊天中開啟	Open in chat	チャットで開く	채팅에서 열기
+关联本地文件夹…	關聯本機資料夾…	Attach local folder…	ローカルフォルダを関連付け…	로컬 폴더 연결…
+移除本地文件夹	移除本機資料夾	Remove local folder	ローカルフォルダを外す	로컬 폴더 제거
+导入并预览	匯入並預覽	Import and preview	読み込んでプレビュー	가져와서 미리 보기
+请先导入文件夹内的数据再关联实验记录	請先匯入資料夾內的資料再關聯實驗記錄	Import the folder's data before linking an experiment	データを読み込んでから実験記録に関連付けてください	먼저 데이터를 가져온 후 실험 기록을 연결하세요
+本页保留原版内容	本頁保留原版內容	This page retains the original content	このページは原文を表示	이 페이지는 원문을 표시합니다
+本页译文尚未就绪	本頁譯文尚未就緒	Translation is pending for this page	このページは翻訳中です	이 페이지의 번역을 준비 중입니다
+本页译文暂时无法保留原版排版	本頁譯文暫時無法保留原版排版	The translation does not fit this page layout	このページの翻訳を原版のレイアウトに収められません	이 페이지의 번역을 원본 레이아웃에 배치할 수 없습니다
+实验正文	實驗正文	Experiment notes	実験記録本文	실험 기록 본문
+加载更多	載入更多	Load more	さらに読み込む	더 불러오기
+双击预览数据	按兩下預覽資料	Double-click to preview data	ダブルクリックでデータをプレビュー	두 번 클릭하여 데이터 미리 보기
+双击编辑实验记录	按兩下編輯實驗記錄	Double-click to edit the experiment record	ダブルクリックで実験記録を編集	두 번 클릭하여 실험 기록 편집
+正在保存…	正在儲存…	Saving…	保存中…	저장 중…
+未保存	未儲存	Unsaved	未保存	저장되지 않음
+工具输出图像	工具輸出影像	Tool output image	ツールの出力画像	도구 출력 이미지
+在聊天中编辑	在聊天中編輯	Edit in chat	チャットで編集	채팅에서 편집
+搜索工具或文件格式	搜尋工具或檔案格式	Search tools or file formats	ツールまたはファイル形式を検索	도구 또는 파일 형식 검색
+在浏览器中打开	在瀏覽器中開啟	Open in browser	ブラウザで開く	브라우저에서 열기
+样例数据	範例資料	Sample data	サンプルデータ	예제 데이터
+试跑查看	試跑查看	Run example	サンプルを実行	예제 실행
+描述对结果的修改…	描述對結果的修改…	Describe how to edit this result…	結果に加える変更を説明…	결과를 어떻게 수정할지 설명하세요…
+译文字号	譯文字號	Translation font size	訳文の文字サイズ	번역 글자 크기
+预览数据	預覽資料	Preview data	データをプレビュー	데이터 미리보기
+归档项目	歸檔專案	Archive project	プロジェクトをアーカイブ	프로젝트 보관
+删除项目	刪除專案	Delete project	プロジェクトを削除	프로젝트 삭제
+删除项目？	刪除專案？	Delete this project?	プロジェクトを削除しますか？	프로젝트를 삭제하시겠습니까?
+项目聊天将移入回收站。文件夹原件和数据库资料保留。	專案聊天將移入垃圾桶。資料夾原件和資料庫資料會保留。	Project chats move to Trash. Original files and database records stay available.	プロジェクトのチャットをゴミ箱に移動します。元のファイルとデータベースの資料は保持されます。	프로젝트 채팅은 휴지통으로 이동합니다. 원본 파일과 데이터베이스 자료는 보존됩니다.
+恢复归档项目	恢復已歸檔專案	Restore archived project	アーカイブしたプロジェクトを復元	보관된 프로젝트 복원
+已移入回收站	已移入垃圾桶	Moved to Trash	ゴミ箱に移動しました	휴지통으로 이동했습니다
+定位原文	定位原文	Find in original	原文の箇所を表示	원문의 위치 보기
+调整文献阅读区宽度	調整文獻閱讀區寬度	Resize PDF preview	PDF プレビューの幅を調整	PDF 미리보기 너비 조정
+问这篇论文…	問這篇論文…	Ask about this paper…	この論文について質問…	이 논문에 대해 질문…
+询问原文	詢問原文	Send paper question	論文への質問を送信	논문 질문 보내기
+论文提问	論文提問	Ask about the paper	論文への質問	논문 질문
+展开论文提问	展開論文提問	Open paper chat	論文チャットを開く	논문 채팅 열기
+项目操作	專案操作	Project actions	プロジェクトの操作	프로젝트 작업
+在此项目中新建聊天	在此專案中新增對話	New chat in this project	このプロジェクトで新規チャット	이 프로젝트에서 새 채팅
+打开出版页	打開出版頁	Open publisher page	出版社のページを開く	출판사 페이지 열기
+工具市场	工具市集	Tool directory	ツールディレクトリ	도구 디렉터리
+浏览市场	瀏覽市集	Browse directory	ディレクトリを閲覧	디렉터리 둘러보기
+添加	新增	Add	追加	추가
+全部方向	全部領域	All research fields	すべての研究分野	모든 연구 분야
+电镜与成像	電鏡與成像	Electron microscopy and imaging	電子顕微鏡と画像解析	전자현미경 및 이미징
+文献与检索	文獻與檢索	Literature and retrieval	文献と検索	문헌 및 검색
+通用科研	通用科研	General research	一般研究	일반 연구
+还没有已安装的工具	尚未安裝工具	No tools installed yet	ツールがまだインストールされていません	설치된 도구이 없습니다
+没有符合条件的工具	沒有符合條件的工具	No matching tools	該当するツールがありません	일치하는 도구이 없습니다
+新建工具	新增工具	New tool	ツールを作成	도구 만들기
+编辑工具	編輯工具	Edit tool	ツールを編集	도구 편집
+在应用内运行	在應用程式內執行	Run in Nexo	Nexo 内で実行	Nexo에서 실행
+关闭配套应用	關閉配套應用程式	Close companion app	関連アプリを閉じる	동반 앱 닫기
+预览 Gradio 应用	預覽 Gradio 應用程式	Preview Gradio app	Gradio アプリをプレビュー	Gradio 앱 미리보기
+描述你想在界面中完成的操作	描述你想在介面中完成的操作	Describe what you want the interface to do	画面で行いたい操作を説明	인터페이스에서 할 작업을 설명하세요
+想制作或修改什么？	想製作或修改什麼？	What would you like to build or change?	何を作成、変更しますか？	무엇을 만들거나 변경할까요?
+试跑参数	試跑參數	Trial inputs	試行入力	시험 실행 입력
+已用文件试跑，右侧可查看处理结果。	已用檔案試跑，右側可查看處理結果。	The file was processed. See the result on the right.	ファイルを処理しました。右側で結果を確認できます。	파일 처리가 완료되었습니다. 오른쪽에서 결과를 확인하세요.
+移除附件	移除附件	Remove attachment	添付ファイルを削除	첨부 파일 제거
+正在读取本页…	正在讀取本頁…	Loading this page…	このページを読み込み中…	이 페이지를 불러오는 중…
+添加测试文件或文件夹…	加入測試檔案或資料夾…	Add a test file or folder…	テスト用のファイルまたはフォルダを追加…	테스트 파일 또는 폴더 추가…
+修复这次失败	修正這次失敗	Fix this failure	今回のエラーを修正	이번 오류 수정
+请根据本次试跑的实际报错修复工具	請根據這次試跑的實際錯誤修正工具	Fix the tool using the error from this test run	今回の試行で発生したエラーに基づいてツールを修正してください	이번 시험 실행에서 발생한 오류를 바탕으로 도구를 수정해 주세요
+工作区工具	工作區工具	Workspace tools	ワークスペースツール	작업 공간 도구
+个人素材库	個人素材庫	Personal research library	個人資料ライブラリ	개인 연구 자료함
+当前服务商尚未配置密钥。	目前的服務商尚未設定金鑰。	No API key is configured for this provider.	このプロバイダーの API キーは設定されていません。	이 제공업체에 설정된 API 키가 없습니다.
+保存到系统钥匙串	儲存到系統鑰匙圈	Save to system Keychain	システムキーチェーンに保存	시스템 키체인에 저장
+留空不会替换密钥。测试连接会产生一次少量模型用量。	留空不會取代金鑰。測試連線會使用少量模型額度。	Leave blank to keep the saved key. Testing the connection uses a small amount of model quota.	空欄のままにすると保存済みのキーを保持します。接続テストではモデル使用量が少量発生します。	비워 두면 저장된 키를 유지합니다. 연결 테스트에 소량의 모델 사용량이 발생합니다.
+密钥由 macOS 钥匙串保管。保存成功后，会移除该服务商在本机密钥文件中的明文副本。	金鑰由 macOS 鑰匙圈保管。儲存成功後，會移除該服務商在本機金鑰檔案中的明文副本。	macOS Keychain stores the key. When you save it, Nexo removes this provider’s plaintext copy from the local key file.	キーは macOS のキーチェーンに保存されます。保存時に、ローカルのキーファイルからこのプロバイダーの平文コピーを削除します。	키는 macOS 키체인에 저장됩니다. 저장하면 로컬 키 파일에서 이 제공업체의 평문 사본이 제거됩니다.
+高级：临时密钥与本机文件	進階：臨時金鑰與本機檔案	Advanced: temporary keys and local files	詳細：一時キーとローカルファイル	고급: 임시 키와 로컬 파일
+临时密钥已生效，退出后失效。	臨時金鑰已生效，結束後失效。	The temporary key is active until you quit Nexo.	一時キーは Nexo を終了するまで有効です。	임시 키는 Nexo를 종료할 때까지 유효합니다.
+已保存 · 本机密钥文件	已儲存 · 本機金鑰檔案	Saved in the local key file	ローカルのキーファイルに保存済み	로컬 키 파일에 저장됨
+已保存 · 系统钥匙串	已儲存 · 系統鑰匙圈	Saved in system Keychain	システムキーチェーンに保存済み	시스템 키체인에 저장됨
+重新连接钥匙串	重新連接鑰匙圈	Reconnect to Keychain	キーチェーンに再接続	키체인 다시 연결
+表头为空或重复，请先整理列名	表頭為空或重複，請先整理欄名	The header contains empty or duplicate names. Update the column names and try again.	空または重複している見出しがあります。列名を修正してからやり直してください。	헤더에 비어 있거나 중복된 이름이 있습니다. 열 이름을 정리한 후 다시 시도해 주세요.
+安装并试用	安裝並試用	Install and try	インストールして試す	설치하고 체험
+使用此 API 渠道	使用此 API 管道	Use this API connection	この API 接続を使用	이 API 연결 사용
+保存地域	儲存地區	Save region	地域を保存	지역 저장
+应用到本次运行	套用至本次執行	Use for this session	今回のセッションに適用	이번 세션에만 사용
+临时密钥退出后失效。下面的兼容文件为明文，不包含在图表导出和源码包中。	臨時金鑰在結束後失效。下方的相容檔案為純文字，圖表匯出與原始碼套件不會包含該檔案。	The temporary key expires when you quit Nexo. The compatibility file below stores plain text. Chart exports and source packages exclude it.	一時キーは Nexo の終了時に失効します。下の互換ファイルは平文で保存され、図表の書き出しやソースパッケージには含まれません。	임시 키는 Nexo를 종료하면 만료됩니다. 아래 호환 파일은 평문으로 저장되며 차트 내보내기와 소스 패키지에서 제외됩니다.
+保存为明文文件	儲存為純文字檔案	Save to plaintext file	平文ファイルに保存	평문 파일에 저장
+读取已保存的钥匙串密钥	讀取鑰匙圈中儲存的金鑰	Read saved Keychain key	キーチェーンの保存済みキーを読み込む	키체인에 저장된 키 읽기
+移除当前服务商密钥？	移除目前服務商的金鑰？	Remove this provider’s key?	このプロバイダーのキーを削除しますか？	이 제공업체의 키를 제거할까요?
+移除密钥	移除金鑰	Remove key	キーを削除	키 제거
+将从本机文件、系统安全存储和本次运行中移除。之后需要重新添加才能使用该服务商。	將從本機檔案、系統安全儲存空間和目前的執行階段移除。再次使用此服務商前，需重新加入金鑰。	This removes the key from the local file, system secure storage and the current session. Add it again to use this provider.	ローカルファイル、システムの安全なストレージ、現在のセッションからキーを削除します。このプロバイダーを利用するには、再度キーを追加してください。	로컬 파일, 시스템 보안 저장소, 현재 세션에서 키를 제거합니다. 이 제공업체를 사용하려면 키를 다시 추가하세요.
+文献归档	文獻封存	Archived literature	文献アーカイブ	문헌 보관함
+新建文献集合	新增文獻集合	New collection	文献コレクションを作成	문헌 컬렉션 만들기
+重命名文献集合	重新命名文獻集合	Rename collection	文献コレクション名を変更	문헌 컬렉션 이름 변경
+导入来源	匯入來源	Import source	読み込み元	가져올 자료
+创建并导入	建立並匯入	Create and import	作成して読み込む	만들고 가져오기
+纯中文	純中文	Chinese reading	中国語表示	중국어 읽기
+查看归档	查看封存	View archive	アーカイブを表示	보관함 보기
+查看当前集合	查看目前集合	View active collections	現在のコレクションを表示	활성 컬렉션 보기
+关系图	關係圖	Relationship map	関係マップ	관계 지도
+关闭文献提示	關閉文獻提示	Dismiss literature notice	文献の通知を閉じる	문헌 알림 닫기
+收起论文提问	收合論文提問	Close paper questions	論文への質問を閉じる	논문 질문 닫기
+保存选段到写作素材	儲存選取段落至寫作素材	Save selection to research library	選択範囲を資料ライブラリに保存	선택한 글을 연구 자료함에 저장
+已保存到写作素材	已儲存至寫作素材	Saved to research library	資料ライブラリに保存済み	연구 자료함에 저장됨
+建立你的文献集合	建立文獻集合	Create a literature collection	文献コレクションを作成	문헌 컬렉션 만들기
+创建集合后即可导入 PDF 或文件夹。	建立集合後即可匯入 PDF 或資料夾。	Create a collection to import PDFs or folders.	コレクションの作成後に PDF やフォルダを読み込めます。	컬렉션을 만든 후 PDF나 폴더를 가져올 수 있습니다.
+没有归档集合	沒有封存集合	No archived collections	アーカイブ済みのコレクションはありません	보관된 컬렉션이 없습니다
+归档的文献集合可在这里恢复。	已封存的文獻集合可在這裡復原。	Restore archived collections here.	アーカイブ済みのコレクションをここから復元できます。	보관된 컬렉션을 여기에서 복원할 수 있습니다.
+没有找到匹配片段	找不到相符的片段	No matching passages	一致する箇所がありません	일치하는 구절이 없습니다
+换一个关键词，或确认文献已经完成全文索引。	換個關鍵字，或確認文獻全文索引已完成。	Try another search term or check that the papers have been indexed.	別の検索語を試すか、文献の全文索引を確認してください。	다른 검색어를 입력하거나 문헌의 색인이 완료되었는지 확인하세요.
+选择文献查看来源	選擇文獻以檢視來源	Select a paper to view its source	文献を選択して出典を表示	문헌을 선택해 출처 보기
+查看题录、索引状态与原文页面。	檢視書目、索引狀態與原文頁面。	View bibliographic details, indexing status, and source pages.	書誌情報、索引の状態、原文ページを表示できます。	서지 정보, 색인 상태 및 원문을 볼 수 있습니다.
+文献	文獻	Paper	文献	문헌
+此文献没有可导出的已缓存译文。请连接模型后翻译。	這篇文獻沒有可匯出的快取譯文。請連線至模型後再翻譯。	No saved translations to export. Connect a model to translate this paper.	書き出せる保存済みの翻訳がありません。モデルに接続して翻訳してください。	내보낼 수 있는 저장된 번역이 없습니다. 모델을 연결해 이 논문을 번역하세요.
+PDF 文件	PDF 檔案	PDF files	PDF ファイル	PDF 파일
+文件夹	資料夾	Folder	フォルダ	폴더
+%ld 篇可检索 · %ld 条	%ld 篇可搜尋 · %ld 筆	%ld indexed · %ld items	索引済み %ld 篇 · 全 %ld 件	색인됨 %ld편 · 전체 %ld개
+导入文献	匯入文獻	Import papers	文献を読み込む	문헌 가져오기
+搜索集合全文	搜尋集合全文	Search collection full text	コレクションの全文を検索	컬렉션 전문 검색
+%ld 条匹配	%ld 筆相符	%ld matches	%ld 件の一致	%ld개 일치
+此集合还没有文献	這個集合還沒有文獻	No papers in this collection	このコレクションに文献はありません	이 컬렉션에 문헌이 없습니다
+影响因子 · —	影響因子 · —	Impact factor · —	インパクトファクター · —	임팩트 팩터 · —
+期刊待补充	期刊待補充	Journal unavailable	掲載誌未登録	학술지 정보 없음
+正在停止导入	正在停止匯入	Stopping import	読み込みを停止中	가져오기 중지 중
+正在导入 · %ld / %ld	正在匯入 · %ld / %ld	Importing · %ld / %ld	読み込み中 · %ld / %ld	가져오는 중 · %ld / %ld
+第 %ld 页	第 %ld 頁	Page %ld	%ld ページ	%ld페이지
+第 %ld 页 · 页标 %@	第 %ld 頁 · 頁標 %@	Page %ld · label %@	%ld ページ · ラベル %@	%ld페이지 · 레이블 %@
+选择要导入的 PDF 文献	選擇要匯入的 PDF 文獻	Choose PDFs to import	読み込む PDF を選択	가져올 PDF 선택
+集合名称	集合名稱	Collection name	コレクション名	컬렉션 이름
+连接模型后可发送论文提问。	連線至模型後可送出論文提問。	Connect a model to send paper questions.	論文について質問するにはモデルに接続してください。	논문에 대해 질문하려면 모델을 연결하세요.
+选中原文，或点击回答下方引文旁的书签。	選取原文，或點擊回答下方引文旁的書籤。	Select text or use the bookmark next to a citation under the answer.	原文を選択するか、回答の下にある引用のブックマークを使用してください。	원문을 선택하거나 답변 아래 인용 옆의 북마크를 사용하세요.
+已保存到个人素材库	已儲存至個人素材庫	Saved to personal research library	個人資料ライブラリに保存済み	개인 연구 자료함에 저장됨
+搜索素材	搜尋素材	Search research material	資料を検索	연구 자료 검색
+素材类型	素材類型	Material type	資料の種類	자료 유형
+写作摘录	寫作摘錄	Writing excerpts	執筆用の抜粋	글쓰기 발췌
+PDF 第 %ld 页	PDF 第 %ld 頁	PDF page %ld	PDF の %ld ページ	PDF %ld페이지
+复制素材与引文	複製素材與引文	Copy material and citation	資料と引用をコピー	자료와 인용 복사
+本页尚未翻译，当前显示原文。	此頁尚未翻譯，目前顯示原文。	This page is untranslated. Showing the original.	未翻訳のため、このページは原文を表示しています。	번역되지 않은 페이지입니다. 원문을 표시합니다.
+本页译文尚未完成，连接模型后可继续。	此頁譯文尚未完成，連線至模型後可繼續。	This page is partly translated. Connect a model to continue.	このページには未翻訳の箇所があります。モデルに接続すると続けられます。	이 페이지는 일부만 번역되었습니다. 계속하려면 모델을 연결하세요.
+查看未排入的译文	查看未排入的譯文	Show translations outside the page layout	紙面に収まらなかった訳文を表示	페이지에 배치되지 않은 번역 보기
+本页未排入的译文	本頁未排入的譯文	Translations outside this page layout	このページに収まらなかった訳文	이 페이지에 배치되지 않은 번역
+正在启动本机应用…	正在啟動本機應用程式…	Starting the local app…	ローカルアプリを起動中…	로컬 앱을 시작하는 중…
+删除不会改动原始文件，恢复后可继续使用。	移至垃圾桶後，原始檔案會保留。復原項目後即可繼續使用。	Original files are kept in place. Restore an item to use it again.	元のファイルはそのまま保存されます。復元すると項目を再度使用できます。	원본 파일은 그대로 유지됩니다. 항목을 복원하면 다시 사용할 수 있습니다.
+实验数据	實驗資料	Experiment data	実験データ	실험 데이터
+编辑实验记录	編輯實驗記錄	Edit experiment record	実験記録を編集	실험 기록 편집
+取消连线	取消連線	Cancel linking	接続をキャンセル	연결 취소
+连线到数据	連線到資料	Link to data	データに接続	데이터에 연결
+条件对照	條件對照	Compare conditions	条件を比較	조건 비교
+搜索数据集或关联实验	搜尋資料集或關聯實驗	Search datasets, folders or linked experiments	データセット、フォルダ、関連する実験を検索	데이터 세트, 폴더 또는 연결된 실험 검색
+全部	全部	All	すべて	전체
+待关联	待關聯	Unlinked	未接続	연결되지 않음
+导出特征包…	匯出特徵套件…	Export feature bundle…	特徴量パッケージを書き出す…	특징 패키지 내보내기…
+刷新数据与关联	重新整理資料與關聯	Refresh data and links	データとリンクを更新	데이터 및 연결 새로 고침
+添加合成演示…	新增合成示範…	Add synthetic demo…	合成デモを追加…	합성 데모 추가…
+用当前数据录入对照…	用目前資料建立對照…	Compare with current data…	現在のデータを使って比較…	현재 데이터로 비교…
+删除当前数据	刪除目前資料	Delete current data	現在のデータを削除	현재 데이터 삭제
+数据库选项	資料庫選項	Database options	データベースのオプション	데이터베이스 옵션
+%ld 行	%ld 列	%ld rows	%ld 行	%ld행
+%ld 条实验关联	%ld 筆實驗關聯	Experiment links · %ld	実験リンク %ld 件	실험 연결 %ld개
+没有匹配的数据集	沒有符合的資料集	No matching datasets	一致するデータセットはありません	일치하는 데이터 세트 없음
+选择数据集	選擇資料集	Select a dataset	データセットを選択	데이터 세트 선택
+实验与文献	實驗與文獻	Experiments and literature	実験と文献	실험 및 문헌
+本地分析	本機分析	Local analysis	ローカル分析	로컬 분석
+来源与版本	來源與版本	Source and version	ソースとバージョン	출처 및 버전
+管理关联	管理關聯	Manage links	リンクを管理	연결 관리
+打开绘图	開啟繪圖	Open plotting workspace	作図ワークスペースを開く	그리기 작업 공간 열기
+关联实验	關聯實驗	Linked experiments	関連する実験	연결된 실험
+新建实验记录并关联…	新增實驗記錄並關聯…	Create and link an experiment record…	実験記録を作成してリンク…	실험 기록을 만들어 연결…
+暂无文献依据，可打开记录关联原文并注明用途。	暫無文獻依據，可開啟記錄關聯原文並註明用途。	No references yet. Open the record to link a source and note its purpose.	文献はまだありません。記録を開いて出典と引用の目的を追加できます。	문헌이 없습니다. 기록을 열어 출처를 연결하고 용도를 추가하세요.
+Zotero 原始题录	Zotero 原始書目資料	Original Zotero metadata	Zotero の元の書誌情報	Zotero 원본 서지 정보
+Zotero 笔记	Zotero 筆記	Zotero notes	Zotero のノート	Zotero 노트
+批注	註釋	Annotations	注釈	주석
+PDF 附件	PDF 附件	PDF attachments	PDF 添付ファイル	PDF 첨부 파일
+空白集合	空白收藏集	Empty collection	空のコレクション	빈 컬렉션
+%ld 个 PDF	%ld 個 PDF	%ld PDFs	PDF %ld 件	PDF %ld개
+更换来源	更換來源	Change source	取得元を変更	가져올 출처 변경
+选择导入来源	選擇匯入來源	Choose an import source	インポート元を選択	가져올 출처 선택
+创建空白集合	建立空白收藏集	Create an empty collection	空のコレクションを作成	빈 컬렉션 만들기
+卷	卷	Volume	巻	권
+期	期	Issue	号	호
+页码	頁碼	Pages	ページ	페이지
+文章编号	文章編號	Article number	論文番号	논문 번호
+请选择	請選擇	Select an option	選択してください	선택하세요
+创建修改版	建立修改版	Create a modified version	変更版を作成	수정본 만들기
+配置模型	設定模型	Configure model	モデルを設定	모델 설정
+清除配置	清除設定	Clear settings	設定をクリア	설정 지우기
+保存配置	儲存設定	Save settings	設定を保存	설정 저장
+用样例判断两组循环数据能否比较	用範例判斷兩組循環資料能否比較	Compare cycling conditions with an example	例でサイクル条件を比較する	예제로 사이클 조건 비교
+循环保持率条件对照	循環保持率條件對照	Compare capacity retention conditions	容量維持率の条件比較	용량 유지율 조건 비교
+用循环 CSV 计算保持率，对照实验条件与论文指定页的带单位字段表，列出差异、缺项和数据行号。	用循環 CSV 計算保持率，對照實驗條件與論文指定頁含單位的欄位表，列出差異、缺項與資料列號。	Compute retention from a cycling CSV and compare the experimental conditions with the labeled table on a selected paper page. See differences, missing fields and source rows.	サイクル CSV から維持率を計算し、論文の指定ページの項目表と実験条件を比較して、差異・不足項目・元データ行を示します。	사이클 CSV로 유지율을 계산하고 논문 지정 페이지의 항목 표와 실험 조건을 비교해 차이, 누락 항목, 원본 행을 표시합니다.
+用这次分析建立方法	用這次分析建立方法	Create a method from this run	この解析から手法を作成	이 분석으로 방법 만들기
+复用的上游方法	重用的上游方法	Methods used in this workflow	使用した上流の手法	사용한 상위 방법
+方法名称	方法名稱	Method name	手法名	방법 이름
+作者/方法标识	作者/方法識別碼	Author/method ID	作成者/手法 ID	작성자/방법 ID
+勾选要固定的参数，其余输入在每次运行时提供。	勾選要固定的參數，其餘輸入在每次執行時提供。	Select the parameters to fix. Other inputs are supplied on each run.	固定するパラメーターを選択してください。残りの入力は実行時に指定します。	고정할 매개변수를 선택하세요. 나머지 입력은 실행할 때마다 지정합니다.
+每次提供	每次提供	Supply each run	実行ごとに指定	실행 시 지정
+分享包包含方法、固定参数和作者提供的验收样例。	分享包含有方法、固定參數與作者提供的驗證範例。	The shared package includes the method, fixed parameters and the author’s test examples.	共有パッケージには手法、固定値、作成者の検証例が含まれます。	공유 패키지는 방법, 고정값 및 작성자의 검증 예제를 포함합니다.
+建立方法草稿	建立方法草稿	Create method draft	手法の下書きを作成	방법 초안 만들기
+输入依据	輸入依據	Input evidence	入力の根拠	입력 근거
+选择原件核对	選擇原件核對	Verify original file	元のファイルを照合	원본 파일 대조
+原件指纹已核对	原件指紋已核對	Original file fingerprint verified	元ファイルの指紋を確認済み	원본 파일 지문 확인됨
+参与计算的行	參與計算的列	Rows used in the calculation	計算に使用した行	계산에 사용한 행
+原始文本	原始文字	Original text	元のテキスト	원본 텍스트
+参数原文	參數原文	Original parameters	元のパラメータ	원본 매개변수
+核对详情	核對詳情	Verification details	照合の詳細	검증 세부 정보
+输出摘要	輸出摘要	Output summary	出力の概要	출력 요약
+显示内容	顯示內容	Show	表示内容	표시 내용
+所选文件超出工作流输入大小限制	所選檔案超出工作流程輸入大小限制	The selected file exceeds the workflow input size limit	選択したファイルが入力サイズの上限を超えています	선택한 파일이 입력 크기 제한을 초과했습니다
+所选文件与本次运行的原件指纹不符	所選檔案與本次執行的原件指紋不符	The file does not match the fingerprint recorded for this run	選択したファイルがこの実行の指紋と一致しません	선택한 파일이 실행 시 기록된 지문과 일치하지 않습니다
+无法打开指定的 PDF 原页	無法開啟指定的 PDF 原頁	Could not open the specified PDF page	指定の PDF ページを開けません	지정한 PDF 페이지를 열 수 없습니다
+仅显示原件开头，指纹按完整文件核对。	僅顯示原件開頭，指紋依完整檔案核對。	Showing the beginning of the file. The fingerprint covers the entire file.	冒頭のみを表示しています。指紋はファイル全体で照合しました。	파일의 앞부분을 표시합니다. 전체 파일의 지문을 확인했습니다.
+全部输出字段	全部輸出欄位	All output fields	全出力項目	모든 출력 필드
+结果说明与验收样例	結果說明與驗證範例	Result display and test examples	結果表示と検証例	결과 표시 및 검증 예제
+结果字段	結果欄位	Result fields	結果の項目	결과 필드
+验收样例	驗證範例	Test examples	検証例	검증 예제
+字段显示名称	欄位顯示名稱	Field label	項目の表示名	필드 표시 이름
+输出端口	輸出埠	Output port	出力ポート	출력 포트
+移除字段	移除欄位	Remove field	項目を削除	필드 제거
+字段路径，例如 peaks.0.width	欄位路徑，例如 peaks.0.width	Field path, e.g. peaks.0.width	項目パス（例 peaks.0.width）	필드 경로 예: peaks.0.width
+指标	指標	Metric	指標	지표
+条件提示	條件提示	Conditional warning	条件付きの注意	조건부 경고
+条数	筆數	Count	件数	개수
+添加结果字段	新增結果欄位	Add result field	結果項目を追加	결과 필드 추가
+单位取自输出声明。条件提示只在输出为真或有提示文字时显示。	單位取自輸出宣告。條件提示只在輸出為真或有提示文字時顯示。	Units come from the output schema. Warnings appear for a true value or nonempty warning text.	単位は出力定義に従います。注意は真の値または注意文があるときだけ表示します。	단위는 출력 정의를 따릅니다. 경고는 값이 참이거나 경고 문구가 있을 때 표시합니다.
+方法适用条件	方法適用條件	Method applicability	適用条件	방법 적용 조건
+请填写可分享的输入和独立核对过的预期输出。样例随方法一起导出。	請填寫可分享的輸入與獨立核對過的預期輸出。範例隨方法一同匯出。	Provide shareable inputs and independently checked expected outputs. These examples are exported with the method.	共有できる入力と独立に確認した期待値を入力してください。例は手法と一緒に書き出されます。	공유 가능한 입력과 독립적으로 확인한 기대 출력을 입력하세요. 예제는 방법과 함께 내보냅니다.
+验收样例必须是 JSON 数组	驗證範例必須是 JSON 陣列	Test examples must be a JSON array	検証例は JSON 配列で指定してください	검증 예제는 JSON 배열이어야 합니다
+对照结论	對照結論	Comparison result	比較結果	비교 결과
+实验保持率	實驗保持率	Experimental retention	実験の維持率	실험 유지율
+论文保持率	論文保持率	Reported retention	論文の維持率	논문 유지율
+条件差异（实验 / 论文）	條件差異（實驗 / 論文）	Conditions that differ (experiment / paper)	条件の違い（実験 / 論文）	조건 차이 (실험 / 논문)
+待核对字段	待核對欄位	Fields requiring review	要確認の項目	확인이 필요한 필드
+基准圈原始行	基準圈原始列	Baseline cycle source rows	基準サイクルの元データ行	기준 사이클 원본 행
+对照圈原始行	對照圈原始列	Comparison cycle source rows	比較サイクルの元データ行	비교 사이클 원본 행
+排除的循环数	排除的循環數	Excluded cycles	除外サイクル数	제외된 사이클 수
+循环原始数据	循環原始資料	Source cycling data	サイクル元データ	사이클 원본 데이터
+查看论文原页	查看論文原頁	View paper page	論文の原文ページ	논문 원본 페이지
+实验条件	實驗條件	Experimental conditions	実験条件	실험 조건
+论文条件表 PDF	論文條件表 PDF	Paper with conditions table (PDF)	条件表のある論文 PDF	조건 표가 있는 논문 PDF
+论文物理页码	論文實體頁碼	Physical PDF page	PDF の物理ページ	PDF 물리 페이지
+样品编号	樣品編號	Sample ID	試料 ID	시료 ID
+对照圈数	對照圈數	Comparison cycle	比較サイクル	비교 사이클
+已列条件存在差异	所列條件存在差異	Listed conditions differ	記載条件に差があります	명시된 조건이 다릅니다
+依据不足，需核对原件	依據不足，需核對原件	Insufficient evidence. Check the sources.	根拠不足のため原資料を確認	근거 부족, 원본 확인 필요
+只看参与计算的原始行	只看參與計算的原始列	Show only the rows used in the calculation	計算に使った行を表示	계산에 사용한 행만 보기
+仅显示前 100 个引用行号。	僅顯示前 100 個引用列號。	Showing the first 100 cited rows.	参照した最初の100行を表示しています。	인용된 처음 100개 행을 표시합니다.
+依据名称	依據名稱	Source label	根拠の表示名	근거 이름
+PDF 页码或页码输入名（可选）	PDF 頁碼或頁碼輸入名稱（選填）	PDF page number or page input name (optional)	PDF ページ番号またはページ入力名（任意）	PDF 페이지 번호 또는 페이지 입력 이름(선택)
+原始行号的输出路径（可选）	原始列號的輸出路徑（選填）	Output path for original row numbers (optional)	元の行番号の出力パス（任意）	원본 행 번호의 출력 경로(선택)
+请至少添加一个结果字段	請至少新增一個結果欄位	Add at least one result field	結果項目を1つ以上追加してください	결과 필드를 하나 이상 추가하세요
+查看编辑前的运行	查看編輯前的執行結果	View the run before this edit	編集前の実行結果を開く	편집 전 실행 보기
+用自己的数据运行	用自己的資料執行	Run with your data	自分のデータで実行	내 데이터로 실행
+请输入值	請輸入值	Enter a value	値を入力してください	값을 입력하세요
+电池构型	電池構型	Cell configuration	セル構成	전지 구성
+电压参照	電壓參照	Voltage reference	電圧基準	전압 기준
+截止电压下限	截止電壓下限	Lower cutoff voltage	下限終止電圧	하한 차단 전압
+截止电压上限	截止電壓上限	Upper cutoff voltage	上限終止電圧	상한 차단 전압
+质量比电流	質量比電流	Specific current	質量比電流	질량당 전류
+归一化质量基准	歸一化質量基準	Mass basis	質量の基準	정규화 질량 기준
+测试温度	測試溫度	Test temperature	試験温度	시험 온도
+循环程序	循環程序	Cycling protocol	サイクル手順	사이클 절차
+旧记录仅能还原已记录的工具，缺少来源的输入将在下次运行时提供。	舊紀錄僅能還原已記錄的工具，缺少來源的輸入將在下次執行時提供。	This older run contains a partial history. Supply inputs with missing provenance on the next run.	古い記録には一部の履歴のみ含まれます。出典のない入力は次回指定してください。	이전 기록에는 일부 이력만 있습니다. 출처가 없는 입력은 다음 실행에서 제공하세요.
+已列条件一致	所列條件一致	Listed conditions match	記載条件が一致	명시된 조건이 일치합니다
+按第 1 圈放电容量归一。论文页需有样例所示的带单位字段，未识别的条件需人工核对。	依第 1 圈放電容量歸一。論文頁需有範例所示的含單位欄位，未辨識條件需人工核對。	Normalized to first-cycle discharge capacity. The source page needs the labeled fields shown in the example. Review any unrecognized conditions.	第 1 サイクルの放電容量を基準とします。論文ページには例と同じ単位付き項目が必要です。認識できなかった条件は確認してください。	첫 사이클 방전 용량을 기준으로 합니다. 논문 페이지에는 예제와 같은 단위 표시 항목이 필요합니다. 인식되지 않은 조건은 확인하세요.
+运行详情	執行詳情	Run details	実行の詳細	실행 세부 정보
+未提供	未提供	Not provided	未提供	제공되지 않음
+基准圈	基準圈	Baseline cycle	基準サイクル	기준 사이클
+放电容量保持率	放電容量保持率	Discharge capacity retention	放電容量維持率	방전 용량 유지율
+建立方法	建立方法	Create method	手法を作成	방법 만들기
+对照循环 CSV 与论文中的保持率和实验条件。	比對循環 CSV 與論文中的保持率和實驗條件。	Compare retention and test conditions in a cycling CSV and a paper.	サイクル CSV と論文の維持率や試験条件を比較します。	사이클 CSV와 논문의 유지율 및 실험 조건을 비교합니다.
+从循环 CSV 计算容量保持率并导出报告。	從循環 CSV 計算容量保持率並匯出報告。	Calculate capacity retention from a cycling CSV and export a report.	サイクル CSV から容量維持率を計算し、レポートを書き出します。	사이클 CSV로 용량 유지율을 계산하고 보고서를 내보냅니다.
+检查 NDA / NDAX 的完整循环，定位被排除的记录。	檢查 NDA / NDAX 的完整循環，找出被排除的記錄。	Check complete cycles in NDA / NDAX files and find excluded records.	NDA / NDAX の完了サイクルを確認し、除外された記録を特定します。	NDA / NDAX에서 완료된 사이클과 제외된 기록을 확인합니다.
+用像素标定值计算选区的实际面积。	用像素校正值計算選取區域的實際面積。	Calculate the physical area of a selection using pixel calibration.	ピクセルの校正値から選択領域の実面積を計算します。	픽셀 보정값으로 선택 영역의 실제 면적을 계산합니다.
+样例结果	範例結果	Sample results	サンプル結果	예시 결과
+原始行号	原始列號	Source rows	元データの行番号	원본 행 번호
+例如 %@	例如 %@	e.g. %@	例：%@	예: %@
+选择文件…	選擇檔案…	Choose file…	ファイルを選択…	파일 선택…
+%@（选填）	%@（選填）	%@ (optional)	%@（任意）	%@ (선택 사항)
+其他可选字段	其他選填欄位	Other optional fields	その他の任意項目	기타 선택 항목
+%@ · 已填 %ld 项	%@ · 已填 %ld 項	%@ · %ld filled	%@ · %ld 項目を入力済み	%@ · %ld개 입력됨
+固定参数（选填）	固定參數（選填）	Parameters to keep (optional)	固定するパラメータ（任意）	고정할 매개변수 (선택 사항)
+分享包包含勾选的值和验收样例。其余参数在运行时填写。	分享套件包含勾選的值和驗收範例。其餘參數在執行時填寫。	Selected values and test examples are shared with the method. Enter the remaining parameters at run time.	選択した値とテスト例はメソッドに含めて共有されます。残りのパラメータは実行時に入力します。	선택한 값과 테스트 예시는 방법과 함께 공유됩니다. 나머지 매개변수는 실행할 때 입력하세요.
+标识与来源版本	識別碼與來源版本	Identifier and source versions	識別子と元のバージョン	식별자 및 원본 버전
+请输入方法标识	請輸入方法識別碼	Enter a method identifier	メソッドの識別子を入力してください	방법 식별자를 입력하세요
+字段路径	欄位路徑	Field path	フィールドのパス	필드 경로
+显示方式	顯示方式	Display as	表示形式	표시 방식
+新字段	新欄位	New field	新しいフィールド	새 필드
+最近一次运行的结果	最近一次執行的結果	Results of the latest run	直近の実行結果	최근 실행 결과
+%@ 等	%@ 等	%@ et al.	%@ ほか	%@ 외
+计算设置	計算設定	Calculation settings	計算設定	계산 설정
+选择列	選擇欄位	Select a column	列を選択	열 선택
+PCA 探索性降维	PCA 探索性降維	Exploratory PCA	探索的主成分分析	탐색적 주성분 분석
+选择 2–20 个数值字段。仅使用完整行，并按列标准化。	選擇 2–20 個數值欄位。僅使用完整列，並依欄標準化。	Select 2–20 numeric fields. Complete rows are standardized by column.	数値項目を 2～20 個選択します。欠損のない行を使い、列ごとに標準化します。	숫자 필드를 2~20개 선택하세요. 결측이 없는 행만 사용하며 각 열을 표준화합니다.
+运行 PCA	執行 PCA	Run PCA	PCA を実行	PCA 실행
+外部参考	外部參考	External reference	外部文献	외부 참고 자료
+原文摘录	原文摘錄	Source excerpt	原文の抜粋	원문 발췌
+暂无关联实验	尚無關聯實驗	No linked experiments	関連する実験はありません	연결된 실험 없음
+Pearson 相关系数	Pearson 相關係數	Pearson correlation	Pearson の相関係数	피어슨 상관계수
+描述统计	描述統計	Descriptive statistics	記述統計	기술 통계
+已归档	已封存	Archived	アーカイブ済み	보관됨
+%ld 对有效数值 · 排除 %ld 行	%ld 對有效數值 · 排除 %ld 列	%ld valid pairs · %ld rows excluded	有効なペア %ld 組 · 除外 %ld 行	유효한 값 쌍 %ld개 · 제외된 행 %ld개
+重复测量可能影响相关系数。因果关系需要独立证据。	重複量測可能影響相關係數。因果關係需要獨立證據。	Repeated measurements can affect the coefficient. Causality requires independent evidence.	反復測定は相関係数に影響する場合があります。因果関係の判断には別の根拠が必要です。	반복 측정은 상관계수에 영향을 줄 수 있습니다. 인과관계를 판단하려면 별도의 근거가 필요합니다.
+PC%ld 解释方差 %.1f%%	PC%ld 解釋變異 %.1f%%	PC%ld explained variance %.1f%%	PC%ld の寄与率 %.1f%%	PC%ld 설명 분산 %.1f%%
+%ld 行完整 · 排除 %ld 行	%ld 列完整 · 排除 %ld 列	%ld complete rows · %ld excluded	完全な行 %ld 件 · 除外 %ld 件	완전한 행 %ld개 · 제외된 행 %ld개
+%ld 个字段含缺失值，%ld 个字段含非数值	%ld 個欄位含缺失值，%ld 個欄位含非數值	%ld fields with missing values, %ld with nonnumeric values	欠測値を含む項目 %ld 件、非数値を含む項目 %ld 件	결측값이 있는 필드 %ld개, 숫자가 아닌 값이 있는 필드 %ld개
+各字段统计	各欄位統計	Statistics by field	項目別の統計	필드별 통계
+方法与限制	方法與限制	Method and limitations	方法と制約	방법 및 한계
+完整可追溯报告	完整可追溯報告	Full report and provenance	出典を含む完全なレポート	출처를 포함한 전체 보고서
+字段	欄位	Field	項目	필드
+数值 n	數值 n	Numeric n	数値の個数 n	숫자 개수 n
+缺失	缺失	Missing	欠測	결측
+非数值	非數值	Nonnumeric	非数値	비수치
+标准差	標準差	Standard deviation	標準偏差	표준편차
+查看依据	檢視依據	View evidence	根拠を表示	근거 보기
+原始提问	原始提問	Original question	元の質問	원래 질문
+AI 建议草稿 · 尚未执行	AI 建議草稿 · 尚未執行	AI proposal draft · Not yet performed	AI による提案の下書き · 未実施	AI 제안 초안 · 미실행
+由分析建议建立的实验计划	依分析建議建立的實驗計畫	Experiment plan from an analysis suggestion	分析の提案に基づく実験計画	분석 제안으로 작성한 실험 계획
+来源分析	來源分析	Source analysis	元の分析	원본 분석
+确认为计划	確認為計畫	Confirm as plan	計画として確定	계획으로 확정
+确认后准备聊天，发送时才向模型提供所选资料。	確認後準備聊天，傳送時才會將所選資料提供給模型。	Confirmation prepares a chat. Your selected materials are shared with the model when you send.	確認するとチャットを準備します。選択した資料は送信時にモデルへ渡されます。	확인하면 채팅을 준비합니다. 선택한 자료는 메시지를 보낼 때 모델에 전달됩니다.
+已有计算结果	已有計算結果	Existing results	既存の計算結果	기존 계산 결과
+合成演示 · 非实测	合成示範 · 非實測	Synthetic demo · Not measured	合成デモ · 実測値ではありません	합성 예시 · 실측값 아님
+字段与单位	欄位與單位	Fields and units	項目と単位	필드 및 단위
+单位未标注	未標註單位	Unit unspecified	単位の記載なし	단위 미기재
+需核对的实验条件	需核對的實驗條件	Experimental conditions to verify	確認が必要な実験条件	확인이 필요한 실험 조건
+本次未选择实验记录。	本次未選擇實驗記錄。	No experiment records selected.	実験記録は選択されていません。	선택한 실험 기록이 없습니다.
+实验背景	實驗背景	Experiment context	実験の背景	실험 배경
+本页还有 %ld 段待译	此頁還有 %ld 段待譯	Passages awaiting translation on this page: %ld	このページの未翻訳箇所は %ld 件です	이 페이지의 미번역 구절 %ld개
+补译	補譯	Translate remaining passages	残りを翻訳	나머지 번역
+重试本页	重試本頁	Retry this page	このページを再試行	이 페이지 다시 시도
+正在翻译本页…	正在翻譯此頁…	Translating this page…	このページを翻訳中…	이 페이지 번역 중…
+翻译已暂停。	翻譯已暫停。	Translation paused.	翻訳を一時停止しました。	번역이 일시 중지되었습니다.
+Agent 团队	Agent 團隊	Agent team	エージェントチーム	에이전트 팀
+专业工具	專業工具	Specialist tool	専門ツール	전문 도구
+任务	任務	Task	タスク	작업
+前序未完成	前序未完成	Dependency incomplete	先行ノード未完了	선행 노드 미완료
+团队运行详情	團隊執行詳情	Team run details	チーム実行の詳細	팀 실행 상세 정보
+失败	失敗	Failed	失敗	실패
+已中断	已中斷	Interrupted	中断	중단됨
+已取消	已取消	Cancelled	キャンセル済み	취소됨
+已跳过	已略過	Skipped	スキップ済み	건너뜀
+总指挥指令	總指揮指令	Coordinator assignment	統括モデルからの指示	총괄 모델의 지시
+总指挥模型	總指揮模型	Coordinator model	統括モデル	총괄 모델
+执行中	執行中	Running	実行中	실행 중
+正在分派任务	正在分派任務	Assigning work	タスクを割り当て中	작업 배정 중
+正在汇总	正在彙整	Synthesizing results	結果を統合中	결과 종합 중
+等待执行	等待執行	Queued	実行待ち	실행 대기 중
+等待节点	等待節點	Wait for nodes	先行ノード	선행 노드
+职责	職責	Role	役割	역할
+节点产出	節點產出	Node output	ノードの出力	노드 출력
+部分完成	部分完成	Partially completed	一部完了	일부 완료
+任务完成后可修改配置	任務完成後可修改設定	Configuration unlocks after the run	実行完了後に設定を編集できます	실행이 끝나면 구성을 수정할 수 있습니다
+保存团队	儲存團隊	Save team	チームを保存	팀 저장
+在本聊天中启用团队	在本聊天中啟用團隊	Enable the team in this chat	このチャットでチームを有効にする	이 채팅에서 팀 활성화
+对照前序结果与原始依据，报告条件差异、相反证据和待验证问题。	對照前序結果與原始依據，報告條件差異、相反證據和待驗證問題。	Check upstream results against original evidence. Report differing conditions, contrary evidence and open questions.	先行ノードの結果を元の根拠と照合し、条件の違い、反証、未検証事項を報告する。	선행 결과를 원본 근거와 비교하고 조건 차이, 반대 증거, 추가 검증 사항을 보고합니다.
+工具偏好	工具偏好	Tool preferences	ツールの設定	도구 환경설정
+待连接	待連線	Connection required	要接続	연결 필요
+执行模型	執行模型	Worker model	実行モデル	실행 모델
+执行节点	執行節點	Worker nodes	実行ノード	실행 노드
+按任务选择	依任務選擇	Choose for the task	タスクに合わせて選択	작업에 따라 선택
+描述分工，或要求调整某个节点…	描述分工，或要求調整某個節點…	Describe the team or request a change to a node…	分担やノードの変更内容を入力…	역할 분담이나 노드 변경 사항 입력…
+数据分析	資料分析	Data analysis	データ分析	데이터 분석
+文献检索	文獻檢索	Literature search	文献検索	문헌 검색
+新节点	新節點	New node	新しいノード	새 노드
+无需等待	無需等待	No prerequisites	先行ノードなし	선행 조건 없음
+未命名	未命名	Untitled	無題	제목 없음
+检查可用的实验记录和数据，调用合适的方法并记录参数与结果。	檢查可用的實驗記錄和資料，呼叫合適的方法並記錄參數與結果。	Inspect the available experimental records and data, apply suitable methods, and record parameters and results.	実験記録とデータを確認し、適切な方法を使い、パラメータと結果を記録する。	실험 기록과 데이터를 확인하고 적절한 방법을 적용하여 매개변수와 결과를 기록합니다.
+检索与问题相关的研究，提取方法、实验条件和原文依据。	檢索與問題相關的研究，提取方法、實驗條件和原文依據。	Find relevant research and extract methods, experimental conditions, and evidence from the source.	関連研究を検索し、方法、実験条件、原文の根拠を抽出する。	관련 연구를 검색하고 방법, 실험 조건 및 원문 근거를 추출합니다.
+没有返回执行节点	沒有傳回執行節點	No worker nodes were returned	実行ノードが返されませんでした	실행 노드가 반환되지 않았습니다
+添加节点	新增節點	Add node	ノードを追加	노드 추가
+独立复核	獨立複核	Independent review	独立検証	독립 검증
+生成配置	產生設定	Generate configuration	設定を生成	구성 생성
+移除节点	移除節點	Remove node	ノードを削除	노드 제거
+职责、验收要求或操作指令	職責、驗收要求或操作指令	Role, acceptance criteria or instructions	役割、完了条件、作業指示	역할, 완료 기준 또는 작업 지침
+节点名称	節點名稱	Node name	ノード名	노드 이름
+配置本次聊天的 Agent 团队	設定本次聊天的 Agent 團隊	Configure this chat’s agent team	このチャットのエージェントチームを設定	이 채팅의 에이전트 팀 구성
+在聊天中说“以后使用这个工具时……”即可保存偏好。	在聊天中說「以後使用這個工具時……」即可儲存偏好。	To save a preference, say “When you use this tool in future…” in chat.	設定を保存するには、チャットで「今後このツールを使うときは…」と伝えてください。	채팅에서 “앞으로 이 도구를 사용할 때…”라고 말해 환경설정을 저장하세요.
+从多次设置中学得	從多次設定中學得	Learned from repeated settings	繰り返しの設定から学習	반복 설정에서 학습
+用户指定	使用者指定	Set by user	ユーザーが指定	사용자가 지정
+对话与工具偏好	對話與工具偏好	Chat and tool preferences	チャットとツールの設定	채팅 및 도구 환경설정
+对话偏好	對話偏好	Chat preferences	チャットの設定	채팅 환경설정
+查看工具修改稿	查看工具修改稿	Review tool revision	ツールの修正案を確認	도구 수정안 검토
+想研究什么？	想研究什麼？	What would you like to research?	何を研究しますか？	무엇을 연구할까요?
+试试循环数据比较	試試循環資料比較	Try comparing cycling data	サイクルデータの比較を試す	사이클 데이터 비교해 보기
+描述任务…	描述任務…	Describe your task…	タスクを入力…	작업을 입력하세요…
+描述排版要求…	描述排版需求…	Describe the layout…	レイアウトの希望を入力…	원하는 레이아웃을 입력하세요…
+执行过程	執行過程	Activity	実行履歴	실행 과정
+执行过程 · %ld 步	執行過程 · %ld 步	Steps taken · %ld	実行履歴 · %ld ステップ	실행 과정 · %ld단계
+引用文献 · %ld	引用文獻 · %ld	Sources · %ld	引用文献 · %ld	인용 문헌 · %ld
+任务结束后可添加数据文件	任務結束後可新增資料檔案	You can add data files when this task finishes.	タスクが完了したらデータファイルを追加できます。	작업이 끝나면 데이터 파일을 추가할 수 있습니다.
+正在添加附件…	正在新增附件…	Adding attachments…	添付を追加中…	첨부 파일 추가 중…
+分工与模型	分工與模型	Roles and models	役割とモデル	역할 및 모델
+预览分工	預覽分工	Preview roles	分担をプレビュー	역할 미리 보기
+生成并保存	產生並儲存	Generate and save	生成して保存	생성 후 저장
+记录观察	記錄觀察	Record an observation	観察を記録	관찰 기록
+项目对话	專案對話	Project chat	プロジェクトのチャット	프로젝트 채팅
+命名记录…	命名記錄…	Name a record…	記録に名前を付ける…	기록 이름 지정…
+选择分析背景…	選擇分析背景…	Choose analysis context…	分析の背景を選択…	분석 맥락 선택…
+数据版本已变化，请刷新后重试。	資料版本已變更，請重新整理後再試。	The data version changed. Refresh and try again.	データのバージョンが変わりました。更新してもう一度お試しください。	데이터 버전이 변경되었습니다. 새로 고친 후 다시 시도하세요.
+未返回分析聊天，请重新预览。	未傳回分析對話，請重新預覽。	The analysis chat could not be opened. Preview the context again.	分析チャットを開けませんでした。背景情報をもう一度プレビューしてください。	분석 채팅을 열 수 없습니다. 맥락을 다시 미리 보세요.
+请选择用于「%@」的文件。	請選擇用於「%@」的檔案。	Which file should I use for %@?	「%@」に使うファイルを選択してください。	%@에 사용할 파일을 선택하세요.
+请提供本次的%@。	請提供這次的%@。	What should I use for %@?	今回の「%@」を教えてください。	이번 실행의 %@ 값을 알려 주세요.
+此工具当前无法运行，请检查已安装的版本。	此工具目前無法執行，請檢查已安裝的版本。	This tool is unavailable. Check the installed version.	このツールは使用できません。インストール済みのバージョンを確認してください。	이 도구를 실행할 수 없습니다. 설치된 버전을 확인하세요.
+此输入需要进一步解析。请连接模型，或打开参数设置。	此輸入需要進一步解析。請連接模型，或打開參數設定。	Connect a model to interpret this input, or open the parameter settings.	この入力を解釈するにはモデルに接続するか、パラメータ設定を開いてください。	이 입력을 해석하려면 모델을 연결하거나 매개변수 설정을 여세요.
+可直接说“运行”。如需解读数据或修改方法，请连接模型。	可以直接說「執行」。如需解讀資料或修改方法，請連接模型。	Say “run” to use this tool. Connect a model to interpret data or revise the method.	ツールを使うには「実行」と入力してください。データの解釈や手法の変更にはモデルを接続してください。	도구를 사용하려면 “실행”이라고 입력하세요. 데이터를 해석하거나 방법을 수정하려면 모델을 연결하세요.
+已生成 %ld 项输出	已產生 %ld 項輸出	%ld outputs ready	%ld 件の出力が完了	%ld개 출력 준비됨
+导入选项	匯入選項	Import options	読み込みオプション	가져오기 옵션
+未能确认数据关联，请刷新后重试。	未能確認資料關聯，請重新整理後再試。	The data link could not be confirmed. Refresh and try again.	データとの関連付けを確認できませんでした。更新してもう一度お試しください。	데이터 연결을 확인할 수 없습니다. 새로 고친 후 다시 시도하세요.
+继续	繼續	Continue	続ける	계속
+继续执行	繼續執行	Resume task	タスクを再開	작업 재개
+上次任务未完成	上次任務未完成	Previous task unfinished	前回のタスクは未完了です	이전 작업이 완료되지 않았습니다
+复制	複製	Copy	コピー	복사
+已复制	已複製	Copied	コピーしました	복사됨
+代码	程式碼	Code	コード	코드
+复制表格	複製表格	Copy table	表をコピー	표 복사
+复制回复	複製回覆	Copy reply	回答をコピー	답변 복사
+创建并验证工具	建立並驗證工具	Build and verify tool	ツールを作成して検証	도구 생성 및 검증
+保存到本地工具	儲存至本機工具	Save as local tool	ローカルツールとして保存	로컬 도구으로 저장
+运行分析工具	執行分析工具	Run analysis tool	分析ツールを実行	분석 도구 실행
+导入结果表格	匯入結果表格	Import results table	結果の表を読み込む	결과 표 가져오기
+编辑分析结果	編輯分析結果	Edit analysis results	分析結果を編集	분석 결과 편집
+查找实验记录	尋找實驗記錄	Find experiment records	実験記録を検索	실험 기록 찾기
+准备下一实验建议	準備下一實驗建議	Suggest next experiment	次の実験を提案	다음 실험 제안
+读取实验条件	讀取實驗條件	Read experiment conditions	実験条件を確認	실험 조건 확인
+加载关联实验数据	載入關聯實驗資料	Load linked experiment data	関連する実験データを読み込む	연결된 실험 데이터 불러오기
+检索相关文献	檢索相關文獻	Search related papers	関連論文を検索	관련 논문 검색
+阅读文献原文	閱讀文獻原文	Read source paper	原文を確認	논문 원문 읽기
+运行绘图脚本	執行繪圖指令碼	Run plotting script	作図スクリプトを実行	그래프 스크립트 실행
+编写绘图脚本	編寫繪圖指令碼	Write plotting script	作図スクリプトを作成	그래프 스크립트 작성
+加载绘图规则	載入繪圖規則	Load plotting rules	作図ルールを読み込む	그래프 규칙 불러오기
+执行分析操作	執行分析操作	Run analysis	分析を実行	분석 실행
+核对假设与证据	核對假設與證據	Check hypothesis against evidence	仮説と証拠を照合	가설과 근거 대조
+整理文献	整理文獻	Organize papers	論文を整理	논문 정리
+粒径分布	粒徑分佈	Particle size distribution	粒径分布	입도 분포
+颗粒数	顆粒數	Particles	粒子数	입자 수
+等效圆	等效圓	Equivalent circles	等価円	등가 원
+标定	標定	Calibration	較正	보정
+颗粒尺寸预览	顆粒尺寸預覽	Particle size preview	粒径プレビュー	입자 크기 미리보기
+暂时无法加载颗粒预览	暫時無法載入顆粒預覽	Particle preview unavailable	粒子のプレビューを読み込めません	입자 미리보기를 불러올 수 없습니다
+原始电镜图	原始電鏡圖	Original micrograph	元の電子顕微鏡像	원본 전자현미경 이미지
+第 %ld 颗	第 %ld 顆	Particle %ld	粒子 %ld	입자 %ld
+颗粒预览数据不完整	顆粒預覽資料不完整	Incomplete particle preview data	粒子のプレビューデータが不完全です	입자 미리보기 데이터가 불완전합니다
+聊天操作	聊天操作	Chat options	チャットの操作	채팅 옵션
+关闭搜索	關閉搜尋	Close search	検索を閉じる	검색 닫기
+前往	前往	Go	移動	이동
+对比实验	對比實驗	Compare experiments	実験を比較	실험 비교
+核对文献	核對文獻	Check the literature	文献で確認	문헌 확인
+创建分析工具	建立分析工具	Build a tool	分析ツールを作成	분석 도구 만들기
+试用示例数据	使用範例資料	Try sample data	サンプルを試す	예제 데이터 사용
+描述任务，输入 / 选择操作，@ 引用数据	描述任務，輸入 / 選擇操作，@ 引用資料	Describe a task, / for actions, @ for data	タスクを入力、/ で操作、@ でデータを参照	작업 입력, / 작업 선택, @ 데이터 참조
+对比这些实验，先检查条件是否可比，再找出最值得复测的差异。	比較這些實驗，先檢查條件是否可比，再找出最值得複測的差異。	Compare these experiments. Check whether their conditions are comparable, then identify differences worth retesting.	実験条件が比較可能か確認した上で、再検証する価値のある差を特定してください。	실험 조건이 비교 가능한지 확인하고 재검증할 가치가 있는 차이를 찾아 주세요.
+在关联文献中核对这个判断，列出支持和反对的证据，标明原文页码。	在關聯文獻中核對這個判斷，列出支持和反對的證據，標明原文頁碼。	Check this claim against the linked papers. Cite pages with evidence for and against it.	関連文献と照合し、根拠と反証を原文のページ番号とともに示してください。	연결된 문헌에서 이 판단을 확인하고 찬반 근거와 원문 페이지 번호를 알려 주세요.
+帮我创建一个可复用的分析工具，用附件验证并运行。需要分析的是	幫我建立可重複使用的分析工具，用附件驗證並執行。需要分析的是	Build a reusable analysis tool. Validate it and run it on the attachments. I want to analyze	再利用できる分析ツールを作成し、添付ファイルで検証して実行してください。分析したいのは	재사용할 수 있는 분석 도구를 만들어 첨부 파일로 검증하고 실행해 주세요. 분석할 대상은
+用选中的数据绘图，标出单位和关键差异。横轴和纵轴分别是	用選取的資料繪圖，標出單位和關鍵差異。橫軸和縱軸分別是	Plot the selected data, including units and key differences. The x and y axes are	選択したデータを単位と主な差がわかるようにプロットしてください。横軸と縦軸は	선택한 데이터를 단위와 주요 차이가 보이도록 그려 주세요. 가로축과 세로축은
+导入 Agent 分享包…	匯入 Agent 分享包…	Import Agent package…	エージェントパッケージを読み込む…	에이전트 패키지 가져오기…
+转换已有流程…	轉換現有流程…	Convert a workflow…	既存のワークフローを変換…	기존 워크플로 변환…
+选择 Agent 分享包	選擇 Agent 分享包	Choose an Agent package	エージェントパッケージを選択	에이전트 패키지 선택
+导出分享包…	匯出分享包…	Export package…	パッケージを書き出す…	패키지 내보내기…
+转换已有流程	轉換現有流程	Convert a workflow	既存のワークフローを変換	기존 워크플로 변환
+还没有可转换的本机流程。	尚無可轉換的本機流程。	No local workflows are available to convert.	変換できるローカルワークフローがありません。	변환할 로컬 워크플로가 없습니다.
+已发布工作流	已發佈工作流程	Published workflow	公開済みワークフロー	게시한 워크플로
+标识（作者/名称）	識別碼（作者/名稱）	ID (author/name)	ID（作成者/名前）	ID (작성자/이름)
+分类	分類	Category	カテゴリ	분류
+用途说明	用途說明	Description	用途の説明	용도 설명
+使用 AI 查找工具	使用 AI 搜尋工具	Find tools with AI	AI でツールを探す	AI로 도구 찾기
+解除关联	解除關聯	Unlink	リンクを解除	연결 해제
+在聊天中打开此集合	在聊天中開啟此集合	Open this collection in chat	このコレクションをチャットで開く	채팅에서 이 컬렉션 열기
+集合操作	集合操作	Collection options	コレクションの操作	컬렉션 옵션
+选择集合	選擇集合	Choose a collection	コレクションを選択	컬렉션 선택
+全部状态	所有狀態	All statuses	すべての状態	모든 상태
+导入后自动获取开放全文	匯入後自動取得開放全文	Automatically get open access PDFs on import	インポート時にオープンアクセスの全文を自動取得	가져올 때 오픈 액세스 원문 자동 다운로드
+仅为本集合新导入的缺失全文题录查询 DOI。离线时暂停，已有附件不会被替换。	僅為本集合新匯入的缺少全文書目查詢 DOI。離線時暫停，現有附件不會被取代。	Look up DOIs only for new references in this collection without a PDF. Downloads pause offline and keep existing attachments.	このコレクションに新たに追加した文献のうち、全文のないものだけを DOI で検索します。オフライン時は一時停止し、既存の添付ファイルは保持されます。	이 컬렉션에 새로 가져온 원문이 없는 문헌의 DOI만 조회합니다. 오프라인에서는 일시 중지하며 기존 첨부 파일은 유지합니다.
+另有 %ld 篇新题录等待补充全文	另有 %ld 篇新書目等待補充全文	New references queued for download: %ld	全文の取得を待っている新規文献は %ld 件です	추가로 원문 다운로드 대기 중인 새 문헌 %ld건
+自动获取开放全文 · %ld / %ld	自動取得開放全文 · %ld / %ld	Downloading open access PDFs · %ld / %ld	オープンアクセスの全文を自動取得中 · %ld / %ld	오픈 액세스 원문 자동 다운로드 중 · %ld / %ld
+请检查项目文件：	請檢查專案檔案：	Inspect this project file: 	このプロジェクトファイルを確認：	이 프로젝트 파일 확인: 
+展开底层结构	展開底層結構	Show workflow structure	ワークフロー構造を表示	워크플로 구조 보기
+查看更早消息	查看更早訊息	Show earlier messages	以前のメッセージを表示	이전 메시지 보기
+回到最新消息	回到最新訊息	Back to latest	最新のメッセージに戻る	최신 메시지로 이동
+正在编辑旧消息，发送时会保留原对话并创建分支	正在編輯舊訊息，傳送時會保留原對話並建立分支	Sending this edit creates a branch and keeps the original chat.	編集した内容は新しいブランチに送信され、元のチャットは保持されます。	수정한 내용을 보내면 원래 대화가 유지되고 분기가 생성됩니다.
+复制消息	複製訊息	Copy message	メッセージをコピー	메시지 복사
+执行详情	執行詳情	Run details	実行の詳細	실행 세부 정보
+从这里创建对话分支	從這裡建立對話分支	Branch chat from here	ここからチャットを分岐	여기서 대화 분기
+编辑后在新分支发送	編輯後在新分支傳送	Edit and send in a new branch	編集して新しいブランチに送信	수정 후 새 분기에서 보내기
+收起工具	收合工具	Close Tools	ツールを閉じる	도구 닫기
+想跟进什么？	想跟進什麼？	What would you like to follow up on?	何をフォローアップしますか？	무엇을 계속 살펴볼까요?
+试试更短的关键词，或清除搜索查看全部聊天。	試試較短的關鍵字，或清除搜尋以查看所有對話。	Try a shorter keyword or clear the search to see all chats.	短いキーワードで検索するか、検索をクリアしてすべてのチャットを表示してください。	더 짧은 키워드로 검색하거나 검색을 지워 모든 채팅을 확인하세요.
+定位	定位	Reveal	場所を表示	위치 보기
+%ld 个文件	%ld 個檔案	Files (%ld)	ファイル %ld 件	파일 %ld개
+用时	耗時	Elapsed	所要時間	소요 시간
+文献导入记录	文獻匯入記錄	Reference import history	文献のインポート履歴	문헌 가져오기 기록
+已处理 %ld / %ld · 未完成 %ld	已處理 %ld / %ld · 未完成 %ld	Processed %ld of %ld · %ld incomplete	処理済み %ld / %ld 件 · 未完了 %ld 件	%ld / %ld건 처리 · %ld건 미완료
+继续导入	繼續匯入	Resume import	インポートを再開	가져오기 계속
+可查看本机历史，连接模型后可提问。	可查看本機歷史記錄，連線至模型後即可提問。	You can view local history. Connect a model to ask questions.	この Mac の履歴を表示できます。質問するにはモデルに接続してください。	로컬 기록을 볼 수 있습니다. 질문하려면 모델을 연결하세요.
+多条记录使用同一编号，待确认	多筆記錄使用相同編號，待確認	Several records share this ID. Check the match.	同じ ID の記録が複数あります。照合結果を確認してください。	여러 기록이 같은 ID를 사용합니다. 일치 여부를 확인하세요.
+现场记录中的编号不一致	現場記錄中的編號不一致	IDs in the field notes do not match.	現場の記録にある ID が一致しません。	현장 기록의 ID가 일치하지 않습니다.
+双击查看实验记录	按兩下查看實驗記錄	Double-click to view the experiment record	ダブルクリックして実験記録を表示	이중 클릭하여 실험 기록 보기
+已更新工具偏好	已更新工具偏好設定	Tool preferences updated	ツールの設定を更新しました	도구 설정을 업데이트했습니다
+在聊天中修改	在對話中修改	Edit in chat	チャットで編集	채팅에서 수정
+原始像素暖金映射	原始像素暖金映射	Raw pixels in warm gold	元の画素を暖色のゴールドで表示	원본 픽셀을 따뜻한 금색으로 표시
+原始像素灰度图	原始像素灰階圖	Raw pixels in grayscale	元の画素をグレースケールで表示	원본 픽셀을 회색조로 표시
+主条纹方向证据不足	主條紋方向證據不足	Insufficient evidence for a dominant fringe direction	主な縞の方向を特定する根拠が不足しています	주 줄무늬 방향을 판별할 근거가 부족합니다
+主条纹 %.2f° · %ld/%ld 分区支持	主條紋 %.2f° · %ld/%ld 分區支持	Dominant fringes at %.2f° · Supported by %ld/%ld regions	主な縞の方向 %.2f° · %ld/%ld 領域で確認	주 줄무늬 방향 %.2f° · %ld/%ld개 영역에서 확인
+条纹方向是二维投影。同一晶格可产生多个反射，不能据此判定晶粒或物相数量。	條紋方向是二維投影。同一晶格可產生多個反射，不能據此判定晶粒或物相數量。	Fringe orientations are 2D projections. A single lattice can produce multiple reflections, so these orientations alone cannot determine how many grains or phases are present.	縞の方向は二次元投影です。同じ格子から複数の反射が生じるため、縞の方向だけでは結晶粒や相の数を判定できません。	줄무늬 방향은 2차원 투영입니다. 하나의 격자에서도 여러 반사가 나타날 수 있으므로 줄무늬 방향만으로 결정립이나 상의 수를 판단할 수 없습니다.
+ChatGPT 账户	ChatGPT 帳號	ChatGPT account	ChatGPT アカウント	ChatGPT 계정
+选择账户	選擇帳號	Choose an account	アカウントを選択	계정 선택
+选择 ChatGPT 模型	選擇 ChatGPT 模型	Choose a ChatGPT model	ChatGPT モデルを選択	ChatGPT 모델 선택
+测试连接	測試連線	Test connection	接続をテスト	연결 테스트
+刷新模型	重新整理模型	Refresh models	モデルを再読み込み	모델 새로 고침
+重新检查连接	重新檢查連線	Check connection again	接続を再確認	연결 다시 확인
+连接另一个账户	連接其他帳號	Connect another account	別のアカウントを接続	다른 계정 연결
+退出此账户	登出此帳號	Sign out of this account	このアカウントからサインアウト	이 계정에서 로그아웃
+查看用量	查看用量	View usage	使用量を表示	사용량 보기
+套餐连接已验证	已驗證方案連線	Plan connection verified	プランへの接続を確認しました	요금제 연결이 확인되었습니다
+请在浏览器完成登录授权	請在瀏覽器完成登入授權	Finish signing in and granting access in your browser.	ブラウザでサインインとアクセス許可を完了してください。	브라우저에서 로그인과 권한 승인을 완료하세요.
+启用云端模型联网后可登录和使用额度。	啟用雲端模型連線後即可登入並使用額度。	Enable cloud model access to sign in and use your plan.	クラウドモデルへの接続を有効にすると、サインインしてプランの利用枠を使えます。	클라우드 모델 연결을 활성화하면 로그인하고 요금제 한도를 사용할 수 있습니다.
+读取可用模型	讀取可用模型	Load available models	利用可能なモデルを読み込む	사용 가능한 모델 불러오기
+重新登录并授权额度	重新登入並授權使用額度	Sign in again and allow plan usage	再度サインインしてプランの使用を許可	다시 로그인하고 요금제 사용 승인
+在浏览器登录并授权后，Nexo 的模型请求计入你的 ChatGPT 套餐。	在瀏覽器登入並授權後，Nexo 的模型請求會計入你的 ChatGPT 方案用量。	Once you sign in and grant access in your browser, Nexo’s model requests count toward your ChatGPT plan.	ブラウザでサインインして許可すると、Nexo のモデルへのリクエストが ChatGPT プランの使用量に加算されます。	브라우저에서 로그인하고 권한을 승인하면 Nexo의 모델 요청이 ChatGPT 요금제 사용량에 포함됩니다.
+连接模型后即可发送	連接模型後即可傳送	Connect a model to send messages	モデルに接続すると送信できます	모델을 연결하면 메시지를 보낼 수 있습니다
+仅授权当前聊天读取文件夹…	只允許目前的聊天讀取資料夾…	Allow this chat to read a folder…	このチャットにのみフォルダの読み取りを許可…	이 채팅에만 폴더 읽기 허용…
+授权一个只读文件夹并继续分析…	授權唯讀資料夾並繼續分析…	Allow read-only access and continue analysis…	フォルダの読み取りを許可して分析を続行…	폴더 읽기를 허용하고 분석 계속…
+添加项目并切换聊天…	加入專案並切換聊天…	Add a project and switch chats…	プロジェクトを追加してチャットを切り替える…	프로젝트 추가 후 채팅 전환…

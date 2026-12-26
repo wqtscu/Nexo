@@ -1,0 +1,496 @@
+[
+  {
+    "id": "xrd_observed",
+    "title": "XRD · 原始衍射谱",
+    "description": "实测谱线、原始强度与已记录波长",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "opXRD · 实测衍射谱",
+    "tags": [
+      "本地分析",
+      "可追溯方法"
+    ],
+    "scientific_note": "公开实测衍射谱，未提供确认的物相标签；不用于自动认定电池材料物相。",
+    "file": "../materials/opxrd_int_0.csv",
+    "materials": true,
+    "patch": {
+      "plot_type": "xrd",
+      "materials": {
+        "detect_peaks": false
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "line_pt": 0.85,
+        "marker": "none",
+        "legend": "upper right",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "xrd_peaks",
+    "title": "XRD · 背景与峰位",
+    "description": "AsLS 背景、候选峰位与可查询峰表",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "opXRD · 实测衍射谱",
+    "tags": [
+      "本地分析",
+      "可追溯方法"
+    ],
+    "scientific_note": "公开实测衍射谱，未提供确认的物相标签；不用于自动认定电池材料物相。",
+    "file": "../materials/opxrd_int_1.csv",
+    "materials": true,
+    "patch": {
+      "plot_type": "xrd",
+      "materials": {
+        "baseline": "asls",
+        "detect_peaks": true,
+        "prominence": 0.08
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "line_pt": 0.85,
+        "marker": "none",
+        "legend": "upper right",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "xrd_fit",
+    "title": "XRD · 局部峰拟合",
+    "description": "有边界的 pseudo-Voigt 拟合，报告失败峰",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "opXRD · 实测衍射谱",
+    "tags": [
+      "本地分析",
+      "可追溯方法"
+    ],
+    "scientific_note": "公开实测衍射谱，未提供确认的物相标签；不用于自动认定电池材料物相。",
+    "file": "../materials/opxrd_int_2.csv",
+    "materials": true,
+    "patch": {
+      "plot_type": "xrd",
+      "materials": {
+        "baseline": "asls",
+        "detect_peaks": true,
+        "fit": "pseudo_voigt",
+        "prominence": 0.08
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "line_pt": 0.85,
+        "marker": "none",
+        "legend": "upper right",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "xrd_rietveld",
+    "title": "XRD · 结构精修",
+    "description": "Observed / Calculated / Difference 与 Bragg 反射，查询晶胞和拟合指标",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "GSAS-II · PbSO₄ 实测样例",
+    "tags": [
+      "真实 Rietveld",
+      "结构+CIF+仪器"
+    ],
+    "scientific_note": "官方历史 PbSO₄ 方法验收数据，非锂电池样品；Rwp≈16.65%、GOF≈3.43，保留模型失配警告。晶胞与原子坐标是条件化拟合值，不代表无误差的真实结构。",
+    "file": "../materials15/rietveld/pbso4.csv",
+    "materials": true,
+    "patch": {
+      "plot_type": "xrd",
+      "materials": {
+        "fit": "rietveld",
+        "rietveld": {
+          "background_terms": 3,
+          "max_cycles": 8,
+          "refine_cell": true,
+          "refine_positions": true,
+          "refine_profile": true,
+          "refine_sample_shift": true,
+          "range": [
+            16,
+            158.4
+          ]
+        }
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 105,
+        "font_pt": 9,
+        "legend": "upper right",
+        "legend_font_pt": 7,
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "sem_denoise",
+    "title": "SEM · 降噪对照",
+    "description": "原始图、非局部均值结果与差值并排核查",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "Carinthia-S · SEM 实测图",
+    "tags": [
+      "本地分析",
+      "可追溯方法"
+    ],
+    "scientific_note": "半导体缺陷 SEM；无物理像素标定。用于演示与基线评估，不代表电池颗粒识别效果。",
+    "file": "../materials/sem_01.jpg",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "denoise",
+        "denoise": "nl_means",
+        "view": "comparison"
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "line_pt": 0.85,
+        "marker": "none",
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "sem_regions",
+    "title": "SEM · 区域测量",
+    "description": "二维阈值分割、可编辑轮廓与像素面积表",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "Carinthia-S · SEM 实测图",
+    "tags": [
+      "本地分析",
+      "可追溯方法"
+    ],
+    "scientific_note": "半导体缺陷 SEM；无物理像素标定。用于演示与基线评估，不代表电池颗粒识别效果。",
+    "file": "../materials/sem_02.jpg",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "segment",
+        "polarity": "dark",
+        "min_area_px": 30,
+        "exclude_border": true
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "line_pt": 0.85,
+        "marker": "none",
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "stem_zoom",
+    "title": "STEM · 局部放大",
+    "description": "原图保留框选，局部图保持原始分辨率",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "ZrO₂ STEM · Guo 2021",
+    "tags": [
+      "CC BY 4.0",
+      "本地计算"
+    ],
+    "scientific_note": "原子分辨ZrO2，非电池样品；无物理像素标定，使用px。候选位置未用实测真值验证，不推断元素。",
+    "file": "../materials15/microscopy/stem_zro2.tif",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "zoom",
+        "roi": [
+          400,
+          400,
+          656,
+          656
+        ]
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "marker_pt": 4,
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "stem_fft",
+    "title": "STEM · 区域 FFT",
+    "description": "原图框选与窗函数、频率采样可追溯",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "ZrO₂ STEM · Guo 2021",
+    "tags": [
+      "CC BY 4.0",
+      "本地计算"
+    ],
+    "scientific_note": "原子分辨ZrO2，非电池样品；无物理像素标定，使用px。候选位置未用实测真值验证，不推断元素。",
+    "file": "../materials15/microscopy/stem_zro2.tif",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "fft",
+        "roi": [
+          400,
+          400,
+          656,
+          656
+        ],
+        "colormap": "magma"
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "marker_pt": 4,
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "stem_atoms",
+    "title": "STEM · 原子列候选",
+    "description": "局部极值与有界高斯拟合；颜色不表示元素",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "ZrO₂ STEM · Guo 2021",
+    "tags": [
+      "CC BY 4.0",
+      "本地计算"
+    ],
+    "scientific_note": "原子分辨ZrO2，非电池样品；无物理像素标定，使用px。候选位置未用实测真值验证，不推断元素。",
+    "file": "../materials15/microscopy/stem_zro2.tif",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "atoms",
+        "roi": [
+          400,
+          400,
+          656,
+          656
+        ],
+        "atom_min_distance_px": 7,
+        "atom_threshold_rel": 0.22,
+        "atom_fit_radius_px": 3,
+        "atom_color_by": "intensity",
+        "colormap": "viridis"
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "marker_pt": 4,
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "stem_pseudocolor",
+    "title": "STEM · 强度伪彩",
+    "description": "强度映射色彩，原始像素不变",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "ZrO₂ STEM · Guo 2021",
+    "tags": [
+      "CC BY 4.0",
+      "本地计算"
+    ],
+    "scientific_note": "原子分辨ZrO2，非电池样品；无物理像素标定，使用px。候选位置未用实测真值验证，不推断元素。",
+    "file": "../materials15/microscopy/stem_zro2.tif",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "pseudocolor",
+        "roi": [
+          400,
+          400,
+          656,
+          656
+        ],
+        "colormap": "inferno"
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "marker_pt": 4,
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "stem_profile",
+    "title": "STEM · 强度线剖面",
+    "description": "选定采样带，原始强度与全图坐标对应",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "ZrO₂ STEM · Guo 2021",
+    "tags": [
+      "CC BY 4.0",
+      "本地计算"
+    ],
+    "scientific_note": "原子分辨ZrO2，非电池样品；无物理像素标定，使用px。候选位置未用实测真值验证，不推断元素。",
+    "file": "../materials15/microscopy/stem_zro2.tif",
+    "materials": true,
+    "patch": {
+      "plot_type": "micrograph",
+      "materials": {
+        "operation": "profile",
+        "roi": [
+          400,
+          400,
+          656,
+          656
+        ],
+        "profile_line": [
+          420,
+          500,
+          620,
+          500
+        ],
+        "profile_width_px": 3
+      },
+      "style": {
+        "width_mm": 180,
+        "height_mm": 95,
+        "font_pt": 9,
+        "marker_pt": 4,
+        "legend": "none",
+        "show_top": false,
+        "show_right": false,
+        "zero_y_min": false
+      }
+    }
+  },
+  {
+    "id": "eis_circuit_fit",
+    "title": "EIS · 等效电路拟合",
+    "description": "实测阻抗、电路响应与可查询参数 / 残差",
+    "category": "materials",
+    "category_label": "材料表征",
+    "dataset_label": "Keysight · 21700 NMC811",
+    "tags": [
+      "公开实测数据",
+      "本地拟合"
+    ],
+    "scientific_note": "3个21700电芯，30% SOC。固定 R0-p(R1,CPE1)-W1 电路；不自动删点，拟合不等于机理确认或KK有效性检验。",
+    "file": "../samples/keysight_eis.csv",
+    "materials": false,
+    "patch": {
+      "plot_type": "line",
+      "mapping": {
+        "x": "frequency_Hz",
+        "y": [
+          "z_real_Ohm",
+          "z_imag_Ohm"
+        ],
+        "group": "cell_id"
+      },
+      "analysis": {
+        "scientific": {
+          "operation": "eis_fit",
+          "circuit": "R0-p(R1,CPE1)-W1"
+        }
+      },
+      "style": {
+        "width_mm": 150,
+        "height_mm": 105,
+        "font_pt": 9,
+        "zero_y_min": false,
+        "series_styles": {
+          "ID01 · Observed": {
+            "color": "#3F7F78",
+            "marker": "o",
+            "marker_pt": 2.3,
+            "marker_face": "white",
+            "line_style": "none"
+          },
+          "ID01 · Circuit fit": {
+            "color": "#3F7F78",
+            "marker": "none",
+            "line_style": "-",
+            "line_pt": 1.1
+          },
+          "ID02 · Observed": {
+            "color": "#D59C49",
+            "marker": "o",
+            "marker_pt": 2.3,
+            "marker_face": "white",
+            "line_style": "none"
+          },
+          "ID02 · Circuit fit": {
+            "color": "#D59C49",
+            "marker": "none",
+            "line_style": "-",
+            "line_pt": 1.1
+          },
+          "ID03 · Observed": {
+            "color": "#7C6AB7",
+            "marker": "o",
+            "marker_pt": 2.3,
+            "marker_face": "white",
+            "line_style": "none"
+          },
+          "ID03 · Circuit fit": {
+            "color": "#7C6AB7",
+            "marker": "none",
+            "line_style": "-",
+            "line_pt": 1.1
+          }
+        },
+        "legend": "upper left",
+        "show_top": false,
+        "show_right": false
+      }
+    }
+  }
+]

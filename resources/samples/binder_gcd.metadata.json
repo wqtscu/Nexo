@@ -1,0 +1,22 @@
+{
+  "active_mass_g": null,
+  "active_mass_source": null,
+  "source_url": "https://zenodo.org/records/8049151",
+  "doi": "10.5281/zenodo.8049151",
+  "license": "CC0-1.0",
+  "publication_date": "2023-06-16",
+  "conditions": "Room temperature; LFP galvanostatic charge/discharge; first 3 .1C formation cycles of variable-rate test; 2.0–4.0 V cutoffs.",
+  "warnings": [
+    "This Q–V source has no time/current channel and no independently known active mass. Only Q–V and derivatives can be drawn."
+  ],
+  "capacity_basis": "recorded_mAh_g",
+  "capacity_origin": "Author TSV column Q_Specific_mAh/g or Capacity (mAh/g), used directly with original recorded normalization; active mass unknown; conversion to absolute capacity forbidden.",
+  "kind": "gcd_curves",
+  "title": "CPC / PVDF LFP first three paired CC Q–V curves",
+  "capabilities": [
+    "gcd"
+  ],
+  "cc_protocol_source": "README describes Figure2 variable-rate galvanostatic cycling. First 3 paired Q resets match the first 3 author rate-summary discharge endpoints exactly; alternating ascending charge / descending discharge branches; .1C formation group. No time/current channels invented.",
+  "id": "binder_gcd",
+  "creator": "Gordon Pace; My Linh Le; Raphaële Clément; Rachel Segalman"
+}

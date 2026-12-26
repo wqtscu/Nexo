@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self'; font-src 'self' data: blob:; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexo</title>
+<link rel="icon" href="mark.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="refinement.css">
+<link rel="stylesheet" href="preferences.css">
+<link rel="stylesheet" href="comparison-source.css">
+<link rel="stylesheet" href="voice.css">
+<link rel="stylesheet" href="ocean/ocean.css">
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="reply.css">
+<link rel="stylesheet" href="attachments.css">
+<link rel="stylesheet" href="literature.css">
+<link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="notebook.css">
+<link rel="stylesheet" href="notebook-capture.css">
+<link rel="stylesheet" href="battery.css">
+<link rel="stylesheet" href="projects-preview.css">
+<link rel="stylesheet" href="market.css">
+<link rel="stylesheet" href="particle.css">
+<link rel="stylesheet" href="connector.css">
+<link rel="stylesheet" href="figure.css">
+<link rel="stylesheet" href="plot-memory.css">
+<link rel="stylesheet" href="workflow.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="app">
+ <aside id="rail" aria-label="工作区导航"></aside>
+ <div id="splitter" role="separator" aria-orientation="vertical" aria-controls="rail" aria-label="调整侧边栏宽度" aria-valuemin="220" tabindex="0" title="拖动或按左右方向键调整宽度，双击恢复默认"></div>
+ <button id="shade" aria-label="关闭侧栏" hidden></button>
+ <main>
+  <header id="bar"></header>
+  <div id="surface"><div class="splash"><img src="mark.png" width="38" alt="">正在打开工作区…</div></div>
+ </main>
+</div>
+<dialog id="panel"></dialog>
+<div id="pop" hidden></div>
+<div role="status" id="notice" hidden></div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "repository": "https://github.com/stackedlol/ascii-sharks",
+  "commit": "a0074c16a106f0abc665fe9712ca445f8f98ad8e",
+  "inspectedUpstreamFiles": [
+    "LICENSE",
+    "README.md",
+    "demo.ts",
+    "package.json",
+    "src/engine.ts",
+    "src/index.ts",
+    "src/math.ts",
+    "src/react.tsx",
+    "src/renderer.ts",
+    "src/species.ts",
+    "src/world.ts"
+  ],
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 drewdi",
+  "vendoredFiles": [
+    {
+      "path": "upstream/math.ts",
+      "upstreamPath": "src/math.ts",
+      "sha256": "3b80e4aab6d370927382cecfa685185bc9d4e00b14a64c99fd472e96d1b75403"
+    },
+    {
+      "path": "upstream/renderer.ts",
+      "upstreamPath": "src/renderer.ts",
+      "sha256": "1175efcd707292125129bbb1aefcf75768367b75672abf282313746ebabd1f71"
+    },
+    {
+      "path": "upstream/species.ts",
+      "upstreamPath": "src/species.ts",
+      "sha256": "39ca3a6feb31c2cc2a88633ab4b8ae1ee2e8e047a2bcce0c5336e19ca26f80c8"
+    },
+    {
+      "path": "upstream/world.ts",
+      "upstreamPath": "src/world.ts",
+      "sha256": "f2f8f8daf85698fffc7925c8309c1b3a10f5882957b5674fe1858d2ecf534457"
+    },
+    {
+      "path": "upstream/engine.ts",
+      "upstreamPath": "src/engine.ts",
+      "sha256": "4ca00f71ec8bbac4d4f59752b8808eb7a1785b1977a354eb34c82f6ffaa8c717"
+    }
+  ],
+  "adaptation": {
+    "generator": "scripts/build-ascii-ocean.mjs",
+    "minimumGeneratorNode": "22.13",
+    "runtime": "Local Canvas World + AsciiRenderer + OceanEngine, all five upstream modules transformed without algorithm edits",
+    "entry": "ocean/index.html",
+    "script": "ocean/ocean.js",
+    "format": "ordinary IIFE; no ESM loader, fetch, RPC or network",
+    "providerKinds": [
+      "hammerhead",
+      "zebra",
+      "classic",
+      "tiger",
+      "thresher"
+    ],
+    "description": "Full real-time upstream boids, pursuit, follow-the-leader 20-joint spine, banking fins, travelling wave, original glyph shading and wake diffusion. Local adapter only gates provider state, lifecycle, palette compositing, layout and per-provider rendered-glyph collision acceptance. Reachable collision recovery steers the original pursuit mechanism and translates the historical spine through raster-checked free corridors; unavailable poses remain frozen. Visible unfocused hosts continue scheduling. Boundary turns may dip partly offscreen as in the upstream scene. No precomputed pose bank.",
+    "bundleBytes": 78629,
+    "bundleSha256": "7f0fb93ae03b7cbeb40cfd3f83d401920021d2dbd5c37e15654c794a80c5da98"
+  }
+}

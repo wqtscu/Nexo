@@ -1,0 +1,15 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
+const {MediaStore,compactLegacy}=require('../app/figures/media-store.cjs');
+test('Preview URLs resolve registered files only; reject traversal, symlinks, query injection and non-image registrations',async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'volt-media-'));try{const store=new MediaStore(),file=path.join(dir,'preview.png');await fs.writeFile(file,'public image');const url=store.url(file);assert.equal(store.url(file),url);assert.equal(await (await store.response(url)).text(),'public image');assert.equal((await store.response('vfmedia://asset/../../etc/passwd')).status,404);assert.equal((await store.response(url+'?path=/etc/passwd')).status,404);assert.throws(()=>store.url(path.join(dir,'settings.json')));const link=path.join(dir,'link.png');await fs.symlink(file,link);assert.equal((await store.response(store.url(link))).status,403)}finally{await fs.rm(dir,{recursive:true,force:true})}
+});
+test('Legacy compaction removes only exact on-disk image duplicates inside managed projects, and preserves versions and mismatched fallback images',async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'volt-legacy-'));try{const out=path.join(root,'projects','chat','v1');await fs.mkdir(out,{recursive:true});await fs.writeFile(path.join(out,'figure.png'),'same');await fs.writeFile(path.join(out,'figure.svg'),'actual');const a={out,id:'v1',png:'data:image/png;base64,'+Buffer.from('same').toString('base64'),svg:'data:image/svg+xml;base64,'+Buffer.from('different').toString('base64')};const sessions=[{artifact:a,versions:[a]}];assert(await compactLegacy(sessions,root)>0);assert.equal(a.png,undefined);assert(a.svg.startsWith('data:'));assert.equal(sessions[0].versions[0].id,'v1');const store=new MediaStore();assert.equal(await store.forModel(a),'data:image/png;base64,'+Buffer.from('same').toString('base64'))}finally{await fs.rm(root,{recursive:true,force:true})}
+});
+test('Figure rail thumbnail follows the selected version and prefers the small preview without sending inline copies',async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'volt-thumbs-'));try{
+  const store=new MediaStore(),a=path.join(root,'v1'),b=path.join(root,'v2');await fs.mkdir(a);await fs.mkdir(b);
+  await fs.writeFile(path.join(a,'preview.png'),'small first version');await fs.writeFile(path.join(a,'figure.png'),'large first');await fs.writeFile(path.join(b,'figure.png'),'legacy second');
+  const first=store.thumbnail({out:a}),second=store.thumbnail({out:b});assert.match(first,/^vfmedia:\/\/asset\//);assert.notEqual(first,second);assert.equal(await (await store.response(first)).text(),'small first version');assert.equal(await (await store.response(second)).text(),'legacy second');assert.equal(store.thumbnail(null),null);assert.equal(store.thumbnail({out:path.join(root,'missing')}),null);
+ }finally{await fs.rm(root,{recursive:true,force:true})}
+});

@@ -1,0 +1,33 @@
+// Windows QA uses disposable app data, a fixed DOM check plus synthetic bytes and the shipped astronomy dataset.
+'use strict';
+const assert=require('node:assert/strict');
+const {spawnSync}=require('node:child_process');
+const path=require('node:path');
+if(process.platform!=='win32'||process.arch!=='x64') throw Error('Requires Windows x64');
+const root=path.resolve(__dirname,'..','..');
+function account(op,buffer,success){
+  const r=spawnSync(path.join(root,'Nexo.Account.exe'),[op],{windowsHide:true,input:buffer,timeout:15000});
+  if(r.error) throw r.error;
+  if(r.stderr.length || (success ? (r.status!==0||!r.stdout.length) : (!r.status||r.stdout.length))) throw Error('Unexpected DPAPI result');
+  return r.stdout;
+}
+const sample=Buffer.from(Array.from({length:256},(_,i)=>i));
+const sealed=account('protect',sample,true);
+assert(!sealed.equals(sample));
+if(!account('unprotect',sealed,true).equals(sample))throw Error('DPAPI round-trip failed');
+account('unprotect',sample,false);
+console.log('PASS: protected, restored and rejected synthetic account data.');
+const window=spawnSync(path.join(root,'Nexo.exe'),['--ui-smoke'],{cwd:root,timeout:70000,stdio:'ignore'});
+if(window.error) throw window.error;
+if(window.status===8) throw Error('WebView2 could not complete native menu and PDF worker checks. Verify Evergreen and packaged UI assets.');
+if(window.status!==0) throw Error('Nexo --ui-smoke failed with exit code '+window.status);
+console.log('PASS: WebView2 startup, offline empty workspace, prompt, menus and local PDF worker.');
+
+const study=spawnSync(path.join(root,'Nexo.exe'),['--study-smoke'],{cwd:root,timeout:175000,stdio:'ignore'});
+if(study.error)throw study.error;
+if(study.status!==0){
+  const steps=['start','find astronomy tool','select study','check result and open save dialog',
+    'save record','open archived result','verify archived value and follow source','verify original message'];
+  throw Error('Nexo --study-smoke failed, code '+study.status+' at '+(steps[study.status-10]||'native startup or deadline'));
+}
+console.log('PASS: native WebView2 study, 17 observations, saved record and exact source message.');

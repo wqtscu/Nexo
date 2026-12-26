@@ -1,0 +1,227 @@
+{
+  "format": "nexo.agent-bundle/1",
+  "agent": {
+    "format": "nexo.agent/1",
+    "id": "nexo/region-measurement",
+    "version": "1.0.0",
+    "title": "图像区域测量",
+    "description": "依据标定值把像素矩形换算成实际面积。输入图像尺寸、像素大小和框选坐标。",
+    "category": "图像分析",
+    "workflow": {
+      "id": "nexo/image-region-areas",
+      "version": "1.0.0",
+      "digest": "6734e830f6b3ff381cb927678e20d81e3a5a6863507f2f5fbe96157878e154f1"
+    }
+  },
+  "workflow": {
+    "format": "nexo.bundle/1",
+    "entry": {
+      "id": "nexo/image-region-areas",
+      "version": "1.0.0",
+      "digest": "6734e830f6b3ff381cb927678e20d81e3a5a6863507f2f5fbe96157878e154f1"
+    },
+    "workflows": [
+      {
+        "format": "nexo.workflow/1",
+        "id": "nexo/image-region-areas",
+        "version": "1.0.0",
+        "title": "图像标定与区域面积",
+        "description": "按显式标定将像素框换算成面积，保留图像标识和每个区域标识。",
+        "task": "image/region-area",
+        "inputs": {
+          "image": {
+            "type": "object",
+            "semantic": "image.calibrated.v1",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "width": {
+                "type": "integer"
+              },
+              "height": {
+                "type": "integer"
+              },
+              "pixel_um": {
+                "type": "number",
+                "semantic": "image.pixel-size",
+                "unit": "µm/px"
+              }
+            }
+          },
+          "regions": {
+            "type": "array",
+            "semantic": "image.rectangles.pixel.v1",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "left": {
+                  "type": "integer"
+                },
+                "top": {
+                  "type": "integer"
+                },
+                "right": {
+                  "type": "integer"
+                },
+                "bottom": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "outputs": {
+          "areas": {
+            "schema": {
+              "type": "array",
+              "semantic": "image.region-areas.v1",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "image_id": {
+                    "type": "string"
+                  },
+                  "area_um2": {
+                    "type": "number",
+                    "semantic": "image.region-area",
+                    "unit": "µm²"
+                  }
+                }
+              }
+            },
+            "bind": {
+              "from": "measure.areas"
+            }
+          }
+        },
+        "nodes": [
+          {
+            "id": "measure",
+            "title": "测量已标定的区域",
+            "inputs": {
+              "image": {
+                "type": "object",
+                "semantic": "image.calibrated.v1",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "width": {
+                    "type": "integer"
+                  },
+                  "height": {
+                    "type": "integer"
+                  },
+                  "pixel_um": {
+                    "type": "number",
+                    "semantic": "image.pixel-size",
+                    "unit": "µm/px"
+                  }
+                }
+              },
+              "regions": {
+                "type": "array",
+                "semantic": "image.rectangles.pixel.v1",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "left": {
+                      "type": "integer"
+                    },
+                    "top": {
+                      "type": "integer"
+                    },
+                    "right": {
+                      "type": "integer"
+                    },
+                    "bottom": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            "outputs": {
+              "areas": {
+                "type": "array",
+                "semantic": "image.region-areas.v1",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "image_id": {
+                      "type": "string"
+                    },
+                    "area_um2": {
+                      "type": "number",
+                      "semantic": "image.region-area",
+                      "unit": "µm²"
+                    }
+                  }
+                }
+              }
+            },
+            "bind": {
+              "image": {
+                "from": "inputs.image"
+              },
+              "regions": {
+                "from": "inputs.regions"
+              }
+            },
+            "python": {
+              "source": "\"\"\"Summarize bounding regions with explicit source and pixel calibration.\"\"\"\n\n\ndef run(inputs):\n    image = inputs['image']\n    if image['width'] < 1 or image['height'] < 1 or image['pixel_um'] <= 0:\n        raise ValueError('图像尺寸和像素标定必须为正')\n    out = []\n    for item in inputs['regions']:\n        left, top, right, bottom = (item[name] for name in ('left', 'top', 'right', 'bottom'))\n        if not (0 <= left < right <= image['width'] and 0 <= top < bottom <= image['height']):\n            raise ValueError(f\"区域 {item['id']} 超出图像边界或没有面积\")\n        out.append({'id': item['id'], 'image_id': image['id'], 'area_um2': (right - left) * (bottom - top) * image['pixel_um'] ** 2})\n    return {'areas': out}\n",
+              "requires": []
+            }
+          }
+        ],
+        "examples": [
+          {
+            "id": "area_from_calibration",
+            "inputs": {
+              "image": {
+                "id": "sample",
+                "width": 100,
+                "height": 100,
+                "pixel_um": 0.5
+              },
+              "regions": [
+                {
+                  "id": "particle",
+                  "left": 10,
+                  "top": 12,
+                  "right": 20,
+                  "bottom": 28
+                }
+              ]
+            },
+            "checks": [
+              {
+                "port": "areas",
+                "equals": [
+                  {
+                    "id": "particle",
+                    "image_id": "sample",
+                    "area_um2": 40
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

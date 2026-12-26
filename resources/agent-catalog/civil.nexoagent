@@ -1,0 +1,233 @@
+{
+  "format": "nexo.agent-bundle/1",
+  "agent": {
+    "format": "nexo.agent/1",
+    "id": "nexo-replication/civil",
+    "version": "1.0.0",
+    "title": "土木工程 · 论文数据复核",
+    "description": "Modeling slump of concrete with fly ash and superplasticizer\n采用作者仓库 slump_test.names 所列第一篇研究，保留 103 个配合比。只规范字段名。七个原料字段单位 kg/m³，坍落度和扩展度单位 cm，28 天抗压强度单位 MPa。零坍落度是观测值。\nhttps://archive.ics.uci.edu/static/public/182/concrete+slump+test.zip",
+    "category": "论文复核",
+    "workflow": {
+      "id": "nexo-replication/civil",
+      "version": "1.0.0",
+      "digest": "f1c61bce8e6fb41f4354a7036a4238576ae80552c46faa8d2f9ee4f94e5ed0e9"
+    }
+  },
+  "workflow": {
+    "format": "nexo.bundle/1",
+    "entry": {
+      "id": "nexo-replication/civil",
+      "version": "1.0.0",
+      "digest": "f1c61bce8e6fb41f4354a7036a4238576ae80552c46faa8d2f9ee4f94e5ed0e9"
+    },
+    "workflows": [
+      {
+        "format": "nexo.workflow/1",
+        "id": "nexo-replication/civil",
+        "task": "nexo-replication/civil",
+        "version": "1.0.0",
+        "title": "土木工程 · 论文数据复核",
+        "description": "Modeling slump of concrete with fly ash and superplasticizer\n采用作者仓库 slump_test.names 所列第一篇研究，保留 103 个配合比。只规范字段名。七个原料字段单位 kg/m³，坍落度和扩展度单位 cm，28 天抗压强度单位 MPa。零坍落度是观测值。\nhttps://archive.ics.uci.edu/static/public/182/concrete+slump+test.zip",
+        "inputs": {
+          "file": {
+            "type": "file",
+            "extensions": [
+              "csv"
+            ],
+            "description": "论文配套 CSV，字段和单位按随附数据字典"
+          },
+          "analysis": {
+            "type": "string",
+            "semantic": "analysis/metric",
+            "description": "选择要核对的科研问题",
+            "choices": [
+              "双条件合格数",
+              "大扩展度候选编号",
+              "零坍落度组强度",
+              "水胶比与强度",
+              "非支配配合比数"
+            ]
+          }
+        },
+        "outputs": {
+          "report": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "rows": {
+                  "type": "integer"
+                },
+                "doi": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                }
+              }
+            },
+            "bind": {
+              "from": "compute.report"
+            }
+          }
+        },
+        "nodes": [
+          {
+            "id": "compute",
+            "title": "校验输入，按预设分析计算并记录来源",
+            "inputs": {
+              "file": {
+                "type": "file",
+                "extensions": [
+                  "csv"
+                ],
+                "description": "论文配套 CSV，字段和单位按随附数据字典"
+              },
+              "analysis": {
+                "type": "string",
+                "semantic": "analysis/metric",
+                "description": "选择要核对的科研问题",
+                "choices": [
+                  "双条件合格数",
+                  "大扩展度候选编号",
+                  "零坍落度组强度",
+                  "水胶比与强度",
+                  "非支配配合比数"
+                ]
+              }
+            },
+            "outputs": {
+              "report": {
+                "type": "object",
+                "properties": {
+                  "metric": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "rows": {
+                    "type": "integer"
+                  },
+                  "doi": {
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "bind": {
+              "file": {
+                "from": "inputs.file"
+              },
+              "analysis": {
+                "from": "inputs.analysis"
+              }
+            },
+            "python": {
+              "requires": [
+                "numpy==2.5.4",
+                "pandas==3.1.0"
+              ],
+              "source": "import base64, csv, io, math, hashlib, json\nimport pandas as pd\nimport numpy as np\ndef run(inputs):\n    raw = base64.b64decode(inputs[\"file\"][\"base64\"], validate=True)\n    text = raw.decode(\"utf-8-sig\")\n    cols = next(csv.reader(io.StringIO(text)))\n    required = [\"id\",\"cement\",\"slag\",\"flyash\",\"water\",\"sp\",\"coarse\",\"fine\",\"slump\",\"flow\",\"strength\"]\n    if len(set(cols)) != len(cols): raise ValueError(\"表头重复，请先为同名列指定唯一名称。\")\n    missing = sorted(set(required) - set(cols))\n    if missing: raise ValueError(\"数据表缺少列 \" + \", \".join(missing))\n    df = pd.read_csv(io.StringIO(text), low_memory=False)\n    if df.empty: raise ValueError(\"数据表没有观测记录。\")\n    key = inputs[\"analysis\"]\n    if key == \"双条件合格数\":\n        question, unit = \"同时达到坍落度至少 15 cm、28 天抗压强度至少 40 MPa 的配合比有多少个？\", \"个\"\n        value = float(((df.slump>=15)&(df.strength>=40)).sum())\n    elif key == \"大扩展度候选编号\":\n        question, unit = \"限制扩展度至少 50 cm 时，抗压强度最高的配合比编号是多少？并列取最小编号。\", \"号\"\n        value = float(df.loc[df.flow>=50].sort_values(['strength','id'],ascending=[False,True]).iloc[0].id)\n    elif key == \"零坍落度组强度\":\n        question, unit = \"零坍落度的样品中，28 天抗压强度中位数是多少？\", \"MPa\"\n        value = float(df.loc[df.slump==0,'strength'].median())\n    elif key == \"水胶比与强度\":\n        question, unit = \"把水泥、矿渣和粉煤灰计为胶凝材料，水胶比与 28 天强度的相关系数是多少？\", \"r\"\n        value = float((df.water/(df.cement+df.slag+df.flyash)).corr(df.strength))\n    elif key == \"非支配配合比数\":\n        question, unit = \"若同时追求较高扩展度和较高强度，多少个配合比不被另一个配合比在两项上同时超过或持平且至少一项更优？\", \"个\"\n        value = float(sum(not (((df.flow>=f)&(df.strength>=s))&((df.flow>f)|(df.strength>s))).any() for f,s in zip(df.flow,df.strength)))\n    else: raise ValueError(\"请选择已验证的指标。\")\n    if not math.isfinite(value): raise ValueError(\"没有足够的有效观测，无法计算该指标。\")\n    return {\"report\":{\"question\":question,\"metric\":key,\"value\":value,\"unit\":unit,\"rows\":len(df),\"doi\":\"10.12989/cac.2008.5.6.559\",\"sha256\":hashlib.sha256(raw).hexdigest()}}"
+            }
+          }
+        ],
+        "resultCard": {
+          "fields": [
+            {
+              "label": "分析指标",
+              "port": "report",
+              "path": [
+                "metric"
+              ]
+            },
+            {
+              "label": "计算值",
+              "port": "report",
+              "path": [
+                "value"
+              ]
+            },
+            {
+              "label": "单位",
+              "port": "report",
+              "path": [
+                "unit"
+              ]
+            },
+            {
+              "label": "输入行数",
+              "port": "report",
+              "path": [
+                "rows"
+              ]
+            },
+            {
+              "label": "研究问题",
+              "port": "report",
+              "path": [
+                "question"
+              ]
+            },
+            {
+              "label": "论文 DOI",
+              "port": "report",
+              "path": [
+                "doi"
+              ]
+            }
+          ],
+          "note": "输入行数是读入总量，各指标按题意筛选。更换文件时仍需核对列定义和单位。",
+          "sources": [
+            {
+              "input": "file",
+              "label": "查看输入数据"
+            }
+          ]
+        },
+        "examples": [
+          {
+            "id": "reference",
+            "inputs": {
+              "file": {
+                "name": "civil.csv",
+                "base64": "aWQsY2VtZW50LHNsYWcsZmx5YXNoLHdhdGVyLHNwLGNvYXJzZSxmaW5lLHNsdW1wLGZsb3csc3RyZW5ndGgKMS4wLDI3My4wLDgyLjAsMTA1LjAsMjEwLjAsOS4wLDkwNC4wLDY4MC4wLDIzLjAsNjIuMCwzNC45OQoyLjAsMTYzLjAsMTQ5LjAsMTkxLjAsMTgwLjAsMTIuMCw4NDMuMCw3NDYuMCwwLjAsMjAuMCw0MS4xNAozLjAsMTYyLjAsMTQ4LjAsMTkxLjAsMTc5LjAsMTYuMCw4NDAuMCw3NDMuMCwxLjAsMjAuMCw0MS44MQo0LjAsMTYyLjAsMTQ4LjAsMTkwLjAsMTc5LjAsMTkuMCw4MzguMCw3NDEuMCwzLjAsMjEuNSw0Mi4wOAo1LjAsMTU0LjAsMTEyLjAsMTQ0LjAsMjIwLjAsMTAuMCw5MjMuMCw2NTguMCwyMC4wLDY0LjAsMjYuODIKNi4wLDE0Ny4wLDg5LjAsMTE1LjAsMjAyLjAsOS4wLDg2MC4wLDgyOS4wLDIzLjAsNTUuMCwyNS4yMQo3LjAsMTUyLjAsMTM5LjAsMTc4LjAsMTY4LjAsMTguMCw5NDQuMCw2OTUuMCwwLjAsMjAuMCwzOC44Ngo4LjAsMTQ1LjAsMC4wLDIyNy4wLDI0MC4wLDYuMCw3NTAuMCw4NTMuMCwxNC41LDU4LjUsMzYuNTkKOS4wLDE1Mi4wLDAuMCwyMzcuMCwyMDQuMCw2LjAsNzg1LjAsODkyLjAsMTUuNSw1MS4wLDMyLjcxCjEwLjAsMzA0LjAsMC4wLDE0MC4wLDIxNC4wLDYuMCw4OTUuMCw3MjIuMCwxOS4wLDUxLjAsMzguNDYKMTEuMCwxNDUuMCwxMDYuMCwxMzYuMCwyMDguMCwxMC4wLDc1MS4wLDg4My4wLDI0LjUsNjEuMCwyNi4wMgoxMi4wLDE0OC4wLDEwOS4wLDEzOS4wLDE5My4wLDcuMCw3NjguMCw5MDIuMCwyMy43NSw1OC4wLDI4LjAzCjEzLjAsMTQyLjAsMTMwLjAsMTY3LjAsMjE1LjAsNi4wLDczNS4wLDgzNi4wLDI1LjUsNjcuMCwzMS4zNwoxNC4wLDM1NC4wLDAuMCwwLjAsMjM0LjAsNi4wLDk1OS4wLDY5MS4wLDE3LjAsNTQuMCwzMy45MQoxNS4wLDM3NC4wLDAuMCwwLjAsMTkwLjAsNy4wLDEwMTMuMCw3MzAuMCwxNC41LDQyLjUsMzIuNDQKMTYuMCwxNTkuMCwxMTYuMCwxNDkuMCwxNzUuMCwxNS4wLDk1My4wLDcyMC4wLDIzLjUsNTQuNSwzNC4wNQoxNy4wLDE1My4wLDAuMCwyMzkuMCwyMDAuMCw2LjAsMTAwMi4wLDY4NC4wLDEyLjAsMzUuMCwyOC4yOQoxOC4wLDI5NS4wLDEwNi4wLDEzNi4wLDIwNi4wLDExLjAsNzUwLjAsNzY2LjAsMjUuMCw2OC41LDQxLjAxCjE5LjAsMzEwLjAsMC4wLDE0My4wLDE2OC4wLDEwLjAsOTE0LjAsODA0LjAsMjAuNSw0OC4yLDQ5LjMKMjAuMCwyOTYuMCw5Ny4wLDAuMCwyMTkuMCw5LjAsOTMyLjAsNjg1LjAsMTUuMCw0OC41LDI5LjIzCjIxLjAsMzA1LjAsMTAwLjAsMC4wLDE5Ni4wLDEwLjAsOTU5LjAsNzA1LjAsMjAuMCw0OS4wLDI5Ljc3CjIyLjAsMzEwLjAsMC4wLDE0My4wLDIxOC4wLDEwLjAsNzg3LjAsODA0LjAsMTMuMCw0Ni4wLDM2LjE5CjIzLjAsMTQ4LjAsMTgwLjAsMC4wLDE4My4wLDExLjAsOTcyLjAsNzU3LjAsMC4wLDIwLjAsMTguNTIKMjQuMCwxNDYuMCwxNzguMCwwLjAsMTkyLjAsMTEuMCw5NjEuMCw3NDkuMCwxOC4wLDQ2LjAsMTcuMTkKMjUuMCwxNDIuMCwxMzAuMCwxNjcuMCwxNzQuMCwxMS4wLDg4My4wLDc4NS4wLDAuMCwyMC4wLDM2LjcyCjI2LjAsMTQwLjAsMTI4LjAsMTY0LjAsMTgzLjAsMTIuMCw4NzEuMCw3NzUuMCwyMy43NSw1My4wLDMzLjM4CjI3LjAsMzA4LjAsMTExLjAsMTQyLjAsMjE3LjAsMTAuMCw3ODMuMCw2ODYuMCwyNS4wLDcwLjAsNDIuMDgKMjguMCwyOTUuMCwxMDYuMCwxMzYuMCwyMDguMCw2LjAsODcxLjAsNjUwLjAsMjYuNSw3MC4wLDM5LjQKMjkuMCwyOTguMCwxMDcuMCwxMzcuMCwyMDEuMCw2LjAsODc4LjAsNjU1LjAsMTYuMCwyNi4wLDQxLjI3CjMwLjAsMzE0LjAsMC4wLDE2MS4wLDIwNy4wLDYuMCw4NTEuMCw3NTcuMCwyMS41LDY0LjAsNDEuMTQKMzEuMCwzMjEuMCwwLjAsMTY0LjAsMTkwLjAsNS4wLDg3MC4wLDc3NC4wLDI0LjAsNjAuMCw0NS44MgozMi4wLDM0OS4wLDAuMCwxNzguMCwyMzAuMCw2LjAsNzg1LjAsNzIxLjAsMjAuMCw2OC41LDQzLjk1CjMzLjAsMzY2LjAsMC4wLDE4Ny4wLDE5MS4wLDcuMCw4MjQuMCw3NTcuMCwyNC43NSw2Mi43LDUyLjY1CjM0LjAsMjc0LjAsODkuMCwxMTUuMCwyMDIuMCw5LjAsNzU5LjAsODI3LjAsMjYuNSw2OC4wLDM1LjUyCjM1LjAsMTM3LjAsMTY3LjAsMjE0LjAsMjI2LjAsNi4wLDcwOC4wLDc1Ny4wLDI3LjUsNzAuMCwzNC40NQozNi4wLDI3NS4wLDk5LjAsMTI3LjAsMTg0LjAsMTMuMCw4MTAuMCw3OTAuMCwyNS43NSw2NC41LDQzLjU0CjM3LjAsMjUyLjAsNzYuMCw5Ny4wLDE5NC4wLDguMCw4MzUuMCw4MjEuMCwyMy4wLDU0LjAsMzMuMTEKMzguMCwxNjUuMCwxNTAuMCwwLjAsMTgyLjAsMTIuMCwxMDIzLjAsNzI5LjAsMTQuNSwyMC4wLDE4LjI2CjM5LjAsMTU4LjAsMC4wLDI0Ni4wLDE3NC4wLDcuMCwxMDM1LjAsNzA2LjAsMTkuMCw0My4wLDM0Ljk5CjQwLjAsMTU2LjAsMC4wLDI0My4wLDE4MC4wLDExLjAsMTAyMi4wLDY5OC4wLDIxLjAsNTcuMCwzMy43OAo0MS4wLDE0NS4wLDE3Ny4wLDIyNy4wLDIwOS4wLDExLjAsNzUyLjAsNzE1LjAsMi41LDIwLjAsMzUuNjYKNDIuMCwxNTQuMCwxNDEuMCwxODEuMCwyMzQuMCwxMS4wLDc5Ny4wLDY4My4wLDIzLjAsNjUuMCwzMy41MQo0My4wLDE2MC4wLDE0Ni4wLDE4OC4wLDIwMy4wLDExLjAsODI5LjAsNzEwLjAsMTMuMCwzOC4wLDMzLjUxCjQ0LjAsMjkxLjAsMTA1LjAsMC4wLDIwNS4wLDYuMCw4NTkuMCw3OTcuMCwyNC4wLDU5LjAsMjcuNjIKNDUuMCwyOTguMCwxMDcuMCwwLjAsMTg2LjAsNi4wLDg3OS4wLDgxNS4wLDMuMCwyMC4wLDMwLjk3CjQ2LjAsMzE4LjAsMTI2LjAsMC4wLDIxMC4wLDYuMCw4NjEuMCw3MzcuMCwxNy41LDQ4LjAsMzEuNzcKNDcuMCwyODAuMCw5Mi4wLDExOC4wLDIwNy4wLDkuMCw4ODMuMCw2NzkuMCwyNS41LDY0LjAsMzcuMzkKNDguMCwyODcuMCw5NC4wLDEyMS4wLDE4OC4wLDkuMCw5MDQuMCw2OTYuMCwyNS4wLDYxLjAsNDMuMDEKNDkuMCwzMzIuMCwwLjAsMTcwLjAsMTYwLjAsNi4wLDkwMC4wLDgwNi4wLDAuMCwyMC4wLDU4LjUzCjUwLjAsMzI2LjAsMC4wLDE2Ny4wLDE3NC4wLDYuMCw4ODQuMCw3OTIuMCwyMS41LDQyLjAsNTIuNjUKNTEuMCwzMjAuMCwwLjAsMTYzLjAsMTg4LjAsOS4wLDg2Ni4wLDc3Ni4wLDIzLjUsNjAuMCw0NS42OQo1Mi4wLDM0Mi4wLDEzNi4wLDAuMCwyMjUuMCwxMS4wLDc3MC4wLDc0Ny4wLDIxLjAsNjEuMCwzMi4wNAo1My4wLDM1Ni4wLDE0Mi4wLDAuMCwxOTMuMCwxMS4wLDgwMS4wLDc3OC4wLDguMCwzMC4wLDM2LjQ2CjU0LjAsMzA5LjAsMC4wLDE0Mi4wLDIxOC4wLDEwLjAsOTEyLjAsNjgwLjAsMjQuMCw2Mi4wLDM4LjU5CjU1LjAsMzIyLjAsMC4wLDE0OS4wLDE4Ni4wLDguMCw5NTEuMCw3MDkuMCwyMC41LDYxLjUsNDUuNDIKNTYuMCwxNTkuMCwxOTMuMCwwLjAsMjA4LjAsMTIuMCw4MjEuMCw4MTguMCwyMy4wLDUwLjAsMTkuMTkKNTcuMCwzMDcuMCwxMTAuMCwwLjAsMTg5LjAsMTAuMCw5MDQuMCw3NjUuMCwyMi4wLDQwLjAsMzEuNQo1OC4wLDMxMy4wLDEyNC4wLDAuMCwyMDUuMCwxMS4wLDg0Ni4wLDc1OC4wLDIyLjAsNDkuMCwyOS42Mwo1OS4wLDE0My4wLDEzMS4wLDE2OC4wLDIxNy4wLDYuMCw4OTEuMCw2NzIuMCwyNS4wLDY5LjAsMjYuNDIKNjAuMCwxNDAuMCwxMjguMCwxNjQuMCwyMzcuMCw2LjAsODY5LjAsNjU2LjAsMjQuMCw2NS4wLDI5LjUKNjEuMCwyNzguMCwwLjAsMTE3LjAsMjA1LjAsOS4wLDg3NS4wLDc5OS4wLDE5LjAsNDguMCwzMi43MQo2Mi4wLDI4OC4wLDAuMCwxMjEuMCwxNzcuMCw3LjAsOTA4LjAsODI5LjAsMjIuNSw0OC41LDM5LjkzCjYzLjAsMjk5LjAsMTA3LjAsMC4wLDIxMC4wLDEwLjAsODgxLjAsNzQ1LjAsMjUuMCw2My4wLDI4LjI5CjY0LjAsMjkxLjAsMTA0LjAsMC4wLDIzMS4wLDkuMCw4NTcuMCw3MjUuMCwyMy4wLDY5LjAsMzAuNDMKNjUuMCwyNjUuMCw4Ni4wLDExMS4wLDE5NS4wLDYuMCw4MzMuMCw3OTAuMCwyNy4wLDYwLjAsMzcuMzkKNjYuMCwxNTkuMCwwLjAsMjQ4LjAsMTc1LjAsMTIuMCwxMDQxLjAsNjgzLjAsMjEuMCw1MS4wLDM1LjM5CjY3LjAsMTYwLjAsMC4wLDI1MC4wLDE2OC4wLDEyLjAsMTA0OS4wLDY4OC4wLDE4LjAsNDguMCwzNy42Ngo2OC4wLDE2Ni4wLDAuMCwyNjAuMCwxODMuMCwxMy4wLDg1OS4wLDgyNy4wLDIxLjAsNTQuMCw0MC4zNAo2OS4wLDMyMC4wLDEyNy4wLDE2NC4wLDIxMS4wLDYuMCw3MjEuMCw3MjMuMCwyLjAsMjAuMCw0Ni4zNgo3MC4wLDMzNi4wLDEzNC4wLDAuMCwyMjIuMCw2LjAsNzU2LjAsNzg3LjAsMjYuMCw2NC4wLDMxLjkKNzEuMCwyNzYuMCw5MC4wLDExNi4wLDE4MC4wLDkuMCw4NzAuMCw3NjguMCwwLjAsMjAuMCw0NC4wOAo3Mi4wLDMxMy4wLDExMi4wLDAuMCwyMjAuMCwxMC4wLDc5NC4wLDc4OS4wLDIzLjAsNTguMCwyOC4xNgo3My4wLDMyMi4wLDExNi4wLDAuMCwxOTYuMCwxMC4wLDgxOC4wLDgxMy4wLDI1LjUsNjcuMCwyOS43Nwo3NC4wLDI5NC4wLDEwNi4wLDEzNi4wLDIwNy4wLDYuMCw3NDcuMCw3NzguMCwyNC4wLDQ3LjAsNDEuMjcKNzUuMCwxNDYuMCwxMDYuMCwxMzcuMCwyMDkuMCw2LjAsODc1LjAsNzY1LjAsMjQuMCw2Ny4wLDI3Ljg5Cjc2LjAsMTQ5LjAsMTA5LjAsMTM5LjAsMTkzLjAsNi4wLDg5Mi4wLDc4MC4wLDIzLjUsNTguNSwyOC43Cjc3LjAsMTU5LjAsMC4wLDE4Ny4wLDE3Ni4wLDExLjAsOTkwLjAsNzg5LjAsMTIuMCwzOS4wLDMyLjU3Cjc4LjAsMjYxLjAsNzguMCwxMDAuMCwyMDEuMCw5LjAsODY0LjAsNzYxLjAsMjMuMCw2My41LDM0LjE4Cjc5LjAsMTQwLjAsMS40LDE5OC4xLDE3NC45LDQuNCwxMDQ5LjksNzgwLjUsMTYuMjUsMzEuMCwzMC44Mwo4MC4wLDE0MS4xLDAuNiwyMDkuNSwxODguOCw0LjYsOTk2LjEsNzg5LjIsMjMuNSw1My4wLDMwLjQzCjgxLjAsMTQwLjEsNC4yLDIxNS45LDE5My45LDQuNywxMDQ5LjUsNzEwLjEsMjQuNSw1Ny4wLDI2LjQyCjgyLjAsMTQwLjEsMTEuOCwyMjYuMSwyMDcuOCw0LjksMTAyMC45LDY4My44LDIxLjAsNjQuMCwyNi4yOAo4My4wLDE2MC4yLDAuMywyNDAuMCwyMzMuNSw5LjIsNzgxLjAsODQxLjEsMjQuMCw3NS4wLDM2LjE5Cjg0LjAsMTQwLjIsMzAuNSwyMzkuMCwxNjkuNCw1LjMsMTAyOC40LDc0Mi43LDIxLjI1LDQ2LjAsMzYuMzIKODUuMCwxNDAuMiw0NC44LDIzNC45LDE3MS4zLDUuNSwxMDQ3LjYsNzA0LjAsMjMuNSw1Mi41LDMzLjc4Cjg2LjAsMTQwLjUsNjEuMSwyMzguOSwxODIuNSw1LjcsMTAxNy43LDY4MS40LDI0LjUsNjAuMCwzMC45Nwo4Ny4wLDE0My4zLDkxLjgsMjM5LjgsMjAwLjgsNi4yLDk2NC44LDY0Ny4xLDI1LjAsNTUuMCwyNy4wOQo4OC4wLDE5NC4zLDAuMywyNDAuMCwyMzQuMiw4LjksNzgwLjYsODExLjMsMjYuNSw3OC4wLDM4LjQ2Cjg5LjAsMTUwLjQsMTEwLjksMjM5LjcsMTY4LjEsNi41LDEwMDAuMiw2NjcuMiw5LjUsMjcuNSwzNy45Mgo5MC4wLDE1MC4zLDExMS40LDIzOC44LDE2Ny4zLDYuNSw5OTkuNSw2NzAuNSwxNC41LDM2LjUsMzguMTkKOTEuMCwxNTUuNCwxMjIuMSwyNDAuMCwxNzkuOSw2LjcsOTY2LjgsNjUyLjUsMTQuNSw0MS41LDM1LjUyCjkyLjAsMTY1LjMsMTQzLjIsMjM4LjMsMjAwLjQsNy4xLDg4My4yLDY1Mi42LDE3LjAsMjcuMCwzMi44NAo5My4wLDMwMy44LDAuMiwyMzkuOCwyMzYuNCw4LjMsNzgwLjEsNzE1LjMsMjUuMCw3OC4wLDQ0LjQ4Cjk0LjAsMTcyLjAsMTYyLjEsMjM4LjUsMTY2LjAsNy40LDk1My4zLDY0MS40LDAuMCwyMC4wLDQxLjU0Cjk1LjAsMTcyLjgsMTU4LjMsMjM5LjUsMTY2LjQsNy40LDk1Mi42LDY0NC4xLDAuMCwyMC4wLDQxLjgxCjk2LjAsMTg0LjMsMTUzLjQsMjM5LjIsMTc5LjAsNy41LDkyMC4yLDY0MC45LDAuMCwyMC4wLDQxLjAxCjk3LjAsMjE1LjYsMTEyLjksMjM5LjAsMTk4LjcsNy40LDg4NC4wLDY0OS4xLDI3LjUsNjQuMCwzOS4xMwo5OC4wLDI5NS4zLDAuMCwyMzkuOSwyMzYuMiw4LjMsNzgwLjMsNzIyLjksMjUuMCw3Ny4wLDQ0LjA4Cjk5LjAsMjQ4LjMsMTAxLjAsMjM5LjEsMTY4LjksNy43LDk1NC4yLDY0MC42LDAuMCwyMC4wLDQ5Ljk3CjEwMC4wLDI0OC4wLDEwMS4wLDIzOS45LDE2OS4xLDcuNyw5NDkuOSw2NDQuMSwyLjAsMjAuMCw1MC4yMwoxMDEuMCwyNTguOCw4OC4wLDIzOS42LDE3NS4zLDcuNiw5MzguOSw2NDYuMCwwLjAsMjAuMCw1MC41CjEwMi4wLDI5Ny4xLDQwLjksMjM5LjksMTk0LjAsNy41LDkwOC45LDY1MS44LDI3LjUsNjcuMCw0OS4xNwoxMDMuMCwzNDguNywwLjEsMjIzLjEsMjA4LjUsOS42LDc4Ni4yLDc1OC4xLDI5LjAsNzguMCw0OC43Nwo="
+              },
+              "analysis": "双条件合格数"
+            },
+            "checks": [
+              {
+                "port": "report",
+                "path": [
+                  "value"
+                ],
+                "equals": 19,
+                "tolerance": 1.9e-7
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

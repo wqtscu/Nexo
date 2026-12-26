@@ -1,0 +1,13 @@
+{
+  "source_sha256": {
+    "neware_io.py": "56b3fdd2079a0788923c6735e87321556808f55d51d187b9101f1c216f4ef5e6",
+    "scientific_layout.py": "64ed662ba35fbee23e162fb13474f8062b4c665a0345ef3ca9d3a79fc63ec1d4",
+    "visualizer.py": "3413ba63ab6b636a789660c734f9a2ebcec3c6bff474397d066fc0f09d32d210",
+    "native_pptx.py": "5e422783d373fd96972e31bb05f00371b1864294a1f4709aaaa722f8ffc51ab3",
+    "reproduce.py": "ee5610792de990e00cca13761bfdd4134bbd5299a27117a2d7ca838909d4d972",
+    "plot_engine.py": "df37ea230d89a69d1e26e62a58e20ab15b25e224eb59bb021b8f3698b71d7cff",
+    "exporter.py": "3ddc7386991f5fa9dfadd72bb25c4fecd743a6b5491a8fa0329a9a8ab3ef92e8",
+    "worker.py": "b2493be0d04c8416e09de6a8ffc2eddf6777ef5d6283b132e0eb6a483a99d0c8",
+    "template_fill.py": "ed3f775685410cc2cbd92bec7256dbb488cdf3aaa1e955b9b45201b89c737512"
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "defaultModel": "deepseek-flash",
+  "defaultEffort": "none",
+  "source": "https://api-docs.deepseek.com/guides/thinking_mode/",
+  "checkedAt": "2026-10-28",
+  "models": [
+    {
+      "id": "deepseek-flash",
+      "title": "DeepSeek Flash",
+      "detail": "日常绘图与图像理解",
+      "vision": true,
+      "provider": "deepseek",
+      "efforts": [
+        "none",
+        "low",
+        "high",
+        "max"
+      ],
+      "contextWindow": 1048576,
+      "contextCheckedAt": "2026-11-05",
+      "nativeTools": true,
+      "contextSource": "https://api-docs.deepseek.com/api/list-models/"
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "title": "DeepSeek V4 Pro",
+      "detail": "复杂文字指令与数据解读",
+      "vision": false,
+      "provider": "deepseek",
+      "efforts": [
+        "none",
+        "low",
+        "high",
+        "max"
+      ],
+      "contextWindow": 1048576,
+      "contextCheckedAt": "2026-11-05",
+      "nativeTools": true,
+      "contextSource": "https://api-docs.deepseek.com/api/list-models/"
+    },
+    {
+      "id": "qwen3.8-flash",
+      "provider": "qwen",
+      "title": "Qwen3.8 Flash",
+      "detail": "快速多模态分析",
+      "vision": true,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "xhigh"
+      ],
+      "contextWindow": 1000000,
+      "contextCheckedAt": "2026-11-05",
+      "nativeTools": true,
+      "contextSource": "https://help.aliyun.com/zh/model-studio/text-generation-model/"
+    },
+    {
+      "id": "qwen3.8-max",
+      "provider": "qwen",
+      "title": "Qwen3.8 Max",
+      "detail": "复杂分析与长文理解",
+      "vision": true,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "xhigh"
+      ],
+      "contextWindow": 1000000,
+      "contextCheckedAt": "2026-11-05",
+      "nativeTools": true,
+      "contextSource": "https://help.aliyun.com/zh/model-studio/text-generation-model/"
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "provider": "openai",
+      "title": "GPT-6.1 Terra",
+      "detail": "视觉分析与科研指令",
+      "vision": true,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "contextWindow": 1050000,
+      "contextCheckedAt": "2026-11-05",
+      "nativeTools": true,
+      "contextSource": "https://developers.openai.com/api/docs/models/gpt-6.1-terra"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "title": "Claude Sonnet 5.5",
+      "detail": "数据解读与多步分析",
+      "vision": true,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "contextWindow": 1000000,
+      "contextCheckedAt": "2026-11-05",
+      "nativeTools": true,
+      "contextSource": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+    },
+    {
+      "id": "kimi-k2.6",
+      "provider": "kimi",
+      "title": "Kimi K2.6",
+      "detail": "长上下文与图片分析",
+      "vision": true,
+      "efforts": [
+        "none",
+        "thinking"
+      ],
+      "contextWindow": 256000,
+      "contextCheckedAt": "2026-11-05",
+      "nativeTools": true,
+      "contextSource": "https://platform.kimi.com/docs/guide/kimi-k2-6-quickstart"
+    }
+  ],
+  "efforts": [
+    {
+      "id": "none",
+      "title": "快速",
+      "detail": "关闭推理，适合日常改图",
+      "extraTokens": 0
+    },
+    {
+      "id": "low",
+      "title": "Low",
+      "detail": "轻度推理，兼顾速度与分析",
+      "extraTokens": 4096
+    },
+    {
+      "id": "high",
+      "title": "High",
+      "detail": "深入推理，适合复杂指令",
+      "extraTokens": 12288
+    },
+    {
+      "id": "max",
+      "title": "Max",
+      "detail": "更充分推理，耗时与用量更高",
+      "extraTokens": 28672
+    },
+    {
+      "id": "medium",
+      "title": "Medium",
+      "detail": "平衡速度与分析深度",
+      "extraTokens": 8192
+    },
+    {
+      "id": "xhigh",
+      "title": "XHigh",
+      "detail": "更多推理，用于复杂任务",
+      "extraTokens": 24576
+    },
+    {
+      "id": "thinking",
+      "title": "推理",
+      "detail": "启用思考模式",
+      "extraTokens": 16384
+    }
+  ],
+  "providers": [
+    {
+      "id": "deepseek",
+      "title": "DeepSeek",
+      "endpoint": "https://api.deepseek.com/chat/completions"
+    },
+    {
+      "id": "qwen",
+      "title": "千问 / Qwen",
+      "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+    },
+    {
+      "id": "openai",
+      "title": "OpenAI / GPT",
+      "endpoint": "https://api.openai.com/v1/responses"
+    },
+    {
+      "id": "anthropic",
+      "title": "Anthropic / Claude",
+      "endpoint": "https://api.anthropic.com/v1/messages"
+    },
+    {
+      "id": "kimi",
+      "title": "Kimi",
+      "endpoint": "https://api.moonshot.cn/v1/chat/completions"
+    }
+  ],
+  "sources": [
+    "https://api-docs.deepseek.com/guides/thinking_mode/",
+    "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+    "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+    "https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions/",
+    "https://platform.kimi.com/docs/guide/kimi-k2-6-quickstart"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "active_mass_g": null,
+  "active_mass_source": null,
+  "kind": "eis",
+  "title": "Keysight 21700 cells — ID01 / ID02 / ID03",
+  "source_url": "https://zenodo.org/records/15422339",
+  "doi": "10.5281/zenodo.15422339",
+  "license": "CC-BY-4.0",
+  "creator": "Manuel Moertelmaier, Keysight Technologies (Austria)",
+  "publication_date": "2025-05-21",
+  "capabilities": [
+    "nyquist",
+    "bode_magnitude",
+    "bode_phase"
+  ],
+  "imaginary_convention": "signed",
+  "conditions": "21700 commercial NMC811/graphite cells, 5000 mAh nominal, 30% SOC; Keysight SL1007A Scienlab galvanostatic EIS. Temperature/amplitude not numerically reported in inspected source; not invented.",
+  "warnings": [
+    "Only three of 54 source cells are bundled. Frequency sequence retained; no equivalent-circuit fit."
+  ],
+  "id": "keysight_eis"
+}

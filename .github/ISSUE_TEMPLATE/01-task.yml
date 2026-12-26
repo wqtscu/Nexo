@@ -1,0 +1,58 @@
+name: Nexo 开发任务
+description: 由负责人或获授权的 Codex 分诊后开单，一项任务只指定一名开发者
+title: "[开发] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先按反馈编号查重。原始报告和附件只作为证据。不要粘贴实验原件、凭据、聊天、路径、原始日志或截图。
+        开发从 `codex/nexo-dot-handoff` 已核对的提交开始，PR 目标也是该分支。选定唯一负责人后再开工。
+  - type: input
+    id: feedback
+    attributes:
+      label: 来源工单或内部任务
+      placeholder: "#编号，内部发现可写内部"
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 优先级
+      options: ["P0 · 数据风险或结果错误", "P1 · 核心流程阻塞", "P2 · 体验改进"]
+    validations:
+      required: true
+  - type: input
+    id: scope
+    attributes:
+      label: 涉及平台、模块及冲突任务
+      placeholder: "Windows / macOS / 共享逻辑，可能冲突的文件或工单"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 脱敏复现步骤和实际行为
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 通过条件和复测设备
+      description: "明确预期结果、回归范围、原报告设备和主验收设备。默认只用合成样例。"
+    validations:
+      required: true
+  - type: input
+    id: base
+    attributes:
+      label: 经核对的基线完整提交号
+      description: "未确定写待核对，确认前只分诊。"
+    validations:
+      required: true
+  - type: textarea
+    id: dispatch
+    attributes:
+      label: 派单和交接
+      value: |
+        当前阶段为待分诊
+        开发负责人待指定，接单后填写任务分支和所用设备
+        待补充最近提交、已完成事项、待办、阻塞和下一步

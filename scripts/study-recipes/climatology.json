@@ -1,0 +1,233 @@
+{
+  "format": "nexo.agent-bundle/1",
+  "agent": {
+    "format": "nexo.agent/1",
+    "id": "nexo-replication/climatology",
+    "version": "1.0.0",
+    "title": "气候学 · 论文数据复核",
+    "description": "A GISTEMPv4 Observational Uncertainty Ensemble\nNASA GISS 发布 Lenssen 等（2024）200 成员集合推算的逐年全球观测不确定性 Total_CI95（°C），并另行发布 GISTEMP v4 业务版全球陆海温度表。将论文的 Total_CI95 与后者的 J-D 年均温度距平（相对 1951–1980 年，°C）按年份一对一内连接，仅保留 1880–2020 年 141 个完整共同年份，按年份升序排列。年温度表随观测修订，使用随附快照。两列来自不同版本，仅作描述性比较，不据此重建论文置信区间或估计趋势显著性。\nhttps://data.giss.nasa.gov/gistemp/uncertainty/v2.0/GISTEMP_annual_CI95.csv",
+    "category": "论文复核",
+    "workflow": {
+      "id": "nexo-replication/climatology",
+      "version": "1.0.0",
+      "digest": "4e3e76daea344548e2e3b1722174f2b3ad79f4c10008a2b53319437054ed992b"
+    }
+  },
+  "workflow": {
+    "format": "nexo.bundle/1",
+    "entry": {
+      "id": "nexo-replication/climatology",
+      "version": "1.0.0",
+      "digest": "4e3e76daea344548e2e3b1722174f2b3ad79f4c10008a2b53319437054ed992b"
+    },
+    "workflows": [
+      {
+        "format": "nexo.workflow/1",
+        "id": "nexo-replication/climatology",
+        "task": "nexo-replication/climatology",
+        "version": "1.0.0",
+        "title": "气候学 · 论文数据复核",
+        "description": "A GISTEMPv4 Observational Uncertainty Ensemble\nNASA GISS 发布 Lenssen 等（2024）200 成员集合推算的逐年全球观测不确定性 Total_CI95（°C），并另行发布 GISTEMP v4 业务版全球陆海温度表。将论文的 Total_CI95 与后者的 J-D 年均温度距平（相对 1951–1980 年，°C）按年份一对一内连接，仅保留 1880–2020 年 141 个完整共同年份，按年份升序排列。年温度表随观测修订，使用随附快照。两列来自不同版本，仅作描述性比较，不据此重建论文置信区间或估计趋势显著性。\nhttps://data.giss.nasa.gov/gistemp/uncertainty/v2.0/GISTEMP_annual_CI95.csv",
+        "inputs": {
+          "file": {
+            "type": "file",
+            "extensions": [
+              "csv"
+            ],
+            "description": "论文配套 CSV，字段和单位按随附数据字典"
+          },
+          "analysis": {
+            "type": "string",
+            "semantic": "analysis/metric",
+            "description": "选择要核对的科研问题",
+            "choices": [
+              "观测不确定性降幅",
+              "不确定性突变年",
+              "年均温度线性趋势",
+              "十年均值首次达标年",
+              "同时满足两个条件的年份"
+            ]
+          }
+        },
+        "outputs": {
+          "report": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "rows": {
+                  "type": "integer"
+                },
+                "doi": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                }
+              }
+            },
+            "bind": {
+              "from": "compute.report"
+            }
+          }
+        },
+        "nodes": [
+          {
+            "id": "compute",
+            "title": "校验输入，按预设分析计算并记录来源",
+            "inputs": {
+              "file": {
+                "type": "file",
+                "extensions": [
+                  "csv"
+                ],
+                "description": "论文配套 CSV，字段和单位按随附数据字典"
+              },
+              "analysis": {
+                "type": "string",
+                "semantic": "analysis/metric",
+                "description": "选择要核对的科研问题",
+                "choices": [
+                  "观测不确定性降幅",
+                  "不确定性突变年",
+                  "年均温度线性趋势",
+                  "十年均值首次达标年",
+                  "同时满足两个条件的年份"
+                ]
+              }
+            },
+            "outputs": {
+              "report": {
+                "type": "object",
+                "properties": {
+                  "metric": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "rows": {
+                    "type": "integer"
+                  },
+                  "doi": {
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "bind": {
+              "file": {
+                "from": "inputs.file"
+              },
+              "analysis": {
+                "from": "inputs.analysis"
+              }
+            },
+            "python": {
+              "requires": [
+                "numpy==2.5.4",
+                "pandas==3.1.0"
+              ],
+              "source": "import base64, csv, io, math, hashlib, json\nimport pandas as pd\nimport numpy as np\ndef run(inputs):\n    raw = base64.b64decode(inputs[\"file\"][\"base64\"], validate=True)\n    text = raw.decode(\"utf-8-sig\")\n    cols = next(csv.reader(io.StringIO(text)))\n    required = [\"year\",\"annual_anomaly_c\",\"total_ci95_c\"]\n    if len(set(cols)) != len(cols): raise ValueError(\"表头重复，请先为同名列指定唯一名称。\")\n    missing = sorted(set(required) - set(cols))\n    if missing: raise ValueError(\"数据表缺少列 \" + \", \".join(missing))\n    df = pd.read_csv(io.StringIO(text), low_memory=False)\n    if df.empty: raise ValueError(\"数据表没有观测记录。\")\n    key = inputs[\"analysis\"]\n    if key == \"观测不确定性降幅\":\n        question, unit = \"对比 1880–1909 年与 1991–2020 年两个 30 年时段，全球年温度观测不确定性 Total_CI95 的均值相对早期下降了百分之几？以早期均值为分母。\", \"%\"\n        value = float(100*(1-df.loc[df['year']>=1991,'total_ci95_c'].mean()/df.loc[df['year']<=1909,'total_ci95_c'].mean()))\n    elif key == \"不确定性突变年\":\n        question, unit = \"1880–2020 年间，哪一年相对前一年的 Total_CI95 绝对变化最大？若有并列，取较早的变化终点年份。\", \"年\"\n        value = float(df.loc[df['total_ci95_c'].diff().abs().idxmax(),'year'])\n    elif key == \"年均温度线性趋势\":\n        question, unit = \"在 1970–2020 年完整区间，将年均全球陆海温度距平对年份做含截距的等权最小二乘回归，平均每十年增温多少摄氏度？\", \"°C/十年\"\n        value = float(10*df.loc[df['year']>=1970,'annual_anomaly_c'].cov(df.loc[df['year']>=1970,'year'])/df.loc[df['year']>=1970,'year'].var())\n    elif key == \"十年均值首次达标年\":\n        question, unit = \"以 1951–1980 年为基准，全球陆海年距平的连续 10 年等权均值第一次达到或超过 0.50 °C 时，窗口的结束年份是哪一年？仅使用完整窗口。\", \"年\"\n        value = float(df.loc[df['annual_anomaly_c'].rolling(10).mean()>=0.5,'year'].min())\n    elif key == \"同时满足两个条件的年份\":\n        question, unit = \"1880–2020 年中，全球陆海年均温度距平至少为 0.50 °C 且年观测不确定性指标 Total_CI95 不超过 0.04 °C 的年份有多少个？\", \"个\"\n        value = float(((df['annual_anomaly_c']>=0.50)&(df['total_ci95_c']<=0.04)).sum())\n    else: raise ValueError(\"请选择已验证的指标。\")\n    if not math.isfinite(value): raise ValueError(\"没有足够的有效观测，无法计算该指标。\")\n    return {\"report\":{\"question\":question,\"metric\":key,\"value\":value,\"unit\":unit,\"rows\":len(df),\"doi\":\"10.1029/2023JD040179\",\"sha256\":hashlib.sha256(raw).hexdigest()}}"
+            }
+          }
+        ],
+        "resultCard": {
+          "fields": [
+            {
+              "label": "分析指标",
+              "port": "report",
+              "path": [
+                "metric"
+              ]
+            },
+            {
+              "label": "计算值",
+              "port": "report",
+              "path": [
+                "value"
+              ]
+            },
+            {
+              "label": "单位",
+              "port": "report",
+              "path": [
+                "unit"
+              ]
+            },
+            {
+              "label": "输入行数",
+              "port": "report",
+              "path": [
+                "rows"
+              ]
+            },
+            {
+              "label": "研究问题",
+              "port": "report",
+              "path": [
+                "question"
+              ]
+            },
+            {
+              "label": "论文 DOI",
+              "port": "report",
+              "path": [
+                "doi"
+              ]
+            }
+          ],
+          "note": "输入行数是读入总量，各指标按题意筛选。更换文件时仍需核对列定义和单位。",
+          "sources": [
+            {
+              "input": "file",
+              "label": "查看输入数据"
+            }
+          ]
+        },
+        "examples": [
+          {
+            "id": "reference",
+            "inputs": {
+              "file": {
+                "name": "climatology.csv",
+                "base64": "__NEXO_CSV_BASE64__"
+              },
+              "analysis": "观测不确定性降幅"
+            },
+            "checks": [
+              {
+                "port": "report",
+                "path": [
+                  "value"
+                ],
+                "equals": 53.643410852713174,
+                "tolerance": 5.364341085271317e-7
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

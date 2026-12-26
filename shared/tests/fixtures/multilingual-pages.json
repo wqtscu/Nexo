@@ -1,0 +1,21 @@
+{
+  "documents": {
+    "transformer": {"file":"transformer.pdf","url":"https://arxiv.org/pdf/1706.03762v7","sha256":"bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697"},
+    "gravity": {"file":"gravity.pdf","url":"https://arxiv.org/pdf/1602.03837","sha256":"e5e864c23d015b69be17e5b5d51b5b462d2829353a867513414b6728f54589c4"},
+    "adam": {"file":"adam.pdf","url":"https://arxiv.org/pdf/1412.6980v9","sha256":"eab9c73ae2ceda884b94830bda99312254bac4806f6c9f045cbab90721ecda31"}
+  },
+  "questions": [
+    {"id":"T1","paper":"transformer","pages":[7],"query":"研究者用了多少块哪种图形处理器训练翻译模型？基础配置完成训练用了多久？"},
+    {"id":"T2","paper":"transformer","pages":[6],"query":"作者为什么用不同波长的正弦和余弦函数来表示词在句中的位置？"},
+    {"id":"T3","paper":"transformer","pages":[8],"query":"训练中平滑目标标签的具体取值是多少？这样做对困惑度和翻译评分各有什么影响？"},
+    {"id":"T4","paper":"transformer","pages":[4],"query":"比较查询和键时，点积先除以什么量？作者给出的缩放理由是什么？"},
+    {"id":"G1","paper":"gravity","pages":[3],"query":"引力波在振幅达到峰值之前，频率在多长时间里从多少升到多少？"},
+    {"id":"G2","paper":"gravity","pages":[4],"query":"干涉仪怎样利用光的辐射压标定应变读数？幅度和相位的标定不确定度分别是多少？"},
+    {"id":"G3","paper":"gravity","pages":[5],"query":"研究者如何人为施加磁、声音和机械扰动来排查探测器周围环境产生的假信号？"},
+    {"id":"G4","paper":"gravity","pages":[1,7],"query":"这个双黑洞合并源距地球的光度距离及其对应的红移估计是多少？"},
+    {"id":"A1","paper":"adam","pages":[2],"query":"优化算法原始版本推荐使用的步长和两个指数衰减率各是多少？"},
+    {"id":"A2","paper":"adam","pages":[2,3],"query":"一阶和二阶动量估计从零开始时，文中给出的偏差校正公式是什么？"},
+    {"id":"A3","paper":"adam","pages":[9],"query":"把更新规则推广到无穷范数得到的变体，作者推荐设多大的默认步长？"},
+    {"id":"A4","paper":"adam","pages":[6],"query":"在比较优化器训练表现的逻辑回归实验中，作者采用了哪两套数据？"}
+  ]
+}

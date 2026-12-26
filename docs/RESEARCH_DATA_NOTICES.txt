@@ -1,0 +1,61 @@
+DATA AND REFERENCE RIGHTS / SOURCE ATTRIBUTION
+Verified 2026-10-11. Code license and data licenses are separate.
+
+Oxford Battery Degradation Dataset 1
+David A. Howey and Christoph R. Birkl, University of Oxford, 2017.
+DOI: https://doi.org/10.5287/bodleian:KO2kdmYGg
+Source: https://ora.ox.ac.uk/objects/uuid:03ba4b01-cfed-46d3-9b1a-7d4a7bdf6fac
+Database: Open Database License 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+Individual contents: Database Contents License 1.0,
+https://opendatacommons.org/licenses/dbcl/1-0/
+Copyright (c) 2017 The Chancellor, Masters and Scholars of the University of
+Oxford, and the Oxford Battery Degradation Dataset 1 researchers.
+Read the unchanged data/raw/Oxford_Readme.txt for the original notice.
+Please cite this dataset DOI and Christoph R. Birkl, "Diagnosis and Prognosis
+of Degradation in Lithium-Ion Batteries", PhD thesis, Oxford, 2017.
+The oxford_* CSV samples and example input.csv/plot_data.csv derived from them
+are modified extracts of this database, offered under the same ODbL + DbCL
+terms. Changes: selected characterization data, column normalization,
+absolute q difference, explicit MATLAB date-to-seconds conversion; no smoothing
+or interpolation. Database sharing must retain attribution and applicable
+ODbL share-alike terms. These restrictions do not turn all original code into
+ODbL code. Example plotted produced works retain this source attribution.
+
+Faraday / Chen et al. experimental LG M50 validation data
+Chang-Hui Chen, Ferran Brosa Planella, Kieran O'Regan, Dominika Gastol,
+W. Dhammika Widanage, Emma Kendrick, 2020.
+DOI: https://doi.org/10.5281/zenodo.4032561
+Paper: https://doi.org/10.1149/1945-7111/ab9050
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Only cell02 is included. Downloaded through the SINTEF test-suite record,
+with MD5 matching the original author's LGM50_cell02.csv exactly.
+Modified sample changes: normalized field names; Ah to mAh; discharge current
+direction from the Maccor Md flag; reviewed CC/CV step labels. Raw file unchanged.
+
+SINTEF test-suite records (including FZJ contribution)
+Simon Clark, Julian Tolchard, Dennis Kopljar, Christina Schmitt, Elias Barbers
+and record/file-specific contributors; Battery Datasets for Testing Data
+Pipelines and Workflow Automation. Per-file contributors and original citations
+are preserved in evidence/metadata.json and evidence/zenodo_21631502.json.
+Pinned version: https://doi.org/10.5281/zenodo.21631502 (2026-07-27, 0.9.0)
+First version: https://doi.org/10.5281/zenodo.16994938 (2025-08-29, 0.1.0)
+Downloaded CSV files' per-file license: CC BY 4.0. The repository's collection
+license must not be assumed to override individual file rights.
+Raw Landt, Neware TimeBug and Digatron files are unchanged. They are importer
+or audit samples; they are not validated paper-grade performance datasets in
+this MVP. The Digatron CSV's #s duration labels actually contain milliseconds.
+
+STYLE REFERENCE IMAGES
+Nature main 2025 DOI 10.1038/s41586-025-09565-z, Figure5.
+Nature main 2026 DOI 10.1038/s41586-026-10732-z, Figures2 and4.
+These publisher images are publicly viewable but are not openly relicensed;
+exclusive Springer Nature publishing rights. Local scholarly reference only.
+Advanced Materials 2025 DOI 10.1002/adma.202501659, Figure4.
+Advanced Materials 2026 DOI 10.1002/adma.202519357, Figure5.
+Both papers state CC BY-NC 4.0 (noncommercial reuse with attribution).
+The latter figure was extracted unmodified from the Adelaide repository PDF.
+These reference bitmaps are excluded from the runnable prototype ZIP. The
+local research report links them for inspection; the ZIP keeps source links.
+Do not ship reference bitmaps as commercially reusable product assets without
+the applicable permissions. Original numeric plots in examples/ are freshly
+computed from independent public datasets, not digitized paper curves.

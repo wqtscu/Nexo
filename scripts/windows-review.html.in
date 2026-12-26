@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Nexo · Windows 实机验收</title>
+<style>
+:root{color-scheme:light;--ink:#18242a;--mute:#55676f;--bg:#f6f7f6;--line:#dae1e1;--paper:#fff;--accent:#006650;--soft:#e0f1eb;--bad:#a33713;--warm:#fbe9e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.65 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink)}
+main,header{max-width:1080px;margin:auto;padding:25px 34px 0}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header b{font-size:23px;letter-spacing:-1px}
+small,.muted,summary,header span{color:var(--mute);font-size:13px}
+h1,h2,h3,p{margin:0}h1{letter-spacing:-1px;font-size:clamp(28px,4vw,40px);line-height:1.3;margin-bottom:10px}
+h2{font-size:20px}h3{font-size:16px}a{color:var(--accent)}
+p,code,details,article{overflow-wrap:anywhere}code{font-size:13px}
+section{margin:25px 0 34px}button,select,input,textarea{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:8px 13px;max-width:100%}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
+.flex{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}
+.card,article{border-radius:16px;border:1px solid var(--line);background:var(--paper);padding:21px}
+#auto{margin:14px 0;border-radius:12px;background:var(--bg);padding:14px}
+#auto b{display:block;font-size:17px}
+[data-kind=bad]{color:var(--bad)}#auto[data-kind=bad]{background:var(--warm)}
+[data-kind=ok]{color:var(--accent)}#auto[data-kind=ok]{background:var(--soft)}
+#stages{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 26px;padding:0;margin:12px 0 0}
+#stages li{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#stages li b{font-size:13px;white-space:nowrap}#stages small{display:block;overflow-wrap:anywhere}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+article b{color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums;margin-right:9px}article p{margin-top:10px}
+article select{font-size:14px;padding:5px 9px}article textarea{display:block;resize:vertical;width:100%;font-size:14px;margin-top:12px}
+article details{margin-top:9px}details p{font-size:14px;color:var(--mute)}
+#search{min-width:0;flex:1;width:120px}#tools{margin:15px 0}
+#counter{font-size:14px}#msg{min-height:22px;font-size:14px;color:var(--bad)}
+footer{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:14px 0;margin-top:10px}
+footer button{font-size:14px}#saveTip{margin:9px 0 0}
+@media(max-width:740px){main,header{padding:18px 15px 0}#grid,#stages{grid-template-columns:1fr}.card,article{padding:16px}
+section{margin:20px 0}footer{position:static}button{font-size:14px}footer button{padding:8px 10px}header span{font-size:12px}.flex{gap:8px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e1e8ea;--mute:#adbdbe;--paper:#182125;--line:#334248;--accent:#80dac1;--bad:#ffb798;--bg:#11181b;--soft:#12352c;--warm:#40281d}}
+</style></head><body>
+<header><b>Nexo</b><span id="version"></span></header>
+<main>
+<h1>Windows 实机验收</h1>
+<p>在目标机运行 <code>windows\Check-Nexo.cmd</code>，再打开本页读取同次生成的 <code>report.json</code>。文件仅在当前页面处理。</p>
+<section class="card">
+<div class="flex spread"><h2>01　核对自动检查</h2>
+<button class="primary" id="pick">读取 report.json</button><input hidden type="file" id="report" accept=".json"></div>
+<div id="auto" aria-live="polite"></div>
+<details id="more"><summary>展开检查项目和日志名</summary><ul id="stages"></ul></details>
+<details><summary>报告位置与判断依据</summary>
+<p>在资源管理器打开 <code>%LOCALAPPDATA%\Nexo\qa</code>，进入对应的 acceptance- 文件夹。保留旁边的 HANDOFF-STATUS.md 与日志。导入只检查报告所写的版本、文件清单摘要及阶段状态，不能证明报告来源。离线回放的成绩与新模型答题分开记录。</p>
+<p id="digest"></p></details></section>
+<section><div class="flex spread"><h2>02　对照 Mac 逐项实测</h2><span id="counter"></span></div>
+<p class="muted">先用隔离工作区和公开数据。每项写明实际表现或证据文件名。联网、登录和真实麦克风另行确认。</p>
+<div id="tools" class="flex"><input type="search" id="search" aria-label="查找任务" placeholder="查找任务、功能或源码">
+<select aria-label="筛选任务" id="filter"><option value="">全部状态</option><option>待验</option><option>一致</option><option>有差异</option><option>受阻</option></select></div>
+<div id="grid"></div><p id="empty" hidden>没有符合条件的项目。请调整筛选。</p>
+</section>
+<footer><div class="flex spread"><div class="flex"><button id="restore">载入进度</button><input id="file" type="file" hidden accept=".json"><button id="save">保存进度</button></div><button class="primary" id="export">导出接力记录 .md</button></div>
+<p class="muted" id="saveTip">离开前保存进度。进度文件仅保留人工记录，重开时请重新载入目标机报告。导出含你的备注，避免填写隐私和凭据。</p><p id="msg" role="status"></p></footer>
+</main>
+<script>
+'use strict'
+const data=/*@data*/
+const $=id=>document.getElementById(id), stages=Object.keys(data.stages), states=['待验','一致','有差异','受阻']
+const notes=data.rows.map(({id})=>({id,state:states[0],text:''}))
+const ui=[]
+let dirty=false,episode=0,headline,items,summary
+function node(tag,text,parent){
+ const n=document.createElement(tag)
+ if(text!=null)n.textContent=text
+ parent.append(n)
+ return n
+}
+$('version').textContent='Windows x64　/　'+data.version+'　/　本机离线'
+$('digest').textContent='预期 SHA-256（内层 SHA256SUMS） '+data.digest
+function show(title,explain,map={},kind=''){
+ headline=title;summary=explain
+ const p=$('auto');p.replaceChildren();p.dataset.kind=kind
+ node('b',title,p);node('span',explain,p)
+ const ul=$('stages');ul.replaceChildren()
+ items=stages.map(k=>{
+  const [label,fix]=data.stages[k],r=map[k]
+  const status=!r?'待验':r.skipped?'跳过':r.timeout?'超时':r.pass?'通过':'失败'
+  const li=node('li',null,ul),d=node('div',label,li)
+  node('small',k+'.log',d)
+  if(r&&!r.pass)node('small',fix,d)
+  node('b',status,li).dataset.kind=!r?'':r.pass?'ok':'bad'
+  return '・'+label+'　'+status+'　'+k+'.log'
+ })
+}
+function readReport(x){
+ if(!x||x.arch!=='x64'||x.version!==data.version||x.manifestSHA256!==data.digest)
+  return show('版本或清单不匹配','请核对原始开发包与报告。其他版本不能作为当前包的验收结果。',{},'bad')
+ if(x.error||x.files!==data.files)return show('安装文件校验未通过','请核对原包摘要，在新的短路径重新解压。',{},'bad')
+ if(!Array.isArray(x.checks)||typeof x.started!=='string'||!Number.isFinite(Date.parse(x.started)))throw Error()
+ const map=Object.create(null)
+ for(const r of x.checks){
+  if(!r||!stages.includes(r.name)||map[r.name]||typeof r.pass!=='boolean')throw Error()
+  if(r.skipped?r.pass||r.timeout:r.pass!==(r.exit===0&&!r.timeout)||typeof r.timeout!=='boolean'||!Number.isFinite(r.time_ms)||r.time_ms<0)throw Error()
+  map[r.name]=r
+ }
+ const n=x.checks.filter(t=>t.pass).length,first=x.checks.find(t=>!t.pass&&!t.skipped)||x.checks.find(t=>t.skipped)
+ const finished=typeof x.finished==='string'&&Date.parse(x.finished)>=Date.parse(x.started)&&!x.running
+ const good=finished&&x.pass===true&&n===stages.length
+ const why=first?'优先复核 '+data.stages[first.name][0]+'。'+data.stages[first.name][1]+'。':good?'本次报告的 '+stages.length+' 个阶段均成功。仍需单独比对实际界面与功能。':'报告未完成或结果不一致，请核对同次验收目录。'
+ show((good?'自动检查通过':finished?'自动检查未通过':'尚未完成')+'　'+n+' / '+stages.length,why+'　'+new Date(x.started).toISOString(),map,good?'ok':'bad')
+}
+show('等待读取报告','尚无 Windows 测试结果。可先查看下方实测清单。')
+async function parse(f){
+ if(!f||f.size>524288)throw Error()
+ return JSON.parse((await f.text()).replace(/^\uFEFF/,''))
+}
+$('pick').onclick=()=>$('report').click()
+$('report').onchange=async e=>{
+ const seq=++episode
+ try{const x=await parse(e.target.files[0]);if(seq===episode)readReport(x)}
+ catch{if(seq===episode)show('无法核对这份报告','请选择原始 report.json，检查文件是否完整、阶段是否重复。',{},'bad')}
+ finally{if(seq===episode)e.target.value=''}
+}
+function update(){
+ const needle=$('search').value.toLowerCase().trim(),state=$('filter').value
+ let count=0
+ ui.forEach((u,i)=>{
+  u.article.hidden=Boolean((state&&notes[i].state!==state)||!u.match.includes(needle))
+  if(!u.article.hidden)count++
+  u.select.dataset.kind=notes[i].state==='待验'?'':notes[i].state==='一致'?'ok':'bad'
+ })
+ $('empty').hidden=!!count
+ $('counter').textContent=states.map(s=>s+' '+notes.filter(n=>n.state===s).length).join('　')
+}
+data.rows.forEach((r,i)=>{
+ const article=node('article',null,$('grid'))
+ const title=node('div',null,article);title.className='flex spread'
+ const h=node('h3',null,title);node('b',r.id,h);h.append(r.task)
+ const select=node('select',null,title);select.setAttribute('aria-label',r.id+' 状态')
+ states.forEach(s=>node('option',s,select))
+ node('p',r.check,article)
+ const details=node('details',null,article)
+ node('summary','查看 Windows 现状和 Mac 源码位置',details)
+ node('p',r.win,details);node('p',r.swift,details)
+ const note=node('textarea',null,article)
+ note.setAttribute('aria-label',r.id+' 证据');note.maxLength=500;note.rows=2;note.placeholder='实际表现、复现条件或证据文件名'
+ select.onchange=()=>{notes[i].state=select.value;dirty=true;update()}
+ note.oninput=()=>{notes[i].text=note.value;dirty=true}
+ ui.push({article,select,note,match:Object.values(r).join(' ').toLowerCase()})
+})
+$('filter').onchange=update;$('search').oninput=update;update()
+function save(file,text,type){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([text],{type}));a.download=file
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),12000)
+}
+$('save').onclick=()=>{
+ save('Nexo-验收进度.json',JSON.stringify({schema:1,digest:data.digest,notes},null,2),'application/json')
+ dirty=false;$('msg').textContent='请确认进度文件已保存到下载目录。'
+}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ try{
+  const x=await parse(e.target.files[0])
+  if(x.schema!==1||x.digest!==data.digest||!Array.isArray(x.notes)||x.notes.length!==notes.length||
+     x.notes.some((n,i)=>n.id!==notes[i].id||!states.includes(n.state)||typeof n.text!=='string'||n.text.length>500))throw Error()
+  if(dirty&&!confirm('要用已存进度覆盖当前输入吗？'))return
+  x.notes.forEach((n,i)=>{
+   notes[i]={id:n.id,state:n.state,text:n.text};ui[i].select.value=n.state;ui[i].note.value=n.text
+  })
+  dirty=false;update();$('msg').textContent='已恢复人工记录。请核对报告与记录是否来自同一台设备。'
+ }catch{$('msg').textContent='进度内容或版本有误，已保留当前记录。'}
+ finally{e.target.value=''}
+}
+function plain(s){return s.replace(/\s+/g,' ').replace(/[\\\x60<>\[\]*_!~|]/g,'\\$&')}
+$('export').onclick=()=>{
+ const gaps=notes.filter(n=>n.state!=='待验'&&!n.text.trim())
+ if(gaps.length){$('msg').textContent='请补充第 '+gaps[0].id+' 项的实测说明或文件名。';$('search').value='';$('filter').value='';update();ui[Number(gaps[0].id)-1].note.focus();return}
+ const md=['# Nexo Windows 实机记录','',data.version+' · x64　'+new Date().toISOString(),'','内层清单 SHA-256　'+data.digest,'','## 自动检查','',headline,'',summary,'',...items.map(x=>'- '+x),'','## 人工对照','',$('counter').textContent,'']
+ for(const s of ['有差异','受阻','待验','一致']){
+  const group=notes.filter(n=>n.state===s)
+  if(group.length)md.push('### '+s,'')
+  for(const n of group)md.push('- '+n.id+'　'+data.rows[Number(n.id)-1].task+'　'+plain(n.text))
+  if(group.length)md.push('')
+ }
+ save('Nexo-Windows-实机记录.md',md.join('\n'),'text/markdown;charset=utf-8')
+ $('msg').textContent='已生成交接记录。再次编辑前可另存进度文件。'
+}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
+</script></body></html>

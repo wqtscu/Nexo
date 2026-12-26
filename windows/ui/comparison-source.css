@@ -1,0 +1,28 @@
+.cmp-source{width:min(980px,96vw);height:min(94dvh,1150px);max-height:96dvh;padding:15px 18px 12px;overflow:hidden;border-radius:14px}
+.cmp-source[open]{display:flex;flex-direction:column;gap:10px}
+.cmp-source :is(header,.cmp-source-tools),.cmp-proof-page{display:flex;align-items:center;gap:6px;min-width:0}
+.cmp-source header strong{flex:1 1 auto;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin:0 5px}
+.cmp-source header span,.cmp-source small,.cmp-source summary,.cmp-source-status{font-size:13px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+.cmp-source header span{flex:none;color:var(--blue);background:var(--soft);padding:3px 9px;border-radius:7px}
+.cmp-source details{max-height:22vh;overflow:auto;flex-shrink:0}
+.cmp-source summary{cursor:pointer;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.cmp-source details[open] summary{white-space:normal}
+.cmp-source blockquote{white-space:pre-wrap;margin:8px 0;padding:6px 12px;background:var(--side);border-inline-start:2px solid var(--blue);overflow-wrap:anywhere}
+.cmp-source-tools{flex-wrap:wrap}
+.cmp-source .field{flex:1 1 125px;min-width:90px}
+.cmp-source .btn,.cmp-source .field,.cmp-proof-page .btn{font-size:13px;min-height:32px;padding:4px 9px}
+.cmp-source .reader-pane{white-space:pre-wrap;border:1px solid var(--line);border-radius:10px}
+.cmp-source .reader-stage>[hidden],.cmp-proof-page[hidden]{display:none}
+.cmp-source .reader-stage{min-height:85px}
+.cmp-source-status.error{color:var(--danger);margin:0}
+.cmp-source ::highlight(cmp-source-hit){background-color:#ffb52660}
+.cmp-proof-page .field,.cmp-proof-page .btn{min-height:27px;padding:3px 7px;border-color:transparent;box-shadow:none;background:transparent;font-size:12px}
+.cmp-proof-page .field{flex:1 1 100px}
+.cmp-proof-page .field:not(:placeholder-shown){background:var(--side)}
+.cmp-proof-page .field:is(:focus,:hover){border-color:var(--line)}
+.cmp-proof-page .btn{flex:none;color:var(--blue)}
+.cmp-proof-page .btn:hover:not(:disabled){background:var(--soft)}
+.cmp-source-tools[inert]{opacity:.5}
+.cmp-source:has(.cmp-source-status.error):not(:has(.reader-stage)){height:auto}
+@media(max-width:560px){.cmp-source{padding:10px;gap:7px}.cmp-source .btn{padding-inline:7px}.cmp-source .field{flex-basis:calc(100% - 90px)}.cmp-source header strong{font-size:13px}}
+@media(max-height:435px){.cmp-source{padding-block:6px;gap:5px;overflow:auto}.cmp-source .reader-stage{flex:1 0 120px}}

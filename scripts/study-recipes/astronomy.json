@@ -1,0 +1,233 @@
+{
+  "format": "nexo.agent-bundle/1",
+  "agent": {
+    "format": "nexo.agent/1",
+    "id": "nexo-replication/astronomy",
+    "version": "1.0.0",
+    "title": "天文学 · 论文数据复核",
+    "description": "The Pantheon+ Analysis: Cosmological Constraints\nBrout 等（2022，arXiv:2202.04077）的作者仓库明确标注相应距离表。保留全部 1701 行光变曲线和 10 个原始字段，按原序输出。CID 是候选编号，IDSURVEY 是巡天编号。zHD 为校正后红移，x1 为 SALT2 展宽参数，FITPROB 为拟合概率。m_b_corr 为标准化星等，MU_SH0ES 和 CEPH_DIST 为距离模数（mag）。非校准行 CEPH_DIST 的 -9 代表缺测，涉及该列时仅取 IS_CALIBRATOR=1。每行按一条光变曲线计，同一候选编号可重复。未使用完整协方差矩阵，仅做样本描述，不拟合宇宙学参数。\nhttps://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/main/Pantheon%2B_Data/4_DISTANCES_AND_COVAR/Pantheon%2BSH0ES.dat",
+    "category": "论文复核",
+    "workflow": {
+      "id": "nexo-replication/astronomy",
+      "version": "1.0.0",
+      "digest": "dbd86b1f7ea61d21046f40962511ab9d71fc777e7e3a933e39c5ea2c27eb5ded"
+    }
+  },
+  "workflow": {
+    "format": "nexo.bundle/1",
+    "entry": {
+      "id": "nexo-replication/astronomy",
+      "version": "1.0.0",
+      "digest": "dbd86b1f7ea61d21046f40962511ab9d71fc777e7e3a933e39c5ea2c27eb5ded"
+    },
+    "workflows": [
+      {
+        "format": "nexo.workflow/1",
+        "id": "nexo-replication/astronomy",
+        "task": "nexo-replication/astronomy",
+        "version": "1.0.0",
+        "title": "天文学 · 论文数据复核",
+        "description": "The Pantheon+ Analysis: Cosmological Constraints\nBrout 等（2022，arXiv:2202.04077）的作者仓库明确标注相应距离表。保留全部 1701 行光变曲线和 10 个原始字段，按原序输出。CID 是候选编号，IDSURVEY 是巡天编号。zHD 为校正后红移，x1 为 SALT2 展宽参数，FITPROB 为拟合概率。m_b_corr 为标准化星等，MU_SH0ES 和 CEPH_DIST 为距离模数（mag）。非校准行 CEPH_DIST 的 -9 代表缺测，涉及该列时仅取 IS_CALIBRATOR=1。每行按一条光变曲线计，同一候选编号可重复。未使用完整协方差矩阵，仅做样本描述，不拟合宇宙学参数。\nhttps://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/main/Pantheon%2B_Data/4_DISTANCES_AND_COVAR/Pantheon%2BSH0ES.dat",
+        "inputs": {
+          "file": {
+            "type": "file",
+            "extensions": [
+              "csv"
+            ],
+            "description": "论文配套 CSV，字段和单位按随附数据字典"
+          },
+          "analysis": {
+            "type": "string",
+            "semantic": "analysis/metric",
+            "description": "选择要核对的科研问题",
+            "choices": [
+              "高红移通过筛选的光变曲线",
+              "红移分组的 x1 中位数差",
+              "校准样本平均残差",
+              "哈勃流样本中位光度距离",
+              "重复编号的星等极差中位数"
+            ]
+          }
+        },
+        "outputs": {
+          "report": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "rows": {
+                  "type": "integer"
+                },
+                "doi": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                }
+              }
+            },
+            "bind": {
+              "from": "compute.report"
+            }
+          }
+        },
+        "nodes": [
+          {
+            "id": "compute",
+            "title": "校验输入，按预设分析计算并记录来源",
+            "inputs": {
+              "file": {
+                "type": "file",
+                "extensions": [
+                  "csv"
+                ],
+                "description": "论文配套 CSV，字段和单位按随附数据字典"
+              },
+              "analysis": {
+                "type": "string",
+                "semantic": "analysis/metric",
+                "description": "选择要核对的科研问题",
+                "choices": [
+                  "高红移通过筛选的光变曲线",
+                  "红移分组的 x1 中位数差",
+                  "校准样本平均残差",
+                  "哈勃流样本中位光度距离",
+                  "重复编号的星等极差中位数"
+                ]
+              }
+            },
+            "outputs": {
+              "report": {
+                "type": "object",
+                "properties": {
+                  "metric": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "rows": {
+                    "type": "integer"
+                  },
+                  "doi": {
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "bind": {
+              "file": {
+                "from": "inputs.file"
+              },
+              "analysis": {
+                "from": "inputs.analysis"
+              }
+            },
+            "python": {
+              "requires": [
+                "numpy==2.5.4",
+                "pandas==3.1.0"
+              ],
+              "source": "import base64, csv, io, math, hashlib, json\nimport pandas as pd\nimport numpy as np\ndef run(inputs):\n    raw = base64.b64decode(inputs[\"file\"][\"base64\"], validate=True)\n    text = raw.decode(\"utf-8-sig\")\n    cols = next(csv.reader(io.StringIO(text)))\n    required = [\"CID\",\"IDSURVEY\",\"zHD\",\"m_b_corr\",\"MU_SH0ES\",\"CEPH_DIST\",\"IS_CALIBRATOR\",\"USED_IN_SH0ES_HF\",\"x1\",\"FITPROB\"]\n    if len(set(cols)) != len(cols): raise ValueError(\"表头重复，请先为同名列指定唯一名称。\")\n    missing = sorted(set(required) - set(cols))\n    if missing: raise ValueError(\"数据表缺少列 \" + \", \".join(missing))\n    df = pd.read_csv(io.StringIO(text), low_memory=False)\n    if df.empty: raise ValueError(\"数据表没有观测记录。\")\n    key = inputs[\"analysis\"]\n    if key == \"高红移通过筛选的光变曲线\":\n        question, unit = \"在 Pantheon+ 全部光变曲线中，校正红移 zHD 至少为 1 且拟合概率 FITPROB 至少为 0.05 的记录有多少条？保留同一候选编号的不同观测。\", \"条\"\n        value = float(((df['zHD']>=1)&(df['FITPROB']>=0.05)).sum())\n    elif key == \"红移分组的 x1 中位数差\":\n        question, unit = \"比较光变曲线展宽参数 x1，在 zHD 至少为 0.5 组和 0.1 至不足 0.2 组之间，中位数之差是多少？用高红移组减低红移组，每条光变曲线等权。\", \"无量纲\"\n        value = float(df.loc[df['zHD']>=0.5,'x1'].median()-df.loc[(df['zHD']>=0.1)&(df['zHD']<0.2),'x1'].median())\n    elif key == \"校准样本平均残差\":\n        question, unit = \"只考虑 IS_CALIBRATOR 为 1 的造父变星宿主校准记录。逐行计算超新星距离模数 MU_SH0ES 减去造父变星距离模数 CEPH_DIST 后，等权平均残差是多少星等？\", \"mag\"\n        value = float((df['MU_SH0ES']-df['CEPH_DIST'])[df['IS_CALIBRATOR']==1].mean())\n    elif key == \"哈勃流样本中位光度距离\":\n        question, unit = \"选取 USED_IN_SH0ES_HF 为 1 的哈勃流记录。将每条距离模数 μ 按 10 的 ((μ−25)/5) 次方换成光度距离（Mpc），再求中位数，结果是多少？\", \"Mpc\"\n        value = float((10**((df.loc[df['USED_IN_SH0ES_HF']==1,'MU_SH0ES']-25)/5)).median())\n    elif key == \"重复编号的星等极差中位数\":\n        question, unit = \"对至少有两行观测的每个 CID，计算标准化星等 m_b_corr 的最大值减最小值。所有这些 CID 的极差中位数是多少星等？同一 CID 只贡献一个极差。\", \"mag\"\n        value = float((df.groupby('CID')['m_b_corr'].max()-df.groupby('CID')['m_b_corr'].min())[df.groupby('CID').size()>=2].median())\n    else: raise ValueError(\"请选择已验证的指标。\")\n    if not math.isfinite(value): raise ValueError(\"没有足够的有效观测，无法计算该指标。\")\n    return {\"report\":{\"question\":question,\"metric\":key,\"value\":value,\"unit\":unit,\"rows\":len(df),\"doi\":\"10.3847/1538-4357/ac8e04\",\"sha256\":hashlib.sha256(raw).hexdigest()}}"
+            }
+          }
+        ],
+        "resultCard": {
+          "fields": [
+            {
+              "label": "分析指标",
+              "port": "report",
+              "path": [
+                "metric"
+              ]
+            },
+            {
+              "label": "计算值",
+              "port": "report",
+              "path": [
+                "value"
+              ]
+            },
+            {
+              "label": "单位",
+              "port": "report",
+              "path": [
+                "unit"
+              ]
+            },
+            {
+              "label": "输入行数",
+              "port": "report",
+              "path": [
+                "rows"
+              ]
+            },
+            {
+              "label": "研究问题",
+              "port": "report",
+              "path": [
+                "question"
+              ]
+            },
+            {
+              "label": "论文 DOI",
+              "port": "report",
+              "path": [
+                "doi"
+              ]
+            }
+          ],
+          "note": "输入行数是读入总量，各指标按题意筛选。更换文件时仍需核对列定义和单位。",
+          "sources": [
+            {
+              "input": "file",
+              "label": "查看输入数据"
+            }
+          ]
+        },
+        "examples": [
+          {
+            "id": "reference",
+            "inputs": {
+              "file": {
+                "name": "astronomy.csv",
+                "base64": "__NEXO_CSV_BASE64__"
+              },
+              "analysis": "高红移通过筛选的光变曲线"
+            },
+            "checks": [
+              {
+                "port": "report",
+                "path": [
+                  "value"
+                ],
+                "equals": 17,
+                "tolerance": 1.7000000000000001e-7
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

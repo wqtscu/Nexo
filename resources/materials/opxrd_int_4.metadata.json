@@ -1,0 +1,37 @@
+{
+  "id": "opxrd_int_4",
+  "kind": "xrd",
+  "title": "opXRD · INT 04",
+  "creator": "Ben Breitung / INT KIT; dataset: Daniel Hollarek and Pascal Friederich et al.",
+  "source_url": "https://zenodo.org/records/15298026",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "conditions": "公开实测粉末 XRD；原始 Bruker RAW 转换的角度/强度。未提供物相标签，不用于自动物相结论。双波长元数据保留；d-spacing 如计算仅以主波长为近似。",
+  "calibration": {
+    "wavelength_angstrom": 1.5406,
+    "secondary_wavelength_angstrom": 1.54439,
+    "source": "opXRD xray_info (Å)"
+  },
+  "original_metadata": {
+    "filename": null,
+    "institution": "Institute of Nanotechnology (INT) at KIT",
+    "contributor_name": "Ben Breitung",
+    "original_file_format": "bruker_raw (.raw)",
+    "measurement_date": "12/07/2020",
+    "tags": [],
+    "xrdpattern_version": "0.9.7"
+  },
+  "original_label": {
+    "phases": [],
+    "xray_info": "{\"primary_wavelength\":\"1.5406\",\"secondary_wavelength\":\"1.54439\"}",
+    "is_simulated": false,
+    "crystallite_size_nm": null,
+    "temp_K": null
+  },
+  "raw_archive_member": "INT/pattern_4.json",
+  "raw_sha256": "518bebff62585d9ef0c941c75b87f20b67ddc76e0cba6f8c5239bd8599c58f1c",
+  "transformations": [
+    "JSON 数组按原顺序导出两列 CSV；数值未平滑、插值、归一化。"
+  ],
+  "sample_identity": "Unlabelled experimental material; not claimed to be a battery sample"
+}

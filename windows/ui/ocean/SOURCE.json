@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/stackedlol/ascii-sharks",
+  "commit": "a0074c16a106f0abc665fe9712ca445f8f98ad8e",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 drewdi",
+  "source": "resources/ambient/ocean/ocean.js",
+  "sourceSha256": "7f0fb93ae03b7cbeb40cfd3f83d401920021d2dbd5c37e15654c794a80c5da98",
+  "adaptation": "Retain the math, species, simulation, ASCII renderer and Nexo provider adapter. Replace the page bootstrap and global animation engine with per-view ES modules.",
+  "files": {
+    "LICENSE.txt": "c5caff4e891468c982ad58d5491fd30631ab9543188407390fa4bfdb711b4718",
+    "engine.js": "ae3c948a3ecf5ed5cc6e1b6a0b771b736da56c6a584387ca85528350e97937a9"
+  }
+}

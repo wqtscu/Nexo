@@ -1,0 +1,2148 @@
+{
+  "items": [
+    {
+      "id": "nature_2025_cycling",
+      "template": "nature_2025",
+      "plotType": "cycling_ce",
+      "defaults": {
+        "style": {
+          "width_mm": 118.8861111111111,
+          "height_mm": 47.27222222222222,
+          "margins": [
+            0.09884866468842729,
+            0.9132997032640949,
+            0.17317910447761187,
+            0.9094925373134328
+          ],
+          "font_family": "Arial",
+          "font_pt": 6,
+          "label_font_pt": 6,
+          "tick_font_pt": 6,
+          "legend_font_pt": 6,
+          "spine_pt": 0.25,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.65,
+          "tick_length": 2.0,
+          "tick_width": 0.25,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.25,
+          "tick_direction": "out",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 0.8,
+          "phase_key": false,
+          "grid": false,
+          "show_top": true,
+          "show_right": true,
+          "marker_pt": 2.6,
+          "marker_face": "series",
+          "line_style": "none",
+          "palette_colors": [
+            "#005959",
+            "#e60000"
+          ],
+          "legend": "lower left",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            40
+          ],
+          "ylim": [
+            0,
+            300
+          ],
+          "y2lim": [
+            0,
+            150
+          ],
+          "xticks": [
+            0,
+            10,
+            20,
+            30,
+            40
+          ],
+          "yticks": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "y2ticks": [
+            0,
+            25,
+            50,
+            75,
+            100,
+            125,
+            150
+          ],
+          "xminortick_step": 5,
+          "yminortick_step": 30,
+          "y2minortick_step": 12.5,
+          "marker": "o",
+          "legend_bbox": [
+            0.035,
+            0.035
+          ],
+          "legend_pair_axes": false,
+          "xlabel": "Cycle number",
+          "ylabel": "Specific capacity (mAh g⁻¹)",
+          "y2label": "Coulombic efficiency (%)",
+          "series_styles": {
+            "axis:left": {
+              "marker_edge_pt": 0.316
+            },
+            "axis:right": {
+              "marker": "s",
+              "marker_face": "white",
+              "color": "#ff0000",
+              "marker_edge_pt": 0.316
+            }
+          },
+          "annotations": [
+            {
+              "text": "a",
+              "x": -0.09,
+              "y": 1.04,
+              "font_pt": 8,
+              "font_weight": "bold",
+              "va": "bottom"
+            },
+            {
+              "text": "Mixed-rate paired CC cycles\nRoom temperature",
+              "x": 0.38,
+              "y": 0.64,
+              "font_pt": 6
+            }
+          ],
+          "legend_labels": {
+            "CPC capacity": "CPC",
+            "CPC CE": "CPC CE",
+            "CPC": "CPC"
+          },
+          "legend_columns": 2,
+          "xlabel_position": [
+            0.5,
+            -0.11351428050189528
+          ],
+          "ylabel_position": [
+            -0.0604801982001676,
+            0.5
+          ],
+          "y2label_position": [
+            1.0604801982001677,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "nature_2025_cycling.json",
+      "journal": "Nature",
+      "year": 2025,
+      "figure": 5,
+      "panel": "a",
+      "doi": "10.1038/s41586-025-09565-z",
+      "paperTitle": "Tailoring polymer electrolyte solvation for 600 Wh kg−1 lithium batteries",
+      "source": "https://www.nature.com/articles/s41586-025-09565-z",
+      "scope": "Nature main",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF — independently matched paired Q–V cycles",
+      "thumbnail": "nature_2025_cycling.png",
+      "fidelity": "PDF 参数提取",
+      "precision": {
+        "axes_coordinates": "PDF vectors rounded to .001pt",
+        "physical_scale": "direct PDF units"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "nature_2025_rate",
+      "template": "nature_2025",
+      "plotType": "rate",
+      "defaults": {
+        "style": {
+          "width_mm": 69.14444444444445,
+          "height_mm": 47.27222222222222,
+          "margins": [
+            0.1580051020408163,
+            0.9743520408163263,
+            0.17362686567164173,
+            0.9099402985074627
+          ],
+          "font_family": "Arial",
+          "font_pt": 6,
+          "label_font_pt": 6,
+          "tick_font_pt": 6,
+          "legend_font_pt": 5.5,
+          "spine_pt": 0.25,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.65,
+          "tick_length": 2.0,
+          "tick_width": 0.25,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.25,
+          "tick_direction": "out",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 0.8,
+          "phase_key": false,
+          "grid": false,
+          "show_top": false,
+          "show_right": false,
+          "marker_pt": 2.25,
+          "marker_face": "series",
+          "line_style": "none",
+          "palette_colors": [
+            "#ff0000",
+            "#005959"
+          ],
+          "legend": "lower left",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            42
+          ],
+          "ylim": [
+            0,
+            210
+          ],
+          "xticks": [
+            0,
+            10,
+            20,
+            30,
+            40
+          ],
+          "yticks": [
+            0,
+            50,
+            100,
+            150,
+            200
+          ],
+          "xminortick_step": 5,
+          "yminortick_step": 25,
+          "marker": "s",
+          "legend_bbox": [
+            0.035,
+            0.035
+          ],
+          "xlabel": "Cycle number",
+          "ylabel": "Specific capacity (mAh g⁻¹)",
+          "annotations": [
+            {
+              "text": "b",
+              "x": -0.16,
+              "y": 1.04,
+              "font_pt": 7,
+              "font_weight": "bold",
+              "va": "bottom",
+              "color": "#000000"
+            }
+          ],
+          "xlabel_position": [
+            0.5,
+            -0.11351428050189528
+          ],
+          "ylabel_position": [
+            -0.10374740631484214,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "nature_2025_rate.json",
+      "journal": "Nature",
+      "year": 2025,
+      "figure": 5,
+      "panel": "b",
+      "doi": "10.1038/s41586-025-09565-z",
+      "paperTitle": "Tailoring polymer electrolyte solvation for 600 Wh kg−1 lithium batteries",
+      "source": "https://www.nature.com/articles/s41586-025-09565-z",
+      "scope": "Nature main",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF LFP — five formation cycles plus seven groups of five rate cycles",
+      "thumbnail": "nature_2025_rate.png",
+      "fidelity": "PDF 参数提取",
+      "precision": {
+        "axes_coordinates": "PDF vectors rounded to .001pt",
+        "physical_scale": "direct PDF units"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "nature_2026_cycling",
+      "template": "nature_2026",
+      "plotType": "cycling_ce",
+      "defaults": {
+        "style": {
+          "width_mm": 111.98957189901206,
+          "height_mm": 54.237102085620194,
+          "margins": [
+            0.1273542600896861,
+            0.9040358744394619,
+            0.17037037037037037,
+            0.9092592592592592
+          ],
+          "font_family": "Arial",
+          "font_pt": 7,
+          "label_font_pt": 7,
+          "tick_font_pt": 7,
+          "legend_font_pt": 7,
+          "spine_pt": 0.6,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.65,
+          "tick_length": 2.0,
+          "tick_width": 0.6,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.6,
+          "tick_direction": "out",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 1.8,
+          "phase_key": false,
+          "grid": false,
+          "show_top": true,
+          "show_right": true,
+          "marker_pt": 2.8,
+          "marker_face": "series",
+          "line_style": "none",
+          "palette_colors": [
+            "#277ab9",
+            "#fcb797",
+            "#bb1f2f"
+          ],
+          "legend": "lower left",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            40
+          ],
+          "ylim": [
+            0,
+            300
+          ],
+          "y2lim": [
+            0,
+            150
+          ],
+          "xticks": [
+            0,
+            10,
+            20,
+            30,
+            40
+          ],
+          "yticks": [
+            0,
+            50,
+            100,
+            150,
+            200,
+            250,
+            300
+          ],
+          "y2ticks": [
+            0,
+            25,
+            50,
+            75,
+            100,
+            125,
+            150
+          ],
+          "xminortick_step": 5,
+          "yminortick_step": 25,
+          "y2minortick_step": 12.5,
+          "marker": "o",
+          "legend_bbox": [
+            0.035,
+            0.035
+          ],
+          "legend_pair_axes": true,
+          "xlabel": "Cycle number",
+          "ylabel": "Specific capacity (mAh g⁻¹)",
+          "y2label": "Coulombic efficiency (%)",
+          "series_styles": {
+            "axis:right": {
+              "marker": "o",
+              "marker_face": "white",
+              "marker_edge_pt": 0.45
+            },
+            "axis:left": {
+              "marker_edge_pt": 0.3
+            }
+          },
+          "annotations": [
+            {
+              "text": "c",
+              "x": -0.12,
+              "y": 1.04,
+              "font_pt": 9,
+              "font_weight": "bold"
+            },
+            {
+              "text": "Matched paired cycles\nMixed-rate protocol\nRoom temperature",
+              "x": 0.68,
+              "y": 0.2,
+              "font_pt": 6.5
+            }
+          ],
+          "xlabel_position": [
+            0.5,
+            -0.10651505052856794
+          ],
+          "ylabel_position": [
+            -0.07422183731075187,
+            0.5
+          ],
+          "y2label_position": [
+            1.074221837310752,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "nature_2026_cycling.json",
+      "journal": "Nature",
+      "year": 2026,
+      "figure": 2,
+      "panel": "c",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF — independently matched paired Q–V cycles",
+      "thumbnail": "nature_2026_cycling.png",
+      "fidelity": "原图比例校准",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "nature_2026_rate",
+      "template": "nature_2026",
+      "plotType": "rate",
+      "defaults": {
+        "style": {
+          "width_mm": 90.69648737650932,
+          "height_mm": 56.24588364434687,
+          "margins": [
+            0.1184939091915836,
+            0.964562569213732,
+            0.19107142857142856,
+            0.9017857142857143
+          ],
+          "font_family": "Arial",
+          "font_pt": 7,
+          "label_font_pt": 7,
+          "tick_font_pt": 7,
+          "legend_font_pt": 7,
+          "spine_pt": 0.6,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.65,
+          "tick_length": 2.0,
+          "tick_width": 0.6,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.6,
+          "tick_direction": "out",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 1.8,
+          "phase_key": false,
+          "grid": false,
+          "show_top": false,
+          "show_right": false,
+          "marker_pt": 2.4,
+          "marker_face": "white",
+          "line_style": "none",
+          "palette_colors": [
+            "#277ab9",
+            "#fcb797",
+            "#bb1f2f"
+          ],
+          "legend": "lower left",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            42
+          ],
+          "ylim": [
+            0,
+            250
+          ],
+          "xticks": [
+            0,
+            10,
+            20,
+            30,
+            40
+          ],
+          "yticks": [
+            0,
+            50,
+            100,
+            150,
+            200,
+            250
+          ],
+          "xminortick_step": 5,
+          "yminortick_step": 25,
+          "marker": "o",
+          "legend_bbox": [
+            0.035,
+            0.035
+          ],
+          "xlabel": "Cycle number",
+          "ylabel": "Specific capacity (mAh g⁻¹)",
+          "annotations": [
+            {
+              "text": "f",
+              "x": -0.1,
+              "y": 1.04,
+              "font_pt": 9,
+              "font_weight": "bold"
+            },
+            {
+              "text": "LFP · room temperature",
+              "x": 0.08,
+              "y": 0.26,
+              "font_pt": 6.5
+            }
+          ],
+          "xlabel_position": [
+            0.5,
+            -0.10678267628366483
+          ],
+          "ylabel_position": [
+            -0.08413103548574753,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "nature_2026_rate.json",
+      "journal": "Nature",
+      "year": 2026,
+      "figure": 2,
+      "panel": "f",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF LFP — five formation cycles plus seven groups of five rate cycles",
+      "thumbnail": "nature_2026_rate.png",
+      "fidelity": "原图比例校准",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "nature_2026_gcd",
+      "template": "nature_2026",
+      "plotType": "gcd",
+      "defaults": {
+        "style": {
+          "width_mm": 70.50823271130625,
+          "height_mm": 54.237102085620194,
+          "margins": [
+            0.20655270655270655,
+            0.9544159544159544,
+            0.17037037037037037,
+            0.9092592592592592
+          ],
+          "font_family": "Arial",
+          "font_pt": 7,
+          "label_font_pt": 7,
+          "tick_font_pt": 7,
+          "legend_font_pt": 7,
+          "spine_pt": 0.6,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.65,
+          "tick_length": 2.0,
+          "tick_width": 0.6,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.6,
+          "tick_direction": "out",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 1.8,
+          "phase_key": false,
+          "grid": false,
+          "show_top": false,
+          "show_right": false,
+          "marker_pt": 2.4,
+          "marker_face": "series",
+          "line_style": "-",
+          "palette_colors": [
+            "#277ab9",
+            "#69a5cf",
+            "#b3d2e7"
+          ],
+          "legend": "none",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            200
+          ],
+          "ylim": [
+            2,
+            4.4
+          ],
+          "xticks": [
+            0,
+            50,
+            100,
+            150,
+            200
+          ],
+          "yticks": [
+            2,
+            2.4,
+            2.8,
+            3.2,
+            3.6,
+            4,
+            4.4
+          ],
+          "xminortick_step": 25,
+          "yminortick_step": 0.2,
+          "marker": "none",
+          "legend_bbox": [
+            0.03,
+            0.04
+          ],
+          "xlabel": "Specific capacity (mAh g⁻¹)",
+          "ylabel": "Voltage (V)",
+          "legend_title": "",
+          "legend_labels": {
+            "cycle:1": "1",
+            "cycle:2": "2",
+            "cycle:3": "3"
+          },
+          "annotations": [
+            {
+              "text": "d",
+              "x": -0.24,
+              "y": 1.04,
+              "font_pt": 9,
+              "font_weight": "bold"
+            },
+            {
+              "text": "CPC",
+              "x": 0.07,
+              "y": 0.85,
+              "font_pt": 7,
+              "color": "#277ab9"
+            },
+            {
+              "text": "1st → 3rd",
+              "x": 0.57,
+              "y": 0.86,
+              "font_pt": 7,
+              "color": "#277ab9"
+            }
+          ],
+          "xlabel_position": [
+            0.5,
+            -0.10651505052856794
+          ],
+          "ylabel_position": [
+            -0.12243068783068783,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "nature_2026_gcd.json",
+      "journal": "Nature",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF LFP first three paired CC Q–V curves",
+      "thumbnail": "nature_2026_gcd.png",
+      "fidelity": "原图比例校准",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "am_2025_cycling",
+      "template": "am_2025",
+      "plotType": "cycling_ce",
+      "defaults": {
+        "style": {
+          "width_mm": 93.18580586080587,
+          "height_mm": 41.66327838827839,
+          "margins": [
+            0.13651877133105803,
+            0.8532423208191127,
+            0.21374045801526717,
+            0.9007633587786259
+          ],
+          "font_family": "Arial",
+          "font_pt": 7,
+          "label_font_pt": 7,
+          "tick_font_pt": 7,
+          "legend_font_pt": 6,
+          "spine_pt": 0.65,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.72,
+          "tick_length": 2.5,
+          "tick_width": 0.65,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.65,
+          "tick_direction": "in",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 1.8,
+          "phase_key": false,
+          "grid": false,
+          "show_top": true,
+          "show_right": true,
+          "marker_pt": 2,
+          "marker_face": "series",
+          "line_style": "none",
+          "palette_colors": [
+            "#66bde8",
+            "#a4a4a4"
+          ],
+          "legend": "upper right",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            40
+          ],
+          "ylim": [
+            0,
+            300
+          ],
+          "y2lim": [
+            0,
+            150
+          ],
+          "xticks": [
+            0,
+            10,
+            20,
+            30,
+            40
+          ],
+          "yticks": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "y2ticks": [
+            0,
+            25,
+            50,
+            75,
+            100,
+            125,
+            150
+          ],
+          "xminortick_step": 5,
+          "yminortick_step": 30,
+          "y2minortick_step": 12.5,
+          "marker": "o",
+          "legend_bbox": [
+            0.96,
+            0.96
+          ],
+          "legend_pair_axes": true,
+          "xlabel": "Cycle number",
+          "ylabel": "Specific capacity (mAh g⁻¹)",
+          "y2label": "Coulombic efficiency (%)",
+          "series_styles": {
+            "axis:right": {
+              "marker": "o",
+              "marker_face": "white",
+              "marker_edge_pt": 0.45
+            },
+            "axis:left": {
+              "marker_edge_pt": 0.3
+            }
+          },
+          "annotations": [
+            {
+              "text": "b",
+              "x": -0.12,
+              "y": 1.04,
+              "font_pt": 8,
+              "font_weight": "bold"
+            }
+          ],
+          "xlabel_position": [
+            0.5,
+            -0.12447952991863157
+          ],
+          "ylabel_position": [
+            -0.08609687430015675,
+            0.5
+          ],
+          "y2label_position": [
+            1.0860968743001567,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "am_2025_cycling.json",
+      "journal": "Advanced Materials",
+      "year": 2025,
+      "figure": 4,
+      "panel": "b",
+      "doi": "10.1002/adma.202501659",
+      "paperTitle": "Solid Polymer Electrolyte with Compatible Cathode-Electrolyte Interfacial Design Enabling Lithium Metal Batteries Operation at 4.8 V with Long Cycle Life",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12075905/",
+      "scope": "Advanced Materials",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF — independently matched paired Q–V cycles",
+      "thumbnail": "am_2025_cycling.png",
+      "fidelity": "低清图校准",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "am_2025_rate",
+      "template": "am_2025",
+      "plotType": "rate",
+      "defaults": {
+        "style": {
+          "width_mm": 96.04816849816851,
+          "height_mm": 43.57152014652016,
+          "margins": [
+            0.17549668874172186,
+            0.890728476821192,
+            0.2116788321167883,
+            0.8978102189781022
+          ],
+          "font_family": "Arial",
+          "font_pt": 7,
+          "label_font_pt": 7,
+          "tick_font_pt": 7,
+          "legend_font_pt": 7,
+          "spine_pt": 0.65,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.72,
+          "tick_length": 2.5,
+          "tick_width": 0.65,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.65,
+          "tick_direction": "in",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 1.8,
+          "phase_key": false,
+          "grid": false,
+          "show_top": true,
+          "show_right": true,
+          "marker_pt": 2,
+          "marker_face": "white",
+          "line_style": "none",
+          "palette_colors": [
+            "#69bbe7",
+            "#e4c46e"
+          ],
+          "legend": "lower left",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            42
+          ],
+          "ylim": [
+            0,
+            240
+          ],
+          "xticks": [
+            0,
+            10,
+            20,
+            30,
+            40
+          ],
+          "yticks": [
+            0,
+            60,
+            120,
+            180,
+            240
+          ],
+          "xminortick_step": 5,
+          "yminortick_step": 30,
+          "marker": "o",
+          "legend_bbox": [
+            0.035,
+            0.035
+          ],
+          "xlabel": "Cycle number",
+          "ylabel": "Specific capacity (mAh g⁻¹)",
+          "annotations": [
+            {
+              "text": "c",
+              "x": -0.16,
+              "y": 1.04,
+              "font_pt": 8,
+              "font_weight": "bold",
+              "va": "bottom",
+              "color": "#000000"
+            }
+          ],
+          "rate_show_ce": true,
+          "y2lim": [
+            0,
+            150
+          ],
+          "y2ticks": [
+            0,
+            25,
+            50,
+            75,
+            100,
+            125,
+            150
+          ],
+          "y2label": "Coulombic efficiency (%)",
+          "legend_pair_axes": true,
+          "series_styles": {
+            "axis:right": {
+              "marker": "^",
+              "marker_face": "white",
+              "color": "#e4c46e",
+              "marker_edge_pt": 0.5
+            }
+          },
+          "xlabel_position": [
+            0.5,
+            -0.1191825286454983
+          ],
+          "ylabel_position": [
+            -0.08370529445848574,
+            0.5
+          ],
+          "y2label_position": [
+            1.0837052944584857,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "am_2025_rate.json",
+      "journal": "Advanced Materials",
+      "year": 2025,
+      "figure": 4,
+      "panel": "c",
+      "doi": "10.1002/adma.202501659",
+      "paperTitle": "Solid Polymer Electrolyte with Compatible Cathode-Electrolyte Interfacial Design Enabling Lithium Metal Batteries Operation at 4.8 V with Long Cycle Life",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12075905/",
+      "scope": "Advanced Materials",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF LFP — five formation cycles plus seven groups of five rate cycles",
+      "thumbnail": "am_2025_rate.png",
+      "fidelity": "低清图校准",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "am_2025_gcd",
+      "template": "am_2025",
+      "plotType": "gcd",
+      "defaults": {
+        "style": {
+          "width_mm": 42.61739926739927,
+          "height_mm": 38.48287545787546,
+          "margins": [
+            0.21641791044776118,
+            0.9253731343283582,
+            0.19008264462809918,
+            0.9256198347107438
+          ],
+          "font_family": "Arial",
+          "font_pt": 6.5,
+          "label_font_pt": 6.5,
+          "tick_font_pt": 6.5,
+          "legend_font_pt": 5.5,
+          "spine_pt": 0.65,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.72,
+          "tick_length": 2.5,
+          "tick_width": 0.65,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.65,
+          "tick_direction": "in",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 1,
+          "phase_key": false,
+          "grid": false,
+          "show_top": true,
+          "show_right": true,
+          "marker_pt": 2.4,
+          "marker_face": "series",
+          "line_style": "-",
+          "palette_colors": [
+            "#e9c66d",
+            "#a6dfe5",
+            "#a5a5a5"
+          ],
+          "legend": "lower left",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            200
+          ],
+          "ylim": [
+            2,
+            4.5
+          ],
+          "xticks": [
+            0,
+            50,
+            100,
+            150,
+            200
+          ],
+          "yticks": [
+            2,
+            2.5,
+            3,
+            3.5,
+            4,
+            4.5
+          ],
+          "xminortick_step": null,
+          "yminortick_step": null,
+          "marker": "none",
+          "legend_bbox": [
+            0.03,
+            0.04
+          ],
+          "xlabel": "Specific capacity (mAh g⁻¹)",
+          "ylabel": "Voltage (V)",
+          "legend_title": "",
+          "legend_labels": {
+            "cycle:1": "1",
+            "cycle:2": "2",
+            "cycle:3": "3"
+          },
+          "annotations": [
+            {
+              "text": "e",
+              "x": -0.16,
+              "y": 1.04,
+              "font_pt": 7.5,
+              "font_weight": "bold",
+              "va": "bottom",
+              "color": "#000000"
+            }
+          ],
+          "xlabel_position": [
+            0.5,
+            -0.1202697427236973
+          ],
+          "ylabel_position": [
+            -0.18039477472835555,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "am_2025_gcd.json",
+      "journal": "Advanced Materials",
+      "year": 2025,
+      "figure": 4,
+      "panel": "e",
+      "doi": "10.1002/adma.202501659",
+      "paperTitle": "Solid Polymer Electrolyte with Compatible Cathode-Electrolyte Interfacial Design Enabling Lithium Metal Batteries Operation at 4.8 V with Long Cycle Life",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12075905/",
+      "scope": "Advanced Materials",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF LFP first three paired CC Q–V curves",
+      "thumbnail": "am_2025_gcd.png",
+      "fidelity": "低清图校准",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "am_2026_cv",
+      "template": "am_2026",
+      "plotType": "cv",
+      "defaults": {
+        "style": {
+          "width_mm": 55.03333333333333,
+          "height_mm": 46.989999999999995,
+          "margins": [
+            0.17076923076923076,
+            0.8861538461538462,
+            0.1873873873873874,
+            0.8612612612612612
+          ],
+          "font_family": "Arial",
+          "font_pt": 7.5,
+          "label_font_pt": 7.5,
+          "tick_font_pt": 7.5,
+          "legend_font_pt": 6.2,
+          "spine_pt": 0.72,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.72,
+          "tick_length": 2.5,
+          "tick_width": 0.72,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.72,
+          "tick_direction": "in",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 1.1,
+          "phase_key": false,
+          "grid": false,
+          "show_top": true,
+          "show_right": true,
+          "marker_pt": 2.4,
+          "marker_face": "series",
+          "line_style": "-",
+          "palette_colors": [
+            "#999999",
+            "#52bbff",
+            "#ff7373"
+          ],
+          "legend": "upper left",
+          "rate_annotations": true,
+          "marker": "none",
+          "legend_bbox": [
+            0.04,
+            0.99
+          ],
+          "xlim": [
+            2.7,
+            4.1
+          ],
+          "xticks": [
+            2.8,
+            3.0,
+            3.2,
+            3.4,
+            3.6,
+            3.8,
+            4
+          ],
+          "ylabel": "Current (mA)",
+          "xlabel": "Potential (V)",
+          "annotations": [
+            {
+              "text": "a",
+              "x": -0.17,
+              "y": 1.04,
+              "font_pt": 10,
+              "font_weight": "bold"
+            },
+            {
+              "text": "LFP · measured current\n0.1 / 0.5 mV s⁻¹",
+              "x": 0.05,
+              "y": 0.09,
+              "font_pt": 6.2
+            }
+          ],
+          "xlabel_pad": 2,
+          "ylabel_pad": 2,
+          "xlabel_position": [
+            0.5,
+            -0.11753565062388593
+          ],
+          "ylabel_position": [
+            -0.15367383512544802,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "am_2026_cv.json",
+      "journal": "Advanced Materials",
+      "year": 2026,
+      "figure": 5,
+      "panel": "a",
+      "doi": "10.1002/adma.202519357",
+      "paperTitle": "A Quasi-Solid Ionic Liquid-Polymer Hybrid Electrolyte for Shuttle-Free and Dendrite-Free Aqueous Zinc–Bromine Batteries",
+      "source": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202519357",
+      "scope": "Advanced Materials",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "LFP electrodes with CPC/PVDF binders — measured CV",
+      "thumbnail": "am_2026_cv.png",
+      "fidelity": "原图比例校准",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "AM2026: 0.24pt/pixel from PDF image placement"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "am_2026_gcd",
+      "template": "am_2026",
+      "plotType": "gcd",
+      "defaults": {
+        "style": {
+          "width_mm": 53.339999999999996,
+          "height_mm": 46.56666666666666,
+          "margins": [
+            0.1746031746031746,
+            0.8873015873015873,
+            0.20909090909090908,
+            0.8654545454545455
+          ],
+          "font_family": "Arial",
+          "font_pt": 7.5,
+          "label_font_pt": 7.5,
+          "tick_font_pt": 7.5,
+          "legend_font_pt": 6.2,
+          "spine_pt": 0.72,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.72,
+          "tick_length": 2.5,
+          "tick_width": 0.72,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.72,
+          "tick_direction": "in",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 1.1,
+          "phase_key": false,
+          "grid": false,
+          "show_top": true,
+          "show_right": true,
+          "marker_pt": 2.4,
+          "marker_face": "series",
+          "line_style": "-",
+          "palette_colors": [
+            "#999999",
+            "#52bbff",
+            "#ff7373"
+          ],
+          "legend": "lower left",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            200
+          ],
+          "ylim": [
+            2,
+            4.4
+          ],
+          "xticks": [
+            0,
+            50,
+            100,
+            150,
+            200
+          ],
+          "yticks": [
+            2,
+            2.4,
+            2.8,
+            3.2,
+            3.6,
+            4,
+            4.4
+          ],
+          "xminortick_step": 25,
+          "yminortick_step": 0.2,
+          "marker": "none",
+          "legend_bbox": [
+            0.03,
+            0.04
+          ],
+          "xlabel": "Specific capacity (mAh g⁻¹)",
+          "ylabel": "Voltage (V)",
+          "legend_title": "",
+          "legend_labels": {
+            "cycle:1": "1",
+            "cycle:2": "2",
+            "cycle:3": "3"
+          },
+          "annotations": [
+            {
+              "text": "b",
+              "x": -0.16,
+              "y": 1.04,
+              "font_pt": 8.5,
+              "font_weight": "bold",
+              "va": "bottom",
+              "color": "#000000"
+            }
+          ],
+          "xlabel_pad": 2,
+          "ylabel_pad": 2,
+          "ytick_decimals": 1,
+          "xlabel_position": [
+            0.5,
+            -0.12176823638042475
+          ],
+          "ylabel_position": [
+            -0.15914996288047514,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "am_2026_gcd.json",
+      "journal": "Advanced Materials",
+      "year": 2026,
+      "figure": 5,
+      "panel": "b",
+      "doi": "10.1002/adma.202519357",
+      "paperTitle": "A Quasi-Solid Ionic Liquid-Polymer Hybrid Electrolyte for Shuttle-Free and Dendrite-Free Aqueous Zinc–Bromine Batteries",
+      "source": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202519357",
+      "scope": "Advanced Materials",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF LFP first three paired CC Q–V curves",
+      "thumbnail": "am_2026_gcd.png",
+      "fidelity": "原图比例校准",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "AM2026: 0.24pt/pixel from PDF image placement"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "am_2026_cycling",
+      "template": "am_2026",
+      "plotType": "cycling_ce",
+      "defaults": {
+        "style": {
+          "width_mm": 115.14666666666666,
+          "height_mm": 42.925999999999995,
+          "margins": [
+            0.09264705882352942,
+            0.9264705882352942,
+            0.1794871794871795,
+            0.8915187376725838
+          ],
+          "font_family": "Arial",
+          "font_pt": 7.5,
+          "label_font_pt": 7.5,
+          "tick_font_pt": 7.5,
+          "legend_font_pt": 7.5,
+          "spine_pt": 0.72,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.72,
+          "tick_length": 2.5,
+          "tick_width": 0.72,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.72,
+          "tick_direction": "in",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 1.8,
+          "phase_key": false,
+          "grid": false,
+          "show_top": true,
+          "show_right": true,
+          "marker_pt": 2.8,
+          "marker_face": "white",
+          "line_style": "none",
+          "palette_colors": [
+            "#ff7373",
+            "#52bbff"
+          ],
+          "legend": "upper right",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            40
+          ],
+          "ylim": [
+            0,
+            300
+          ],
+          "y2lim": [
+            0,
+            150
+          ],
+          "xticks": [
+            0,
+            10,
+            20,
+            30,
+            40
+          ],
+          "yticks": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "y2ticks": [
+            0,
+            25,
+            50,
+            75,
+            100,
+            125,
+            150
+          ],
+          "xminortick_step": 5,
+          "yminortick_step": 30,
+          "y2minortick_step": 12.5,
+          "marker": "o",
+          "legend_bbox": [
+            0.96,
+            0.7
+          ],
+          "legend_pair_axes": true,
+          "xlabel": "Cycle number",
+          "ylabel": "Specific capacity (mAh g⁻¹)",
+          "y2label": "Coulombic efficiency (%)",
+          "series_styles": {
+            "axis:right": {
+              "marker": "s",
+              "marker_face": "white",
+              "marker_edge_pt": 0.6
+            }
+          },
+          "annotations": [
+            {
+              "text": "d",
+              "x": -0.075,
+              "y": 1.04,
+              "font_pt": 10,
+              "font_weight": "bold"
+            },
+            {
+              "text": "Mixed-rate LFP test · room temperature",
+              "x": 0.26,
+              "y": 0.4,
+              "font_pt": 7
+            }
+          ],
+          "xlabel_position": [
+            0.5,
+            -0.12176823638042475
+          ],
+          "ylabel_position": [
+            -0.06301440329218107,
+            0.5
+          ],
+          "y2label_position": [
+            1.063014403292181,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "am_2026_cycling.json",
+      "journal": "Advanced Materials",
+      "year": 2026,
+      "figure": 5,
+      "panel": "d",
+      "doi": "10.1002/adma.202519357",
+      "paperTitle": "A Quasi-Solid Ionic Liquid-Polymer Hybrid Electrolyte for Shuttle-Free and Dendrite-Free Aqueous Zinc–Bromine Batteries",
+      "source": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202519357",
+      "scope": "Advanced Materials",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF — independently matched paired Q–V cycles",
+      "thumbnail": "am_2026_cycling.png",
+      "fidelity": "原图比例校准",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "AM2026: 0.24pt/pixel from PDF image placement"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "am_2026_cycling_h",
+      "template": "am_2026",
+      "plotType": "cycling_ce",
+      "defaults": {
+        "style": {
+          "width_mm": 80.43333333333334,
+          "height_mm": 44.87333333333333,
+          "margins": [
+            0.14210526315789473,
+            0.8905263157894737,
+            0.2188679245283019,
+            0.9018867924528302
+          ],
+          "font_family": "Arial",
+          "font_pt": 7.5,
+          "label_font_pt": 7.5,
+          "tick_font_pt": 7.5,
+          "legend_font_pt": 6.5,
+          "spine_pt": 0.72,
+          "spine_color": "#000000",
+          "tick_color": "#000000",
+          "label_color": "#000000",
+          "line_pt": 0.72,
+          "tick_length": 2.5,
+          "tick_width": 0.72,
+          "tick_pad": 2,
+          "minor_tick_length": 1.0,
+          "minor_tick_width": 0.72,
+          "tick_direction": "in",
+          "legend_frame": false,
+          "legend_border_pad": 0.1,
+          "legend_handle_text_pad": 0.6,
+          "legend_label_spacing": 0.3,
+          "legend_handle_length": 1.8,
+          "phase_key": false,
+          "grid": false,
+          "show_top": true,
+          "show_right": true,
+          "marker_pt": 2.8,
+          "marker_face": "white",
+          "line_style": "none",
+          "palette_colors": [
+            "#ff7373",
+            "#52bbff"
+          ],
+          "legend": "lower left",
+          "rate_annotations": true,
+          "xlim": [
+            0,
+            40
+          ],
+          "ylim": [
+            0,
+            300
+          ],
+          "y2lim": [
+            0,
+            150
+          ],
+          "xticks": [
+            0,
+            10,
+            20,
+            30,
+            40
+          ],
+          "yticks": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "y2ticks": [
+            0,
+            25,
+            50,
+            75,
+            100,
+            125,
+            150
+          ],
+          "xminortick_step": 5,
+          "yminortick_step": 30,
+          "y2minortick_step": 12.5,
+          "marker": "o",
+          "legend_bbox": [
+            0.035,
+            0.035
+          ],
+          "legend_pair_axes": true,
+          "xlabel": "Cycle number",
+          "ylabel": "Specific capacity (mAh g⁻¹)",
+          "y2label": "Coulombic efficiency (%)",
+          "series_styles": {
+            "axis:right": {
+              "marker": "s",
+              "marker_face": "white",
+              "marker_edge_pt": 0.6
+            }
+          },
+          "annotations": [
+            {
+              "text": "h",
+              "x": -0.09,
+              "y": 1.04,
+              "font_pt": 10,
+              "font_weight": "bold"
+            }
+          ],
+          "xlabel_position": [
+            0.5,
+            -0.12143186003683243
+          ],
+          "ylabel_position": [
+            -0.10050398499765588,
+            0.5
+          ],
+          "y2label_position": [
+            1.100503984997656,
+            0.5
+          ]
+        },
+        "rate_presentation": "by_cycle"
+      },
+      "recipe": "am_2026_cycling_h.json",
+      "journal": "Advanced Materials",
+      "year": 2026,
+      "figure": 5,
+      "panel": "h",
+      "doi": "10.1002/adma.202519357",
+      "paperTitle": "A Quasi-Solid Ionic Liquid-Polymer Hybrid Electrolyte for Shuttle-Free and Dendrite-Free Aqueous Zinc–Bromine Batteries",
+      "source": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202519357",
+      "scope": "Advanced Materials",
+      "sample": "CC0 · CPC/PVDF 真实实验",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF — independently matched paired Q–V cycles",
+      "thumbnail": "am_2026_cycling_h.png",
+      "fidelity": "原图比例校准",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "AM2026: 0.24pt/pixel from PDF image placement"
+      },
+      "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+    },
+    {
+      "id": "electrochem_cycling",
+      "template": "nature_2026",
+      "plotType": "cycling",
+      "recipe": "electrochem_cycling.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC0-1.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF LFP cycling — recorded specific capacity",
+      "thumbnail": "electrochem_cycling.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    },
+    {
+      "id": "electrochem_coulombic_efficiency",
+      "template": "nature_2026",
+      "plotType": "coulombic_efficiency",
+      "recipe": "electrochem_coulombic_efficiency.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC0-1.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF — independently matched paired Q–V cycles",
+      "thumbnail": "electrochem_coulombic_efficiency.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    },
+    {
+      "id": "electrochem_voltage_time",
+      "template": "nature_2026",
+      "plotType": "voltage_time",
+      "recipe": "electrochem_voltage_time.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC-BY-4.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/4032561",
+      "dataLabel": "LG M50 cell02 rate validation experiment",
+      "thumbnail": "electrochem_voltage_time.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    },
+    {
+      "id": "electrochem_current_time",
+      "template": "nature_2026",
+      "plotType": "current_time",
+      "recipe": "electrochem_current_time.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC-BY-4.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/4032561",
+      "dataLabel": "LG M50 cell02 rate validation experiment",
+      "thumbnail": "electrochem_current_time.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    },
+    {
+      "id": "electrochem_dqdv",
+      "template": "nature_2026",
+      "plotType": "dqdv",
+      "recipe": "electrochem_dqdv.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC0-1.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF LFP first three paired CC Q–V curves",
+      "thumbnail": "electrochem_dqdv.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    },
+    {
+      "id": "electrochem_dvdq",
+      "template": "nature_2026",
+      "plotType": "dvdq",
+      "recipe": "electrochem_dvdq.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC0-1.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/8049151",
+      "dataLabel": "CPC / PVDF LFP first three paired CC Q–V curves",
+      "thumbnail": "electrochem_dvdq.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    },
+    {
+      "id": "electrochem_energy",
+      "template": "nature_2026",
+      "plotType": "energy",
+      "recipe": "electrochem_energy.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC-BY-4.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/4032561",
+      "dataLabel": "LG M50 — complete chronological charge → discharge pairs",
+      "thumbnail": "electrochem_energy.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    },
+    {
+      "id": "electrochem_energy_efficiency",
+      "template": "nature_2026",
+      "plotType": "energy_efficiency",
+      "recipe": "electrochem_energy_efficiency.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC-BY-4.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/4032561",
+      "dataLabel": "LG M50 — complete chronological charge → discharge pairs",
+      "thumbnail": "electrochem_energy_efficiency.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    },
+    {
+      "id": "electrochem_nyquist",
+      "template": "nature_2026",
+      "plotType": "nyquist",
+      "recipe": "electrochem_nyquist.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC-BY-4.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/15422339",
+      "dataLabel": "Keysight 21700 cells — ID01 / ID02 / ID03",
+      "thumbnail": "electrochem_nyquist.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    },
+    {
+      "id": "electrochem_bode_magnitude",
+      "template": "nature_2026",
+      "plotType": "bode_magnitude",
+      "recipe": "electrochem_bode_magnitude.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC-BY-4.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/15422339",
+      "dataLabel": "Keysight 21700 cells — ID01 / ID02 / ID03",
+      "thumbnail": "electrochem_bode_magnitude.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    },
+    {
+      "id": "electrochem_bode_phase",
+      "template": "nature_2026",
+      "plotType": "bode_phase",
+      "recipe": "electrochem_bode_phase.json",
+      "journal": "电化学扩展",
+      "year": 2026,
+      "figure": 2,
+      "panel": "d",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paperTitle": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "source": "https://www.nature.com/articles/s41586-026-10732-z",
+      "scope": "Nature main",
+      "sample": "CC-BY-4.0 · 公开实验数据",
+      "dataSource": "https://zenodo.org/records/15422339",
+      "dataLabel": "Keysight 21700 cells — ID01 / ID02 / ID03",
+      "thumbnail": "electrochem_bode_phase.png",
+      "fidelity": "同版式扩展",
+      "precision": {
+        "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+        "physical_scale": "full-figure width calibrated to 183mm (Nature) / 173.65mm (AM2025); original panel physical placement not obtained"
+      },
+      "limits": "Graphical layout extension; no corresponding paper panel claimed."
+    }
+  ],
+  "papers": [
+    {
+      "id": "nature_main_2025",
+      "scope": "Nature main",
+      "journal": "Nature",
+      "year": 2025,
+      "online_date": "2025-09-24",
+      "issue_date": "2025-10-09",
+      "title": "Tailoring polymer electrolyte solvation for 600 Wh kg−1 lithium batteries",
+      "authors_short": "Huang et al.",
+      "citation": "Nature 646, 343–350 (2025)",
+      "doi": "10.1038/s41586-025-09565-z",
+      "paper_url": "https://www.nature.com/articles/s41586-025-09565-z",
+      "figures": [
+        {
+          "figure": 5,
+          "panels": {
+            "a": "cycling + CE",
+            "b": "rate performance",
+            "e": "pouch voltage–capacity"
+          },
+          "url": "https://www.nature.com/articles/s41586-025-09565-z/figures/5",
+          "observed": {
+            "axes": "cycling dual y; GCD left/bottom",
+            "symbols": "capacity filled circles; CE hollow squares; rate squares",
+            "gcd": "cycle-coded multicolor lines, no point markers",
+            "annotation": "test conditions inside axes",
+            "panel_labels": "bold lowercase, upper-left",
+            "layout": "mixed plot/photo multi-panel grid; isolate a,b,e for plot templates"
+          }
+        }
+      ],
+      "status": {
+        "source_verified": true,
+        "figure_downloaded": true,
+        "visually_checked": true,
+        "numeric_source_downloaded": false,
+        "template_used": true
+      },
+      "rights": "Public figure access; exclusive Springer Nature publishing rights; no open image license verified",
+      "numeric_data_status": "Article mentions source data and author request; not imported into numerical test library"
+    },
+    {
+      "id": "nature_main_2026",
+      "scope": "Nature main",
+      "journal": "Nature",
+      "year": 2026,
+      "online_date": "2026-07-08",
+      "issue_date": "2026-07-16",
+      "title": "Single-phase gradient-solvation-electrolyte-stabilized Li metal batteries",
+      "authors_short": "Yang, Cai, Chen et al.",
+      "citation": "Nature 655, 624–630 (2026)",
+      "doi": "10.1038/s41586-026-10732-z",
+      "paper_url": "https://www.nature.com/articles/s41586-026-10732-z",
+      "figures": [
+        {
+          "figure": 2,
+          "panels": {
+            "c": "cycling + CE",
+            "d": "selected-cycle GCD",
+            "f": "rate performance"
+          },
+          "url": "https://www.nature.com/articles/s41586-026-10732-z/figures/2",
+          "observed": {
+            "layout": "2 columns × 3 rows; panels a–f",
+            "palette": "blue, peach, red",
+            "symbols": "filled and hollow circles distinguish capacity and CE",
+            "rate": "cycle-number x-axis; 0.1C → 0.5 → 1 → 2 → 3 → 4 → 5 → 0.5C annotations",
+            "gcd": "same blue hue, lightness varies with selected cycle"
+          }
+        },
+        {
+          "figure": 4,
+          "panels": {
+            "a": "wide pouch cycling panel",
+            "b,d,f": "cycling",
+            "c,e,g": "GCD"
+          },
+          "url": "https://www.nature.com/articles/s41586-026-10732-z/figures/4",
+          "observed": {
+            "layout": "wide top panel; three rows of cycling left / GCD right",
+            "units": "absolute capacity Ah; voltage V",
+            "annotation": "charge/discharge C-rates and voltage window inside plot",
+            "palette": "blue-family comparison; solid lines and round markers",
+            "gcd": "selected cycle lines with compact legend"
+          }
+        }
+      ],
+      "status": {
+        "source_verified": true,
+        "figure_downloaded": true,
+        "visually_checked": true,
+        "numeric_source_downloaded": false,
+        "template_used": true
+      },
+      "rights": "Public figure access; exclusive Springer Nature publishing rights; no open image license verified",
+      "numeric_data_status": "XLS/XLSX source-data links found but not downloaded, licensed or numerically checked"
+    },
+    {
+      "id": "advanced_materials_2025",
+      "scope": "Advanced Materials",
+      "journal": "Advanced Materials",
+      "year": 2025,
+      "online_date": "2025-03-27",
+      "issue_date": "2025-05-12",
+      "title": "Solid Polymer Electrolyte with Compatible Cathode-Electrolyte Interfacial Design Enabling Lithium Metal Batteries Operation at 4.8 V with Long Cycle Life",
+      "authors_short": "Jiajia Li et al.",
+      "citation": "Advanced Materials 37(19), 2501659 (2025)",
+      "doi": "10.1002/adma.202501659",
+      "paper_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12075905/",
+      "figures": [
+        {
+          "figure": 4,
+          "panels": {
+            "b": "LFP cycling",
+            "c": "LFP rate",
+            "d,f": "NCM811 cycling",
+            "e,g": "GCD"
+          },
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12075905/#adma202501659-fig-0004",
+          "observed": {
+            "layout": "schematic + six data panels b–g",
+            "palette": "cyan / light yellow comparison with gray baseline",
+            "symbols": "dense circles and CE twin axes in cycling; lines in GCD",
+            "annotation": "C-rates and voltage cutoffs printed inside axes"
+          },
+          "measurement_limit": "546 × 366 thumbnail. Layout and encodings checked; cannot recover original typography or stroke points."
+        }
+      ],
+      "status": {
+        "source_verified": true,
+        "figure_downloaded": true,
+        "visually_checked": true,
+        "numeric_source_downloaded": false,
+        "template_used": true
+      },
+      "rights": "CC-BY-NC-4.0, article notice verified",
+      "numeric_data_status": "Data by reasonable request to corresponding author; no open raw dataset downloaded"
+    },
+    {
+      "id": "advanced_materials_2026",
+      "scope": "Advanced Materials",
+      "journal": "Advanced Materials",
+      "year": 2026,
+      "online_date": "2026-01-24",
+      "issue_date": "2026-03-03",
+      "title": "A Quasi-Solid Ionic Liquid-Polymer Hybrid Electrolyte for Shuttle-Free and Dendrite-Free Aqueous Zinc–Bromine Batteries",
+      "authors_short": "Rong Ma et al.",
+      "citation": "Advanced Materials 38(13), e19357 (2026)",
+      "doi": "10.1002/adma.202519357",
+      "paper_url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202519357",
+      "figures": [
+        {
+          "figure": 5,
+          "panels": {
+            "b,g": "GCD",
+            "c,d,h": "cycling",
+            "a": "CV (outside MVP)"
+          },
+          "url": "https://digital.library.adelaide.edu.au/items/6930184f-d84a-4fa3-8937-9bb584bd2f5a",
+          "observed": {
+            "layout": "top a,b,c; wide d beside e; bottom f,g,h",
+            "palette": "salmon #ff6666, cyan, gray (approximate raster observations)",
+            "symbols": "hollow circles for capacity, hollow squares for CE",
+            "gcd": "solid first cycle / dashed tenth cycle; no markers",
+            "annotation": "conditions and retention inside axes; arrows to identify twin-axis series"
+          },
+          "physical_measurement": {
+            "printed_width_mm": 173.65133333333335,
+            "printed_height_mm": 123.80700833333336,
+            "method": "PDF page10 embedded image rectangle 492.240 × 350.949 pt, ×25.4/72",
+            "confidence": "exact PDF placement",
+            "font_pt": null,
+            "line_pt": null,
+            "reason": "Figure is an embedded raster, not recoverable individual chart vectors"
+          }
+        }
+      ],
+      "status": {
+        "source_verified": true,
+        "figure_downloaded": true,
+        "visually_checked": true,
+        "numeric_source_downloaded": false,
+        "template_used": true
+      },
+      "rights": "CC-BY-NC-4.0, publisher and institution PDF page1 notice verified",
+      "numeric_data_status": "Paper/Supporting Information available; raw cycler dataset not downloaded or validated; rate performance is in SI, not Fig5"
+    }
+  ],
+  "notice": "Panel-specific measured reconstruction, filled with real alternative public experiments. Original numerical/experimental content and font glyphs are not copied. Raster measurement and physical scaling uncertainty are disclosed."
+}

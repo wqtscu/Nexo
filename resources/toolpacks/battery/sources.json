@@ -1,0 +1,12 @@
+[
+  {
+    "file": "impedance-1.7.1-py3-none-any.whl",
+    "sha256": "aeaf2208377bd4e0ea9a8eca557df784759ff794599cd56cdc68cc1fe4218fe6",
+    "source": "https://pypi.org/project/impedance/1.7.1/"
+  },
+  {
+    "file": "pybaselines-1.2.1-py3-none-any.whl",
+    "sha256": "d8f224a0b5ac4cdcef861bc60533131c37255b4d1193f18a410bc37fe5217c73",
+    "source": "https://pypi.org/project/pybaselines/1.2.1/"
+  }
+]

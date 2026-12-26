@@ -1,0 +1,248 @@
+{
+  "id": "am_2026_cycling",
+  "kind": "panel_replica",
+  "sample": "samples/binder_paired_specific.csv",
+  "config": {
+    "schema_version": 1,
+    "plot_type": "cycling_ce",
+    "template": "am_2026",
+    "current_unit": "A",
+    "capacity_unit": "mAh_g",
+    "y_mode": "capacity",
+    "reference_cycle": 0,
+    "rate_axis": "C",
+    "rate_presentation": "by_cycle",
+    "cells": [],
+    "cycles": [],
+    "phases": [
+      "charge",
+      "discharge"
+    ],
+    "layers": [],
+    "derived_series": [],
+    "style": {
+      "palette": "accessible",
+      "legend": "upper right",
+      "line_pt": 0.72,
+      "font_pt": 7.5,
+      "width_mm": 115.14666666666666,
+      "height_mm": 42.925999999999995,
+      "xlim": [
+        0,
+        40
+      ],
+      "ylim": [
+        0,
+        300
+      ],
+      "legend_labels": {},
+      "title": "",
+      "xlabel": "Cycle number",
+      "ylabel": "Specific capacity (mAh g⁻¹)",
+      "legend_title": "",
+      "legend_columns": 1,
+      "legend_font_pt": 7.5,
+      "title_font_pt": null,
+      "label_font_pt": 7.5,
+      "tick_font_pt": 7.5,
+      "font_family": "Arial",
+      "palette_colors": [
+        "#ff7373",
+        "#52bbff"
+      ],
+      "minor_tick_length": 1.0,
+      "minor_tick_width": 0.72,
+      "xminortick_step": 5,
+      "yminortick_step": 30,
+      "y2minortick_step": 12.5,
+      "legend_pair_axes": true,
+      "legend_border_pad": 0.1,
+      "legend_handle_text_pad": 0.6,
+      "rate_show_ce": false,
+      "rate_annotations": true,
+      "point_highlights": [],
+      "point_styles": [],
+      "legend_styles": {},
+      "marker": "o",
+      "marker_pt": 2.8,
+      "marker_face": "white",
+      "line_style": "none",
+      "colors": {},
+      "font_weight": "normal",
+      "font_style": "normal",
+      "title_color": null,
+      "label_color": "#000000",
+      "tick_color": "#000000",
+      "xlabel_pad": null,
+      "ylabel_pad": null,
+      "title_pad": null,
+      "tick_length": 2.5,
+      "tick_width": 0.72,
+      "tick_pad": 2,
+      "xlabel_position": [
+        0.5,
+        -0.12176823638042475
+      ],
+      "ylabel_position": [
+        -0.06301440329218107,
+        0.5
+      ],
+      "y2label_position": [
+        1.063014403292181,
+        0.5
+      ],
+      "title_position": null,
+      "xtick_labels": null,
+      "ytick_labels": null,
+      "y2tick_labels": null,
+      "y2tick_rotation": 0,
+      "legend_title_font_pt": null,
+      "legend_facecolor": "#ffffff",
+      "legend_edgecolor": "#333333",
+      "legend_alpha": 1.0,
+      "legend_handle_length": 1.8,
+      "legend_label_spacing": 0.3,
+      "gcd_legend_mode": "by_cycle",
+      "series_styles": {
+        "axis:right": {
+          "marker": "s",
+          "marker_face": "white",
+          "marker_edge_pt": 0.6
+        }
+      },
+      "grid": false,
+      "grid_style": ":",
+      "grid_alpha": 0.25,
+      "background": "#ffffff",
+      "axes_background": "#ffffff",
+      "spine_color": "#000000",
+      "spine_pt": 0.72,
+      "tick_direction": "in",
+      "xticks": [
+        0,
+        10,
+        20,
+        30,
+        40
+      ],
+      "yticks": [
+        0,
+        60,
+        120,
+        180,
+        240,
+        300
+      ],
+      "xscale": "linear",
+      "yscale": "linear",
+      "show_top": true,
+      "show_right": true,
+      "legend_frame": false,
+      "legend_bbox": [
+        0.96,
+        0.7
+      ],
+      "annotations": [
+        {
+          "text": "d",
+          "x": -0.075,
+          "y": 1.04,
+          "font_pt": 10,
+          "font_weight": "bold"
+        },
+        {
+          "text": "Mixed-rate LFP test · room temperature",
+          "x": 0.26,
+          "y": 0.4,
+          "font_pt": 7
+        }
+      ],
+      "margins": [
+        0.09264705882352942,
+        0.9264705882352942,
+        0.1794871794871795,
+        0.8915187376725838
+      ],
+      "phase_key": false,
+      "zero_y_min": false,
+      "y2label": "Coulombic efficiency (%)",
+      "y2lim": [
+        0,
+        150
+      ],
+      "y2ticks": [
+        0,
+        25,
+        50,
+        75,
+        100,
+        125,
+        150
+      ],
+      "shapes": [],
+      "xtick_step": null,
+      "ytick_step": null,
+      "y2tick_step": null,
+      "xtick_decimals": null,
+      "ytick_decimals": null,
+      "y2tick_decimals": null,
+      "xtick_rotation": 0,
+      "ytick_rotation": 0,
+      "invert_x": false,
+      "invert_y": false,
+      "y2scale": "linear",
+      "point_labels": {
+        "enabled": false,
+        "fields": [
+          "y"
+        ],
+        "decimals": 2,
+        "every": 1,
+        "offset": [
+          0,
+          6
+        ],
+        "font_pt": null,
+        "color": "#333333",
+        "series": [],
+        "overrides": []
+      }
+    }
+  },
+  "reference": {
+    "journal": "Advanced Materials",
+    "scope": "Advanced Materials",
+    "year": 2026,
+    "doi": "10.1002/adma.202519357",
+    "url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adma.202519357",
+    "figure": 5,
+    "panel": "d",
+    "crop": [
+      -15,
+      493,
+      1345,
+      1000
+    ],
+    "axes_box": [
+      111,
+      548,
+      1245,
+      909
+    ],
+    "coordinate_unit": "source pixels",
+    "pt_per_unit": 0.24,
+    "extraction": "raster",
+    "source_font": "not recoverable from raster; estimated sans serif",
+    "font_substitution": "Arial from licensed system installation (user-selected unified font); source glyph shapes may differ",
+    "precision": {
+      "axes_coordinates": "black-line pixel locations; typically ±2px, AM2025 ±1px at low resolution",
+      "physical_scale": "AM2026: 0.24pt/pixel from PDF image placement"
+    },
+    "data_bound_changes": [
+      "Actual cell/cycle/legend text and experimental units follow public sample metadata.",
+      "Axis numeric extents/tick values adapt to actual data; original geometry and tick hierarchy preserved.",
+      "CE axis extends to 150% to show source-derived >100% values instead of clipping."
+    ],
+    "limits": "Rebuilt data axes/labels/legends/markers; no publisher artwork, photos, logos or full composite-page reproduction."
+  }
+}

@@ -1,0 +1,14 @@
+.nexo-connected #settings .avatar{position:relative}
+.nexo-connected #settings .avatar::after{content:"";position:absolute;right:-2px;bottom:0;width:9px;height:9px;border:2px solid var(--side);border-radius:50%;background:#19a778}
+#mc-panel{overflow-wrap:anywhere}
+#mc-panel section{margin-top:12px}
+#mc-panel select{min-width:0;max-width:100%}
+#mc-panel .group{grid-template-columns:minmax(0,1fr)}
+#mc-panel .mc-review:not(:empty),#mc-panel .mc-grant{border-left:2px solid var(--blue);padding:4px 10px;margin-bottom:10px}
+#mc-panel .mc-grant p{margin:2px 0 6px}
+#mc-panel code{font-size:12px;color:var(--blue)}
+#mc-panel .mc-actions{display:flex;gap:8px;flex-wrap:wrap}
+#mc-panel .mc-feedback{color:var(--blue);font-size:13px;margin:9px 0}
+#mc-panel details{font-size:13px;color:var(--muted)}
+.mcp-notice{display:flex;gap:10px;position:fixed;right:18px;bottom:20px;padding:10px;align-items:center;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);border-radius:13px;z-index:30}
+.mcp-notice button:last-child{font-size:20px;line-height:24px;padding:0 5px}

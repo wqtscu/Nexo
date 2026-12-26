@@ -1,0 +1,1084 @@
+{
+  "id": "battery",
+  "version": "1.0.0",
+  "title": "电池研究包",
+  "description": "在通用 Python 分析之外，提供可追溯的本地分析工具。",
+  "directions": [
+    {
+      "id": "general",
+      "title": "电池综合"
+    },
+    {
+      "id": "cathode",
+      "title": "正极材料"
+    },
+    {
+      "id": "anode",
+      "title": "负极材料"
+    },
+    {
+      "id": "electrolyte",
+      "title": "电解液"
+    },
+    {
+      "id": "solid",
+      "title": "固态电池"
+    },
+    {
+      "id": "interface",
+      "title": "界面与失效"
+    },
+    {
+      "id": "cell",
+      "title": "全电池与工程"
+    }
+  ],
+  "roles": [
+    {
+      "id": "general",
+      "title": "不限定身份"
+    },
+    {
+      "id": "student",
+      "title": "学生 / 初学研究者"
+    },
+    {
+      "id": "researcher",
+      "title": "科研人员"
+    },
+    {
+      "id": "technician",
+      "title": "测试 / 表征人员"
+    },
+    {
+      "id": "pi",
+      "title": "课题负责人"
+    }
+  ],
+  "cards": [
+    {
+      "id": "synthesis",
+      "title": "材料合成",
+      "group": "制备",
+      "directions": [
+        "cathode",
+        "anode",
+        "solid"
+      ],
+      "roles": [
+        "researcher",
+        "student"
+      ],
+      "hint": "保留配方和热处理过程，便于比较批次。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "样品编号 / 批次",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "原料与纯度",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "配比与称量",
+          "placeholder": "注明质量、摩尔比及单位"
+        },
+        {
+          "id": "f3",
+          "label": "混合方式 / 时间",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f4",
+          "label": "温度程序 / 气氛",
+          "placeholder": "升温速率、保温、冷却条件"
+        },
+        {
+          "id": "f5",
+          "label": "产率与外观",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "偏差与原始文件",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "electrode",
+      "title": "电极制备",
+      "group": "制备",
+      "directions": [
+        "cathode",
+        "anode",
+        "cell"
+      ],
+      "roles": [
+        "student",
+        "technician"
+      ],
+      "hint": "记录配方、加工和载量，不代填质量。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "样品 / 电极编号",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "活性物质 / 导电剂 / 粘结剂",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "溶剂 / 固含量",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "混浆与涂布",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f4",
+          "label": "干燥 / 辊压条件",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "电极面积 / 厚度",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "活性物质质量 / 面载量",
+          "placeholder": "未知可留空，不据此换算比容量"
+        }
+      ]
+    },
+    {
+      "id": "assembly",
+      "title": "电池组装",
+      "group": "制备",
+      "directions": [
+        "cell",
+        "electrolyte",
+        "solid"
+      ],
+      "roles": [
+        "student",
+        "technician"
+      ],
+      "hint": "把材料、电极和电池编号串起来。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "电池编号 / 类型",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "正负极样品编号",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "电解液配方 / 用量",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "隔膜 / 对电极 / 参比",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f4",
+          "label": "N/P 比及计算依据",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "组装环境 / 堆叠压力",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "静置与化成方案",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "cycling",
+      "title": "充放电与循环",
+      "group": "电化学",
+      "directions": [
+        "cell",
+        "cathode",
+        "anode"
+      ],
+      "roles": [
+        "student",
+        "technician"
+      ],
+      "hint": "关联原始曲线，保留截止条件和单位。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "电池编号 / 通道",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "设备 / 数据文件",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "温度 / 电压窗口",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "电流与单位",
+          "placeholder": "使用 C-rate 时注明 1C 定义"
+        },
+        {
+          "id": "f4",
+          "label": "循环方案 / 截止条件",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "容量单位 / 质量来源",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "异常与中止原因",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "cv",
+      "title": "循环伏安 CV",
+      "group": "电化学",
+      "directions": [
+        "cathode",
+        "anode",
+        "electrolyte",
+        "interface"
+      ],
+      "roles": [
+        "student",
+        "researcher"
+      ],
+      "hint": "补齐参比、扫速和方向，便于跨文件比较。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "样品 / 电极体系",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "工作 / 参比 / 对电极",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "电位窗口 / 扫描方向",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "扫描速率",
+          "placeholder": "填写数值及 mV/s 或 V/s"
+        },
+        {
+          "id": "f4",
+          "label": "扫描圈数 / 温度",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "电流单位 / iR 补偿",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "文件与观察",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "eis",
+      "title": "阻抗 EIS",
+      "group": "电化学",
+      "directions": [
+        "interface",
+        "electrolyte",
+        "solid",
+        "cell"
+      ],
+      "roles": [
+        "researcher",
+        "technician"
+      ],
+      "hint": "先记录测量条件，再解释等效电路。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "电池 / 测试状态",
+          "placeholder": "SOC、电压、温度、静置时间"
+        },
+        {
+          "id": "f1",
+          "label": "仪器 / 接线",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "频率范围 / 扰动幅值",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "虚部约定",
+          "placeholder": "Z″ 或 −Z″"
+        },
+        {
+          "id": "f4",
+          "label": "等效电路 / 选择依据",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "拟合范围 / 残差",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "重复性与异常",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "gitt",
+      "title": "GITT / PITT",
+      "group": "电化学",
+      "directions": [
+        "cathode",
+        "anode"
+      ],
+      "roles": [
+        "researcher",
+        "student"
+      ],
+      "hint": "记录扩散估算所需假设，缺少参数时保留曲线。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "样品 / 电池编号",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "脉冲电流或电位 / 持续时间",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "静置时间 / 平衡判据",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "温度 / 电压范围",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f4",
+          "label": "有效扩散长度及来源",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "几何与扩散假设",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "原始文件 / 异常",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "xrd",
+      "title": "XRD 结构表征",
+      "group": "表征",
+      "directions": [
+        "cathode",
+        "anode",
+        "solid"
+      ],
+      "roles": [
+        "researcher",
+        "technician"
+      ],
+      "hint": "保留波长和物相来源，不把自动找峰当物相鉴定。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "样品编号 / 制样",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "仪器 / 几何",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "辐射源 / 波长",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "2θ 范围 / 步长 / 扫描时间",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f4",
+          "label": "背景 / 校准标准",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "参考物相来源",
+          "placeholder": "数据库或 CIF 来源与版本"
+        },
+        {
+          "id": "f6",
+          "label": "原始文件 / 观察",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "stem",
+      "title": "STEM 显微表征",
+      "group": "表征",
+      "directions": [
+        "interface",
+        "cathode",
+        "anode"
+      ],
+      "roles": [
+        "researcher",
+        "technician"
+      ],
+      "hint": "保存成像条件与标定，处理图和原图分开。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "样品 / 区域编号",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "制样方法 / 厚度",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "加速电压 / 探针电流",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "探测器 / 收集角",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f4",
+          "label": "像素标定及来源",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "驻留时间 / 扫描方向",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "原始文件 / 损伤与漂移",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "ebsd",
+      "title": "EBSD 取向表征",
+      "group": "表征",
+      "directions": [
+        "cathode",
+        "anode",
+        "solid"
+      ],
+      "roles": [
+        "researcher",
+        "technician"
+      ],
+      "hint": "记录取向分析的坐标系与清理规则。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "样品 / 制样",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "加速电压 / 倾角 / 工作距离",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "扫描步长 / 网格",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "物相与晶体对称性",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f4",
+          "label": "索引软件 / 质量阈值",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "清理与晶粒重建参数",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "原始文件 / 未索引比例",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "electrolyte",
+      "title": "电解液配制",
+      "group": "制备",
+      "directions": [
+        "electrolyte",
+        "interface"
+      ],
+      "roles": [
+        "student",
+        "technician"
+      ],
+      "hint": "区分浓度定义，保留实际配制记录。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "配方 / 批次",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "盐 / 溶剂 / 添加剂",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "纯度 / 含水量",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "浓度及定义",
+          "placeholder": "mol/L、mol/kg 或质量分数"
+        },
+        {
+          "id": "f4",
+          "label": "称量与体积",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "配制环境 / 储存",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "电池关联 / 异常",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "failure",
+      "title": "异常与失效",
+      "group": "复盘",
+      "directions": [
+        "cell",
+        "interface"
+      ],
+      "roles": [
+        "researcher",
+        "student"
+      ],
+      "hint": "避免把初步推测写成已证实结论。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "关联电池 / 数据",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "异常发生时间 / 条件",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "直接观察",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "可能原因",
+          "placeholder": "假设与证据分开"
+        },
+        {
+          "id": "f4",
+          "label": "排查步骤 / 对照",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "文献依据",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "下一步验证",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "对照与重复",
+      "group": "复盘",
+      "directions": [
+        "cell",
+        "cathode",
+        "anode",
+        "electrolyte",
+        "solid",
+        "interface"
+      ],
+      "roles": [
+        "researcher",
+        "pi"
+      ],
+      "hint": "先说明重复类型，再比较组间差异。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "研究问题",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "实验组 / 对照组",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "独立样品 / 技术重复",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "固定条件 / 变化因素",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f4",
+          "label": "评价指标",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f5",
+          "label": "结果与不确定性",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "关联数据与文献",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "title": "下一步计划",
+      "group": "复盘",
+      "directions": [
+        "cell",
+        "cathode",
+        "anode",
+        "electrolyte",
+        "solid",
+        "interface"
+      ],
+      "roles": [
+        "pi",
+        "researcher",
+        "student"
+      ],
+      "hint": "将分析结论转成可核验的计划。",
+      "fields": [
+        {
+          "id": "f0",
+          "label": "待解决问题",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f1",
+          "label": "已有证据",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f2",
+          "label": "验证假设",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f3",
+          "label": "实验设计 / 对照",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f4",
+          "label": "预期判据",
+          "placeholder": "记录判断标准，不预填实验结果"
+        },
+        {
+          "id": "f5",
+          "label": "资源 / 时间",
+          "placeholder": "按实际情况填写"
+        },
+        {
+          "id": "f6",
+          "label": "风险与替代方案",
+          "placeholder": "按实际情况填写"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "cv",
+      "title": "CV 循环伏安",
+      "category": "电化学",
+      "icon": "waveform.path.ecg",
+      "summary": "扫描曲线、实测极值与分支积分",
+      "formats": [
+        "csv",
+        "tsv",
+        "txt",
+        "dat"
+      ],
+      "engine": "NumPy · SciPy",
+      "limits": "按文件原顺序保留回扫；不会自动判定氧化还原峰或反应机制。积分需明确扫速。",
+      "fields": [
+        {
+          "id": "x",
+          "label": "电位列",
+          "kind": "column",
+          "default": "",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "y",
+          "label": "电流列",
+          "kind": "column",
+          "default": "",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "voltage_unit",
+          "label": "电位单位",
+          "kind": "choice",
+          "default": "V",
+          "options": [
+            "V",
+            "mV"
+          ],
+          "help": ""
+        },
+        {
+          "id": "current_unit",
+          "label": "电流单位",
+          "kind": "choice",
+          "default": "mA",
+          "options": [
+            "A",
+            "mA",
+            "uA"
+          ],
+          "help": ""
+        },
+        {
+          "id": "scan_rate",
+          "label": "扫描速率 (mV/s)",
+          "kind": "number",
+          "default": "",
+          "options": [],
+          "help": "留空仅绘图；扫速必须与该文件一致"
+        }
+      ]
+    },
+    {
+      "id": "eis",
+      "title": "EIS 阻抗",
+      "category": "电化学",
+      "icon": "point.topleft.down.curvedto.point.bottomright.up",
+      "summary": "Nyquist / Bode、等效电路拟合与残差",
+      "formats": [
+        "csv",
+        "tsv",
+        "txt",
+        "dat"
+      ],
+      "engine": "impedance.py 1.7.1 · MIT",
+      "limits": "有限电路的数值拟合；拟合成功不证明电路唯一或反应机制成立。保留全部频点，不自动删除感抗。",
+      "fields": [
+        {
+          "id": "x",
+          "label": "频率列 (Hz)",
+          "kind": "column",
+          "default": "",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "y",
+          "label": "实部列 (Ω)",
+          "kind": "column",
+          "default": "",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "z",
+          "label": "虚部列 (Ω)",
+          "kind": "column",
+          "default": "",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "imaginary",
+          "label": "源文件虚部约定",
+          "kind": "choice",
+          "default": "Z″",
+          "options": [
+            "Z″",
+            "−Z″"
+          ],
+          "help": ""
+        },
+        {
+          "id": "circuit",
+          "label": "电路",
+          "kind": "choice",
+          "default": "R0-p(R1,C1)",
+          "options": [
+            "仅绘图",
+            "R0-p(R1,C1)",
+            "R0-p(R1,CPE1)"
+          ],
+          "help": ""
+        }
+      ]
+    },
+    {
+      "id": "xrd",
+      "title": "XRD 衍射",
+      "category": "结构表征",
+      "icon": "waveform.path",
+      "summary": "背景扣除、候选峰、峰宽与 d 间距",
+      "formats": [
+        "csv",
+        "tsv",
+        "txt",
+        "xy",
+        "dat"
+      ],
+      "engine": "pybaselines 1.2.1 · BSD-3-Clause",
+      "limits": "候选峰与表观半高宽供核查；不自动识别物相，不代替 Rietveld 精修。d 间距须有波长。",
+      "fields": [
+        {
+          "id": "x",
+          "label": "2θ 列 (°)",
+          "kind": "column",
+          "default": "",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "y",
+          "label": "强度列",
+          "kind": "column",
+          "default": "",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "baseline",
+          "label": "背景处理",
+          "kind": "choice",
+          "default": "无",
+          "options": [
+            "无",
+            "AsLS"
+          ],
+          "help": ""
+        },
+        {
+          "id": "prominence",
+          "label": "相对突出度 (0–1)",
+          "kind": "number",
+          "default": "0.05",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "wavelength",
+          "label": "波长 (Å)",
+          "kind": "number",
+          "default": "",
+          "options": [],
+          "help": "未知留空，不自动假设 Cu Kα"
+        }
+      ]
+    },
+    {
+      "id": "stem",
+      "title": "STEM 图像",
+      "category": "显微与取向",
+      "icon": "viewfinder",
+      "summary": "原图、二维 FFT 与中央强度剖面",
+      "formats": [
+        "tif",
+        "tiff",
+        "png"
+      ],
+      "engine": "tifffile · NumPy · scikit-image",
+      "limits": "仅支持单幅二维灰度图；未标定以像素计。FFT 不自动认定晶面或晶格间距；不把处理后的像素当新测量。",
+      "fields": [
+        {
+          "id": "pixel_size",
+          "label": "像素尺寸 (nm/px)",
+          "kind": "number",
+          "default": "",
+          "options": [],
+          "help": "没有标定时留空，以 px 和 cycles/px 显示"
+        }
+      ]
+    },
+    {
+      "id": "ebsd",
+      "title": "EBSD 扫描图",
+      "category": "显微与取向",
+      "icon": "square.grid.3x3",
+      "summary": "相分布、质量图与未索引点统计",
+      "formats": [
+        "ctf",
+        "ang"
+      ],
+      "engine": "NumPy · Matplotlib",
+      "limits": "读取已索引 CTF / ANG；不重索引衍射花样，不生成 IPF、KAM 或晶粒统计。相编号以原软件定义为准。",
+      "fields": []
+    },
+    {
+      "id": "gcd",
+      "title": "充放电曲线",
+      "category": "电化学",
+      "icon": "battery.100percent",
+      "summary": "容量–电压曲线，按循环与工步分组",
+      "formats": [
+        "csv",
+        "tsv",
+        "txt",
+        "dat"
+      ],
+      "engine": "NumPy · Matplotlib",
+      "limits": "使用导出表；新威 NDA / NDAX 批处理仍从聊天导入。未提供活性质量时保持 mAh。",
+      "fields": [
+        {
+          "id": "x",
+          "label": "容量列",
+          "kind": "column",
+          "default": "",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "y",
+          "label": "电压列 (V)",
+          "kind": "column",
+          "default": "",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "group",
+          "label": "循环 / 工步列（可选）",
+          "kind": "optional_column",
+          "default": "",
+          "options": [],
+          "help": ""
+        },
+        {
+          "id": "capacity_unit",
+          "label": "源容量单位",
+          "kind": "choice",
+          "default": "mAh",
+          "options": [
+            "mAh",
+            "Ah",
+            "mAh/g"
+          ],
+          "help": ""
+        },
+        {
+          "id": "mass",
+          "label": "活性物质质量 (mg)",
+          "kind": "number",
+          "default": "",
+          "options": [],
+          "help": "仅在明确质量且需要换算时填写"
+        }
+      ]
+    }
+  ]
+}

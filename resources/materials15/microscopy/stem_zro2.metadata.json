@@ -1,0 +1,18 @@
+{
+  "kind": "micrograph",
+  "id": "stem-zro2-guo-2021",
+  "title": "ZrO₂ 原子分辨 STEM · Guo 2021",
+  "creator": "Yueming Guo / CNMS, ORNL",
+  "source_url": "https://zenodo.org/records/5520169",
+  "doi": "10.5281/zenodo.5520169",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "publication_date": "2021-09-22",
+  "original_filename": "ZrO2_monoclinic (1).tif",
+  "file_md5": "06fd28497b94c5a60b2afb6f1fc9deee",
+  "sha256": "85a3f7d485ba412f9ba8c374ef6b552dce8f951c6157062c171e56e9f4da945a",
+  "conditions": "原子分辨 STEM；ZrO2 monoclinic，非电池样品。源 TIFF 1024×1024 uint16；未发现物理像素标定，不从分辨率标签推测 nm/px。",
+  "calibration": {},
+  "ground_truth": "No reference atom coordinates supplied; candidate count is not localization accuracy.",
+  "download_status": "downloaded; MD5 verified against Zenodo record; decoded grayscale TIFF"
+}

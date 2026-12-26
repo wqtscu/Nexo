@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Nexo · 电镜颗粒尺寸核验</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6f8;color:#19222f;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;font-variant-numeric:tabular-nums;--sub:#596575;--line:#e5e8ec;--ref:#bc6b0d;--pred:#167b8e}
+main{max-width:1352px;padding:28px 30px 50px;margin:auto}
+nav,header,.row,.legend,.metrics,.choice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{font-size:13px;color:var(--sub);margin-bottom:10px}nav b{color:#202833;font-size:18px;letter-spacing:-.6px;margin-right:13px}h1,h2,h3,p{margin:0}h1{font-size:28px;line-height:1.3;font-weight:650;letter-spacing:-.6px}h2{font-size:19px;line-height:1.45}h3{font-size:15px;font-weight:600}header{margin:16px 0 22px}small,footer,.caption,.readout,.notes{font-size:13px;color:var(--sub)}.pair{display:grid;gap:22px;grid-template-columns:repeat(2,minmax(0,1fr))}.single{max-width:820px}.single .pair{grid-template-columns:1fr}
+article{min-width:0;overflow:hidden;border-radius:17px;background:white;border:1px solid #dfe4ea;box-shadow:0 3px 9px #17263d03}
+section{padding:17px 22px}section+section{border-top:1px solid var(--line)}
+.state{font-size:13px;font-weight:550;color:#0f6c5c;background:#e9f6f2;border-radius:30px;padding:4px 10px}.warn{color:#995000;background:#fff0d8}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:17px}.metrics span{font-size:13px;color:var(--sub)}.metrics b{display:block;font-size:27px;line-height:1.45;letter-spacing:-.6px;font-weight:600}.metrics em{font-size:.54em;font-weight:500;letter-spacing:0;font-style:normal;color:var(--sub)}
+.legend{justify-content:flex-start;column-gap:19px;row-gap:5px;font-size:13px;font-weight:500}.legend label,summary{cursor:pointer}.legend label{display:flex;align-items:center;gap:5px}.legend input{margin:0;width:15px;height:15px;accent-color:var(--pred)}.legend label:first-child input{accent-color:var(--ref)}.legend label:last-child input{accent-color:#576273}
+.canvas{position:relative;background:#151d26;display:flex;justify-content:center;align-items:center;margin:12px 0;border-radius:9px;overflow:hidden;aspect-ratio:699/512}.canvas svg{width:100%;height:100%;display:block;touch-action:pan-y}
+.contour,.circle,.dot{vector-effect:non-scaling-stroke;pointer-events:none}.contour,.circle{fill:none;stroke-width:1.8}.contour{stroke:#ffb043}.circle{stroke:#36edff}.dot{fill:white;stroke:#103b43;stroke-width:1.2}.focus{stroke:white;stroke-width:3;filter:drop-shadow(0 1px 2px #28364b)}.hidden{display:none}
+.tip{position:absolute;padding:7px 10px;color:white;font-size:12px;background:#101923f2;box-shadow:0 4px 12px #0001;border-radius:7px;pointer-events:none;line-height:1.7;max-width:calc(100% - 12px)}.readout{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;text-align:right}th{color:var(--sub);font-weight:400}td,th{padding:7px 0;border-bottom:1px solid #eef0f3}td:first-child,th:first-child{text-align:left}tr:last-child td{border:none}td:last-child{color:#136b5c}td.fail,.fail{color:#ad4900;font-weight:600}.caption{margin-top:5px}
+a{color:#0e657b;text-decoration:underline;text-underline-offset:3px}select{padding:5px 7px;font:inherit;border:1px solid #d9dee5;background:white;color:#26384c;border-radius:6px}summary{font-weight:550;list-style-position:inside}details p{margin:7px 0}details table td:last-child{color:inherit}code{display:block;overflow-wrap:anywhere;font-size:11px;line-height:1.5;color:#606d7b;margin-bottom:6px}
+.key{display:inline-block;border-radius:2px;background:var(--pred);width:10px;height:10px;margin-right:6px}.amber{background:var(--ref)}.bars{margin-top:13px;display:flex;align-items:end;gap:4px;background:linear-gradient(to bottom,#edf0f4 1px,transparent 1px);background-size:100% 50%;height:112px;border-bottom:1px solid #bcc5d1;padding-top:16px}
+.bin{flex:1;display:flex;align-items:end;justify-content:center;height:100%;gap:3px}.bin i{position:relative;width:35%;max-width:22px;border-radius:3px 3px 0 0;background:var(--pred)}.bin i:first-child{background:var(--ref)}.bin b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:normal 11px/16px -apple-system,BlinkMacSystemFont,sans-serif}.axis{display:flex;justify-content:space-between;color:var(--sub);font-size:11px;margin-top:4px}.axis span{flex:1;text-align:center}.axis span:first-child,.axis span:last-child{flex:.5}.axis span:first-child{text-align:left}.axis span:last-child{text-align:right}footer{margin:19px 3px}footer p{margin:.5em 0}noscript{padding:20px}
+.triple{max-width:1620px}.triple .pair{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.triple section{padding:15px 17px}.triple .canvas{aspect-ratio:1.12}.triple .metrics{gap:9px}.triple .metrics b{font-size:24px}
+@media(min-width:1041px){.triple .five{grid-template-columns:repeat(6,minmax(0,1fr))}.five article{grid-column:span 2}.five article:nth-child(n+4){grid-column:span 3}.five article:nth-child(n+4) .canvas{aspect-ratio:1.32}}
+@media(max-width:1250px){.triple{padding:18px}.triple .pair{gap:12px}.triple section{padding:14px 12px}.triple .metrics b{font-size:21px}.triple .metrics small{font-size:12px}.triple .legend{column-gap:9px}.triple .axis span:nth-child(even){visibility:hidden}}
+@media(max-width:1040px){.triple{max-width:700px;padding:18px 12px}.triple .pair{grid-template-columns:1fr}}
+@media(max-width:890px){main{padding:22px 16px;max-width:700px}.pair{grid-template-columns:1fr}}
+@media(max-width:490px){main{padding:17px 10px}section{padding:15px 13px}h1{font-size:23px}.metrics{gap:6px}.metrics b{font-size:22px}.metrics span,.metrics small{font-size:12px}.legend{column-gap:11px}.row{gap:6px}select{font-size:14px}.contour,.circle{stroke-width:1.35}}
+@media print{body{background:white}main{padding:0}.pair,.triple .pair{display:block}article{break-inside:avoid;box-shadow:none;margin-bottom:18px}section{padding:9px 12px}.canvas{height:310px;aspect-ratio:auto}.bars{height:84px}.tip,select{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+#history{padding:13px 17px;margin:0 0 19px;background:#fff9ed;border:1px solid #ecdabd;border-radius:12px;color:#723f0e}
+#history p{font-size:13px;margin-top:4px}.history-title{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.history-report{margin-top:5px;font-size:13px;color:var(--sub)}
+.history-report strong{color:#9e4c0b}.history-report summary{font-weight:500;color:#0e657b}
+.history-report table td:last-child{color:inherit}.history-report table td.fail:last-child{color:#ad4900}
+[hidden]{display:none!important}
+#independent-block{border-bottom:1px solid #cdd4df;margin-bottom:28px;padding-bottom:27px}
+#independent-block>details{margin:12px 0 18px;padding:12px 16px;background:#e9eff3;border-radius:10px}
+#independent-block>details p{max-width:1000px;font-size:13px}
+#independent-block>details summary{color:#22556e}
+#independent-block .note{max-width:960px;color:var(--sub);margin-top:6px}
+#known-head{margin:12px 0}
+#status a{text-decoration:none;font-weight:550;border-bottom:1px solid currentColor}
+#status{display:flex;gap:18px;flex-wrap:wrap}
+@media(min-width:1041px){.triple #independent-views{grid-template-columns:repeat(2,minmax(0,1fr))}.triple #independent-views .canvas{aspect-ratio:1.36}.triple #independent-views section{padding:17px 22px}.triple #independent-views .metrics b{font-size:26px}}
+@media print{#independent-block{break-after:page}}
+</style>
+</head>
+<body>
+<main>
+<nav><span><b>Nexo</b>结果核验</span><span>EMPS · 公开电镜图</span></nav>
+<header><h1>电镜颗粒尺寸核验</h1><p id="status"></p></header>
+<div id="independent-block" hidden>
+  <div class="row"><h2>v3 · 独立抽查</h2><strong id="independent-score"></strong></div>
+  <p class="note">工具冻结后，首次在同一数据集的两篇新论文图像上运行。只更换图像和标定。两张图分别验收，结果不代表整个数据集。</p>
+  <details><summary>查看预选规则、标定和测量来源</summary>
+    <p>先记录筛选条件，排除此前下载或尝试下载的图片及其论文。优先查看 EMPS 作者测试集，要求至少 8 个原始多边形、圆度中位数大于 0.88、面积等效直径变异系数不超过 0.20。按变异系数升序排列，相同值按图片 ID 排序。</p>
+    <p>要求背景与掩膜内颗粒的灰度中位数之差至少为 15，目视确认近圆暗颗粒和可读的水平标尺。前四张依次为亮颗粒、方块、方块、矩形，锁定排名第五和第六、来自不同论文的两张图。选图未使用工具预测。</p>
+    <p>A 的左下黑标尺在第 493 至 495 行测量，B 的左下白标尺在第 498 至 501 行测量。行号从零开始。标定分别为 50 nm / 74 px 和 50 nm / 46 px。</p>
+    <p>原始选择记录保存在 blind.nosync 的 preregistered.txt、excluded.txt 与 ranked.json。各图下方列有论文来源、运行记录和 SHA-256。</p>
+  </details>
+  <div class="pair" id="independent-views"></div>
+</div>
+<div id="known-head" class="row" hidden><h2>v3 · 已知图像复测</h2><strong id="known-score"></strong></div>
+<aside id="history" hidden>
+<strong>v2 留出首测 · 0 / 2 张通过</strong>
+<p>两张原留出图均未达到实例 F1 门槛，B 图漏检了 12 颗。工具已针对失败样本修正，以下复测只反映已知样本的表现。</p>
+</aside>
+<noscript>请在浏览器中启用 JavaScript 查看本地报告。</noscript>
+<div class="pair" id="views"></div>
+<footer>
+<details open><summary>如何核验</summary>
+<p>作者轮廓沿实例掩膜边缘绘制，只统计完整颗粒。预测等效圆以工具上报的中心和直径绘制，用于对比尺寸，不代表实际分割边界。D50 为按颗数排序的面积等效圆直径中位数。</p>
+<p>计算采用一对一匹配，中心偏差不超过参考直径的 35%，粒径相对误差不超过 40%。F1 为匹配数的两倍除以预测数与参考数之和。每张图单独判定，所有适用检查都须通过。</p>
+<p><span id="purpose"></span>各图横纵轴独立设置，跨图比较时请使用标注的粒径与计数。</p>
+<p>标尺长度取自图中文字，像素宽度在多条水平扫描线上复核，宽度读数可能相差约 1 px。作者标注和图版精度都会影响对比，少量图像不能代表整个数据集的表现。</p>
+</details>
+<p>数据来自 Yildirim 与 Cole 的 <a href="https://github.com/by256/emps/tree/dd8f86d714894fd08f3db80041893982ce058dd6">EMPS 数据集</a> · <a href="https://doi.org/10.1021/acs.jcim.0c01455">研究论文</a> · <a href="https://github.com/by256/emps/blob/dd8f86d714894fd08f3db80041893982ce058dd6/LICENSE">仓库 MIT 许可</a>。图版来源见各图下方。原图和数据已嵌入，可离线查看。</p>
+</footer>
+</main>
+<script id="data" type="application/json">__EMPS_DATA__</script>
+<script>
+'use strict';
+const {cases}=JSON.parse(document.getElementById('data').textContent);
+const number=(v,n=1)=>v===null?'—':v.toFixed(n);
+const percent=v=>v===null?'无匹配':number(v*100)+'%';
+const known=cases.filter(c=>!c.independent);
+const fresh=cases.filter(c=>c.independent);
+const holdout=known.filter(c=>c.holdout);
+// Frozen v2 measurements copied verbatim from the hashed suite. Current scores come only from --case.
+const baseline={"8bf3782470":{"path":"holdA-oExMOb","id":"8bf3782470","score":{"image":"8bf3782470","split":"test","passed":false,"checks":{"instance_f1":false,"count":true,"d50":true,"matched_diameter":true,"reported_count":true,"reported_d50":true,"calibration":true},"nm_per_px":4.237288135593221,"reported":{"count":6.0,"d50_nm":580.997520530166,"nm_per_px":4.237288135593221},"reference":{"count":7,"d50_nm":614.3324274712375},"prediction":{"count":6,"d50_nm":580.997520530166},"matched":5,"false_positive":1,"missed":2,"instance_f1":0.7692307692307693,"count_rel_error":0.14285714285714285,"d50_rel_error":0.05426200123976397,"median_matched_diameter_rel_error":0.04230583990958825}},"dbbbce5020":{"path":"holdB-aN5m6B","id":"dbbbce5020","score":{"image":"dbbbce5020","split":"test","passed":false,"checks":{"instance_f1":false,"count":false,"d50":true,"matched_diameter":true,"reported_count":true,"reported_d50":true,"calibration":true},"nm_per_px":6.172839506172839,"reported":{"count":3.0,"d50_nm":344.9759496749208,"nm_per_px":6.172839506172839},"reference":{"count":14,"d50_nm":391.8555354275757},"prediction":{"count":3,"d50_nm":344.9759496749208},"matched":2,"false_positive":1,"missed":12,"instance_f1":0.23529411764705882,"count_rel_error":0.7857142857142857,"d50_rel_error":0.1196348692675783,"median_matched_diameter_rel_error":0.04779421084571667}}};
+const baselineDigest='db92045e229259a2161219bf4a8fc77beef38dfac0134bd39ead3080a7ae2c97';
+document.getElementById('history').hidden=!holdout.length;
+document.getElementById('purpose').textContent=cases.some(c=>c.role.includes('复测')||c.holdout)?
+  '已知图像的修复复测和原留出首测分开报告。各图的主指标、叠加层和粒径分布对应当前输入的测量结果。':'';
+function historyFor(c){
+  if(!c.holdout)return '';
+  const initial=baseline[c.key], prior=initial.score, now=c.score;
+  const rows=[
+    ['检出数 / 参考数',s=>s.prediction.count+' / '+s.reference.count,'count'],
+    ['匹配 / 漏检 / 多报',s=>[s.matched,s.missed,s.false_positive].join(' / ')],
+    ['实例 F1',s=>number(s.instance_f1,3),'instance_f1'],
+    ['计数相对误差',s=>percent(s.count_rel_error),'count'],
+    ['D50（nm）',s=>number(s.prediction.d50_nm,2)],
+    ['D50 相对误差',s=>percent(s.d50_rel_error),'d50'],
+    ['逐粒相对误差中位数',s=>percent(s.median_matched_diameter_rel_error),'matched_diameter']
+  ];
+  const row=(val,key,s)=>`<td class="${key&&!s.checks[key]?'fail':''}">${val(s)}</td>`;
+  return `<div class="history-title"><h3>v2 首测 <span class="state warn">未通过</span></h3>
+    <div class="history-report">
+      <strong>F1 ${number(prior.instance_f1,3)}</strong>　检出 ${prior.prediction.count} / ${prior.reference.count} 颗，漏检 ${prior.missed} 颗，多报 ${prior.false_positive} 颗
+      <details><summary>对比首测与本次复测</summary>
+        <table><thead><tr><th>指标</th><th>v2 首测</th><th>本次复测</th></tr></thead>
+        <tbody>${rows.map(([name,val,key])=>`<tr><td>${name}</td>${row(val,key,prior)}${row(val,key,now)}</tr>`).join('')}</tbody></table>
+        <p>首测记录 · ${initial.path}</p>
+        <code>build/agent-lab-20261212/qa.nosync/suite.json</code>
+        <code>SHA-256 ${baselineDigest}</code>
+      </details>
+    </div></div>`;
+}
+if(known.length===3||known.length===5)document.querySelector('main').classList.add('triple');
+const summary=group=>`${group.filter(c=>c.score.passed).length} / ${group.length} 张通过`;
+if(fresh.length){
+  document.getElementById('independent-block').hidden=false;
+  document.getElementById('known-head').hidden=false;
+  document.getElementById('independent-score').textContent=summary(fresh);
+  document.getElementById('known-score').textContent=summary(known);
+  document.getElementById('status').innerHTML='<a href="#independent-block">独立抽查</a><a href="#known-head">已知图像复测</a>';
+}else{
+  document.getElementById('status').textContent='本次评测 · '+summary(known);
+  if(holdout.length)document.getElementById('status').textContent+='　·　原留出图复测 '+summary(holdout);
+}
+if(known.length===5)document.getElementById('views').classList.add('five');
+if(cases.length===1)document.querySelector('main').classList.add('single');
+const metric=(title,value,unit,note)=>`<div><span>${title}</span><b>${value} <em>${unit}</em></b><small>${note}</small></div>`;
+function scores(s){
+  const rows=[
+    ['实例 F1',number(s.instance_f1,3),'≥ 0.80','instance_f1'],
+    ['颗粒数相对误差',percent(s.count_rel_error),'≤ 20%','count'],
+    ['D50 相对误差',percent(s.d50_rel_error),'≤ 15%','d50'],
+    ['逐粒相对误差中位数',percent(s.median_matched_diameter_rel_error),'≤ 15%','matched_diameter']
+  ];
+  if(s.reported)rows.push(['上报颗粒数',s.reported.count,'与逐粒数一致','reported_count'],
+    ['上报 D50',number(s.reported.d50_nm,2)+' nm','偏差 ≤ 1%','reported_d50'],
+    ['上报标定',number(s.reported.nm_per_px,4),'偏差 ≤ 1%','calibration']);
+  return rows.map(([name,value,goal,key])=>`<tr><td>${name}</td><td>${value}</td><td>${goal}</td><td class="${s.checks[key]?'':'fail'}">${s.checks[key]?'通过':'未通过'}</td></tr>`).join('');
+}
+function draw(c){
+  const s=c.score, edges=c.edges;
+  const ceiling=Math.max(...c.hist.truth,...c.hist.pred);
+  const reverse=c.pred.map((_,j)=>c.paired.indexOf(j));
+  const article=document.createElement('article');
+  const bars=c.hist.truth.map((count,i)=>{
+    const counts=[count,c.hist.pred[i]];
+    const text=`${edges[i]}–${edges[i+1]} nm · 作者 ${counts[0]} 颗 · 预测 ${counts[1]} 颗`;
+    return `<div role="img" aria-label="${text}" class="bin" title="${text}">${counts.map(n=>`<i style="height:${100*n/ceiling}%"><b>${n||''}</b></i>`).join('')}</div>`;
+  }).join('');
+  const xy=(x,y)=>`cx="${x+.5}" cy="${y+.5}"`;
+  const links=c.paired.map((j,i)=>[i,j]).concat(reverse.flatMap((i,j)=>i<0?[[null,j]]:[]));
+  const values=(a,i)=>i===null?'—':number(a[i][2],2);
+  const rows=links.map(([i,j])=>`<tr><td>${i===null?'多报':'#'+(i+1)}</td><td>${values(c.truth,i)}</td><td>${j===null?'漏检':'#'+(j+1)}</td><td>${values(c.pred,j)}</td><td>${i===null||j===null?'—':percent(Math.abs(c.pred[j][2]/c.truth[i][2]-1))}</td></tr>`).join('');
+  article.innerHTML=`
+  <section>
+    <div class="row"><h2>${c.role}</h2><span class="state ${s.passed?'':'warn'}">${s.passed?'通过':'未通过'}</span></div>
+    <small>${c.key}.png　${c.width} × ${c.height} px</small>
+    <div class="metrics">
+      ${metric('预测颗粒数',s.prediction.count,'颗','作者标注 '+s.reference.count+' 颗')}
+      ${metric('预测 D50',number(s.prediction.d50_nm),'nm','标注 '+number(s.reference.d50_nm)+' nm')}
+      ${metric('实例 F1',number(s.instance_f1,3),'','成功匹配 '+s.matched+' 颗')}
+    </div>
+    ${c.independent?`<p class="caption">漏检 ${s.missed} 颗　多报 ${s.false_positive} 颗　·　D50 相对误差 ${percent(s.d50_rel_error)}</p>`:''}
+    ${historyFor(c)}
+  </section>
+  <section>
+    <div class="legend">
+      <label><input type="checkbox" checked data-kind="truth">作者轮廓</label>
+      <label><input type="checkbox" checked data-kind="pred">预测等效圆</label>
+      <label><input type="checkbox" checked data-kind="dot">中心点</label>
+    </div>
+    <div class="canvas">
+      <svg viewBox="0 0 ${c.width} ${c.height}" role="img" aria-label="电镜原图与逐颗粒匹配">
+        <image href="data:image/png;base64,${c.image}" width="${c.width}" height="${c.height}"/>
+        <g class="truth">${c.paths.map(path=>`<path class="contour" d="${path}"/>`).join('')}</g>
+        <g class="pred">${c.pred.map(([x,y,d])=>`<circle class="circle" ${xy(x,y)} r="${d/(2*s.nm_per_px)}"/>`).join('')}</g>
+        <g class="dots">${c.pred.map(([x,y])=>`<circle class="dot" ${xy(x,y)} r="3"/>`).join('')}</g>
+      </svg>
+      <div class="tip" hidden></div>
+    </div>
+    <div class="readout"><span>悬停或点选颗粒查看直径</span>
+      <select aria-label="定位单颗粒"><option value="">逐颗核对</option>${links.map(([i,j],k)=>`<option value="${k}">${i===null?'多报':'标注 '+(i+1)} · ${j===null?'漏检':'预测 '+(j+1)}</option>`).join('')}</select></div>
+    <p class="caption">标尺 ${c.scale.nm} nm = ${c.scale.width} px　·　${number(s.nm_per_px,4)} nm/px</p>
+  </section>
+  <section>
+    <div class="row"><h3>粒径分布 <small>nm</small></h3><small><i class="key amber"></i>作者标注　<i class="key"></i>工具预测</small></div>
+    <div class="bars">${bars}</div><div class="axis">${edges.map(x=>`<span>${x}</span>`).join('')}</div>
+    <p class="caption">每组柱高为颗粒数，组距 ${edges[1]} nm。</p>
+  </section>
+  <section>
+    <div class="row"><h3>验收结果</h3><small>漏检 ${s.missed} 颗　多报 ${s.false_positive} 颗</small></div>
+    <table><thead><tr><th>指标</th><th>结果</th><th>要求</th><th>判定</th></tr></thead><tbody>${scores(s)}</tbody></table>
+  </section>
+  <section>
+    <details><summary>逐颗配对与直径（nm）</summary>
+      <table><thead><tr><th>标注</th><th>直径</th><th>预测</th><th>直径</th><th>相对误差</th></tr></thead><tbody>${rows}</tbody></table>
+    </details>
+  </section>
+  <section>
+    <details><summary>数据来源与校验值</summary>
+      <p><a href="https://doi.org/${c.paper}">原论文图 ${c.figure}</a>　·　EMPS ${s.split}　·　<a href="data:image/png;base64,${c.image}" download="${c.key}.png">保存原图</a></p>
+      ${c.source?`<small>v3 运行记录 · ${c.source.run}</small><code>${c.source.suite}　SHA-256 ${c.source.sha256}</code>`:''}
+      <p class="notes">标尺横坐标从 ${c.scale.x} 到 ${c.scale.x+c.scale.width-1}，包含两端。下列 SHA-256 可用于核对本次输入文件。</p>
+      ${Object.entries(c.digests).map(([name,hash])=>`<small>${name}</small><code>${hash}</code>`).join('')}
+    </details>
+  </section>`;
+  document.getElementById(c.independent?'independent-views':'views').append(article);
+  const find=q=>article.querySelector(q),svg=find('svg'),canvas=find('.canvas'),tip=find('.tip'),select=find('select');
+  const layers={truth:find('.truth'),pred:find('.pred'),dot:find('.dots')};
+  const active=kind=>!layers[kind].classList.contains('hidden');
+  article.querySelectorAll('input').forEach(box=>box.onchange=()=>{
+    layers[box.dataset.kind].classList.toggle('hidden',!box.checked);
+    if(!Object.keys(layers).some(active))select.value='';
+    show(select.value);
+  });
+  function show(index){
+    svg.querySelectorAll('.focus').forEach(el=>el.classList.remove('focus'));
+    tip.hidden=true;
+    if(index===''||!links[index])return;
+    const [i,j]=links[index];
+    if(i!==null&&active('truth'))layers.truth.children[i].classList.add('focus');
+    if(j!==null&&active('pred'))layers.pred.children[j].classList.add('focus');
+    if(j!==null&&active('dot'))layers.dot.children[j].classList.add('focus');
+    const [x,y]=j===null?c.truth[i]:c.pred[j];
+    const p=new DOMPoint(x+.5,y+.5).matrixTransform(svg.getScreenCTM());
+    const r=canvas.getBoundingClientRect();
+    tip.innerHTML=(i===null?'未匹配标注':`标注 #${i+1}　${values(c.truth,i)} nm`)+'<br>'+
+      (j===null?'未检出':`预测 #${j+1}　${values(c.pred,j)} nm`);
+    tip.hidden=false;
+    const left=p.x-r.left+13,top=p.y-r.top-8;
+    tip.style.left=Math.max(6,left+tip.offsetWidth>r.width-6?left-tip.offsetWidth-26:left)+'px';
+    tip.style.top=Math.max(6,Math.min(r.height-tip.offsetHeight-6,top))+'px';
+  }
+  function near(event){
+    const {x,y}=new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    let best=Infinity,selected='';
+    links.forEach(([i,j],index)=>{
+      const rows=[];
+      if(i!==null&&active('truth'))rows.push(c.truth[i]);
+      if(j!==null&&(active('pred')||active('dot')))rows.push(c.pred[j]);
+      rows.forEach(([cx,cy,d])=>{
+        const distance=Math.hypot(cx+.5-x,cy+.5-y);
+        if(distance<best&&distance<=Math.max(9,d/(2*s.nm_per_px)+2)){best=distance;selected=String(index)}
+      });
+    });
+    return selected;
+  }
+  svg.onpointermove=e=>{if(e.pointerType==='mouse')show(near(e))};
+  svg.onpointerleave=()=>show(select.value);
+  svg.onclick=e=>{const id=near(e);select.value=select.value===id?'':id;show(select.value)};
+  select.onchange=()=>show(select.value);
+  window.addEventListener('resize',()=>show(select.value));
+}
+cases.forEach(draw);
+</script>
+</body>
+</html>

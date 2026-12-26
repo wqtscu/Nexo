@@ -1,0 +1,433 @@
+{
+  "items": [
+    {
+      "key": "astronomy",
+      "id": "nexo-replication/astronomy",
+      "sha256": "ecfbd95c0019bc38c3e93a92b1d0100a6a3ba0894f2bc6184a725d09ecaf8491",
+      "title": "The Pantheon+ Analysis: Cosmological Constraints",
+      "domain": "天文学",
+      "doi": "10.3847/1538-4357/ac8e04",
+      "paper": "https://iopscience.iop.org/article/10.3847/1538-4357/ac8e04",
+      "source": "https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/main/Pantheon%2B_Data/4_DISTANCES_AND_COVAR/Pantheon%2BSH0ES.dat",
+      "provenance": "Brout 等（2022，arXiv:2202.04077）的作者仓库明确标注相应距离表。保留全部 1701 行光变曲线和 10 个原始字段，按原序输出。CID 是候选编号，IDSURVEY 是巡天编号。zHD 为校正后红移，x1 为 SALT2 展宽参数，FITPROB 为拟合概率。m_b_corr 为标准化星等，MU_SH0ES 和 CEPH_DIST 为距离模数（mag）。非校准行 CEPH_DIST 的 -9 代表缺测，涉及该列时仅取 IS_CALIBRATOR=1。每行按一条光变曲线计，同一候选编号可重复。未使用完整协方差矩阵，仅做样本描述，不拟合宇宙学参数。",
+      "license": "Pantheon+SH0ES 团队从公开 GitHub 仓库提供数据。距离表说明未单列数据许可。",
+      "cases": [
+        {
+          "question": "在 Pantheon+ 全部光变曲线中，校正红移 zHD 至少为 1 且拟合概率 FITPROB 至少为 0.05 的记录有多少条？保留同一候选编号的不同观测。",
+          "metric": "高红移通过筛选的光变曲线",
+          "unit": "条"
+        },
+        {
+          "question": "比较光变曲线展宽参数 x1，在 zHD 至少为 0.5 组和 0.1 至不足 0.2 组之间，中位数之差是多少？用高红移组减低红移组，每条光变曲线等权。",
+          "metric": "红移分组的 x1 中位数差",
+          "unit": "无量纲"
+        },
+        {
+          "question": "只考虑 IS_CALIBRATOR 为 1 的造父变星宿主校准记录。逐行计算超新星距离模数 MU_SH0ES 减去造父变星距离模数 CEPH_DIST 后，等权平均残差是多少星等？",
+          "metric": "校准样本平均残差",
+          "unit": "mag"
+        },
+        {
+          "question": "选取 USED_IN_SH0ES_HF 为 1 的哈勃流记录。将每条距离模数 μ 按 10 的 ((μ−25)/5) 次方换成光度距离（Mpc），再求中位数，结果是多少？",
+          "metric": "哈勃流样本中位光度距离",
+          "unit": "Mpc"
+        },
+        {
+          "question": "对至少有两行观测的每个 CID，计算标准化星等 m_b_corr 的最大值减最小值。所有这些 CID 的极差中位数是多少星等？同一 CID 只贡献一个极差。",
+          "metric": "重复编号的星等极差中位数",
+          "unit": "mag"
+        }
+      ]
+    },
+    {
+      "key": "civil",
+      "id": "nexo-replication/civil",
+      "sha256": "2e3f9d800e579c114610ff1fac36ac777c396887a512ab7930a6c20da7944bb1",
+      "title": "Modeling slump of concrete with fly ash and superplasticizer",
+      "domain": "土木工程",
+      "doi": "10.12989/cac.2008.5.6.559",
+      "paper": "https://doi.org/10.12989/cac.2008.5.6.559",
+      "source": "https://archive.ics.uci.edu/static/public/182/concrete+slump+test.zip",
+      "provenance": "采用作者仓库 slump_test.names 所列第一篇研究，保留 103 个配合比。只规范字段名。七个原料字段单位 kg/m³，坍落度和扩展度单位 cm，28 天抗压强度单位 MPa。零坍落度是观测值。",
+      "license": "CC BY 4.0 · I-C. Yeh · UCI Machine Learning Repository · https://doi.org/10.24432/C5FG7D · https://creativecommons.org/licenses/by/4.0/",
+      "cases": [
+        {
+          "question": "同时达到坍落度至少 15 cm、28 天抗压强度至少 40 MPa 的配合比有多少个？",
+          "metric": "双条件合格数",
+          "unit": "个"
+        },
+        {
+          "question": "限制扩展度至少 50 cm 时，抗压强度最高的配合比编号是多少？并列取最小编号。",
+          "metric": "大扩展度候选编号",
+          "unit": "号"
+        },
+        {
+          "question": "零坍落度的样品中，28 天抗压强度中位数是多少？",
+          "metric": "零坍落度组强度",
+          "unit": "MPa"
+        },
+        {
+          "question": "把水泥、矿渣和粉煤灰计为胶凝材料，水胶比与 28 天强度的相关系数是多少？",
+          "metric": "水胶比与强度",
+          "unit": "r"
+        },
+        {
+          "question": "若同时追求较高扩展度和较高强度，多少个配合比不被另一个配合比在两项上同时超过或持平且至少一项更优？",
+          "metric": "非支配配合比数",
+          "unit": "个"
+        }
+      ]
+    },
+    {
+      "key": "climatology",
+      "id": "nexo-replication/climatology",
+      "sha256": "34f890c4d169d999cee5ed23d20442481d6b865849442626c8354e5e5e4696d1",
+      "title": "A GISTEMPv4 Observational Uncertainty Ensemble",
+      "domain": "气候学",
+      "doi": "10.1029/2023JD040179",
+      "paper": "https://www.giss.nasa.gov/pubs/abs/le07900t.html",
+      "source": "https://data.giss.nasa.gov/gistemp/uncertainty/v2.0/GISTEMP_annual_CI95.csv",
+      "provenance": "NASA GISS 发布 Lenssen 等（2024）200 成员集合推算的逐年全球观测不确定性 Total_CI95（°C），并另行发布 GISTEMP v4 业务版全球陆海温度表。将论文的 Total_CI95 与后者的 J-D 年均温度距平（相对 1951–1980 年，°C）按年份一对一内连接，仅保留 1880–2020 年 141 个完整共同年份，按年份升序排列。年温度表随观测修订，使用随附快照。两列来自不同版本，仅作描述性比较，不据此重建论文置信区间或估计趋势显著性。",
+      "license": "NASA GISS 公开下载。论文集合网页列出所有访客可用的下载认证说明，全球温度表可直接下载。引用 GISTEMP Team 和 Lenssen 等（2024），未自行推定数据许可。",
+      "cases": [
+        {
+          "question": "对比 1880–1909 年与 1991–2020 年两个 30 年时段，全球年温度观测不确定性 Total_CI95 的均值相对早期下降了百分之几？以早期均值为分母。",
+          "metric": "观测不确定性降幅",
+          "unit": "%"
+        },
+        {
+          "question": "1880–2020 年间，哪一年相对前一年的 Total_CI95 绝对变化最大？若有并列，取较早的变化终点年份。",
+          "metric": "不确定性突变年",
+          "unit": "年"
+        },
+        {
+          "question": "在 1970–2020 年完整区间，将年均全球陆海温度距平对年份做含截距的等权最小二乘回归，平均每十年增温多少摄氏度？",
+          "metric": "年均温度线性趋势",
+          "unit": "°C/十年"
+        },
+        {
+          "question": "以 1951–1980 年为基准，全球陆海年距平的连续 10 年等权均值第一次达到或超过 0.50 °C 时，窗口的结束年份是哪一年？仅使用完整窗口。",
+          "metric": "十年均值首次达标年",
+          "unit": "年"
+        },
+        {
+          "question": "1880–2020 年中，全球陆海年均温度距平至少为 0.50 °C 且年观测不确定性指标 Total_CI95 不超过 0.04 °C 的年份有多少个？",
+          "metric": "同时满足两个条件的年份",
+          "unit": "个"
+        }
+      ]
+    },
+    {
+      "key": "economics",
+      "id": "nexo-replication/economics",
+      "sha256": "7e9eb8c7c753c3c649f4c6e867034f082c9016ab1bd5360543feb66d9b566b12",
+      "title": "The Next Generation of the Penn World Table",
+      "domain": "宏观经济学",
+      "doi": "10.1257/aer.20130954",
+      "paper": "https://www.aeaweb.org/articles?id=10.1257/aer.20130954",
+      "source": "https://dataverse.nl/api/access/datafile/354095",
+      "provenance": "Feenstra、Inklaar 与 Timmer 的格罗宁根大学 PWT 10.01 数据页明确指定引用这篇 2015 年 AER 论文。使用更新版面板（数据 DOI 10.34894/QT5BCC），不声称复现该论文当年的样本。Data 表 2000–2019 年全部 183 个经济体共 3660 行。rgdpo 为产出侧链式购买力平价 GDP，rgdpna 为不变国内价格 GDP，均为百万 2017 年美元。pop、emp 单位百万人，avh 为就业者年均工时，labsh 为劳动报酬占比（0 至 1），hc 为人力资本指数。保留原始缺失，按题目成对剔除。",
+      "license": "CC BY 4.0 · Robert C. Feenstra, Robert Inklaar, Marcel P. Timmer · Penn World Table 10.01 · https://creativecommons.org/licenses/by/4.0/",
+      "cases": [
+        {
+          "question": "2000 至 2019 年，中国按不变国内价格计算的实际人均 GDP 年均复合增长率是多少？使用两个端点和 19 个增长期。",
+          "metric": "中国实际人均 GDP 年复合增速",
+          "unit": "%"
+        },
+        {
+          "question": "2019 年德国每工时产出相当于美国的百分之几？按产出侧购买力平价 GDP 除以就业人数与年均工时之积。",
+          "metric": "德国相对美国的每工时产出",
+          "unit": "%"
+        },
+        {
+          "question": "只对 2000 年和 2019 年都报告劳动报酬占比的经济体配对，各经济体 2019 年较 2000 年变动的中位数是多少个百分点？",
+          "metric": "劳动报酬占比变化中位数",
+          "unit": "个百分点"
+        },
+        {
+          "question": "用所有 2008、2009 两年都有数据的经济体做分母，2009 年不变国内价格实际 GDP 低于上一年的比例是多少？",
+          "metric": "2009 年实际 GDP 收缩面",
+          "unit": "%"
+        },
+        {
+          "question": "2019 年各经济体的人力资本指数与就业者年均工时是否同向？只取两项齐全的经济体，计算并列值取平均秩的 Spearman 相关系数。",
+          "metric": "人力资本与年工时的秩相关",
+          "unit": "ρ"
+        }
+      ]
+    },
+    {
+      "key": "education",
+      "id": "nexo-replication/education",
+      "sha256": "7ec3823636c59b55438c4b9e0e2618838fe5eb0e325bc1064f9df464c8e1f21c",
+      "title": "Measuring human capital using global learning data",
+      "domain": "教育测量学",
+      "doi": "10.1038/s41586-021-03323-7",
+      "paper": "https://www.nature.com/articles/s41586-021-03323-7",
+      "source": "https://datacatalogfiles.worldbank.org/ddh-published/0038001/1/DR0046131/hlo_database.xlsx",
+      "provenance": "Angrist 等（Nature，2021）HLO 数据。世界银行目录明确链接论文，下载的工作簿 Cover 页也直接给出论文 DOI。逐行转换 HLO Database 整张表，保留 164 个经济体、2023 条学科与测量记录的全部 15 列，保留缺失。pri、sec 为小学、中学，n_res=1 表示全国代表性。hlo 为统一量尺分数，hlo_se 为标准误，_f 和 _m 表示女生和男生成绩。",
+      "license": "CC BY 4.0 · World Bank, Harmonized Learning Outcomes (HLO) Database · https://creativecommons.org/licenses/by/4.0/",
+      "cases": [
+        {
+          "question": "2015 年 PISA 中学阅读样本里，仅保留全国代表性且男女成绩齐全的经济体，女生减男生的 HLO 分数差中位数是多少？",
+          "metric": "阅读成绩性别差中位数",
+          "unit": "HLO 分"
+        },
+        {
+          "question": "关注同一批经济体的数学变化。仅保留 2012 和 2015 年均有全国代表性 PISA 中学数学记录的经济体，2015 年较 2012 年平均变化多少 HLO 分？各经济体等权。",
+          "metric": "固定经济体数学分数变化",
+          "unit": "HLO 分"
+        },
+        {
+          "question": "2016 年 PIRLS 全国代表性小学阅读数据中，仅保留标准误为正的经济体，以 HLO 标准误平方的倒数为权重，精度加权平均分是多少？",
+          "metric": "阅读成绩逆方差加权均值",
+          "unit": "HLO 分"
+        },
+        {
+          "question": "对于 2015 年 TIMSS 中学全国代表性数据，按经济体匹配数学与科学成绩，求两个学科 HLO 均分的 Pearson 相关系数。",
+          "metric": "数学与科学成绩相关系数",
+          "unit": "r"
+        },
+        {
+          "question": "如果忽略抽样口径，同一经济体、年份、学段和科目的成绩会差多少？找出同时有全国代表性与非全国代表性记录的组，求两值之差绝对值的均值。",
+          "metric": "异口径并存组的平均绝对差",
+          "unit": "HLO 分"
+        }
+      ]
+    },
+    {
+      "key": "food",
+      "id": "nexo-replication/food",
+      "sha256": "ff63fd50eecd219384c0d42f2c6792f7cd6c093610688c4878227b0f208bd020",
+      "title": "Modeling wine preferences by data mining from physicochemical properties",
+      "domain": "食品科学",
+      "doi": "10.1016/j.dss.2009.05.016",
+      "paper": "https://doi.org/10.1016/j.dss.2009.05.016",
+      "source": "https://archive.ics.uci.edu/static/public/186/wine+quality.zip",
+      "provenance": "研究作者提交的葡萄酒理化测量和感官评分。按分号解析两个文件，标记红白类型后按行合并。保留全部 1,599 条红酒和 4,898 条白酒评价记录，不假定相同理化组合属于同一瓶。酒精度为体积百分数，残糖单位 g/L。",
+      "license": "CC BY 4.0 · P. Cortez 等 · UCI Machine Learning Repository · https://doi.org/10.24432/C56S3T · https://creativecommons.org/licenses/by/4.0/",
+      "cases": [
+        {
+          "question": "以评分至少 7 为高分，白酒与红酒的高分率相差多少个百分点？白酒减红酒。",
+          "metric": "高分比例差",
+          "unit": "百分点"
+        },
+        {
+          "question": "红酒中，高分组（至少 7 分）比低分组（最多 5 分）的酒精度中位数高多少个百分点？",
+          "metric": "红酒酒精度差",
+          "unit": "百分点"
+        },
+        {
+          "question": "白酒残糖最高的一成大致从多少 g/L 开始？线性插值计算第 90 百分位。",
+          "metric": "白酒残糖 P90",
+          "unit": "g/L"
+        },
+        {
+          "question": "在白酒样品中，残糖与密度的皮尔逊相关系数是多少？",
+          "metric": "残糖与密度相关性",
+          "unit": "r"
+        },
+        {
+          "question": "同一酒类、全部 11 个理化指标完全相同，评分却不一致的特征组合有多少组？",
+          "metric": "评分冲突特征组合",
+          "unit": "组"
+        }
+      ]
+    },
+    {
+      "key": "geophysics",
+      "id": "nexo-replication/geophysics",
+      "sha256": "669f27bf0f6e5556db3449c876cf08a5ebd69f90832c7bea7611eef4567e9b60",
+      "title": "A Look at Some Data on the Old Faithful Geyser",
+      "domain": "地球物理学",
+      "doi": "10.2307/2347385",
+      "paper": "https://academic.oup.com/jrsssc/article/39/3/357/6985495",
+      "source": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/MASS/geyser.csv",
+      "provenance": "MASS 的 geyser 文档明确对应 Azzalini 和 Bowman（1990）。从 Rdatasets 的 MASS 镜像保留 1985 年 8 月 1–15 日美国黄石老忠实泉全部 299 条记录及原顺序。event 为原行号，wait_before_min 为上次至本次喷发起点间隔，duration_min 为本次持续时间，均以分钟计。下一次间隔取下一行的 wait_before_min。部分夜间喷发按短、中、长记作 2、3、4 分钟，原表未标识具体行。",
+      "license": "Rdatasets 公开提供 MASS 数据镜像。MASS 数据说明未单列该表的授权条款。",
+      "cases": [
+        {
+          "question": "老忠实泉部分夜间喷发用了粗略编码。299 条记录中，时长恰为 2、3 或 4 分钟的记录占百分之几？",
+          "metric": "整分钟编码候选占比",
+          "unit": "%"
+        },
+        {
+          "question": "按本次喷发持续至少 3 分钟为长喷发，其余为短喷发。长喷发之后到下一次喷发的平均起点间隔，减去短喷发后的平均间隔，相差多少分钟？按时间顺序用下一行间隔，剔除末行。",
+          "metric": "长短喷发后间隔均值差",
+          "unit": "分钟"
+        },
+        {
+          "question": "本次喷发时长和下一次喷发起点间隔的 Pearson 相关系数是多少？使用相邻 298 对，不将本行的前置间隔当成下一次间隔。",
+          "metric": "时长与后续间隔相关系数",
+          "unit": "无量纲"
+        },
+        {
+          "question": "时长至少 3 分钟定义为长喷发。按原序列滑动取连续三次喷发，前两次为短、长时第三次为长的比例，减去前两次均为长时第三次为长的比例，差多少个百分点？",
+          "metric": "二阶长喷发概率差",
+          "unit": "个百分点"
+        },
+        {
+          "question": "用一个固定规则预测下一次起点间隔，本次持续至少 3 分钟则预测 80 分钟，否则预测 55 分钟。以第 200 至 298 次为预测起点，第 201 至 299 次的前置间隔为真值，平均绝对误差是多少分钟？",
+          "metric": "末段间隔预测 MAE",
+          "unit": "分钟"
+        }
+      ]
+    },
+    {
+      "key": "linguistics",
+      "id": "nexo-replication/linguistics",
+      "sha256": "b99b588ad44afc6996e48dccd288638d11ba90960763cf0d0b0613917a5472f3",
+      "title": "Grambank reveals the importance of genealogical constraints on linguistic diversity and highlights the impact of language loss",
+      "domain": "比较语言学",
+      "doi": "10.1126/sciadv.adg6175",
+      "paper": "https://www.science.org/doi/10.1126/sciadv.adg6175",
+      "source": "https://zenodo.org/records/7740140/files/grambank/grambank-v1.0.zip?download=1",
+      "provenance": "Skirgård 等（Science Advances，2023）的 Data and materials availability 指定 Zenodo 10.5281/zenodo.7740140。使用论文所用 v1.0，按 Language_ID 关联 CLDF languages 与 values 表。仅保留 level=language 的 2393 个条目，不合并方言和语系级记录。选取九项语法特征。GB024 和 GB025 的 1、2、3 表示前置、后置、两种皆可。其余各项 1 表示存在，0 表示不存在。空值或问号均作为未知，不用 0 填补。语系代码来自 Family_level_ID。",
+      "license": "CC BY 4.0 · Skirgård et al., Grambank v1.0 · https://doi.org/10.5281/zenodo.7740140 · https://creativecommons.org/licenses/by/4.0/",
+      "cases": [
+        {
+          "question": "只看数词与指示词相对名词的位置都只记录一种语序的语言，二者同在名词前或同在名词后的比例是多少？剔除未知和两种语序皆可的编码。",
+          "metric": "数词与指示词同侧率",
+          "unit": "%"
+        },
+        {
+          "question": "只取 GB020 和 GB021 都有明确编码的语言。有定冠词或特指冠词的组，相比没有的组，常用不定冠词的语言占比高多少个百分点？",
+          "metric": "不定冠词使用率组间差",
+          "unit": "个百分点"
+        },
+        {
+          "question": "检验“名词有能产的双数形态标记就一定有能产的复数形态标记”。有多少种语言同时满足双数存在、复数明确缺失？不把未知编码当作缺失标记。",
+          "metric": "双数存在而复数缺失的反例",
+          "unit": "种语言"
+        },
+        {
+          "question": "对于句首和句末是非问助词的编码均已知的语言，有句末而无句首助词的语言数，是有句首而无句末助词的多少倍？",
+          "metric": "句末与句首互斥组之比",
+          "unit": "倍"
+        },
+        {
+          "question": "非洲宏区的语言能否用声调标记是非问句？排除语系或 GB291 未知者，先在每个语系中计算能使用该方式的比例，再将语系等权平均，结果是多少？",
+          "metric": "非洲语系等权声调标问比例",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "key": "materials",
+      "id": "nexo-replication/materials",
+      "sha256": "33e4f3f584ff8055ab69e0c9a0f429a14511667aa688f56728ad73144ada1f4d",
+      "title": "A data-driven statistical model for predicting the critical temperature of a superconductor",
+      "domain": "材料物理",
+      "doi": "10.1016/j.commatsci.2018.07.052",
+      "paper": "https://doi.org/10.1016/j.commatsci.2018.07.052",
+      "source": "https://archive.ics.uci.edu/static/public/464/superconductivty+data.zip",
+      "provenance": "作者数据仓的 unique_m.csv 给出材料式及各元素化学计量系数。保留 21,263 条记录，Tc 单位 K；将 86 列系数变换为正系数元素数以及铜、氧、铁、钡指示量。只按元素存在与否分组，不据此认定晶体相。",
+      "license": "CC BY 4.0 · K. Hamidieh · UCI Machine Learning Repository · https://doi.org/10.24432/C53P47 · https://creativecommons.org/licenses/by/4.0/",
+      "cases": [
+        {
+          "question": "含至少 5 种元素的条目与至多 2 种元素的条目相比，临界温度中位数高多少 K？",
+          "metric": "多元素与少元素组差",
+          "unit": "K"
+        },
+        {
+          "question": "在 Tc 至少 77 K 的条目中，同时含铜和氧的占比是多少？",
+          "metric": "高温组铜氧共现率",
+          "unit": "%"
+        },
+        {
+          "question": "在含铁但不含铜的记录中，临界温度的第 95 百分位是多少 K？采用线性插值。",
+          "metric": "含铁无铜 Tc 上分位",
+          "unit": "K"
+        },
+        {
+          "question": "按原始化学式逐字分组，有多少种化学式对应的最高和最低临界温度相差超过 20 K？",
+          "metric": "同式跨记录大温差",
+          "unit": "种"
+        },
+        {
+          "question": "先在相同化学式内求临界温度中位数，再对各化学式取等权平均，相较直接对所有记录求均值改变多少 K？",
+          "metric": "改用化学式等权的差值",
+          "unit": "K"
+        }
+      ]
+    },
+    {
+      "key": "power",
+      "id": "nexo-replication/power",
+      "sha256": "926dc88b3186b90916cfc7c1353d9294e5bfc22671a258cc1b852142954ce773",
+      "title": "Prediction of full load electrical power output of a base load operated combined cycle power plant using machine learning methods",
+      "domain": "电力工程",
+      "doi": "10.1016/j.ijepes.2014.02.027",
+      "paper": "https://doi.org/10.1016/j.ijepes.2014.02.027",
+      "source": "https://archive.ics.uci.edu/static/public/294/combined+cycle+power+plant.zip",
+      "provenance": "归档的 Readme 列出原论文。五个工作表是相同数据的不同排列，只取首表，保留 9,568 条满负荷记录。按栏位顺序规范为环境温度 °C、排气真空 cm Hg、气压 mbar、相对湿度 % 和净输出 MW。记录无时间次序。",
+      "license": "CC BY 4.0 · P. Tüfekci、H. Kaya · UCI Machine Learning Repository · https://doi.org/10.24432/C5002N · https://creativecommons.org/licenses/by/4.0/",
+      "cases": [
+        {
+          "question": "只取气温高于 30 °C 的满负荷记录，净输出第 5 百分位是多少？采用线性插值。",
+          "metric": "高温低端净输出",
+          "unit": "MW"
+        },
+        {
+          "question": "各小时等权做简单线性回归，环境温度每升高 1 °C，拟合净输出变动多少 MW？",
+          "metric": "气温回归斜率",
+          "unit": "MW/°C"
+        },
+        {
+          "question": "温度在 18 °C 至不足 22 °C 时，气压至少 1015 mbar 的平均功率与低于此值的均值之差是多少？",
+          "metric": "限定温度的气压组差",
+          "unit": "MW"
+        },
+        {
+          "question": "分别扣除气温的线性影响后，排气真空与净输出的残差相关系数是多少？",
+          "metric": "控制温度的偏相关",
+          "unit": "r"
+        },
+        {
+          "question": "只用气温和截距对所有记录拟合功率，有多少条观测的绝对残差大于 10 MW？",
+          "metric": "待复核偏差点",
+          "unit": "条"
+        }
+      ]
+    },
+    {
+      "key": "transport",
+      "id": "nexo-replication/transport",
+      "sha256": "537e98e2c8b8f53e3094d953f847788b1dc224764a4a1e538b3e1ec4e30dac8a",
+      "title": "Event labeling combining ensemble detectors and background knowledge",
+      "domain": "交通工程",
+      "doi": "10.1007/s13748-013-0040-3",
+      "paper": "https://doi.org/10.1007/s13748-013-0040-3",
+      "source": "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip",
+      "provenance": "作者随论文发布的 Capital Bikeshare 记录。取 day.csv 全部 731 天，按日期排序，不拼接 hour.csv。workingday 排除假日和周末，weathersit 使用原表的天气等级，逐日核对注册和临时租车数之和。",
+      "license": "CC BY 4.0 · H. Fanaee-T · UCI Machine Learning Repository · https://doi.org/10.24432/C5W894 · https://creativecommons.org/licenses/by/4.0/",
+      "cases": [
+        {
+          "question": "2012 年比 2011 年的日均租车量增长了百分之几？按实际天数计，含闰日。",
+          "metric": "日均租车量同比",
+          "unit": "%"
+        },
+        {
+          "question": "非工作日的临时用户骑行占比比工作日高多少个百分点？按骑行次数加权。",
+          "metric": "临时用户份额差",
+          "unit": "百分点"
+        },
+        {
+          "question": "只看 2012 年工作日，天气等级 3 相对等级 1 的日租车量中位数少多少次？",
+          "metric": "恶劣天气骑行缺口",
+          "unit": "次/日"
+        },
+        {
+          "question": "完整连续七天的滚动日均租车量峰值是多少？跨月也计入窗口。",
+          "metric": "七日滚动峰值",
+          "unit": "次/日"
+        },
+        {
+          "question": "有多少天的租车量比恰好七天前下降至少 50%？排除没有上周对照的日期。",
+          "metric": "同星期骤降天数",
+          "unit": "天"
+        }
+      ]
+    }
+  ]
+}

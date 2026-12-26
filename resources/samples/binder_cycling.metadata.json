@@ -1,0 +1,22 @@
+{
+  "active_mass_g": null,
+  "active_mass_source": null,
+  "source_url": "https://zenodo.org/records/8049151",
+  "doi": "10.5281/zenodo.8049151",
+  "license": "CC0-1.0",
+  "publication_date": "2023-06-16",
+  "conditions": "Author file contains variable-rate and stability measurements, 500 CPC / 491 PVDF records. Individual currents are absent from this summary; no per-cycle C-rate is assigned. Room temperature.",
+  "warnings": [
+    "CE was not included in these capacity-only summary files; CE cannot be inferred.",
+    "Original cycle numbers and all capacity points retained; no outlier deletion."
+  ],
+  "capacity_basis": "recorded_mAh_g",
+  "capacity_origin": "Author TSV column Q_Specific_mAh/g or Capacity (mAh/g), used directly with original recorded normalization; active mass unknown; conversion to absolute capacity forbidden.",
+  "kind": "cycling_summary",
+  "title": "CPC / PVDF LFP cycling — recorded specific capacity",
+  "capabilities": [
+    "cycling"
+  ],
+  "id": "binder_cycling",
+  "creator": "Gordon Pace; My Linh Le; Raphaële Clément; Rachel Segalman"
+}

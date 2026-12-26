@@ -1,0 +1,64 @@
+.message .bubble:has(.rp-body) { min-width: 0; }
+.message .bubble:has(.rp-block) { width: 100%; }
+.rp-body { min-width: 0; white-space: normal; overflow-wrap: anywhere; user-select: text; }
+.rp-body > * { margin: 0; }
+.rp-body > * + * { margin-top: .85em; }
+.rp-body > :is(h1,h2,h3,h4,h5,h6) { line-height: 1.45; font-size: 1.04em; font-weight: 600; }
+.rp-body > :is(h1,h2) { font-size: 1.2em; }
+.rp-body > * + :is(h1,h2,h3,h4,h5,h6) { margin-top: 1.25em; }
+.rp-body > :is(h1,h2,h3,h4,h5,h6) + * { margin-top: .48em; }
+.rp-body p { white-space: pre-wrap; }
+.rp-body ul { padding-left: 1.4em; }
+.rp-body li + li { margin-top: .22em; }
+.rp-body .rp-block { min-width: 0; max-width: 100%; font-size: 14px; }
+.rp-body .rp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; line-height: 1.5; color: var(--muted); font-size: 12px; user-select: none; }
+.rp-body .rp-copy { min-width: 76px; min-height: 30px; color: var(--ink); text-align: center; font-weight: 500; padding: 4px 8px; border-radius: 7px; }
+.rp-body .rp-copy:disabled { color: var(--blue); opacity: 1; }
+.rp-body .rp-code { background: var(--side); border-radius: 12px; padding: 6px 0 0; overflow: hidden; }
+.rp-body .rp-code .rp-head { padding: 0 8px 3px 14px; }
+.bubble .rp-body .rp-code pre { margin: 0; white-space: pre; overflow-wrap: normal; overflow: auto; tab-size: 4; padding: 8px 14px 15px; max-height: min(46vh,430px); }
+.rp-body .rp-code code { font: inherit; color: inherit; padding: 0; background: none; border-radius: 0; }
+.rp-body .rp-scroll { max-width: 100%; overflow: auto; max-height: min(50vh,460px); }
+.rp-body table { width: 100%; border-spacing: 0; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.rp-body :is(th,td) { min-width: 70px; max-width: 350px; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.rp-body th { position: sticky; top: 0; font-weight: 600; background: var(--card); }
+.rp-body :is(th,td):first-child { padding-left: 3px; }
+.rp-body :is(th,td):last-child { padding-right: 3px; }
+.rp-body tbody tr:hover { background: var(--side); }
+.rp-body .rp-left { text-align: left; }
+.rp-body .rp-center { text-align: center; }
+.rp-body .rp-right { text-align: right; }
+.rp-body td.rp-right { white-space: nowrap; }
+.rp-plain-copy { position: fixed; width: 1px; height: 1px; left: 0; top: 0; opacity: 0; pointer-events: none; }
+
+/* Let KaTeX size its glyphs and stretchy SVG accents independently of app icons. */
+.message .bubble:has(.rp-formula) { width:100%; }
+.rp-body .rp-formula { white-space:normal; min-width:0; max-width:100%; }
+.rp-body .rp-formula .katex { white-space:normal; line-height:1.25; font-size:1.1em; overflow-wrap:normal; }
+.rp-body .rp-formula .katex * { box-sizing:content-box; }
+.rp-body .rp-tex-raw { white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; }
+.rp-body .rp-inline {
+  display:inline-block; position:relative; vertical-align:baseline;
+  padding:0 3px; margin:0; font:inherit; border-radius:5px; text-align:left;
+  background:transparent; cursor:copy;
+}
+.rp-body .rp-inline:is(:hover,:focus-visible,:disabled) { background:var(--soft); opacity:1; }
+.rp-body .rp-tex-state:not(:empty) {
+  position:absolute; z-index:2; top:0; left:0; color:var(--blue); background:var(--soft);
+  white-space:nowrap; padding:3px 7px; border-radius:6px; font:12px/1.5 system-ui,sans-serif;
+}
+.rp-body .rp-display {
+  display:flex; align-items:center; gap:8px;
+  padding:4px 0; width:100%; container:equation / inline-size;
+}
+.rp-body .rp-equation {
+  flex:1; min-width:0; max-width:100%; max-height:min(48vh,460px);
+  overflow:auto; padding:10px 4px; scrollbar-gutter:auto;
+}
+.rp-body .rp-display .katex-display { margin:0; width:max-content; min-width:100%; }
+.rp-body .rp-display .rp-copy { color:var(--muted); font-size:12px; align-self:flex-start; flex:none; }
+.rp-body .rp-display .rp-copy:is(:hover,:focus-visible,:disabled) { color:var(--blue); }
+.rp-body .rp-inline .rp-tex-rendered { display:inline-block; max-width:100%; vertical-align:middle; overflow:auto; padding:2px 0; }
+@container equation (max-width:410px) {
+  .rp-body .rp-display .rp-copy { min-width:0; padding:3px; }
+}

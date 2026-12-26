@@ -1,0 +1,1363 @@
+[
+  {
+    "id": "scatter",
+    "title": "分组散点",
+    "description": "花萼与花瓣长度 · 150 个原始观测",
+    "category": "relationships",
+    "category_label": "关系与趋势",
+    "dataset_label": "UCI Iris",
+    "tags": [
+      "三组对比",
+      "原始数据"
+    ],
+    "scientific_note": "每个点为一个花朵的原始测量；颜色和形状同时区分物种。",
+    "file": "iris.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "scatter",
+      "mapping": {
+        "x": "sepal_length_cm",
+        "y": [
+          "petal_length_cm"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "upper left",
+        "xlabel": "Sepal length (cm)",
+        "ylabel": "Petal length (cm)",
+        "series_styles": {
+          "setosa": {
+            "marker": "o"
+          },
+          "versicolor": {
+            "marker": "^"
+          },
+          "virginica": {
+            "marker": "s"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "bar",
+    "title": "均值与误差线",
+    "description": "每组 50 个测量值 · mean ± SD",
+    "category": "comparisons",
+    "category_label": "比较与区间",
+    "dataset_label": "UCI Iris",
+    "tags": [
+      "样本标准差",
+      "n = 50"
+    ],
+    "scientific_note": "误差线为样本标准差 SD（ddof=1），不是标准误 SEM 或置信区间。",
+    "file": "iris.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "bar",
+      "mapping": {
+        "x": "species",
+        "y": [
+          "sepal_length_cm"
+        ]
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "ylabel": "Sepal length (cm)",
+        "xlabel": "Species",
+        "ylim": [
+          0,
+          8
+        ],
+        "series_styles": {
+          "*": {
+            "alpha": 0.85
+          }
+        },
+        "title": "Mean ± SD",
+        "title_font_pt": 9
+      },
+      "analysis": {
+        "aggregation": "mean",
+        "error": "sd"
+      }
+    }
+  },
+  {
+    "id": "box",
+    "title": "箱线分布",
+    "description": "中位数、四分位数与原始离群值",
+    "category": "distributions",
+    "category_label": "分布与原始点",
+    "dataset_label": "UCI Iris",
+    "tags": [
+      "1.5 IQR",
+      "保留离群值"
+    ],
+    "scientific_note": "须线延伸至 1.5 IQR 范围内的最远观测；不删除离群点。",
+    "file": "iris.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "box",
+      "mapping": {
+        "y": [
+          "sepal_length_cm"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "ylabel": "Sepal length (cm)",
+        "xlabel": "Species"
+      }
+    }
+  },
+  {
+    "id": "correlation",
+    "title": "相关矩阵",
+    "description": "四个形态变量 · Pearson r",
+    "category": "matrices",
+    "category_label": "矩阵与热图",
+    "dataset_label": "UCI Iris",
+    "tags": [
+      "完整行计算",
+      "可编辑单元格"
+    ],
+    "scientific_note": "全部单元格使用相同的完整样本；相关系数不代表因果关系。",
+    "file": "iris.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "correlation",
+      "mapping": {
+        "y": [
+          "sepal_length_cm",
+          "sepal_width_cm",
+          "petal_length_cm",
+          "petal_width_cm"
+        ]
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 100,
+        "font_pt": 8,
+        "font_family": "Arial",
+        "label_font_pt": 8,
+        "tick_font_pt": 7.5,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.29,
+          0.94,
+          0.27,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "xticks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "yticks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "xtick_labels": [
+          "Sepal\nlength",
+          "Sepal\nwidth",
+          "Petal\nlength",
+          "Petal\nwidth"
+        ],
+        "ytick_labels": [
+          "Sepal length",
+          "Sepal width",
+          "Petal length",
+          "Petal width"
+        ]
+      },
+      "analysis": {
+        "color_map": "coolwarm",
+        "color_range": [
+          -1,
+          1
+        ],
+        "cell_labels": true,
+        "color_label": "Pearson r"
+      }
+    }
+  },
+  {
+    "id": "line",
+    "title": "原始序列",
+    "description": "保留源文件顺序 · 不代表时间",
+    "category": "relationships",
+    "category_label": "关系与趋势",
+    "dataset_label": "UCI Iris",
+    "tags": [
+      "无平滑",
+      "保留顺序"
+    ],
+    "scientific_note": "横轴为源文件的行号，不是时间、实验循环或纵向跟踪同一个体。",
+    "file": "iris.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "line",
+      "mapping": {
+        "x": "sample_index",
+        "y": [
+          "sepal_length_cm"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.4,
+        "line_pt": 0.85,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 6.8,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "upper right",
+        "xlabel": "Sample index (original order)",
+        "ylabel": "Sepal length (cm)",
+        "legend_columns": 3
+      }
+    }
+  },
+  {
+    "id": "violin",
+    "title": "小提琴分布",
+    "description": "花瓣长度的密度轮廓与中位数",
+    "category": "distributions",
+    "category_label": "分布与原始点",
+    "dataset_label": "UCI Iris",
+    "tags": [
+      "Scott 带宽",
+      "Gaussian KDE"
+    ],
+    "scientific_note": "密度估计使用 Gaussian KDE 和 Scott 带宽；宽度不等于样本量。",
+    "file": "iris.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "violin",
+      "mapping": {
+        "y": [
+          "petal_length_cm"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "ylabel": "Petal length (cm)",
+        "xlabel": "Species"
+      }
+    }
+  },
+  {
+    "id": "histogram",
+    "title": "频数直方图",
+    "description": "共享等宽分箱 · 比较三组频数",
+    "category": "distributions",
+    "category_label": "分布与原始点",
+    "dataset_label": "UCI Iris",
+    "tags": [
+      "15 个共享分箱",
+      "原始计数"
+    ],
+    "scientific_note": "所有物种采用同一组分箱边界；纵轴为计数，不是概率密度。",
+    "file": "iris.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "histogram",
+      "mapping": {
+        "y": [
+          "sepal_length_cm"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "upper right",
+        "xlabel": "Sepal length (cm)",
+        "ylabel": "Count",
+        "series_styles": {
+          "*": {
+            "alpha": 0.48
+          }
+        }
+      },
+      "analysis": {
+        "bins": 15
+      }
+    }
+  },
+  {
+    "id": "heatmap",
+    "title": "均值热图",
+    "description": "物种 × 测量变量 · 按均值聚合",
+    "category": "matrices",
+    "category_label": "矩阵与热图",
+    "dataset_label": "UCI Iris",
+    "tags": [
+      "真实均值",
+      "同一量纲"
+    ],
+    "scientific_note": "4 个变量都以 cm 为单位；每个单元格按同物种、同测量变量的 50 个观测取算术均值。",
+    "file": "iris-long.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "heatmap",
+      "mapping": {
+        "x": "species",
+        "y": [
+          "feature"
+        ],
+        "value": "value_cm"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 8,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 7.5,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.29,
+          0.94,
+          0.22,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "yticks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ytick_labels": [
+          "Sepal length",
+          "Sepal width",
+          "Petal length",
+          "Petal width"
+        ],
+        "ylabel": "",
+        "xlabel": "Species"
+      },
+      "analysis": {
+        "aggregation": "mean",
+        "color_label": "Mean length (cm)",
+        "color_map": "viridis",
+        "cell_labels": true
+      }
+    }
+  },
+  {
+    "id": "penguin_scatter",
+    "title": "形态关系",
+    "description": "鳍肢长度 × 体重 · 三个物种",
+    "category": "relationships",
+    "category_label": "关系与趋势",
+    "dataset_label": "Palmer Penguins",
+    "tags": [
+      "342 个完整观测",
+      "双重编码"
+    ],
+    "scientific_note": "仅排除所选测量字段缺失的 2 条记录；不对其余字段的缺失做额外筛选。",
+    "file": "penguins.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "scatter",
+      "mapping": {
+        "x": "flipper_length_mm",
+        "y": [
+          "body_mass_g"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.0,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "upper left",
+        "colors": {
+          "Adelie": "#3478A5",
+          "Gentoo": "#37988D",
+          "Chinstrap": "#D8874B"
+        },
+        "series_styles": {
+          "Adelie": {
+            "marker": "o"
+          },
+          "Gentoo": {
+            "marker": "s"
+          },
+          "Chinstrap": {
+            "marker": "^"
+          }
+        },
+        "xlabel": "Flipper length (mm)",
+        "ylabel": "Body mass (g)"
+      }
+    }
+  },
+  {
+    "id": "regression",
+    "title": "分组线性回归",
+    "description": "原始散点 + 各物种的 OLS 拟合",
+    "category": "relationships",
+    "category_label": "关系与趋势",
+    "dataset_label": "Palmer Penguins",
+    "tags": [
+      "确定性拟合",
+      "参数可追溯"
+    ],
+    "scientific_note": "各物种独立进行无权重普通最小二乘拟合；不计算置信带或 p 值；原始点不被替换。",
+    "file": "penguins.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "scatter",
+      "mapping": {
+        "x": "flipper_length_mm",
+        "y": [
+          "body_mass_g"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.0,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "upper left",
+        "colors": {
+          "Adelie": "#3478A5",
+          "Gentoo": "#37988D",
+          "Chinstrap": "#D8874B",
+          "Adelie · OLS fit": "#3478A5",
+          "Gentoo · OLS fit": "#37988D",
+          "Chinstrap · OLS fit": "#D8874B"
+        },
+        "series_styles": {
+          "Adelie": {
+            "marker": "o"
+          },
+          "Gentoo": {
+            "marker": "s"
+          },
+          "Chinstrap": {
+            "marker": "^"
+          }
+        },
+        "xlabel": "Flipper length (mm)",
+        "ylabel": "Body mass (g)",
+        "legend_styles": {
+          "Adelie · OLS fit": {
+            "visible": false
+          },
+          "Gentoo · OLS fit": {
+            "visible": false
+          },
+          "Chinstrap · OLS fit": {
+            "visible": false
+          }
+        },
+        "title": "Within-species OLS",
+        "title_font_pt": 9
+      },
+      "analysis": {
+        "fit": "linear"
+      }
+    }
+  },
+  {
+    "id": "strip",
+    "title": "原始观测点",
+    "description": "每个点都保留 · 确定性横向错位",
+    "category": "distributions",
+    "category_label": "分布与原始点",
+    "dataset_label": "Palmer Penguins",
+    "tags": [
+      "342 个原始点",
+      "无聚合"
+    ],
+    "scientific_note": "仅横向错位减少重叠，体重数值保持不变；点的位置可确定性复现。",
+    "file": "penguins.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "strip",
+      "mapping": {
+        "y": [
+          "body_mass_g"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 2.5,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "colors": {
+          "Adelie": "#3478A5",
+          "Gentoo": "#37988D",
+          "Chinstrap": "#D8874B"
+        },
+        "ylabel": "Body mass (g)",
+        "xlabel": "Species"
+      }
+    }
+  },
+  {
+    "id": "raincloud",
+    "title": "雨云分布",
+    "description": "半小提琴 + 箱线 + 全部原始点",
+    "category": "distributions",
+    "category_label": "分布与原始点",
+    "dataset_label": "Palmer Penguins",
+    "tags": [
+      "原始点与分布",
+      "中位数"
+    ],
+    "scientific_note": "密度、箱线和原始点使用相同的完整样本；KDE 仅辅助展示分布，不产生新观测。",
+    "file": "penguins.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "raincloud",
+      "mapping": {
+        "y": [
+          "body_mass_g"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 2.5,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "colors": {
+          "Adelie": "#3478A5",
+          "Gentoo": "#37988D",
+          "Chinstrap": "#D8874B"
+        },
+        "ylabel": "Body mass (g)",
+        "xlabel": "Species"
+      }
+    }
+  },
+  {
+    "id": "ecdf",
+    "title": "经验累积分布",
+    "description": "无需分箱 · 逐级展示观测比例",
+    "category": "distributions",
+    "category_label": "分布与原始点",
+    "dataset_label": "Palmer Penguins",
+    "tags": [
+      "无分箱",
+      "精确阶梯"
+    ],
+    "scientific_note": "F(x) = 该组中数值不大于 x 的观测数 / 该组有效观测总数；无平滑、无分箱。",
+    "file": "penguins.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "ecdf",
+      "mapping": {
+        "y": [
+          "body_mass_g"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.4,
+        "line_pt": 1.4,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "lower right",
+        "colors": {
+          "Adelie": "#3478A5",
+          "Gentoo": "#37988D",
+          "Chinstrap": "#D8874B"
+        },
+        "xlabel": "Body mass (g)",
+        "ylabel": "Cumulative fraction",
+        "ylim": [
+          0,
+          1.04
+        ],
+        "marker": "none"
+      }
+    }
+  },
+  {
+    "id": "forest",
+    "title": "均值与离散范围",
+    "description": "横向区间 · mean ± sample SD",
+    "category": "comparisons",
+    "category_label": "比较与区间",
+    "dataset_label": "Palmer Penguins",
+    "tags": [
+      "明确提供区间",
+      "样本标准差"
+    ],
+    "scientific_note": "输入为源测量的按物种汇总表，误差明确为样本 SD（ddof=1）；这不是置信区间或元分析。",
+    "file": "penguins-summary.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "forest",
+      "mapping": {
+        "x": "species",
+        "y": [
+          "mean_body_mass_g"
+        ],
+        "error": "sd_body_mass_g"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 6,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.29,
+          0.96,
+          0.19,
+          0.9
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "xlabel": "Body mass (g)",
+        "ylabel": "",
+        "title": "Mean ± SD (not a confidence interval)",
+        "title_font_pt": 8,
+        "yticks": [
+          0,
+          1,
+          2
+        ],
+        "ytick_labels": [
+          "Adelie (n=151)",
+          "Chinstrap (n=68)",
+          "Gentoo (n=123)"
+        ]
+      }
+    }
+  },
+  {
+    "id": "penguin_histogram",
+    "title": "体重频数分布",
+    "description": "共享分箱 · 展示物种间分布重叠",
+    "category": "distributions",
+    "category_label": "分布与原始点",
+    "dataset_label": "Palmer Penguins",
+    "tags": [
+      "18 个共享分箱",
+      "342 个有效值"
+    ],
+    "scientific_note": "所有物种使用同一组等宽分箱；有效样本量不同，纵轴为计数，不作密度归一化。",
+    "file": "penguins.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "histogram",
+      "mapping": {
+        "y": [
+          "body_mass_g"
+        ],
+        "group": "species"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "upper right",
+        "colors": {
+          "Adelie": "#3478A5",
+          "Gentoo": "#37988D",
+          "Chinstrap": "#D8874B"
+        },
+        "xlabel": "Body mass (g)",
+        "ylabel": "Count",
+        "series_styles": {
+          "*": {
+            "alpha": 0.45
+          }
+        }
+      },
+      "analysis": {
+        "bins": 18
+      }
+    }
+  },
+  {
+    "id": "penguin_violin",
+    "title": "岛屿分布比较",
+    "description": "鳍肢长度 · 按采集岛屿分组",
+    "category": "distributions",
+    "category_label": "分布与原始点",
+    "dataset_label": "Palmer Penguins",
+    "tags": [
+      "3 个岛屿",
+      "观察性比较"
+    ],
+    "scientific_note": "不同岛屿的物种构成不同；展示观察分布，不能将差异解释为岛屿的因果效应。",
+    "file": "penguins.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "violin",
+      "mapping": {
+        "y": [
+          "flipper_length_mm"
+        ],
+        "group": "island"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "xlabel": "Island",
+        "ylabel": "Flipper length (mm)"
+      }
+    }
+  },
+  {
+    "id": "penguin_correlation",
+    "title": "形态相关结构",
+    "description": "四个测量变量 · 标注 Pearson r",
+    "category": "matrices",
+    "category_label": "矩阵与热图",
+    "dataset_label": "Palmer Penguins",
+    "tags": [
+      "342 个完整观测",
+      "相关非因果"
+    ],
+    "scientific_note": "4 个变量共同完整的 342 个样本；混合物种的相关性不等于每个物种内部的相关性。",
+    "file": "penguins.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "correlation",
+      "mapping": {
+        "y": [
+          "bill_length_mm",
+          "bill_depth_mm",
+          "flipper_length_mm",
+          "body_mass_g"
+        ]
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 100,
+        "font_pt": 8,
+        "font_family": "Arial",
+        "label_font_pt": 8,
+        "tick_font_pt": 7.5,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#3478A5",
+          "#D8874B",
+          "#37988D"
+        ],
+        "margins": [
+          0.29,
+          0.94,
+          0.27,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "xticks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "yticks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "xtick_labels": [
+          "Bill\nlength",
+          "Bill\ndepth",
+          "Flipper\nlength",
+          "Body\nmass"
+        ],
+        "ytick_labels": [
+          "Bill length",
+          "Bill depth",
+          "Flipper length",
+          "Body mass"
+        ]
+      },
+      "analysis": {
+        "color_map": "coolwarm",
+        "color_range": [
+          -1,
+          1
+        ],
+        "cell_labels": true,
+        "color_label": "Pearson r"
+      }
+    }
+  },
+  {
+    "id": "penguin_box",
+    "title": "子集箱线比较",
+    "description": "Gentoo 子集 · 按性别比较体重",
+    "category": "comparisons",
+    "category_label": "比较与区间",
+    "dataset_label": "Palmer Penguins",
+    "tags": [
+      "显式筛选",
+      "1.5 IQR"
+    ],
+    "scientific_note": "先明确筛选 Gentoo，再按完整的性别与体重字段绘图；未进行显著性检验或添加星号。",
+    "file": "penguins.csv",
+    "patch": {
+      "template": "nature_compact",
+      "plot_type": "box",
+      "mapping": {
+        "y": [
+          "body_mass_g"
+        ],
+        "group": "sex"
+      },
+      "style": {
+        "width_mm": 118,
+        "height_mm": 88,
+        "font_pt": 9,
+        "font_family": "Arial",
+        "label_font_pt": 9,
+        "tick_font_pt": 8,
+        "marker_pt": 3.4,
+        "line_pt": 1.05,
+        "spine_pt": 0.65,
+        "palette_colors": [
+          "#37988D",
+          "#3478A5"
+        ],
+        "margins": [
+          0.17,
+          0.96,
+          0.19,
+          0.94
+        ],
+        "marker_face": "series",
+        "legend_font_pt": 7.7,
+        "legend_label_spacing": 0.5,
+        "legend_handle_text_pad": 0.5,
+        "tick_direction": "out",
+        "tick_length": 3,
+        "tick_width": 0.65,
+        "tick_pad": 4,
+        "label_color": "#273B43",
+        "tick_color": "#53616B",
+        "spine_color": "#53616B",
+        "show_top": false,
+        "show_right": false,
+        "grid": false,
+        "legend": "none",
+        "xlabel": "Sex (Gentoo subset)",
+        "ylabel": "Body mass (g)"
+      },
+      "filters": [
+        {
+          "column": "species",
+          "op": "eq",
+          "value": "Gentoo"
+        }
+      ]
+    }
+  }
+]

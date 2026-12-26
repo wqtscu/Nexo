@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1100" viewBox="0 0 1500 1100" role="img" aria-labelledby="nexo-title nexo-desc">
+  <title id="nexo-title">Nexo，课题组里长期在场的科研伙伴</title>
+  <desc id="nexo-desc">PI、博士后、学生、技术人员共同培养 Nexo。它把六个科研场景中的观察、证据、判断和未解问题连在一起，通过个人终端、实验台、仪器、会议室与计算设备参与研究。</desc>
+  <defs>
+    <style>
+      text{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#192f40}
+      .strong{font-size:29px;font-weight:600}
+      .body{font-size:21px;fill:#435d68}
+      .who{font-size:25px;font-weight:600}
+      .sub{font-size:20px;fill:#425f66}
+      .fine{font-size:18px;letter-spacing:3px;fill:#417268}
+      .arm{fill:none;stroke:#77a89f;stroke-width:2.6;stroke-linecap:round}
+      .ico{fill:none;stroke:#156e65;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}
+      .ink{fill:none;stroke:#243c52;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}
+      .spark{fill:none;stroke:#b56636;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <marker id="arrow" orient="auto-start-reverse" markerWidth="10" markerHeight="10" refX="7" refY="5" markerUnits="userSpaceOnUse">
+      <path d="M1 1 7 5 1 9" fill="none" stroke="#548e83" stroke-linecap="round" stroke-width="2"/>
+    </marker>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1" fill="#9bb8ae" opacity=".24"/></pattern>
+  </defs>
+  <rect width="1500" height="1100" fill="#faf9f4"/>
+  <path fill="url(#dots)" d="M0 266H1500V872H0Z"/>
+  <g transform="translate(66 83)">
+    <text font-size="54" font-weight="700" fill="#156e65">Nexo</text>
+    <path d="M161 -41v46" stroke="#acc5b9" stroke-width="2"/>
+    <text x="193" y="-2" font-size="39" font-weight="600">一位长期在组的科研伙伴</text>
+    <text x="1368" y="-6" text-anchor="end" class="fine">课题组共同培养 · 一届一届传下去</text>
+  </g>
+  <rect x="58" y="129" width="1384" height="136" rx="24" fill="#e5efe9"/>
+  <g text-anchor="middle">
+    <text x="231" y="183" class="who">PI</text><text x="231" y="223" class="sub">判断方向，分配资源</text>
+    <text x="577" y="183" class="who">博士后与骨干</text><text x="577" y="223" class="sub">传授方法，挑战假设</text>
+    <text x="923" y="183" class="who">学生与新成员</text><text x="923" y="223" class="sub">提出问题，贡献观察</text>
+    <text x="1269" y="183" class="who">技术人员</text><text x="1269" y="223" class="sub">维护仪器，指导操作</text>
+  </g>
+  <path d="M404 160v74M750 160v74M1096 160v74" stroke="#c3d6ca" stroke-width="2"/>
+  <g class="arm" marker-start="url(#arrow)" marker-end="url(#arrow)">
+    <path d="M750 281V362"/>
+    <path d="M466 377C558 377 562 426 611 450"/>
+    <path d="M466 570H565"/>
+    <path d="M466 763C558 763 562 714 611 690"/>
+    <path d="M1034 377C942 377 938 426 889 450"/>
+    <path d="M1034 570H935"/>
+    <path d="M1034 763C942 763 938 714 889 690"/>
+    <path d="M750 778V858"/>
+  </g>
+  <g text-anchor="middle">
+    <rect x="622" y="301" width="256" height="39" rx="16" fill="#faf9f4"/>
+    <text x="750" y="328" class="sub">分享经验 · 共同决策</text>
+    <rect x="622" y="797" width="256" height="39" rx="16" fill="#faf9f4"/>
+    <text x="750" y="824" class="sub">感知现场 · 调用工具</text>
+    <circle cx="750" cy="570" r="180" fill="#e6f1ea" stroke="#7fae9d" stroke-width="1.5"/>
+    <circle cx="750" cy="570" r="164" fill="#163e43"/>
+    <path d="M705 482l45 -26 45 26m-90 0h90" stroke="#8fc4ae" fill="none" stroke-width="2"/>
+    <circle cx="705" cy="482" r="7" fill="#a4d5bc"/><circle cx="750" cy="456" r="7" fill="#f1bc7f"/><circle cx="795" cy="482" r="7" fill="#a4d5bc"/>
+    <text x="750" y="548" font-weight="600" font-size="42" style="fill:#faf9f4">Nexo</text>
+    <text x="750" y="591" font-size="25" style="fill:#c8ebdd">课题组的共同记忆</text>
+    <path d="M664 614H836" stroke="#608c83" stroke-width="1.4"/>
+    <text x="750" y="650" font-size="21" style="fill:#faf9f4">做过什么，为什么</text>
+    <text x="750" y="684" font-size="21" style="fill:#faf9f4">还有什么没弄清</text>
+  </g>
+  <g transform="translate(67 326)">
+    <g transform="translate(0 13)">
+      <path class="ink" d="M3 7q21 -4 40 8Q62 3 83 7v60q-22 -4 -40 8Q25 63 3 67Z M43 15v60"/>
+      <path class="ico" d="M13 23q10 -1 20 4M13 34q10 -1 20 4M13 45q10 -1 20 4M53 27q9 -5 20 -4M53 38q9 -5 20 -4"/>
+      <path class="spark" d="M54 51l6 6 14 -13"/>
+    </g>
+    <text x="117" y="17" class="strong">文献阅读</text>
+    <text x="117" y="59" class="body">对照组内样品和条件</text><text x="117" y="94" class="body">找出能改变判断的反例</text>
+  </g>
+  <g transform="translate(67 519)">
+    <g transform="translate(2 11)">
+      <path class="ink" d="M5 7v67h78M22 7v44M40 7v28" stroke-dasharray="0"/>
+      <path class="ico" d="M13 55l21 -16 16 7 27 -31M64 15h13v13"/>
+      <path class="spark" d="M14 24l19 5 17 30 26 3"/>
+      <circle cx="50" cy="59" r="4.8" fill="#b56636"/>
+    </g>
+    <text x="117" y="17" class="strong">数据分析</text>
+    <text x="117" y="59" class="body">从图表回到原始数据</text><text x="117" y="94" class="body">重算、找异常、比较解释</text>
+  </g>
+  <g transform="translate(67 712)">
+    <g transform="translate(0 10)">
+      <path class="ink" d="M3 5h80v51H3ZM43 56v13m-17 9 17 -9 17 9"/>
+      <path class="ico" d="M13 43l15 -15 13 6 11 -15M61 22h12M61 32h12M61 42h12"/>
+      <circle cx="28" cy="28" r="4.5" fill="#b56636"/><circle cx="52" cy="19" r="4.5" fill="#b56636"/>
+    </g>
+    <text x="117" y="17" class="strong">学术会议</text>
+    <text x="117" y="59" class="body">围绕未解问题准备提问</text><text x="117" y="94" class="body">把新线索带回旧课题</text>
+  </g>
+  <g transform="translate(1060 326)">
+    <g transform="translate(1 8)">
+      <path class="ink" d="M26 11H9v69h62V11H55M26 5h29v14H26Z"/>
+      <path class="ico" d="M20 35l4 4 8 -9m-12 20 4 4 8 -9M41 35h17M41 50h17"/>
+      <path class="spark" d="M20 65h12M41 65h17"/>
+    </g>
+    <text x="108" y="17" class="strong">实验室管理与培训</text>
+    <text x="108" y="59" class="body">从历史案例中学习判断</text><text x="108" y="94" class="body">跟进资质、设备与异常</text>
+  </g>
+  <g transform="translate(1060 519)">
+    <g transform="translate(1 10)">
+      <path class="ink" d="M25 3h31M31 4v28L7 69q-5 9 7 9h53q12 0 7 -9L50 32V4"/>
+      <path class="ico" d="M20 51q9 -6 21 0t20 0M34 63h14M53 23h-9M52 35h-8"/>
+      <circle cx="31" cy="43" r="3.5" fill="#b56636"/><circle cx="48" cy="56" r="3.5" fill="#b56636"/>
+    </g>
+    <text x="108" y="17" class="strong">实验现场</text>
+    <text x="108" y="59" class="body">知道眼前是哪份样品</text><text x="108" y="94" class="body">提示关键偏差，记录意外</text>
+  </g>
+  <g transform="translate(1060 712)">
+    <g transform="translate(0 8)">
+      <path class="ink" d="M5 6h61v42H30L16 61V48H5ZM65 29h15v39H68v11L54 68H36v-9"/>
+      <path class="ico" d="M15 20h39M15 32h20"/><path class="spark" d="M41 32h12"/>
+    </g>
+    <text x="108" y="17" class="strong">组会讨论</text>
+    <text x="108" y="59" class="body">带着证据参与争论</text><text x="108" y="94" class="body">让今天的想法等到新数据</text>
+  </g>
+  <rect x="58" y="875" width="1384" height="137" rx="24" fill="#e8eef1"/>
+  <g text-anchor="middle">
+    <text x="196" y="928" class="who">个人终端</text><text x="196" y="968" class="sub">电脑 · 手机 · 眼镜</text>
+    <text x="473" y="928" class="who">智能实验台</text><text x="473" y="968" class="sub">扫码 · 语音 · 定向相机</text>
+    <text x="750" y="928" class="who">仪器与传感器</text><text x="750" y="968" class="sub">样品 · 日志 · 环境</text>
+    <text x="1027" y="928" class="who">组会室</text><text x="1027" y="968" class="sub">拾音 · 投屏 · 白板</text>
+    <text x="1304" y="928" class="who">组内计算节点</text><text x="1304" y="968" class="sub">存储 · 计算 · 专业工具</text>
+  </g>
+  <path d="M335 906v74M612 906v74M888 906v74M1165 906v74" stroke="#c9d5dc" stroke-width="2"/>
+  <text x="750" y="1066" text-anchor="middle" class="body">新问题牵引实验，实验带来证据，证据改变判断，判断留给下一届。</text>
+</svg>

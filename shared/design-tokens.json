@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "font": "Arial",
+  "colors": {
+    "canvas": "#FFFFFF",
+    "sidebar": "#F7F8FA",
+    "surface": "#FFFFFF",
+    "text": "#22252A",
+    "muted": "#646A73",
+    "border": "#DFE2E7",
+    "accent": "#2E67C1",
+    "accentSoft": "#EAF1FB",
+    "selection": "#E8EBF0",
+    "rail": "#373737",
+    "railMuted": "#A0A0A0",
+    "composer": "#F3F4F6",
+    "chrome": "#F3F3F3"
+  },
+  "layout": {
+    "sidebarWidth": 260,
+    "inspectorWidth": 320,
+    "minimumWidth": 560,
+    "minimumHeight": 540,
+    "compactBreakpoint": 840,
+    "chatBreakpoint": 820,
+    "composerHeight": 114,
+    "radius": 18,
+    "rowHeight": 38,
+    "spacing": 10,
+    "railWidth": 52,
+    "composerRadius": 24,
+    "modelPickerRadius": 16,
+    "modelPickerWidth": 264,
+    "chatBreakpointBasis": "contentWidth",
+    "conversationMinimumHeight": 112,
+    "conversationMaximumHeight": 224
+  },
+  "product": "VoltFigure",
+  "version": "0.35.0-native"
+}

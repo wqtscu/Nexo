@@ -1,0 +1,341 @@
+{
+  "tokenizerSHA256": "81f64d1248a68ce3663e07ab3ee48b851e5df0e32d27cb98e4c9a268151e8d99",
+  "tokenizer": "DeepSeek V4.1",
+  "metric": "sum of per-message text tokens, no special tokens, tool declarations, role markers, retries or completions",
+  "count": 55,
+  "domains": {
+    "astronomy": [
+      3435,
+      2550
+    ],
+    "civil": [
+      3357,
+      2155
+    ],
+    "climatology": [
+      2205,
+      1601
+    ],
+    "economics": [
+      4116,
+      3049
+    ],
+    "education": [
+      5087,
+      3778
+    ],
+    "food": [
+      3975,
+      2806
+    ],
+    "geophysics": [
+      2513,
+      1788
+    ],
+    "linguistics": [
+      4483,
+      3114
+    ],
+    "materials": [
+      2974,
+      2060
+    ],
+    "power": [
+      2572,
+      1917
+    ],
+    "transport": [
+      4328,
+      2960
+    ]
+  },
+  "firstRequestBytes": [
+    163433,
+    106626
+  ],
+  "messageTokens": [
+    39045,
+    27778
+  ],
+  "syntheticAgentMessageTokens": [
+    19352,
+    12281
+  ],
+  "cases": {
+    "astronomy-1": {
+      "before": 666,
+      "after": 486,
+      "digest": "3ef441aaeac506e6311a26e695a02f784470969edceee080ac9b99cf895e462f"
+    },
+    "astronomy-2": {
+      "before": 749,
+      "after": 542,
+      "digest": "fbcad4f8a0b99f706bf0e196b7627899a8f4089224b57ba6536c4bfb63947e69"
+    },
+    "astronomy-3": {
+      "before": 680,
+      "after": 542,
+      "digest": "763d11a426bae68730d2822e720509cde135292e2ed457d69dbfc04376edc5ed"
+    },
+    "astronomy-4": {
+      "before": 677,
+      "after": 497,
+      "digest": "dd1b42f1221416bc3741c1908eac822947103062e07d0ecf997da9b5c89363ad"
+    },
+    "astronomy-5": {
+      "before": 663,
+      "after": 483,
+      "digest": "8502e466de5f1f93ae9dc82c9a22f1205674c80751d15cee59500997558c8b3b"
+    },
+    "civil-1": {
+      "before": 726,
+      "after": 402,
+      "digest": "75b1ed7bef489399aafc9bdb8cce172790bb2b3b024be8c307cf8024b1f2b70d"
+    },
+    "civil-2": {
+      "before": 659,
+      "after": 442,
+      "digest": "c06e9d50e79b0e926c9ef5abd6559bea0cec0a02a062295ea917e9692077800c"
+    },
+    "civil-3": {
+      "before": 582,
+      "after": 392,
+      "digest": "bebe83b12ce6b56706fc108f7c29d385e51f7aa9a61387b33e3d4e0129974798"
+    },
+    "civil-4": {
+      "before": 662,
+      "after": 445,
+      "digest": "987b9d988ece60592e8061bde53c119d39f83c563f93a048650fdf98e885c931"
+    },
+    "civil-5": {
+      "before": 728,
+      "after": 474,
+      "digest": "837a3766ae54c5623456dc96a9fa5417bd9ae254f82cd544955d948903187331"
+    },
+    "climatology-1": {
+      "before": 487,
+      "after": 350,
+      "digest": "340e161df066cbe6763471d03b4e36638edc93a9b769e6aa947dc464037cae2f"
+    },
+    "climatology-2": {
+      "before": 469,
+      "after": 332,
+      "digest": "b8e2c370100ee638ca095c4855fd31c785d8cb092e76ab3379e91bc8a56c7d7e"
+    },
+    "climatology-3": {
+      "before": 414,
+      "after": 304,
+      "digest": "cac627f1e20bb6dbfd63291e1f27536d7cc53d516994dca9a60cdec589ad51d9"
+    },
+    "climatology-4": {
+      "before": 419,
+      "after": 309,
+      "digest": "1d5548761555da6bd8998df22c5605cf8a31943127896712eaf7a1865d3cd5be"
+    },
+    "climatology-5": {
+      "before": 416,
+      "after": 306,
+      "digest": "148a2e57b9be8adfecf6dd4ce6b1370029cf95fb52802daf34ba7f8147ed49c9"
+    },
+    "economics-1": {
+      "before": 760,
+      "after": 589,
+      "digest": "92a63491dd706fc08635bbb07563992e305079cc4e5b6ce00ff43c0e10d05e58"
+    },
+    "economics-2": {
+      "before": 754,
+      "after": 583,
+      "digest": "8334ebcda13da656e1e9382dea9de36fbdfaacf881db2c6dd9a68f7ebfd128b1"
+    },
+    "economics-3": {
+      "before": 924,
+      "after": 666,
+      "digest": "4df386ea3122f8f6d6a02a9309d55b9fc9036e56e01f895f40072bb521e470a2"
+    },
+    "economics-4": {
+      "before": 916,
+      "after": 620,
+      "digest": "bd909a389a527bd3133937c8b8c4e9d3126e6c6af2a022367e9112200fc2a8a2"
+    },
+    "economics-5": {
+      "before": 762,
+      "after": 591,
+      "digest": "7c02efe33363e560992e0581defd0d16a7f382d2f8a002e49af25f4bb4c648dd"
+    },
+    "education-1": {
+      "before": 983,
+      "after": 744,
+      "digest": "152fea3c1df47432910993d2ff934f1acb5211d01a05ab6e453469f583d3acbe"
+    },
+    "education-2": {
+      "before": 1070,
+      "after": 800,
+      "digest": "df37c9351a173e2a24f96e285cdf605e4daadff802f46a8b8bda5777835237d1"
+    },
+    "education-3": {
+      "before": 989,
+      "after": 750,
+      "digest": "afc8128c478129dd79c2a3a853dfe1a2d86f09745bb9306bc683e524f08fb6ba"
+    },
+    "education-4": {
+      "before": 979,
+      "after": 740,
+      "digest": "a33da19e544d0c787d01cf065198d2edcf9fdf0d4755174483dae1b58b12de8c"
+    },
+    "education-5": {
+      "before": 1066,
+      "after": 744,
+      "digest": "b14384798312d5152cd660aaa3919eabef05c593fcd22dc0a45d194c0fc2ed38"
+    },
+    "food-1": {
+      "before": 908,
+      "after": 610,
+      "digest": "a10206c9d701001e9be8e1e8c26ef7ab1de2f46e40e618edf1760d916e0c5a61"
+    },
+    "food-2": {
+      "before": 825,
+      "after": 587,
+      "digest": "6eaf87e95ffa4ecfdda6e9e456acccf695fd49aa5af2aa8fd1eeea0bed373cf0"
+    },
+    "food-3": {
+      "before": 752,
+      "after": 541,
+      "digest": "bf57194b8a4051c5eaf210550338784f2bff7a4069a7551d83dd5b97bee1f371"
+    },
+    "food-4": {
+      "before": 743,
+      "after": 532,
+      "digest": "8382918ff2179d9e6c071f20ff5ee351670bf6d4474c6e62acd21afa1bee768c"
+    },
+    "food-5": {
+      "before": 747,
+      "after": 536,
+      "digest": "d4894642bab13a32698bea3e2cb531217a0834472391049925a915dc29b3db4b"
+    },
+    "geophysics-1": {
+      "before": 516,
+      "after": 349,
+      "digest": "6700466ffaf005d10e79db25da4706b45608e8457ed851df5d4c61833e587403"
+    },
+    "geophysics-2": {
+      "before": 517,
+      "after": 379,
+      "digest": "6bb21759fc6c106539e761e6dd8fb07e92055e725104f6b556fc636a4893b829"
+    },
+    "geophysics-3": {
+      "before": 426,
+      "after": 315,
+      "digest": "bea207c574d830ecfcd6a6d0142b2d7cd473356aa44fdb07183d7aa553421f5e"
+    },
+    "geophysics-4": {
+      "before": 598,
+      "after": 400,
+      "digest": "f176c4b63962f6b69006bfd73cd48cd352c0fb5eb4cc3e51285f33126c9a394b"
+    },
+    "geophysics-5": {
+      "before": 456,
+      "after": 345,
+      "digest": "96167fea008070595118478ca50d6bab821cbd7772edec8e0d72f751bc211369"
+    },
+    "linguistics-1": {
+      "before": 946,
+      "after": 658,
+      "digest": "68c5e9ef622e5029e2a083c671beaae52a429b0fb4da031fa8fb5b2ace89a9dd"
+    },
+    "linguistics-2": {
+      "before": 947,
+      "after": 659,
+      "digest": "1d6c59413dc97b91a9525a6032765313db31ea21958cccbddc25f1d4c4c72d52"
+    },
+    "linguistics-3": {
+      "before": 853,
+      "after": 587,
+      "digest": "62608abf63354f3bd39e72289604345640d72562714c02a92b81fd2fae380456"
+    },
+    "linguistics-4": {
+      "before": 785,
+      "after": 584,
+      "digest": "6a33577f8cf7ae2ebf91ab8dd059ef278e182f127b92956a372c62e5bd79c643"
+    },
+    "linguistics-5": {
+      "before": 952,
+      "after": 626,
+      "digest": "49c61856d5395683ceb244ad950345ab229cefe1f3501a73e16360e0605201ac"
+    },
+    "materials-1": {
+      "before": 593,
+      "after": 416,
+      "digest": "5499125f2badb804cfe961056a31fe5fbdc930364ea3a5db69ee89a2c70d648d"
+    },
+    "materials-2": {
+      "before": 742,
+      "after": 440,
+      "digest": "72616c26d6bb3b7b4998efc87c2051e218108bcecf92f483f97ccf1ee35f6481"
+    },
+    "materials-3": {
+      "before": 522,
+      "after": 372,
+      "digest": "a0f63deeda56767fe5acbb10db7bd27ea44773a87dab3e21a2c411ce9294b466"
+    },
+    "materials-4": {
+      "before": 521,
+      "after": 413,
+      "digest": "2e0978aad3551ad9844bcae9cecb389d7186825347f69436d9d835286a8fb372"
+    },
+    "materials-5": {
+      "before": 596,
+      "after": 419,
+      "digest": "839766838bebc5b9bda681f6c87ee00b755177b7cf710118e2fd5f73a58ecb2b"
+    },
+    "power-1": {
+      "before": 517,
+      "after": 386,
+      "digest": "97b65f178d5724ff7ab9c22d38fee2553ba9696b10eb0d1418aeeb6b717b4d8c"
+    },
+    "power-2": {
+      "before": 516,
+      "after": 385,
+      "digest": "fdec4b667357b9ffa96d49ed8479e34c652c14aebd91848bee590f8ad19fc23f"
+    },
+    "power-3": {
+      "before": 522,
+      "after": 391,
+      "digest": "6a7485f973bcea738e4f36b3519c3fd3301314adadd10bb2c2ff23e16791f17d"
+    },
+    "power-4": {
+      "before": 507,
+      "after": 376,
+      "digest": "3fc5040bca0740b8dc4fb6eb1aa7f674e7edeeeebced984a3bda542bc483407c"
+    },
+    "power-5": {
+      "before": 510,
+      "after": 379,
+      "digest": "8b2db2796712b50170f76b5b4760a9da1e3dfc60f8c6b00168cac972fb95d8f8"
+    },
+    "transport-1": {
+      "before": 865,
+      "after": 598,
+      "digest": "7cff8efb40a07431b1b3c1cf0ac458be1aea4af4e6c45179522275cbf2f5aedf"
+    },
+    "transport-2": {
+      "before": 946,
+      "after": 619,
+      "digest": "54d1ba92b75ff2504d299cfee4aff2c912909f089cdc8a4af116bb06d5c97f2f"
+    },
+    "transport-3": {
+      "before": 868,
+      "after": 601,
+      "digest": "ba33760914dea277798e00165ce067492ca875f5f33e28e07ab449b08271c8bc"
+    },
+    "transport-4": {
+      "before": 789,
+      "after": 549,
+      "digest": "d77da0f40f8845af271f867564d13f8ead01c08e0690e1035f3e83850f2646c5"
+    },
+    "transport-5": {
+      "before": 860,
+      "after": 593,
+      "digest": "5c099cef982abe345e7af4742a14cebec0fa341fdbf76926f59407794333f02b"
+    }
+  }
+}

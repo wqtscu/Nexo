@@ -1,0 +1,11 @@
+{
+  "model": "intfloat/multilingual-e5-small",
+  "source": "https://huggingface.co/intfloat/multilingual-e5-small",
+  "export": "Xenova/multilingual-e5-small",
+  "revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+  "license": "MIT",
+  "files": {
+    "model.onnx": {"source":"onnx/model_quantized.onnx","bytes":118308185,"sha256":"f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"},
+    "sentencepiece.model": {"source":"sentencepiece.bpe.model","bytes":5069051,"sha256":"cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"}
+  }
+}

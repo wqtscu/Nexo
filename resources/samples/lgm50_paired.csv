@@ -1,0 +1,5 @@
+cell_id,cycle_index,charge_capacity_mAh,discharge_capacity_mAh,charge_energy_Wh,discharge_energy_Wh,charge_source_cycle,discharge_source_cycle,charge_last_source_row,discharge_last_source_row
+LG M50 cell02,2,5043.22,4997.76,19.2672,18.2762,1,2,1013,2467
+LG M50 cell02,3,5013.28,4923.969999999999,19.1449,17.5527,2,3,3228,3753
+LG M50 cell02,4,4934.79,4929.74,18.8794,17.0744,3,4,4506,4923
+LG M50 cell02,5,4938.27,4922.6,18.8904,16.6231,4,5,5671,6058

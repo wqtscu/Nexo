@@ -1,0 +1,66 @@
+{
+  "license": "LGPL-2.1-or-later",
+  "libraries": [
+    {
+      "consumer": "GSAS-II",
+      "version": "12.4.0",
+      "installedPath": "work/rietveld15/gsas-source/GSASII/libquadmath.0.dylib",
+      "machoUUID": "FB8DFE7F-1BF8-32F6-BABE-E2F83E63010D",
+      "codeSectionSHA256": "51a9e010a252f52c24cd6eb2502bf8a753dfaacf222178619628ac844c1716c7",
+      "bottleSHA256": "1353f50ebf74f089cce988339ddc829659763e6ec7ca6f6bb59d1e14d6e08227",
+      "bottleTag": "12.4.0.arm64_sonoma.2",
+      "bottleLibrarySHA256": "7df6ca46d22612963f4f8d2d9839a51d4f84b320b1df89bbf97094a18aae8f27",
+      "formulaCommit": "cce051ef319ad4b780f9b80c016f7aac53078183",
+      "sources": [
+        {
+          "file": "gcc-12.4.0.tar.xz",
+          "url": "https://ftp.gnu.org/gnu/gcc/gcc-12.4.0/gcc-12.4.0.tar.xz",
+          "sha256": "704f652604ccbccb14bdabf3478c9511c89788b12cb3bbffded37341916a9175"
+        },
+        {
+          "file": "gcc@12.rb",
+          "url": "https://raw.githubusercontent.com/Homebrew/homebrew-core/cce051ef319ad4b780f9b80c016f7aac53078183/Formula/g/gcc@12.rb",
+          "sha256": "b67cec946b9e42316b3bb2658ec5025f69ce94d888043adb5d002a7cf3059ab7"
+        },
+        {
+          "file": "gcc-12.4.0.diff",
+          "url": "https://raw.githubusercontent.com/Homebrew/formula-patches/ca7047dad38f16fb02eb63bd4447e17d0b68b3bb/gcc/gcc-12.4.0.diff",
+          "sha256": "c0e8e94fbf65a6ce13286e7f13beb5a1d84b182a610489026ce3e2420fc3d45c"
+        },
+        {
+          "file": "gcc-12.4.0-backport.patch",
+          "url": "https://github.com/iains/gcc-12-branch/compare/e300c1337a48cf772b09e7136601fd7f9f09d6f1..99533d94172ed7a24c0e54c4ea97e6ae2260409e.patch",
+          "sha256": "f01bf173c1980cef680e407a5cc4f34af13a3e54cd644138735ec35adc5c6e40"
+        }
+      ]
+    },
+    {
+      "consumer": "SciPy",
+      "version": "13.4.0",
+      "installedPath": "runtime/darwin-arm64/python/lib/python3.12/site-packages/scipy/.dylibs/libquadmath.0.dylib",
+      "machoUUID": "13842585-89B5-3A2B-9482-99F7B4DDE5BD",
+      "codeSectionSHA256": "5eaeefe084fd430957da9a264e5676f25a3e8bf86b6990d5e37bbc4c3fd400ae",
+      "bottleSHA256": "f2db2c23a0aacfde2469ff19581157974a3c4dbacf9ebe4120589b50b3c7f29b",
+      "bottleTag": "13.4.0.arm64_sonoma.4",
+      "bottleLibrarySHA256": "64f18078a3a9c52427ea3e936047883155834be1f28c5a1f62806feb09b4c030",
+      "formulaCommit": "aefb785bd35792d526019be2a37e4611f995ced1",
+      "sources": [
+        {
+          "file": "gcc-13.4.0.tar.xz",
+          "url": "https://ftp.gnu.org/gnu/gcc/gcc-13.4.0/gcc-13.4.0.tar.xz",
+          "sha256": "9c4ce6dbb040568fdc545588ac03c5cbc95a8dbf0c7aa490170843afb59ca8f5"
+        },
+        {
+          "file": "gcc@13.rb",
+          "url": "https://raw.githubusercontent.com/Homebrew/homebrew-core/aefb785bd35792d526019be2a37e4611f995ced1/Formula/g/gcc@13.rb",
+          "sha256": "b423eea0131690196014208d5b04fec07071973aa733ad9505b530c0ce0a2fec"
+        },
+        {
+          "file": "gcc-13.4.0.diff",
+          "url": "https://raw.githubusercontent.com/Homebrew/homebrew-core/aefb785bd35792d526019be2a37e4611f995ced1/Patches/gcc/gcc-13.4.0.diff",
+          "sha256": "60b22ae7f5f78b41e12c51d8c6e99ba933a7e124454fe8cdbff7200505167949"
+        }
+      ]
+    }
+  ]
+}

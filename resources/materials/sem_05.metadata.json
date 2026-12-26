@@ -1,0 +1,16 @@
+{
+  "id": "sem_05",
+  "kind": "micrograph",
+  "title": "Carinthia-S · SEM 05",
+  "creator": "Corinna Kofler; Vahidin Hasić",
+  "source_url": "https://zenodo.org/records/16895427",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "conditions": "2025 Carinthia-S 半导体晶圆缺陷 SEM 灰度图，配有作者发布的人工核验二值掩膜。用于跨领域分割可用性测试，不是电池 SEM；此子集未核实物理像素尺寸，只使用 px。",
+  "calibration": {},
+  "raw_archive_member": "data/images/7b32aa04cebf4fec89aebc9c883da480.jpg",
+  "original_sha256": "b858108588673f40438b407d6e6278b0e19d4b6addf56a4be68d36423f60b1d1",
+  "mask_sha256": "e717cbd832969f2d06beea0a7a336515ee91554f102c01da3f29b8c7d76bed74",
+  "transformations": [],
+  "sample_identity": "Semiconductor wafer defect, not battery material"
+}

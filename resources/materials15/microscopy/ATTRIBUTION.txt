@@ -1,0 +1,12 @@
+Public dataset attribution
+
+Guo, Yueming (2021). Data for "Defect detection in atomic-resolution images via unsupervised learning with translational invariance". Zenodo. https://doi.org/10.5281/zenodo.5520169
+Creator affiliation: CNMS, ORNL.
+Original file: ZrO2_monoclinic (1).tif
+Source: https://zenodo.org/records/5520169
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The downloaded TIFF is unmodified; its original MD5 is verified. It is renamed stem_zro2.tif for portability. Example figures crop/select the explicitly recorded ROI, normalize display intensity, add vector candidate markers/selection boxes, or compute a Fourier magnitude/line profile as labelled. Retain this attribution, the source and license links, and identification of changes when redistributing the data or derivative figures. No endorsement by the creator is implied.
+
+The specimen is monoclinic zirconia, not a lithium battery electrode. Physical pixel calibration and reference atom coordinates are not provided in the downloaded file. Metadata and figures do not infer either.
