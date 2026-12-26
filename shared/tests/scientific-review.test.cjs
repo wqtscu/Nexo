@@ -28,6 +28,16 @@ test('a model cannot supply, shadow or invent the numeric result of an analysis'
  assert.equal(render('报告差值',{answer:'差值为 {{difference}}'},facts),'差值为 4');
  assert.equal(render('报告差值',{answer:'差值为 {{absent}}'},facts),undefined);
 });
+test('bound values round trip even near a threshold or above eight digits',()=>{
+ const facts={count:1234567891,total:7949714.48,rate:0.49999999991,small:1.998234157e-13};
+ for(const [name,value] of Object.entries(facts)){
+  const answer=render('报告数值',{answer:'{{'+name+'}}'},facts);
+  assert.equal(Number(answer),value);
+ }
+ const obj=JSON.parse(render(text,{numbers:bindings,strings:{diagnosis:'{{difference}}'}},
+  {difference:facts.total,equalWeightDifference:0}));
+ assert.equal(obj.diagnosis,String(obj.raw));
+});
 test('file changes, unsafe headers, cancellation and new instructions invalidate a plan',async()=>{
  const profile={mode:'labels',sha256:'snapshot',columns};
  const opts={text,slot:{id:'attachment',name:'only.tsv'},signal:new AbortController().signal,

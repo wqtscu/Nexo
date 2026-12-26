@@ -153,3 +153,14 @@ test('a prose request can compare distinct implementations without an output tem
  assert.equal(result.proof.crossCheck.outcome,'reviewed');
  assert.equal(result.proof.attempts,2);
 });
+
+test('both analysts and review distinguish a reporting period from an explicit window',sandbox,async t=>{
+ const opts=await options(t,(i,input,system)=>{
+  if(i<=3)assert.match(system,/reporting period[\s\S]*enforce it in the specified clock/);
+  if(i<=2)return i===1?second:replacement;
+  if(i===3)return {verdict:'accept',candidate:1,review:'按输入范围分析'};
+  return {answer:'变化 {{change}}，总量 {{total}}'};
+ });
+ const result=await calculate({...opts,text:'表为跨时区的年度发布记录。按整表计算功率总量与末次减首次的差，判断能否部署。'});
+ assert.equal(result.answer,'变化 6，总量 18');
+});

@@ -24,6 +24,9 @@ const scaleContext=/原值|乘以|放大|缩小|换算|倍率|折算|表内单�
 const units=`
 Track the stored unit, comparison unit and requested output unit in steps. A description such as “a column is the original reading times a factor” defines what the file ALREADY contains. Use its stored values as-is unless the question requires a conversion. Do not undo a recorded encoding for dimensioned statistics by default. When converting to a target unit, convert once, including consistent thresholds and uncertainties. A scale factor cancels in ratios of like quantities but not in absolute deviations. Distinguish offsets, signs and powers for differences and variances. A decimal order in the schema is floor(log10(median nonzero absolute stored value)), not a multiplier. Reconcile that order with the target and tolerances. In review, reject double scaling or an unrequested change of output unit and correct the code. If units genuinely conflict, do not guess.`;
 
+const timeline=/时区|小时|月份|季度|半年|年度|工作日|报告期|跨日|日界|日历|时段|时间戳|当地时间|\b(?:UTC|GMT|hourly|hours?|calendar|timestamps?|time\s*zones?|fiscal|quarter|reporting period)\b/iu;
+const population=`
+Distinguish the supplied population from requested filters. A file's reporting period, collection year or calendar label describes the input. A time index or an origin defines coordinates. Neither by itself imposes a new cutoff. With a whole-table request use ALL supplied records subject to the explicit eligibility rules. In particular, timestamps can cross reporting boundaries because of local time, clock offsets or interval-end labels. Do not clip them to an inferred calendar window. When the user specifies an analysis window or a training boundary, enforce it in the specified clock, including the stated endpoints. Check the number of excluded observations, panel coverage and boundary pairs. If two interpretations are plausible, quantify their effect in supporting scalars where possible and state the adopted interpretation in review. Reject added exclusions during review even when both programs made the same assumption.`;
 const describe=[libraries,'import re',...readTable,
  '    fields = []',
  '    for name, column in df.items():',
@@ -107,7 +110,8 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
   try{input.schema=await execute({source:describe,requires,inputs,signal})}
   catch{signal.throwIfAborted();return}
  }
- const contract=propose+(complex?design:'')+(inputs.checkScale?units:'');
+ const contract=propose+(complex?design:'')+(inputs.checkScale?units:'')+
+  (complex&&timeline.test(text)?population:'');
  const limit=complex?3:2;
  let attempts=0;
  const ask=(system,payload)=>science.requestObject(request,system,payload,signal,3600);

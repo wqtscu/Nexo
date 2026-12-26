@@ -176,7 +176,9 @@ function render(text,result,scalars){
   let bad=false;
   const answer=s.replace(/\{\{([\p{L}_0-9]+)\}\}/gu,(_,key)=>{
    if(!Object.hasOwn(scalars,key)||!Number.isFinite(scalars[key])){bad=true;return ''}
-   return String(+scalars[key].toPrecision(8));
+   // Fixed significant-digit rounding can change a count, a threshold
+   // decision or the last units of a large sum. Match the local scalar.
+   return String(scalars[key]);
   });
   if(!bad&&!/[{}]|file:\/\/|\/Users\//u.test(answer))return answer.trim();
  }
