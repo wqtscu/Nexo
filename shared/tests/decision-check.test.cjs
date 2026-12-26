@@ -39,7 +39,7 @@ const second={steps:'顺向差',code:"y=df['power'].to_list()\nreturn {'change':
 const replacement={steps:'按行序计算',code:"p = df['power'].to_numpy()\nreturn {'change':int(p[-1])-int(p[0]),'total':int(p.sum())}"};
 const reply=o=>({choices:[{message:{content:JSON.stringify(o)}}]});
 const sandbox={skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:180000};
-async function options(t,respond){
+async function options(t,respond,design=()=>({})){
  const directory=await fs.mkdtemp(path.join(build,'decision-check-'));
  t.after(()=>fs.rm(directory,{force:true,recursive:true}));
  let permissions=0,reads=0,calls=0;
@@ -48,6 +48,10 @@ async function options(t,respond){
    const input=JSON.parse(body.messages[1].content);
    assert.doesNotMatch(body.messages[1].content,/private-readings|001|002|003/);
    assert.equal(reads,1);
+   if(body.messages[0].content===check.designPrompt){
+    assert.deepEqual(Object.keys(input),['question']);
+    return reply(await design(input.question,calls));
+   }
    if(++calls<=2)assert.deepEqual(Object.keys(input).sort(),['columns','question','schema']);
    return reply(await respond(calls,input,body.messages[0].content));
   }};
@@ -191,4 +195,54 @@ test('scientific notes cannot supply numbers, commands or unselected evidence',s
  }));
  assert.equal(result.proof.review,Object.values(notes).join('\n\n'));
  assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,diagnosis:notes.refutation+notes.trial});
+});
+
+const proposal={claim:'固定负载下是否真的增大？',rivals:'负载上升会改变两套仪表示值，单表漂移只影响一套。',
+ measurement:'按负载分层，用独立功率计并联测量。',reversal:'若两表相符，则不足以用示值漂移解释增幅。'};
+
+test('study design is scoped to requested tests and cannot pass commands or scalar bindings',()=>{
+ for(const task of ['指出竞争解释及实测','design an independent validation','设计反驳实验'])assert(check.needsDesign(task));
+ for(const task of ['均值是否超过标准','无需提出验证方案','without an experiment'])assert(!check.needsDesign(task));
+ assert.deepEqual(check.readDesign(proposal),proposal);
+ for(const invalid of [null,{},[],{...proposal,claim:'  '},{...proposal,claim:'{{total}}'},
+  {...proposal,code:second.code},{...proposal,measurement:'x'.repeat(701)},{...proposal,claim:proposal.rivals}]){
+  assert.equal(check.readDesign(invalid),undefined);
+ }
+});
+
+test('the question-only design reaches the writer only after independent calculation and audit',sandbox,async t=>{
+ let designed=0;
+ const opts=await options(t,(i,input,system)=>{
+  if(i<4)assert(!JSON.stringify(input).includes(proposal.measurement));
+  if(i<=2)return i===1?first:second;
+  if(i===3){
+   assert.equal(designed,1);
+   return {verdict:'accept',candidate:2,review:notes,resolution:'第一份差值方向相反'};
+  }
+  assert.equal(i,4);
+  assert.match(system,/hypotheses only/);
+  assert.deepEqual(input.evidence.priorDesign,proposal);
+  assert.equal(input.evidence.code,second.code);
+  return {answer:'仅作假设，变化 {{change}}'};
+ },(q,calls)=>{
+  assert.equal(q,base.text);
+  assert.equal(calls,2);
+  designed++;
+  return proposal;
+ });
+ const result=await calculate(opts);
+ assert.deepEqual(result.proof.priorDesign,proposal);
+ assert.equal(result.proof.attempts,2);
+ assert.equal(JSON.parse(result.answer).change,6);
+});
+
+test('a design cannot execute even when both analysts decline',sandbox,async t=>{
+ const opts=await options(t,i=>{assert(i<=2);return {}},()=>second);
+ assert.equal(await calculate(opts),undefined);
+});
+
+test('a supplement while preparing the test plan stops all execution',sandbox,async t=>{
+ let pending=false;
+ const opts=await options(t,i=>{assert(i<=2);return second},()=>{pending=true;return proposal});
+ assert.equal(await calculate({...opts,interrupted:()=>pending}),undefined);
 });

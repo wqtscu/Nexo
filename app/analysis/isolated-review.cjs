@@ -145,13 +145,18 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
   }
   return evidence;
  }
- let candidates=[];
+ let candidates=[],priorDesign;
  if(independent){
-  const plans=await Promise.allSettled([decision.direct,decision.alternative].map(role=>ask(contract+role,input)));
+  const proposals=[decision.direct,decision.alternative].map(role=>ask(contract+role,input));
+  if(decision.needsDesign(text)){
+   proposals.push(science.requestObject(request,decision.designPrompt,{question:text},signal,1400));
+  }
+  const plans=await Promise.allSettled(proposals);
   if(stop())return;
   const failed=plans.find(p=>p.status==='rejected');
   if(failed)throw failed.reason;
-  for(const {value:plan} of plans){
+  priorDesign=decision.readDesign(plans[2]?.value);
+  for(const {value:plan} of plans.slice(0,2)){
    if(typeof plan?.code!=='string'||candidates.some(x=>x.code===plan.code.trim()))continue;
    const item=await evaluate(plan);
    if(stop())return;
@@ -204,6 +209,9 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
    }
    evidence.review=study?Object.values(study).join('\n\n'):redact(check.review).slice(0,2200);
    if(study)evidence.study=study;
+   // Keep calculation, selection and audit blind to the prospective design.
+   // Only the writer compares it with the selected, reviewed calculation.
+   if(priorDesign)evidence.priorDesign=priorDesign;
   }
   const {scalars}=evidence;
   const bindings=bindingsFor(names,scalars);
