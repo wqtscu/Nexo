@@ -1,0 +1,95 @@
+import XCTest
+
+@MainActor
+final class FieldJournalTests: XCTestCase {
+    private let app = XCUIApplication()
+    private let title = "Clamp \(Int.random(in: 100000...999999))"
+    private let project = "Pilot B7"
+    private let observation = "Load changed by 8 N"
+    private let reason = "Only after setup"
+    private let next = "Verify with control"
+
+    private var row: XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+    }
+
+    private func tap(_ control: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(control.waitForExistence(timeout: 10), "Missing control", file: file, line: line)
+        control.tap()
+    }
+
+    private func enter(_ value: String, in label: String) {
+        // SwiftUI reports a vertical TextField as a text view on some iOS releases.
+        let match = NSPredicate(format: "label CONTAINS %@ OR placeholderValue == %@", label, label)
+        let single = app.textFields.matching(match).firstMatch
+        let field = single.exists ? single : app.textViews.matching(match).firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Missing input \(label)")
+        if !field.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        field.tap()
+        field.typeText(value)
+    }
+
+    private func checkPreview(status: String) throws -> (id: UUID, time: Date) {
+        tap(app.buttons["分享预览"])
+        let heading = "Nexo · 现场记录"
+        let text = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", heading)).firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 10))
+        let lines = text.label.components(separatedBy: "\n")
+        XCTAssertEqual(lines.count, 9)
+        XCTAssertEqual(lines.first, heading)
+        let id = try XCTUnwrap(UUID(uuidString: String(lines[1].dropFirst("编号：".count))))
+        let time = try Date(String(lines[2].dropFirst("更新时间：".count)), strategy: .iso8601)
+        XCTAssertEqual(lines[1], "编号：\(id.uuidString.lowercased())")
+        XCTAssertEqual(lines[2], "更新时间：\(time.ISO8601Format())")
+        XCTAssertEqual(Array(lines.dropFirst(3)), [
+            "标题：\(title)", "项目或批次：\(project)", "观察：\(observation)",
+            "判断依据：\(reason)", "下一步：\(next)", "状态：\(status)"
+        ])
+        // Inspect the handoff actions without writing to the system pasteboard.
+        XCTAssertTrue(app.buttons["handoff.copy"].isEnabled)
+        XCTAssertTrue(app.buttons["分享这条记录"].exists)
+        tap(app.buttons["关闭"])
+        return (id, time)
+    }
+
+    func testRecordHandoffAndFollowUpSurviveRelaunch() throws {
+        continueAfterFailure = false
+        app.launch()
+        tap(app.buttons["field.create"])
+        let save = app.buttons["field.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10))
+        XCTAssertFalse(save.isEnabled)
+        enter(title, in: "标题")
+        enter(project, in: "项目或批次")
+        enter(observation, in: "观察")
+        enter(reason, in: "判断依据")
+        enter(next, in: "下一步")
+        tap(save)
+        tap(row)
+        let original = try checkPreview(status: "待跟进")
+
+        tap(app.tabBars.buttons["跟进"])
+        tap(row)
+        tap(app.buttons["标记已复核"])
+        let removed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: row)
+        wait(for: [removed], timeout: 10)
+
+        app.terminate()
+        app.launch()
+        tap(row)
+        let reviewed = try checkPreview(status: "已复核")
+        XCTAssertEqual(reviewed.id, original.id)
+        XCTAssertGreaterThan(reviewed.time, original.time)
+        tap(app.buttons["移回待跟进"])
+        XCTAssertTrue(app.buttons["标记已复核"].waitForExistence(timeout: 10))
+
+        app.terminate()
+        app.launch()
+        tap(app.tabBars.buttons["跟进"])
+        tap(row)
+        let restored = try checkPreview(status: "待跟进")
+        XCTAssertEqual(restored.id, original.id)
+        XCTAssertGreaterThan(restored.time, reviewed.time)
+    }
+}

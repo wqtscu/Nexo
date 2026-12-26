@@ -67,15 +67,11 @@ struct Journal: View {
 
     private var paste: some View {
         PasteButton(payloadType: String.self) { strings in
-            let text = strings.joined(separator: "\n")
-            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                issue = "剪贴板中没有可用文字。"
-                return
-            }
-            draft = RecordDraft(pastedText: text)
+            do { draft = try notebook.draftForPaste(strings.joined(separator: "\n")) }
+            catch { issue = error.localizedDescription }
         }
         .buttonBorderShape(.capsule)
-        .accessibilityLabel("粘贴为待跟进草稿")
+        .accessibilityLabel("粘贴桌面建议或文字")
         .accessibilityIdentifier("followup.paste")
     }
 
@@ -87,7 +83,7 @@ struct Journal: View {
                     .font(.title2.weight(.semibold))
             }
         } description: {
-            Text(pendingOnly ? "复制桌面对话中的文字，在这里粘贴并确认。"
+            Text(pendingOnly ? "粘贴桌面建议，确认后追加到原记录。普通文字会新建草稿。"
                              : "记录观察、判断依据和下一步。")
         } actions: {
             if pendingOnly {

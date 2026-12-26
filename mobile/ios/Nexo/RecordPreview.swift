@@ -73,17 +73,31 @@ struct RecordPreview: View {
 private struct SharePreviewSheet: View {
     let entry: FieldRecord
     @Environment(\.dismiss) private var dismiss
+    @State private var copied = false
 
     var body: some View {
+        let text = entry.plainText
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    Text(verbatim: entry.plainText)
+                    if text.utf16.count > FieldRecord.desktopTextLimit {
+                        Label("超过桌面交接上限（6000 个 UTF-16 单元）。复制和分享会保留全文，请精简后再交接。", systemImage: "exclamationmark.triangle")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("handoff.limit")
+                    }
+                    Text(verbatim: text)
                         .lineSpacing(5).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-                    ShareLink(item: entry.plainText) {
-                        Label("分享这条记录", systemImage: "square.and.arrow.up")
+                    Button {
+                        UIPasteboard.general.string = text
+                        copied = true
+                    } label: {
+                        Label(copied ? "已复制" : "复制到剪贴板", systemImage: copied ? "checkmark" : "doc.on.doc")
                     }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large)
-                    Text("可在系统分享菜单中复制文字，再粘贴到桌面的 Nexo 对话。")
+                        .accessibilityIdentifier("handoff.copy")
+                    ShareLink(item: text) {
+                        Label("分享这条记录", systemImage: "square.and.arrow.up")
+                    }
+                    Text("把全文粘贴到桌面 Nexo。收到建议后，回到「跟进」粘贴并确认。")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: 620, alignment: .leading).padding(24)

@@ -1,0 +1,180 @@
+import XCTest
+@testable import Nexo
+
+@MainActor
+final class HandoffTests: XCTestCase {
+    private let instant = Date(timeIntervalSince1970: 1_700_000_000.875)
+    private let suggestion = "按工位分层。\n保留未更换夹具的对照样。"
+
+    private func withNotebook(_ test: (Notebook, URL, FieldRecord) throws -> Void) throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let notebook = Notebook(folder: folder)
+        var draft = RecordDraft()
+        draft.entry.title = "夹具更换"
+        draft.entry.project = "A17"
+        draft.entry.observation = "首圈容量降低 8%。\n复测一致。"
+        draft.entry.reason = "其他工位稳定。"
+        draft.entry.next = "复查接触电阻。"
+        draft.entry.reviewed = true
+        try notebook.save(draft, now: instant)
+        try test(notebook, folder, XCTUnwrap(notebook.entries.first))
+    }
+
+    private func reply(_ record: FieldRecord, _ body: String? = nil) -> String {
+        """
+        Nexo · 桌面建议
+        编号：\(record.id.uuidString.lowercased())
+        记录时间：\(record.updatedAt.ISO8601Format())
+
+        \(body ?? suggestion)
+        """
+    }
+
+    func testPasteOnlyPreparesDraftAndConfirmationAppendsToOriginalAfterReopen() throws {
+        try withNotebook { notebook, folder, record in
+            let text = reply(record).replacingOccurrences(of: "\n", with: "\r\n")
+            var draft = try notebook.draftForPaste(text)
+            XCTAssertEqual(draft.suggestion, suggestion)
+            XCTAssertEqual(draft.original, record)
+            XCTAssertEqual(notebook.entries, [record])
+            XCTAssertEqual(Notebook(folder: folder).entries, [record])
+
+            draft.suggestion = suggestion + "\n记录时间：次日 10 点。"
+            draft.entry.project = "不可改写"
+            draft.entry.observation = "不可改写"
+            draft.entry.reason = "不可改写"
+            draft.entry.reviewed = false
+            try notebook.save(draft, now: instant)
+            var expected = record
+            expected.next += "\n" + (try XCTUnwrap(draft.suggestion))
+            expected.updatedAt = Date(timeIntervalSince1970: 1_700_000_001)
+            XCTAssertEqual(Notebook(folder: folder).entries, [expected])
+        }
+    }
+
+    func testPlainPastePreservesContentAndBlankTextIsRejected() throws {
+        try withNotebook { notebook, _, record in
+            let plain = "记录时间：10 点\r\n常规复核\n"
+            let draft = try notebook.draftForPaste(plain)
+            XCTAssertNil(draft.original)
+            XCTAssertNil(draft.suggestion)
+            XCTAssertEqual(draft.entry.observation, plain)
+            XCTAssertEqual(draft.entry.title, "记录时间：10 点")
+            XCTAssertThrowsError(try notebook.draftForPaste(" \n\t"))
+            try notebook.save(draft)
+            XCTAssertEqual(notebook.entries.count, 2)
+            XCTAssertTrue(notebook.entries.contains(record))
+        }
+    }
+
+    func testDuplicateRejectedOnPasteAndAfterEditing() throws {
+        try withNotebook { notebook, folder, record in
+            let text = reply(record)
+            var draft = try notebook.draftForPaste(text)
+            draft.suggestion = record.next
+            XCTAssertThrowsError(try notebook.save(draft)) { error in
+                XCTAssertEqual(error as? DesktopSuggestion.Issue, .duplicate)
+            }
+            try notebook.save(notebook.draftForPaste(text))
+            let reopened = Notebook(folder: folder)
+            let current = try XCTUnwrap(reopened.entries.first)
+            for duplicate in [text, reply(current)] {
+                XCTAssertThrowsError(try reopened.draftForPaste(duplicate)) { error in
+                    XCTAssertEqual(error as? DesktopSuggestion.Issue, .duplicate)
+                }
+            }
+            XCTAssertEqual(current.next, record.next + "\n" + suggestion)
+        }
+    }
+
+    func testSameSecondEditsClockRollbackAndStaleDraftConflict() throws {
+        try withNotebook { notebook, folder, record in
+            let oldDraft = try notebook.draftForPaste(reply(record))
+            var edit = RecordDraft(existing: record)
+            edit.entry.reason += "对照组稳定。"
+            try notebook.save(edit, now: instant)
+            let second = try XCTUnwrap(notebook.entries.first)
+            XCTAssertEqual(second.updatedAt.ISO8601Format(), "2023-11-14T22:13:21Z")
+            XCTAssertThrowsError(try notebook.draftForPaste(reply(record))) { error in
+                XCTAssertEqual(error as? DesktopSuggestion.Issue, .stale)
+            }
+            XCTAssertThrowsError(try notebook.save(oldDraft)) { error in
+                XCTAssertEqual(error as? Notebook.Issue, .conflict)
+            }
+            XCTAssertEqual(Notebook(folder: folder).entries, [second])
+            edit = RecordDraft(existing: second)
+            edit.entry.next = ""
+            try notebook.save(edit, now: instant.addingTimeInterval(-3600))
+            let third = try XCTUnwrap(notebook.entries.first)
+            XCTAssertEqual(third.updatedAt.ISO8601Format(), "2023-11-14T22:13:22Z")
+            try notebook.save(notebook.draftForPaste(reply(third)))
+            XCTAssertEqual(notebook.entries.first?.next, suggestion)
+        }
+    }
+
+    func testMalformedAndUnknownRepliesNeverBecomeNewRecords() throws {
+        try withNotebook { notebook, folder, record in
+            let text = reply(record)
+            let heading = "Nexo · 桌面建议"
+            let id = record.id.uuidString.lowercased()
+            let stamp = record.updatedAt.ISO8601Format()
+            let invalid = [
+                "引用：\n" + text, text.replacingOccurrences(of: heading, with: "Nexo桌面建议"),
+                text.replacingOccurrences(of: heading + "\n", with: ""),
+                text.replacingOccurrences(of: id, with: "AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE"),
+                text.replacingOccurrences(of: stamp, with: "2023-02-31T12:00:00Z"),
+                text.replacingOccurrences(of: stamp, with: stamp + " "),
+                text.replacingOccurrences(of: "\n\n", with: "\n"),
+                reply(record, " \n"), reply(record, "测量\0样本"), reply(record, text)
+            ]
+            for malformed in invalid {
+                XCTAssertThrowsError(try notebook.draftForPaste(malformed)) { error in
+                    XCTAssertEqual(error as? DesktopSuggestion.Issue, .malformed)
+                }
+            }
+            XCTAssertThrowsError(try notebook.draftForPaste(reply(FieldRecord()))) { error in
+                XCTAssertEqual(error as? DesktopSuggestion.Issue, .unknown)
+            }
+            XCTAssertEqual(Notebook(folder: folder).entries, [record])
+        }
+    }
+
+    func testOversizedReplyIsEditableWithoutTruncationOrPartialWrite() throws {
+        try withNotebook { notebook, folder, record in
+            let body = String(repeating: "测", count: 90_000)
+            var draft = try notebook.draftForPaste(reply(record, body))
+            XCTAssertEqual(draft.suggestion, body)
+            XCTAssertTrue(draft.suggestionProblem?.contains("256 KiB") == true)
+            XCTAssertThrowsError(try notebook.save(draft)) { error in
+                XCTAssertTrue(error.localizedDescription.contains("256 KiB"))
+            }
+            XCTAssertEqual(Notebook(folder: folder).entries, [record])
+            draft.suggestion = suggestion
+            XCTAssertNil(draft.suggestionProblem)
+            try notebook.save(draft)
+            XCTAssertEqual(notebook.entries.first?.next, record.next + "\n" + suggestion)
+        }
+    }
+
+    func testNineLineDesktopExportPreservesTheFullText() throws {
+        try withNotebook { _, _, record in
+            let expected = """
+            Nexo · 现场记录
+            编号：\(record.id.uuidString.lowercased())
+            更新时间：2023-11-14T22:13:20Z
+            标题：夹具更换
+            项目或批次：A17
+            观察：首圈容量降低 8%。 复测一致。
+            判断依据：其他工位稳定。
+            下一步：复查接触电阻。
+            状态：已复核
+            """
+            XCTAssertEqual(record.plainText, expected)
+            var long = record
+            long.observation += String(repeating: "A", count: 5_999 - expected.utf16.count) + "🧪"
+            XCTAssertEqual(long.plainText.utf16.count, FieldRecord.desktopTextLimit + 1)
+            XCTAssertTrue(long.plainText.hasSuffix("状态：已复核"))
+        }
+    }
+}

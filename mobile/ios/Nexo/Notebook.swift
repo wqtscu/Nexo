@@ -23,10 +23,13 @@ final class Notebook: ObservableObject {
         }
     }
 
-    private let folder = URL.applicationSupportDirectory.appending(path: "FieldNotes", directoryHint: .isDirectory)
+    private let folder: URL
     private var file: URL { folder.appending(path: "records.json") }
 
-    init() { reload() }
+    init(folder: URL = URL.applicationSupportDirectory.appending(path: "FieldNotes", directoryHint: .isDirectory)) {
+        self.folder = folder
+        reload()
+    }
 
     private func excludeFromBackup(_ url: URL) throws {
         var target = url
@@ -60,16 +63,24 @@ final class Notebook: ObservableObject {
         }
     }
 
-    func save(_ draft: RecordDraft) throws {
+    func draftForPaste(_ text: String) throws -> RecordDraft {
         guard !unavailable else { throw Issue.invalid }
-        var updated = draft.entry
-        try updated.validateTextSize()
-        guard updated.hasTitle else { throw Issue.missingTitle }
-        let current = entries.first { $0.id == updated.id }
+        return try DesktopSuggestion.draft(for: text, entries: entries)
+    }
+
+    func save(_ draft: RecordDraft, now: Date = .now) throws {
+        guard !unavailable else { throw Issue.invalid }
+        let current = entries.first { $0.id == draft.id }
         guard draft.original == current else { throw Issue.conflict }
-        updated.title = updated.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        updated.project = updated.project.trimmingCharacters(in: .whitespacesAndNewlines)
-        updated.updatedAt = .now
+        var updated = try draft.entryForSave()
+        guard updated.hasTitle else { throw Issue.missingTitle }
+        // The handoff exposes whole UTC seconds. Never reuse an exported version.
+        if let current {
+            let nextSecond = current.updatedAt.timeIntervalSince1970.rounded(.down) + 1
+            updated.updatedAt = max(now, Date(timeIntervalSince1970: nextSecond))
+        } else {
+            updated.updatedAt = now
+        }
         var proposal = entries.filter { $0.id != updated.id }
         proposal.insert(updated, at: 0)
         do {

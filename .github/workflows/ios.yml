@@ -1,0 +1,33 @@
+name: iOS companion checks
+on:
+  push:
+    branches: ['codex/**', main]
+    paths: ['mobile/ios/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['mobile/ios/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: macos-26
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Exercise the journal and handoff on an isolated iPhone
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "$RUNNER_TEMP/nexo.XXXXXX")/build"
+          mkdir -p "$work/tmp"
+          cp -R mobile/ios "$work/"
+          cd "$work"
+          export TMPDIR="$work/tmp/"
+          xcodebuild -version
+          device="$(xcrun simctl create NexoQA com.apple.CoreSimulator.SimDeviceType.iPhone-17)"
+          trap 'xcrun simctl delete "$device"' EXIT
+          xcodebuild test -project ios/Nexo.xcodeproj -scheme Nexo \
+            -destination "platform=iOS Simulator,id=$device" \
+            -testLanguage zh-Hans -testRegion CN -parallel-testing-enabled NO \
+            -derivedDataPath "$work/DerivedData" -resultBundlePath "$work/Tests.xcresult" \
+            COMPILER_INDEX_STORE_ENABLE=NO

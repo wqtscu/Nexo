@@ -10,6 +10,9 @@
         BuildIndependentTargetsInParallel = 1;
         LastSwiftUpdateCheck = 2600;
         LastUpgradeCheck = 2600;
+        TargetAttributes = {
+          C00000000000000000000001 = { TestTargetID = A00000000000000000000005; };
+        };
       };
       buildConfigurationList = A00000000000000000000002;
       developmentRegion = "zh-Hans";
@@ -19,7 +22,7 @@
       productRefGroup = A00000000000000000000004;
       projectDirPath = "";
       projectRoot = "";
-      targets = (A00000000000000000000005);
+      targets = (A00000000000000000000005,B00000000000000000000001,C00000000000000000000001);
     };
     A00000000000000000000002 = {
       isa = XCConfigurationList;
@@ -29,12 +32,12 @@
     };
     A00000000000000000000003 = {
       isa = PBXGroup;
-      children = (A00000000000000000000006,A00000000000000000000018,A00000000000000000000016,A00000000000000000000004);
+      children = (A00000000000000000000006,B00000000000000000000002,C00000000000000000000002,B00000000000000000000010,A00000000000000000000018,A00000000000000000000016,A00000000000000000000004);
       sourceTree = "<group>";
     };
     A00000000000000000000004 = {
       isa = PBXGroup;
-      children = (A00000000000000000000007);
+      children = (A00000000000000000000007,B00000000000000000000003,C00000000000000000000003);
       name = Products;
       sourceTree = "<group>";
     };
@@ -133,6 +136,148 @@
       lastKnownFileType = text.xcconfig;
       path = Nexo.xcconfig;
       sourceTree = SOURCE_ROOT;
+    };
+    B00000000000000000000001 = {
+      isa = PBXNativeTarget;
+      buildConfigurationList = B00000000000000000000004;
+      buildPhases = (B00000000000000000000005,B00000000000000000000006);
+      buildRules = ();
+      dependencies = (B00000000000000000000007);
+      fileSystemSynchronizedGroups = (B00000000000000000000002);
+      name = NexoTests;
+      productName = NexoTests;
+      productReference = B00000000000000000000003;
+      productType = "com.apple.product-type.bundle.unit-test";
+    };
+    B00000000000000000000002 = {
+      isa = PBXFileSystemSynchronizedRootGroup;
+      path = NexoTests;
+      sourceTree = "<group>";
+    };
+    B00000000000000000000003 = {
+      isa = PBXFileReference;
+      explicitFileType = wrapper.cfbundle;
+      includeInIndex = 0;
+      path = NexoTests.xctest;
+      sourceTree = BUILT_PRODUCTS_DIR;
+    };
+    B00000000000000000000004 = {
+      isa = XCConfigurationList;
+      buildConfigurations = (B00000000000000000000008,B00000000000000000000009);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+    B00000000000000000000005 = {
+      isa = PBXSourcesBuildPhase;
+      buildActionMask = 2147483647;
+      files = ();
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+    B00000000000000000000006 = {
+      isa = PBXFrameworksBuildPhase;
+      buildActionMask = 2147483647;
+      files = ();
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+    B00000000000000000000007 = {
+      isa = PBXTargetDependency;
+      target = A00000000000000000000005;
+    };
+    B00000000000000000000008 = {
+      isa = XCBuildConfiguration;
+      baseConfigurationReference = B00000000000000000000010;
+      buildSettings = {};
+      name = Debug;
+    };
+    B00000000000000000000009 = {
+      isa = XCBuildConfiguration;
+      baseConfigurationReference = B00000000000000000000010;
+      buildSettings = {};
+      name = Release;
+    };
+    B00000000000000000000010 = {
+      isa = PBXFileReference;
+      lastKnownFileType = text.xcconfig;
+      path = NexoTests.xcconfig;
+      sourceTree = SOURCE_ROOT;
+    };
+    C00000000000000000000001 = {
+      isa = PBXNativeTarget;
+      buildConfigurationList = C00000000000000000000004;
+      buildPhases = (C00000000000000000000005,C00000000000000000000006);
+      buildRules = ();
+      dependencies = (C00000000000000000000007);
+      fileSystemSynchronizedGroups = (C00000000000000000000002);
+      name = NexoUITests;
+      productName = NexoUITests;
+      productReference = C00000000000000000000003;
+      productType = "com.apple.product-type.bundle.ui-testing";
+    };
+    C00000000000000000000002 = {
+      isa = PBXFileSystemSynchronizedRootGroup;
+      path = NexoUITests;
+      sourceTree = "<group>";
+    };
+    C00000000000000000000003 = {
+      isa = PBXFileReference;
+      explicitFileType = wrapper.cfbundle;
+      includeInIndex = 0;
+      path = NexoUITests.xctest;
+      sourceTree = BUILT_PRODUCTS_DIR;
+    };
+    C00000000000000000000004 = {
+      isa = XCConfigurationList;
+      buildConfigurations = (C00000000000000000000008,C00000000000000000000009);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+    C00000000000000000000005 = {
+      isa = PBXSourcesBuildPhase;
+      buildActionMask = 2147483647;
+      files = ();
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+    C00000000000000000000006 = {
+      isa = PBXFrameworksBuildPhase;
+      buildActionMask = 2147483647;
+      files = ();
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+    C00000000000000000000007 = {
+      isa = PBXTargetDependency;
+      target = A00000000000000000000005;
+    };
+    C00000000000000000000008 = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        ALWAYS_SEARCH_USER_PATHS = NO;
+        GENERATE_INFOPLIST_FILE = YES;
+        IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+        PRODUCT_BUNDLE_IDENTIFIER = studio.nexo.field.uitests;
+        PRODUCT_NAME = NexoUITests;
+        SDKROOT = iphoneos;
+        SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+        SWIFT_VERSION = 6.0;
+        TARGETED_DEVICE_FAMILY = "1,2";
+        TEST_TARGET_NAME = Nexo;
+      };
+      name = Debug;
+    };
+    C00000000000000000000009 = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        ALWAYS_SEARCH_USER_PATHS = NO;
+        GENERATE_INFOPLIST_FILE = YES;
+        IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+        PRODUCT_BUNDLE_IDENTIFIER = studio.nexo.field.uitests;
+        PRODUCT_NAME = NexoUITests;
+        SDKROOT = iphoneos;
+        SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+        SWIFT_VERSION = 6.0;
+        TARGETED_DEVICE_FAMILY = "1,2";
+        TEST_TARGET_NAME = Nexo;
+      };
+      name = Release;
     };
   };
   rootObject = A00000000000000000000001;

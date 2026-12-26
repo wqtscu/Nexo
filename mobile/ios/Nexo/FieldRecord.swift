@@ -26,6 +26,7 @@ struct FieldRecord: Codable, Identifiable, Equatable {
 
     var status: String { reviewed ? "已复核" : "待跟进" }
     var hasTitle: Bool { !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    static let desktopTextLimit = 6_000
 
     // This limit applies to a single record's original fields, before export formatting.
     // Existing archives remain readable even when an older entry exceeds the limit.
@@ -71,8 +72,10 @@ struct FieldRecord: Codable, Identifiable, Equatable {
 struct RecordDraft: Identifiable {
     let original: FieldRecord?
     var entry: FieldRecord
+    var suggestion: String?
     var id: UUID { entry.id }
     var changed: Bool {
+        if let suggestion { return !suggestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         if let original { return entry != original }
         return [entry.title, entry.project, entry.observation, entry.reason, entry.next].contains { !$0.isEmpty }
     }
@@ -80,5 +83,30 @@ struct RecordDraft: Identifiable {
     init(existing: FieldRecord? = nil, pastedText: String = "") {
         original = existing
         entry = existing ?? FieldRecord(pastedText: pastedText)
+    }
+
+    var suggestionProblem: String? {
+        guard suggestion != nil else { return nil }
+        guard changed else { return "请输入要追加的建议。" }
+        do { _ = try entryForSave() }
+        catch { return error.localizedDescription }
+        return nil
+    }
+
+    // Only the proposed next step is editable when reviewing a desktop reply.
+    func entryForSave() throws -> FieldRecord {
+        guard let suggestion else {
+            try entry.validateTextSize()
+            var updated = entry
+            updated.title = updated.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            updated.project = updated.project.trimmingCharacters(in: .whitespacesAndNewlines)
+            return updated
+        }
+        guard var updated = original else { throw DesktopSuggestion.Issue.unknown }
+        let body = try DesktopSuggestion.validatedBody(suggestion)
+        try updated.checkDuplicate(body)
+        updated.next += (updated.next.isEmpty ? "" : "\n") + body
+        try updated.validateTextSize()
+        return updated
     }
 }
