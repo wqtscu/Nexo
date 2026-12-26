@@ -20,6 +20,10 @@ fun main() {
     check(draft.copy(text = "").problem != null)
     check(parse(body) == DesktopPaste.PlainText)
     check(parse("普通建议\n编号：A") == DesktopPaste.PlainText)
+    val note = "登记交接\r\n仪器编号：A1\r\n记录时间：检测前后各一次"
+    check(parse(note) == DesktopPaste.PlainText)
+    check((parse(heading + note) as DesktopPaste.Suggestion).text == note.replace("\r\n", "\n"))
+    check(parse(heading + "复核\n  " + reply.substringAfter('\n')) is DesktopPaste.Rejected)
     val emptyNext = parse(reply, record.copy(next = "")) as DesktopPaste.Suggestion
     check(emptyNext.proposed.next == body)
 

@@ -5,7 +5,7 @@ private const val FORMAT_WARNING = "桌面建议格式不完整。请从桌面�
 private val idLine = Regex("编号：[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 private val timeLine = Regex("记录时间：[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 private val heading = Regex("""Nexo[\p{Zs}\t]*·?[\p{Zs}\t]*桌面建议""", RegexOption.IGNORE_CASE)
-private val metadata = Regex("""编号[\p{Zs}\t]*[：:][^\r\n]*\r?\n[\p{Zs}\t]*记录时间[\p{Zs}\t]*[：:]""")
+private val metadata = Regex("""^[\p{Zs}\t]*编号[\p{Zs}\t]*[：:][^\r\n]*\r?\n[\p{Zs}\t]*记录时间[\p{Zs}\t]*[：:]""", RegexOption.MULTILINE)
 
 /** Recognize broken or quoted envelopes too. They must never become unrelated new records. */
 private fun looksLikeReply(text: String): Boolean = heading.containsMatchIn(text) || metadata.containsMatchIn(text)

@@ -19,7 +19,7 @@ enum DesktopSuggestion {
 
     // A damaged or quoted reply must not silently become a new observation.
     private static func resemblesReply(_ text: String) -> Bool {
-        text.range(of: #"(?i)Nexo\h*(?:·\h*)?桌面建议|编号\h*[:：][^\r\n]*\r?\n\h*记录时间\h*[:：]"#,
+        text.range(of: #"(?im)Nexo\h*(?:·\h*)?桌面建议|^\h*编号\h*[:：][^\r\n]*\r?\n\h*记录时间\h*[:：]"#,
                    options: .regularExpression) != nil
     }
 

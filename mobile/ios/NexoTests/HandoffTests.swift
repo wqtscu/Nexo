@@ -68,6 +68,17 @@ final class HandoffTests: XCTestCase {
         }
     }
 
+    func testFieldLabelsInsideMultilineNotesDoNotStartAnotherReply() throws {
+        try withNotebook { notebook, _, record in
+            let body = "登记交接\r\n仪器编号：A1\r\n记录时间：检测前后各一次"
+            XCTAssertNil(try notebook.draftForPaste(body).original)
+            let draft = try notebook.draftForPaste(reply(record, body))
+            XCTAssertEqual(draft.suggestion, body.replacingOccurrences(of: "\r\n", with: "\n"))
+            let damaged = "  编号：\(record.id.uuidString.lowercased())\n记录时间：\(record.updatedAt.ISO8601Format())"
+            XCTAssertThrowsError(try notebook.draftForPaste(reply(record, "复核\n" + damaged)))
+        }
+    }
+
     func testDuplicateRejectedOnPasteAndAfterEditing() throws {
         try withNotebook { notebook, folder, record in
             let text = reply(record)
