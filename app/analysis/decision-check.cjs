@@ -20,6 +20,24 @@ Compare the two independently proposed programs against the question. Field name
 If you accept an existing calculation, include "candidate":1 or 2 in your accept JSON, selecting the WHOLE valid implementation. Where the supplied comparison lists differences, acceptance also REQUIRES "resolution":"specific origin of the discrepancy and why the selected method is faithful to the request" in the user's language. If neither is correct, revise using a complete replacement. If the two programs differed, explain their disagreement in "resolution" even when revising. Never average competing estimates or accept a result because it is favorable. If no method can be defended, return {}.
 Include in review the essential causal or measurement argument and a concrete discriminating observation. For a proposed mechanism specify what changes first, how that changes the measured outcome and which direction is expected under a rival mechanism. For a limiting case identify an actual engineering, institutional or physical constraint that could prevent attaining it. Only use applicable reasoning. A hypothesis is not an observation.`;
 
+// A working intervention can have the wrong explanation. Ask for two
+// distinct falsifiers during the existing methods review, before writing.
+const study=`
+For this decision, keep the verdict and all other required fields. On acceptance replace the free-text review with "review":{"contrast":"...","explanation":"...","refutation":"...","trial":"..."}. Write four short self-contained paragraphs in the user's language, each under 400 characters, with no headings or instructions. Use only the selected calculation for numerical claims. Do not describe proposed observations as completed.
+contrast: state what each competing measure, baseline or comparison actually controls for or weights. Explain why they can disagree, what each fails to capture and the practical decision.
+explanation: start from the specific condition being compared. What changes in the system, how does it affect the measured quantity, and why in this direction? Explain the corresponding process on the other side. For an aggregate or fraction, trace both the contribution and the rest of the denominator.
+refutation: name the scientific claim being tested. Give an explicit independently measurable outcome that would contradict it or make it unnecessary, and the contrasting prediction under a rival model. Specify a matched condition or physical reference. Rejecting adoption of an intervention does not disprove a mechanism.
+trial: independently test the actual decision against a credible alternative. Specify who or what both groups contain, what service, effort, capacity or exposure is held equal, what units are withheld, the real endpoint and what result changes the recommendation. Validate a selection rule on comparable selected and unselected cases before assuming the intervention works. Tailor to the question. If a check cannot be identified, explain what is missing.`;
+
+function readStudy(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))return;
+ const fields=['contrast','explanation','refutation','trial'];
+ const parts=fields.map(k=>typeof value[k]==='string'?value[k].trim():'');
+ if(parts.some(s=>!s||s.length>1000||redact(s)!==s||/file:\/\/|\/Users\/|\u0000/iu.test(s))||
+    parts[2]===parts[3]||parts.join('\n\n').length>3000)return;
+ return Object.fromEntries(fields.map((k,i)=>[k,parts[i]]));
+}
+
 // Compare only the specified outputs. When comparing free-form programs,
 // shared scalar labels are leads for the reviewer, not proof of equivalence.
 function comparison(left,right,names){
@@ -64,4 +82,4 @@ function unresolved(){
  return Object.assign(Error('两种计算结果存在分歧，尚未核实原因。请先核对指标定义、单位和筛选范围。'),{code:'UNRESOLVED_CALCULATION'});
 }
 
-module.exports={needsCheck,direct,alternative,challenge,comparison,selection,resolution,record,unresolved};
+module.exports={needsCheck,direct,alternative,challenge,study,readStudy,comparison,selection,resolution,record,unresolved};

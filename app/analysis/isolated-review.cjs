@@ -183,7 +183,8 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
     payload.comparison=decision.comparison(evidence.scalars,alternate.scalars,names);
     conflict=payload.comparison.different.length>0;
    }
-   const check=await ask(contract+'\nNow review an executed calculation. '+audit+(alternate?decision.challenge:''),payload);
+   const check=await ask(contract+'\nNow review an executed calculation. '+audit+
+    (alternate?decision.challenge:'')+(independent?decision.study:''),payload);
    if(stop())return;
    if(check?.verdict==='revise'&&attempts<limit){
     if(conflict&&alternate&&!decision.resolution(check))break;
@@ -192,14 +193,17 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
     candidates=[];
     continue;
    }
-   if(check?.verdict!=='accept'||typeof check.review!=='string'||!check.review.trim())break;
+   if(check?.verdict!=='accept')break;
+   const study=independent?decision.readStudy(check.review):undefined;
+   if(!study&&(typeof check.review!=='string'||!check.review.trim()))break;
    if(alternate){
     const chosen=decision.selection(check,payload.comparison);
     if(!chosen)break;
     evidence=candidates[chosen.index];
     crossCheck=decision.record(candidates,payload.comparison,chosen);
    }
-   evidence.review=redact(check.review).slice(0,2200);
+   evidence.review=study?Object.values(study).join('\n\n'):redact(check.review).slice(0,2200);
+   if(study)evidence.study=study;
   }
   const {scalars}=evidence;
   const bindings=bindingsFor(names,scalars);

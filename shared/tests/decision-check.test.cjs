@@ -164,3 +164,31 @@ test('both analysts and review distinguish a reporting period from an explicit w
  const result=await calculate({...opts,text:'表为跨时区的年度发布记录。按整表计算功率总量与末次减首次的差，判断能否部署。'});
  assert.equal(result.answer,'变化 6，总量 18');
 });
+
+const notes={contrast:'绝对变化与总量用途不同。',explanation:'增加可能来自读数漂移。',
+ refutation:'若独立基准也同幅增加且示值偏差保持稳定，漂移不足以解释升幅。',
+ trial:'等负载对照，留出新批次，若仍超限则不部署。'};
+test('review keeps a distinct scientific falsifier and operational stop condition',()=>{
+ assert.deepEqual(check.readStudy({...notes,other:'ignore'}),notes);
+ for(const refutation of [undefined,{},' ',notes.trial,'file:///sample','x'.repeat(1001)]){
+  assert.equal(check.readStudy({...notes,refutation}),undefined);
+ }
+});
+
+test('scientific notes cannot supply numbers, commands or unselected evidence',sandbox,async t=>{
+ const result=await calculate(await options(t,(i,input,system)=>{
+  if(i<=2)return i===1?second:replacement;
+  if(i===3){
+   assert.match(system,/refutation/);
+   return {verdict:'accept',candidate:2,review:{...notes,numbers:{change:-99},command:'modify'}};
+  }
+  assert.equal(i,4);
+  assert.equal(input.evidence.review,undefined);
+  assert.deepEqual(input.evidence.study,notes);
+  assert.equal(input.evidence.code,replacement.code);
+  assert(!input.alternative);
+  return {answer:notes.refutation+notes.trial,numbers:{change:-99}};
+ }));
+ assert.equal(result.proof.review,Object.values(notes).join('\n\n'));
+ assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,diagnosis:notes.refutation+notes.trial});
+});
