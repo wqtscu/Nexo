@@ -5,6 +5,7 @@ import io
 import math
 import operator
 import statistics
+from decimal import Decimal
 from pathlib import Path
 
 from table_io import absent, number, table_delimiter, text_encoding
@@ -55,7 +56,7 @@ def condition(rule, index):
 
 def measure(rows, index, metric, nested=False):
     require(isinstance(metric, dict))
-    if metric.get('op') in ('difference', 'ratio', 'percent', 'per_mille'):
+    if metric.get('op') in ('difference', 'ratio', 'percent', 'per_mille', 'percent_change'):
         require(not nested and set(metric) == {'key', 'op', 'left', 'right'})
         terms = {}
         for name in ('left', 'right'):
@@ -66,9 +67,15 @@ def measure(rows, index, metric, nested=False):
         if metric['op'] == 'difference':
             return a - b, terms
         require(b != 0)
+        if metric['op'] == 'percent_change':
+            return (a - b) / b * 100, terms
         return a / b * {'ratio': 1, 'percent': 100, 'per_mille': 1000}[metric['op']], terms
-    require(set(metric) <= {'key', 'op', 'column', 'columns', 'where', 'any', 'by', 'tie'})
     op = metric['op']
+    if op == 'nearest_rank':
+        require(set(metric) <= {'key', 'op', 'column', 'p', 'where', 'any'})
+        require(type(metric.get('p')) in (int, float) and 0 < metric['p'] <= 1)
+    else:
+        require(set(metric) <= {'key', 'op', 'column', 'columns', 'where', 'any', 'by', 'tie'})
     rules = metric.get('where', [])
     require(isinstance(rules, list) and len(rules) <= 12)
     checks = [condition(rule, index) for rule in rules]
@@ -117,6 +124,12 @@ def measure(rows, index, metric, nested=False):
     require(valid)
     pairs = [(number(row[i]), j, row) for j, row in valid]
     require(all(x is not None for x, _, _ in pairs))
+    if op == 'nearest_rank':
+        # Decimal prevents ceil(0.07 * 100) from jumping to the eighth item.
+        rank = math.ceil(Decimal(str(metric['p'])) * len(pairs))
+        x, j, _ = sorted(pairs, key=lambda entry: entry[0])[rank - 1]
+        audit.update(record=j, rank=rank)
+        return x, audit
     if op in ('max_change', 'max_decrease', 'mean_abs_change'):
         # Preserve file order. Never make two observations adjacent across a gap.
         require(set(metric) <= {'key', 'op', 'column'} and len(pairs) == len(rows) >= 2)
@@ -234,15 +247,20 @@ def evaluate(path, expected_digest, metrics, derived=None, grouping=None):
         require(len(row) == len(header) and (len(rows) + 1) * len(header) <= 2_000_000 and len(rows) < 250_000)
         rows.append(row)
     require(rows)
-    input_count = len(rows)
+    original, columns = rows, index
     rows, index, steps = prepare(rows, index, derived or [], grouping)
     values = {}
     proof = []
     for metric in metrics:
         key = metric['key']
         require(isinstance(key, str) and 1 <= len(key) <= 64 and key not in values)
-        value, audit = measure(rows, index, metric)
+        if 'source' in metric:
+            require(grouping is not None and metric['source'] == 'rows')
+            request = {k: v for k, v in metric.items() if k != 'source'}
+            value, audit = measure(original, columns, request)
+        else:
+            value, audit = measure(rows, index, metric)
         require(math.isfinite(value) and abs(value) <= 2 ** 53 - 1)
         values[key] = value
         proof.append({**metric, **audit})
-    return {'rows': input_count, 'sha256': expected_digest, 'values': values, 'metrics': proof, 'steps': steps, 'grouped': grouping is not None}
+    return {'rows': len(original), 'sha256': expected_digest, 'values': values, 'metrics': proof, 'steps': steps, 'grouped': grouping is not None}

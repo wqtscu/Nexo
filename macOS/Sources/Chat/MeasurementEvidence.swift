@@ -13,13 +13,14 @@ struct MeasurementEvidence: View {
                 }
                 ForEach(Array(receipt.objects("metrics").enumerated()), id: \.offset) { _, metric in
                     let key = metric.string("key")
-                    let steps = CalculationStep.describe(metric, result:receipt.object("values")[key])
+                    let steps = CalculationStep.describe(metric, result:receipt.object("values")[key],
+                                                         grouped:receipt["grouped"] as? Bool == true)
                     VStack(alignment:.leading,spacing:6) {
                         ForEach(Array(steps.enumerated()),id:\.offset) { _, step in
                             VStack(alignment:.leading,spacing:3) {
                                 Text(verbatim:step.title).fontWeight(.medium)
                                 if !step.filters.isEmpty { Text(verbatim:step.filters) }
-                                if !step.audit.isEmpty { Text(verbatim:receipt["grouped"] as? Bool == true ? step.audit.replacingOccurrences(of:L("数据序号（从首条非空记录起）"),with:L("分组序号（按首次出现排序）")) : step.audit).foregroundStyle(Ink.muted) }
+                                if !step.audit.isEmpty { Text(verbatim:step.audit).foregroundStyle(Ink.muted) }
                             }.padding(.leading,CGFloat(step.depth)*14)
                         }
                     }
@@ -41,9 +42,11 @@ struct CalculationStep {
     let audit: String
     let depth: Int
 
-    static func describe(_ metric:[String:Any], result:Any? = nil,
+    static func describe(_ metric:[String:Any], result:Any? = nil, grouped:Bool = false,
                          name:String = "", depth:Int = 0) -> [Self] {
         let op = metric.string("op")
+        let rawRows = grouped && metric.string("source") == "rows"
+        let useGroups = grouped && !rawRows
         let left = name.isEmpty ? "A":name+".1"
         let right = name.isEmpty ? "B":name+".2"
         let label = name.isEmpty ? metric.string("key"):name
@@ -52,19 +55,22 @@ struct CalculationStep {
         case "difference": operation = left+" − "+right
         case "ratio": operation = left+" ÷ "+right
         case "percent": operation = "100 × "+left+" ÷ "+right
+        case "percent_change": operation = "100 × ("+left+" − "+right+") ÷ "+right
         case "per_mille": operation = "1000 × "+left+" ÷ "+right
-        default: operation = aggregate(metric)
+        default: operation = aggregate(metric,grouped:useGroups)
         }
         let value = (result as? NSNumber) ?? (metric["value"] as? NSNumber)
-        let title = [label,operation].filter{!$0.isEmpty}.joined(separator:" · ") +
+        let source = rawRows ? L("原始数据"):""
+        let title = [label,source,operation].filter{!$0.isEmpty}.joined(separator:" · ") +
             (value.map{" = "+$0.stringValue} ?? "")
         let filters = scope(metric)
-        var steps = [Self(title:title,filters:filters,audit:counts(metric,unfiltered:filters.isEmpty),depth:depth)]
-        if ["difference","ratio","percent","per_mille"].contains(op) {
+        let audit = counts(metric,unfiltered:filters.isEmpty,grouped:useGroups)
+        var steps = [Self(title:title,filters:filters,audit:audit,depth:depth)]
+        if ["difference","ratio","percent","percent_change","per_mille"].contains(op) {
             for (side,alias) in [("left",left),("right",right)] {
                 let operand = metric.object(side)
                 if !operand.isEmpty {
-                    steps += describe(operand,name:alias,depth:depth+1)
+                    steps += describe(operand,grouped:useGroups,name:alias,depth:depth+1)
                 }
             }
         }
@@ -75,9 +81,16 @@ struct CalculationStep {
         "["+name.replacingOccurrences(of:"]",with:"]]")+"]"
     }
 
-    private static func aggregate(_ metric:[String:Any]) -> String {
+    private static func aggregate(_ metric:[String:Any], grouped:Bool) -> String {
         let op = metric.string("op")
         if op == "count" { return L("数据行数") }
+        if op == "nearest_rank" {
+            guard let p = metric["p"] as? NSNumber, let n = metric["valid"] as? NSNumber,
+                  let rank = metric["rank"] as? NSNumber else {return "—"}
+            let sorted = column(metric.string("column"))+" ↑ (x₁ … xₙ)"
+            let formula = "k = ⌈"+p.stringValue+" × "+n.stringValue+"⌉ = "+rank.stringValue
+            return sorted+" · "+formula+" · x["+rank.stringValue+"]"
+        }
         if ["slope","intercept","paired_count"].contains(op) {
             guard let names = metric["columns"] as? [String], names.count == 2 else {return "—"}
             let x = column(names[0]), y = column(names[1])
@@ -115,7 +128,10 @@ struct CalculationStep {
         }
         var title = label+" "+column(metric.string("column"))
         let by = metric.string("by")
-        if !by.isEmpty { title += " → " + (by == "$record" ? L("数据序号"):column(by)) }
+        if !by.isEmpty {
+            let position = grouped ? L("分组序号（按首次出现排序）"):L("数据序号")
+            title += " → " + (by == "$record" ? position:column(by))
+        }
         return title
     }
 
@@ -144,7 +160,7 @@ struct CalculationStep {
         return terms.joined(separator:" "+L("且")+" ")
     }
 
-    private static func counts(_ metric:[String:Any], unfiltered:Bool) -> String {
+    private static func counts(_ metric:[String:Any], unfiltered:Bool, grouped:Bool) -> String {
         var details:[String] = []
         if metric["matched"] is NSNumber {
             let scope = unfiltered ? L("全部记录"):L("匹配记录数")
@@ -161,7 +177,8 @@ struct CalculationStep {
             details.append(L("同值时取文件中首条"))
         }
         if metric["record"] is NSNumber {
-            details.append(L("数据序号（从首条非空记录起）")+" "+String(metric.int("record")))
+            let position = grouped ? L("分组序号（按首次出现排序）"):L("数据序号（从首条非空记录起）")
+            details.append(position+" "+String(metric.int("record")))
         }
         return details.joined(separator:" · ")
     }

@@ -15,34 +15,41 @@ Every metric is independent: repeat all applicable filters for each, including g
 Supported op: count counts rows without a column; missing, distinct, min, max, mean, median, sum, stdev (sample), pstdev (population), first, last require column and exclude missing except missing. For argmin/argmax specify column to rank by and by to return the numeric ID field, or "$record" for one-based nonempty observation number. tie optionally names the numeric field to minimize among ties, otherwise first in file. For comparison to another numeric column, supply a target object {"column":"exact header"} instead of a literal string. Use any:[[column,op,target],...] for an OR of conditions, combined with where via AND. Each observation is counted at most once.
 For uniqueness by one or more columns, use op unique_count with columns:[...] for the number of distinct row tuples, duplicates with columns:[...] for total rows minus distinct tuples. Keep the same column list when applying an additional condition to deduplicated counts. Filters run before deduplication. Use all headers for full-row duplicates.
 For ordinary least squares with intercept on a single numeric predictor, op slope, intercept and paired_count all require columns:[predictor,response], exclude pairs with either value missing and keep zero. For unfiltered sequential observations in file order use max_change (largest rise), max_decrease (largest drop as positive magnitude), mean_abs_change (mean absolute difference between consecutive values), each with column only. No sorting, grouping or gaps.
-For difference, ratio, percent or per_mille use {"key":"...","op":"difference","left":{...metric without key...},"right":{...metric without key...}} for left minus right, left divided by right 100 times left divided by right, or 1000 times left divided by right (including conversions that require a factor of 1000). No other nesting.
+For an explicitly non-interpolated nearest-rank percentile, op nearest_rank requires column and p as a fraction in (0,1], evaluates sorted values at one-based ceiling(p * valid count). For unspecified percentile conventions return an empty plan.
+For difference, ratio, percent, per_mille or percent_change use {"key":"...","op":"difference","left":{...metric without key...},"right":{...metric without key...}} for left minus right, left divided by right, 100 times left divided by right, 1000 times left divided by right, or signed 100 * (left - right) / right respectively. For relative percentage change put the comparison in left and the baseline in right, each with all of its own filters. No other nesting.
 Optional stages before metrics: root derive:[{"key":"newField","op":"sum","columns":["x","y"]}] creates per-row numeric columns in order, using sum,mean,difference,ratio or percent (last three binary). New columns may reference previous ones. To read a share at a peak, derive the share then argmax on the ranking column with by set to the share field.
-Optional root group:{"by":["batch"],"metrics":[{"key":"n","op":"count"},{"key":"avg","op":"mean","column":"x"}]} creates one row per group. Allowed group metrics are count (no column), distinct, missing, mean, sum, min, max, median; no filters at this stage. Then root metrics must operate only on group keys and group metric fields. Use root where for group-level conditions. For groups required to contain every integer index from L to H exactly once, specify group.complete:["index column",L,H] (inclusive, no duplicates), not just count or distinct. This filters whole groups before any group metrics. Omit unused stages.
+Optional root group:{"by":["batch"],"metrics":[{"key":"n","op":"count"},{"key":"avg","op":"mean","column":"x"}]} creates one row per group. Allowed group metrics are count (no column), distinct, missing, mean, sum, min, max, median; no filters at this stage. Root metrics use group keys and group metric fields by default. To combine a summary of individual observations with a grouped statistic, add "source":"rows" only to those root metrics that instead operate on the entire input before grouping. For counts of groups with any positive value use group max then a positive filter. Use root where for group-level conditions. For groups required to contain every integer index from L to H exactly once, specify group.complete:["index column",L,H] (inclusive, no duplicates), not just count or distinct. This filters whole groups before any group metrics. Omit unused stages.
 For a counterexample retain the premise and negate only the conclusion. Use exact requested keys. Return {"metrics":[]} if any part requires other operations, interpretation, prior context, or ambiguous columns. No guessing.`;
-function validPlan(text,columns,metrics,grouped=false){
+function validPlan(text,headers,metrics,original=null){
  if(!Array.isArray(metrics)||!metrics.length||metrics.length>12)return false;
  const keys=new Set();
  for(const m of metrics){
   if(!m||typeof m.key!=='string'||!/^[-\p{L}\p{N}_.% ()]{1,64}$/u.test(m.key)||keys.has(m.key))return false;
   keys.add(m.key);
   if(/\bJSON\b/i.test(text)&&!text.includes(m.key))return false;
-  if(!validMetric(m,false))return false;
+  if(Object.hasOwn(m,'source')){
+   const {source,...measure}=m;
+   if(!original||source!=='rows'||!validMetric(measure,false,original))return false;
+  }else if(!validMetric(m,false,headers))return false;
  }
- function validMetric(m,nested){
+ function validMetric(m,nested,columns){
   if(!m||typeof m!=='object'||Array.isArray(m))return false;
-  if(['difference','ratio','percent','per_mille'].includes(m.op)){
+  if(['difference','ratio','percent','per_mille','percent_change'].includes(m.op)){
    return !nested&&Object.keys(m).every(k=>['key','op','left','right'].includes(k))&&
-     validMetric(m.left,true)&&validMetric(m.right,true);
+     validMetric(m.left,true,columns)&&validMetric(m.right,true,columns);
   }
-  if(Object.keys(m).some(k=>!['key','op','column','columns','where','any','by','tie'].includes(k)))return false;
+  if(m.op==='nearest_rank'){
+   if(!(typeof m.p==='number'&&m.p>0&&m.p<=1)||!/(?:不插值|向上取整|最近秩|nearest.rank|without interpolation|no interpolation|ceil)/iu.test(text))return false;
+   if(!Object.keys(m).every(k=>['key','op','column','p','where','any'].includes(k)))return false;
+  }else if(Object.keys(m).some(k=>!['key','op','column','columns','where','any','by','tie'].includes(k)))return false;
   if(['slope','intercept','paired_count'].includes(m.op)){
    return Object.keys(m).every(k=>['key','op','columns'].includes(k))&&Array.isArray(m.columns)&&
      m.columns.length===2&&m.columns[0]!==m.columns[1]&&m.columns.every(c=>columns.includes(c));
   }
   if(['max_change','max_decrease','mean_abs_change'].includes(m.op)){
-   return !grouped&&Object.keys(m).every(k=>['key','op','column'].includes(k))&&columns.includes(m.column);
+   return (!original||columns===original)&&Object.keys(m).every(k=>['key','op','column'].includes(k))&&columns.includes(m.column);
   }
-  if(!['count','unique_count','duplicates','missing','distinct','min','max','mean','median','sum','stdev','pstdev','first','last','argmin','argmax'].includes(m.op))return false;
+  if(!['nearest_rank','count','unique_count','duplicates','missing','distinct','min','max','mean','median','sum','stdev','pstdev','first','last','argmin','argmax'].includes(m.op))return false;
   if(m.op==='unique_count'||m.op==='duplicates'){
    if(!Array.isArray(m.columns)||!m.columns.length||m.columns.some(k=>!columns.includes(k))||m.column)return false;
   }else if(m.columns||(m.op==='count'?m.column:!columns.includes(m.column)))return false;
@@ -57,7 +64,7 @@ function validPlan(text,columns,metrics,grouped=false){
     if(!['=','!=','>','>=','<','<=','missing','present'].includes(op))return false;
     if(['missing','present'].includes(op)){if(v!==null)return false;}
     else if(v&&typeof v==='object'){if(Object.keys(v).length!==1||!columns.includes(v.column))return false;}
-    else if(!['string','number'].includes(typeof v)||!text.includes(String(v)))return false;
+    else if(!['string','number'].includes(typeof v)||!(text.includes(String(v))||v===0&&/(?:零|\bzero\b)/iu.test(text)))return false;
    }
   }
   return true;
@@ -82,7 +89,7 @@ function validStages(text,headers,plan){
     !complete.slice(1).every(n=>Number.isSafeInteger(n)&&text.includes(String(n)))))return false;
  if(!Array.isArray(by)||!by.length||!by.every(k=>fields.has(k))||!Array.isArray(metrics)||metrics.length>8)return false;
  if(!metrics.every(m=>identifier(m?.key)&&(m.op==='count'||fields.has(m.column))))return false;
- return validPlan(text,[...by,...metrics.map(m=>m.key)],plan.metrics,true);
+ return validPlan(text,[...by,...metrics.map(m=>m.key)],plan.metrics,[...fields]);
 }
 async function calculate({text,slot,read,request,signal}){
  if(!eligible(text)||!slot||!/[.](csv|tsv)$/i.test(slot.name))return;

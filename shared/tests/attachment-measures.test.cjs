@@ -124,3 +124,33 @@ test('handoff notes stay on one complete, version-matched page',async()=>{
   assert.equal(await withNotes(incomplete,async()=>assert.fail('must not read more records')),incomplete);
  }
 });
+test('nearest rank, signed relative changes and individual observations with group summaries',async t=>{
+ const dir=await fs.mkdtemp(path.join(build,'metrics-'));
+ t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'process.csv');
+ const data='batch,reading\n'+Array.from({length:100},(_,i)=>(i<50?'A':'B')+','+(100-i)+'\n').join('');
+ await fs.writeFile(file,data);
+ const hash=crypto.createHash('sha256').update(data).digest('hex');
+ const run=(metrics,group=null)=>JSON.parse(execFileSync(process.env.VOLTF_PYTHON||'python3',['-B','-c',
+  'import json,sys;from table_measures import evaluate;print(json.dumps(evaluate(sys.argv[1],sys.argv[2],*json.loads(sys.argv[3]))))',
+  file,hash,JSON.stringify([metrics,[],group])],{cwd:path.join(root,'backend'),stdio:['ignore','pipe','pipe']}));
+ const nearest={key:'q',op:'nearest_rank',column:'reading',p:0.07};
+ const change={key:'delta',op:'percent_change',left:{op:'last',column:'reading'},right:{op:'first',column:'reading'}};
+ const byBatch={by:['batch'],metrics:[{key:'total',op:'sum',column:'reading'}]};
+ const peak={key:'peak',op:'max',column:'total'};
+ const r=run([{...nearest,source:'rows'},{...change,source:'rows'},peak],byBatch);
+ assert.deepEqual(r.values,{q:7,delta:-99,peak:3775});
+ assert.deepEqual([r.metrics[0].rank,r.metrics[0].record,r.metrics[2].record],[7,94,1]);
+ assert.equal(r.rows,100);
+ for(const p of [0,-1,1.01,'0.5',true])assert.throws(()=>run([{...nearest,p}]));
+ assert.throws(()=>run([{...change,source:'rows'}]));
+ assert.throws(()=>run([{...peak,source:'rows'}],byBatch));
+ const cols=['batch','reading'];
+ assert(validPlan('不插值，向上取整',cols,[nearest]));
+ assert(!validPlan('线性插值',cols,[nearest]));
+ assert(!validPlan('不插值',cols,[{...nearest,p:0}]));
+ const rows={key:'n',op:'count',where:[['reading','>',0]],source:'rows'};
+ assert(validPlan('大于零',['batch','total'],[peak,rows],cols));
+ assert(!validPlan('大于零',['batch','total'],[peak,{...rows,source:'other'}],cols));
+ assert(!validPlan('大于零',['batch','total'],[peak,{...rows,where:[['total','>',0]]}],cols));
+});

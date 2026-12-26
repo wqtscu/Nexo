@@ -34,18 +34,24 @@ def correct(case, run):
                     for k, v in expected.items()))
 
 
-def score(path):
+def score(path, blind=False):
     cases = {}
-    for directory in (ROOT, ROOT/'fresh'):
+    directories = (ROOT/'blind',) if blind else (ROOT, ROOT/'fresh')
+    splits = ('blind',) if blind else ('dev', 'holdout', 'fresh', 'all')
+    for directory in directories:
         for case in json.loads((directory/'manifest.json').read_text(encoding='utf-8')):
+            if case['id'] in cases or case['split'] not in splits or case['split'] == 'all':
+                raise ValueError(f"duplicate task or unexpected split {case['id']}")
             digest = hashlib.sha256((directory/case['csv']).read_bytes()).hexdigest()
             question = hashlib.sha256(case['question'].encode()).hexdigest()
             cases[case['id']] = (case, digest, question)
+    if len(cases) != (3 if blind else 12):
+        raise ValueError('incomplete task manifest')
     runs = {}
     for raw in path.read_text(encoding='utf-8').splitlines():
         row = json.loads(raw, object_pairs_hook=unique)
         key = (row['id'], row['agent'])
-        if key in runs or key[1] not in AGENTS:
+        if key in runs or key[0] not in cases or key[1] not in AGENTS:
             raise ValueError(f'duplicate or unknown run {key}')
         case, digest, question = cases[key[0]]
         if (row['sha256'], row['questionSha256']) != (digest, question):
@@ -55,7 +61,7 @@ def score(path):
         runs[key] = (correct(case, row), row['elapsed'])
     if len(runs) != len(cases) * len(AGENTS):
         raise ValueError('include a result for every task and agent, including errors and timeouts')
-    for split in ('dev', 'holdout', 'fresh', 'all'):
+    for split in splits:
         ids = [k for k, (case, _, _) in cases.items() if split == 'all' or case['split'] == split]
         paired = [k for k in ids if all(runs[k, a][0] for a in AGENTS)]
         for agent in AGENTS:
@@ -68,4 +74,6 @@ def score(path):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('results', type=Path)
-    score(parser.parse_args().results)
+    parser.add_argument('--blind', action='store_true', help='score only the three blind tasks')
+    args = parser.parse_args()
+    score(args.results, blind=args.blind)

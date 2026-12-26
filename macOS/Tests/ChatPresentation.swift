@@ -12,6 +12,28 @@ import Combine
   func check(_ value:Bool,_ name:String){FileHandle.standardError.write(Data("\(value ? "PASS":"FAIL") \(name)\n".utf8));if value{checks.append(name)}else{failures.append(name)}}
   func settle(_ host:NSView){for _ in 0..<5{RunLoop.current.run(until:Date(timeIntervalSinceNow:0.02));host.layoutSubtreeIfNeeded()}}
   do {
+    let current:[String:Any]=["op":"last","column":"load","record":17,"value":15]
+    let baseline:[String:Any]=["op":"first","column":"load","record":2,"value":12]
+    let change:[String:Any]=["op":"percent_change","left":current,"right":baseline]
+    let percent=CalculationStep.describe(change,result:25,grouped:true)
+    check(percent.count==3 && percent[0].title.contains("100 × (A − B) ÷ B = 25") &&
+          percent[1].title.contains("A · ") && percent[1].title.hasSuffix(" = 15") &&
+          percent[2].title.contains("B · ") && percent[2].title.hasSuffix(" = 12"),
+          "percent change shows the baseline denominator and both operands")
+    let rank=CalculationStep.describe(["op":"nearest_rank","column":"load","p":0.75,"valid":5,"rank":4,"record":17],result:15)
+    check(rank[0].title.contains("[load] ↑ (x₁ … xₙ)") && rank[0].title.contains("k = ⌈0.75 × 5⌉ = 4 · x[4] = 15") &&
+          rank[0].audit.contains(L("数据序号（从首条非空记录起）")+" 17"),
+          "nearest rank selects a one-based observation without interpolation and retains its source record")
+    var raw=change
+    raw["source"]="rows"
+    let rows=CalculationStep.describe(raw,result:25,grouped:true)
+    check(rows.count==3 && percent.count==3 && rows[0].title.contains(L("原始数据")) &&
+          rows[1].audit.contains(L("数据序号（从首条非空记录起）")+" 17") &&
+          rows[2].audit.contains(L("数据序号（从首条非空记录起）")+" 2") &&
+          percent[1].audit.contains(L("分组序号（按首次出现排序）")+" 17"),
+          "raw row operands keep original observation numbers alongside grouped metrics")
+  }
+  do {
     let line=CalculationStep.describe(["op":"slope","key":"drift","columns":["time","load"],"valid":31],result:2.25)
     check(line[0].title.contains("[load] = β₀ + β₁ × [time]") && line[0].audit.contains("31"),"fit labels the predictor and the paired count")
     let delta=CalculationStep.describe(["op":"max_decrease","column":"power","record":34])

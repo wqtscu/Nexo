@@ -6,5 +6,8 @@
 /fresh/fresh/
 /fresh/manifest.json
 /fresh/provenance.json
+/blind/blind/
+/blind/manifest.json
+/blind/provenance.json
 *.json.tmp
 __pycache__/
