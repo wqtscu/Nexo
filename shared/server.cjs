@@ -54,12 +54,13 @@ const ready=resolveDataRoot().then(async directory=>{
 });
 ready.catch(e=>process.stderr.write(redact(e.message)+'\n'));
 process.on('exit',()=>{if(ownsLock)try{require('node:fs').unlinkSync(lockFile)}catch{}});
+const dispatchWithProxy = require('../app/runtime/local-proxy.cjs').createBoundary();
 async function dispatch(req){
  if(!req||typeof req.id!=='string'||typeof req.method!=='string')throw Error('协议消息格式无效');
  await ready;
  if(windowsBridge)return windowsBridge.dispatch(studio.handlers,req,host);
  if(req.method.startsWith('_')||!Object.hasOwn(studio.handlers,req.method))throw Error('不支持的操作：'+req.method);
- return studio.handlers[req.method](req.params||{});
+ return dispatchWithProxy(req.localProxyPort,()=>studio.handlers[req.method](req.params||{}));
 }
 const lines=readline.createInterface({input:process.stdin,crlfDelay:Infinity});
 lines.on('line',line=>{

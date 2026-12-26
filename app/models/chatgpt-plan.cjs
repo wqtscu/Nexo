@@ -32,7 +32,11 @@ function planError(detail, status, requestID) {
 
 async function httpError(response) {
     const detail = await response.json().catch(() => ({}));
-    return planError(detail.error, response.status, response.headers.get('x-request-id'));
+    return planError(detail?.error, response.status, response.headers.get('x-request-id'));
 }
 
-module.exports = {resource, scope, usageURL, planError, httpError};
+function isPlanError(error) {
+    return error?.code === 'CHATGPT_HTTP_ERROR' || Object.hasOwn(errors, error?.code);
+}
+
+module.exports = {resource, scope, usageURL, planError, httpError, isPlanError};

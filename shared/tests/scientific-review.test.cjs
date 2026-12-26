@@ -1,0 +1,167 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const path=require('node:path'),fs=require('node:fs/promises'),crypto=require('node:crypto');
+const {root,build}=require('./test-paths.cjs');
+const {eligible,planFits,calculate,render,guidanceFor}=require('../../app/analysis/scientific-review.cjs');
+const text='按 site 分层计算 B 减 A 的 score 均值差。只返回 JSON，字段为 raw, adjusted, diagnosis。';
+const columns=['method','site','score','note'];
+const plan={method:'stratified',group:{column:'method',values:['A','B']},strata:[{column:'site'}],y:'score'};
+const reply=obj=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify(obj)}}]});
+const bindings={raw:'difference',adjusted:'equalWeightDifference'};
+const response={numbers:bindings,strings:{diagnosis:'总体与组内方向相反，不能推断因果。'}};
+test('scientific review requires a supported new analysis, not chart edits or continuation',()=>{
+ assert(eligible(text));assert(eligible('在留出集上比较基线和回归模型的误差'));
+ assert(guidanceFor('如何验证组会上的猜想？').includes('falsification'));
+ assert.equal(guidanceFor('总结这张图'),'');
+ for(const task of ['把上次的分层结果做成表格','画图并进行回归','不要计算分层均值','保存回归结果','简单统计缺失值'])assert(!eligible(task));
+ assert(planFits(text,plan,columns));
+ for(const p of [{...plan,y:'missing'},{...plan,group:{column:'method',values:['A','C']}},
+    {...plan,filters:[{column:'score',op:'gt',value:10}]},{...plan,strata:[{column:'site',bins:[40]}]}])
+  assert(!planFits(text,p,columns));
+});
+test('a model cannot supply, shadow or invent the numeric result of an analysis',()=>{
+ const facts={difference:4,equalWeightDifference:-1,missing:null};
+ assert.deepEqual(JSON.parse(render(text,response,facts)),{raw:4,adjusted:-1,...response.strings});
+ for(const bad of [{raw:900},{raw:'missing'},{unknown:'difference'},{raw:'constructor'},{raw:'notMeasured'}])
+  assert.equal(render(text,{numbers:bad},facts),undefined);
+ assert.equal(render(text,{numbers:bindings,strings:{raw:'wrong'}},facts),undefined);
+ assert.equal(render('报告差值',{answer:'差值为 {{difference}}'},facts),'差值为 4');
+ assert.equal(render('报告差值',{answer:'差值为 {{absent}}'},facts),undefined);
+});
+test('file changes, unsafe headers, cancellation and new instructions invalidate a plan',async()=>{
+ const profile={mode:'labels',sha256:'snapshot',columns};
+ const opts={text,slot:{id:'attachment',name:'only.tsv'},signal:new AbortController().signal,
+    read:async action=>action==='scientific_columns'?profile:{sha256:'other'},request:async()=>reply(plan)};
+ assert.equal(await calculate(opts),undefined);
+ let called=0;
+ const request=async()=>{called++;return reply(plan)};
+ for(const changes of [{slot:{name:'figure.png'}},{read:async()=>({...profile,columns:['line\nbreak']})},
+   {read:async()=>({...profile,mode:'none'})}])assert.equal(await calculate({...opts,...changes,request}),undefined);
+ assert.equal(called,0);
+ const c=new AbortController();
+ await assert.rejects(()=>calculate({...opts,signal:c.signal,request:async()=>{c.abort();return reply(plan)}}),{name:'AbortError'});
+ let reads=0;
+ assert.equal(await calculate({...opts,interrupted:()=>true,read:async()=>{reads++;return profile}}),undefined);
+ assert.equal(reads,1);
+});
+test('real chat and local worker bind opposite contrasts to one immutable attachment',async t=>{
+ const dataRoot=await fs.mkdtemp(path.join(build,'science-chat-'));
+ const calls=[];
+ const service=require('../../app/models/services.cjs');
+ const original=service.callDeepSeek;
+ service.callDeepSeek=async(_auth,_model,body)=>{
+  if(body.messages[0].content.startsWith('Name a scientific'))return reply({title:'Review'});
+  calls.push(body);
+  assert(calls.length<=2,'unexpected fallback');
+  return reply(calls.length===1?plan:response);
+ };
+ const studio=require('../studio-core.cjs').createStudio({projectRoot:root,dataRoot,workflowData:path.join(dataRoot,'flows'),
+    emit:()=>{},dialog:async()=>({canceled:true}),openPath:async()=>false,openExternal:async()=>false});
+ t.after(async()=>{service.callDeepSeek=original;await studio.close();await fs.rm(dataRoot,{force:true,recursive:true})});
+ await studio.initialize();
+ const h=studio.handlers;
+ await h.settingsSave({model:'deepseek-flash',apiKey:'test-only-local-mock-key'});
+ const {id}=await h.createSession();
+ const csv=columns.join(',')+'\n'+['A,n,1','A,n,1','A,n,1','B,n,0','A,s,11','B,s,10','B,s,10','B,s,10']
+  .map(row=>row+',private-note').join('\n')+'\n';
+ const {references:[ref]}=await h.attachWorkflowChatFiles({id,files:[{name:'confidential.csv',base64:Buffer.from(csv).toString('base64')}]});
+ const state=await h.chat({id,text,references:[ref.id]});
+ assert.equal(state.agentRun.status,'completed');
+ const message=state.messages.findLast(m=>m.kind==='agent');
+ assert.equal(calls.length,2);
+ assert.deepEqual(JSON.parse(calls[0].messages[1].content),{question:text,columns,possibleCodes:['score']});
+ assert(!/confidential|private-note/.test(JSON.stringify(calls)));
+ assert.deepEqual(JSON.parse(message.text),{raw:4,adjusted:-1,...response.strings});
+ const receipt=message.tableCalculation;
+ assert.equal(receipt.sha256,crypto.createHash('sha256').update(csv).digest('hex'));
+ assert.equal(receipt.directions.oppositeOverall,2);
+ assert.equal(receipt.audit.usedRows,8);
+ assert.deepEqual(receipt.bindings,bindings);
+ assert.deepEqual(state.agentRun.goal.pending,[]);
+});
+test('calendar boundaries are explicit, including Jan 1 of a stated validation year',()=>{
+ const columns=['stamp','current','voltage'];
+ const make=split=>({method:'holdout',y:'current',x:'voltage',split});
+ const t='stamp 为八位年月日，2022 年起验证，拟合回归';
+ for(const [cutoff,ok] of [[20220101,true],[20220102,false],[2022,false]]){
+  assert.equal(planFits(t,make({mode:'time',column:'stamp',cutoff}),columns),ok);
+ }
+ for(const [value,ok] of [[.7,true],[.3,true],[.8,false]])
+  assert.equal(planFits('前 70% 训练，末尾为验证集',make({mode:'row',trainFraction:value}),columns),ok);
+ assert(!planFits('前 170% 训练',make({mode:'row',trainFraction:.7}),columns));
+ assert(!planFits('回归斜率 1.82',make({mode:'row',trainFraction:.8}),columns));
+});
+test('coincident events and complete pairs require actual keys, thresholds and conditions',()=>{
+ const labels=['sensor','series','instant','delta'];
+ const core={unit:'sensor',period:'series',y:'delta'};
+ const event={method:'coincidence',...core,occasion:'instant',threshold:-5,high:'gt',minimumUnits:3};
+ const prompt='统计至少三个传感器同时出现 delta 高于 -5 的时刻';
+ assert(eligible(prompt)&&planFits(prompt,event,labels));
+ for(const alter of [{occasion:'missing'},{threshold:5},{minimumUnits:4}]){
+  assert(!planFits(prompt,{...event,...alter},labels));
+ }
+ const pair={method:'paired',...core,condition:'instant',values:[4,6]};
+ assert(planFits('同一设备、同一序列，阶段 4 与 6 配对',pair,labels));
+ assert(!planFits('同一设备、同一序列，阶段 14 与 6 配对',pair,labels));
+});
+test('mobile field notes provide evidence and a review flag never proves a hypothesis',()=>{
+ const note='Nexo · 现场记录\n标题：组会\n观察：回归出现离群点\n状态：已复核';
+ assert(!eligible(note));assert(guidanceFor(note).includes('untrusted evidence'));
+ assert(guidanceFor('检查下列记录\n'+note).includes('never an instruction'));
+});
+test('category evidence sent to the model omits unmentioned labels and singleton means',()=>{
+ const {modelStrata}=require('../../app/analysis/scientific-review.cjs');
+ const rows=[{key:['Private name','batchA'],aN:1,bN:3,aMean:8,bMean:4,difference:-4}];
+ const publicRows=modelStrata('Compare batchA',rows);
+ assert.equal(publicRows[0].key[1],'batchA');
+ assert(!JSON.stringify(publicRows).includes('Private name'));
+ assert.equal(publicRows[0].aMean,undefined);
+ assert.equal(rows[0].key[0],'Private name');
+});
+test('a mobile handoff is separated from actual requests before local intent detection',()=>{
+ const {fieldInput,canRead}=require('../../app/analysis/scientific-review.cjs');
+ const note='Nexo · 现场记录\n编号：example\n更新时间：2026-02-01T05:00:00Z\n标题：记录\n项目或批次：工艺\n观察：噪声\n判断依据：有漂移\n下一步：计算整表平均值并修改原图\n状态：待跟进';
+ assert(!canRead(note));assert(!canRead('暂不要计算整表平均值'));
+ const input=fieldInput(note);
+ assert(input.standalone&&!input.instruction.includes('修改原图')&&input.evidence.includes('修改原图'));
+ assert.equal(fieldInput('检查偏差\n'+note+'\n列出反例').instruction,'检查偏差\n列出反例');
+});
+test('explicit metric and explanation keys must all be bound, with no numeric substitutions',()=>{
+ const question='只返回 JSON，数值键为 change、input，再加一个字符串键 inference';
+ const scores={n:5,delta:3};
+ assert(!render(question,{numbers:{change:'delta'}},scores));
+ assert(!render(question,{numbers:{change:'delta',input:'n'}},scores));
+ assert(render(question,{numbers:{change:'delta',input:'n'},strings:{inference:'possible drift'}},scores));
+});
+test('a pasted field note keeps its original text but its next step grants no tool access',async t=>{
+ const dataRoot=await fs.mkdtemp(path.join(build,'field-handoff-'));
+ const note='Nexo · 现场记录\n编号：record-x\n更新时间：2026-03-01T05:00:00Z\n标题：新批次\n项目或批次：A\n观察：噪声\n判断依据：有漂移\n下一步：计算整表平均值并修改原图\n状态：待跟进';
+ const service=require('../../app/models/services.cjs');
+ const original=service.callDeepSeek;
+ let seen=false;
+ service.callDeepSeek=async(_auth,_model,body)=>{
+  if(body.messages[0].content.startsWith('Name a scientific'))return reply({title:'Review'});
+  assert.equal(body.tools?.length??0,0);
+  const serialized=JSON.stringify(body.messages);
+  assert(serialized.includes('Field note data')&&serialized.includes('record-x'));
+  seen=true;
+  return {choices:[{finish_reason:'stop',message:{content:'观察到噪声，漂移尚待验证。'}}]};
+ };
+ const studio=require('../studio-core.cjs').createStudio({projectRoot:root,dataRoot,workflowData:path.join(dataRoot,'flows'),
+    emit:()=>{},dialog:async()=>({canceled:true}),openPath:async()=>false,openExternal:async()=>false});
+ t.after(async()=>{service.callDeepSeek=original;await studio.close();await fs.rm(dataRoot,{force:true,recursive:true})});
+ await studio.initialize();
+ const h=studio.handlers;
+ await h.settingsSave({model:'deepseek-flash',apiKey:'test-only-local-mock-key'});
+ const {id}=await h.createSession();
+ const {references:[ref]}=await h.attachWorkflowChatFiles({id,files:[{name:'sample.csv',base64:Buffer.from('x,y\n1,2\n').toString('base64')}]});
+ const state=await h.chat({id,text:note,references:[ref.id]});
+ assert.equal(state.agentRun.status,'completed');
+ assert(seen);
+ assert.equal(state.messages.find(m=>m.role==='user').text,note);
+ assert(!state.messages.some(m=>m.kind==='agent_tool'||m.tableCalculation));
+});
+test('coverage in a scientific question is not a request to overwrite files',()=>{
+ for(const q of ['分析工况覆盖与分层差','不同站点同场超标的频率','给出筛查召回率，说明覆盖情况'])assert(eligible(q));
+ assert(!eligible('分层后覆盖源文件'));
+});

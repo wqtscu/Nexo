@@ -18,10 +18,10 @@
 
 ## 开发入口
 
-本仓库提供 macOS、Windows 和共享核心源码。桌面运行时和签名材料需另行配置。使用 Node.js 24 即可运行基础离线检查。
+仓库包含 macOS、Windows、[iOS 和 Android 配套应用](mobile/README.md)及共享核心。桌面运行时和签名材料需另行配置。使用 Node.js 24 即可运行基础离线检查。
 
 ```sh
 node --test shared/tests/provider-stream.test.cjs shared/tests/static-contract.test.cjs
 ```
 
-[使用与开发指南](docs/guide.md) · [公开数据测试](benchmarks/research-tables/README.md) · [产品愿景](docs/nexo-lab-vision.md)
+[使用与开发指南](docs/guide.md) · [科研评测](benchmarks/scientific-reasoning/README.md) · [产品愿景](docs/nexo-lab-vision.md)

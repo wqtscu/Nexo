@@ -30,7 +30,7 @@ function tableRequest({profile,dictionary,question,unit}){
  const messages=[{role:'system',content:instruction()},{role:'user',content:JSON.stringify(payload)}]
  return {messages,levels,needBase}
 }
-function program(code){
+function checkedBody(code){
  if(typeof code==='string'){
   // A response sometimes wraps the requested function body in a single definition.
   // Accept only the three already provided imports with their documented names.
@@ -41,6 +41,10 @@ function program(code){
   }
  }
  if(typeof code!=='string'||!code.trim()||code.length>8000||/\b(?:import|exec|eval|open|breakpoint|globals|locals|compile|input|getattr|setattr|delattr)\b|__|(?:read_|to_)(?:csv|file|sql|pickle|excel|hdf|json|parquet|clipboard|xml|html)/.test(code))throw Error('需提供只使用表内数据的计算步骤')
+ return code.trim()
+}
+function program(code){
+ code=checkedBody(code)
  return ['import pandas as pd, numpy as np, io, base64, math','def compute(df):',...code.trim().split('\n').map(l=>'    '+l),'def run(inputs):','    df = pd.read_csv(io.BytesIO(base64.b64decode(inputs["data"])), low_memory=False)','    value = float(compute(df))','    if not math.isfinite(value): raise ValueError("无有限数值，请检查筛选条件和分母")','    return {"value": value, "rows": len(df)}'].join('\n')
 }
 // Only exact named categorical levels in the supplied question. No answers,
@@ -110,4 +114,4 @@ async function solve({question,unit,dictionary,bytes,key,model,signal,directory,
   messages.push({role:'assistant',content:raw.slice(0,8000)},{role:'user',content:'本地执行失败（'+errorClass+'）。保持题意，核查类型、筛选、缩进和返回值，仅返回修正的 JSON。'})
  }
 }
-module.exports={solve,program,instruction,tableRequest,compactProfile,namedLevels,checkLevels,needsDenominator}
+module.exports={solve,program,checkedBody,requires,instruction,tableRequest,compactProfile,namedLevels,checkLevels,needsDenominator}

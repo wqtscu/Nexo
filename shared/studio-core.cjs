@@ -606,7 +606,7 @@ async function openDots(){
 }
 const knowledge=require('../app/research/knowledge-service.cjs').install({engine,openDots,handlers,activeCalls,sessions:()=>sessions,getRoot:()=>root,authRoot,getSettings:()=>settings,publicSession,current,storeBuild});
 const {sessionContextStatus}=require('../app/agent/chat-runtime.cjs').install({
- configureTeamFromChat,
+ projectRoot:options.projectRoot,configureTeamFromChat,
  handlers,current,dataset,datasets,naturalWorkspace,getSettings:()=>settings,getRoot:()=>root,getKey,activeCalls,saveSessions,storeBuild,
  publicSession,progress,compactClient:()=>historyPageSize>0,emit:(event,data)=>{if(!historyPageSize||event!=='studio:stream')options.emit(event,data)},engine,callDeepSeek:require('../app/agent/compact-request.cjs').withCompactRequest(callDeepSeek),pendingCleanup,approvalBroker,research,
  literature,fetchOpenFullText:library.fetchOpenFullText,waitForJob:library.waitForJob,referenceRuntime,applyPlot,applyPlotBatch,plotBatteryFiles,applyCodePlot,readPlotCode,

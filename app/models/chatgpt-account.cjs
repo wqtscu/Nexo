@@ -332,7 +332,12 @@ function createChatGPTAccount({file, openBrowser, online, transport = (...args) 
         const id = active()?.id;
         requireActive(id, model);
         if (limited.has(id)) throw planError({code: 'subscription_sharing_usage_limit_exceeded'}, 429);
-        return {chatGPTToken: signal => access(id, model, signal), onPlanError: error => {
+        function checkChatGPTRetry(token) {
+            const {tokens} = requireActive(id, model);
+            if (limited.has(id)) throw planError({code: 'subscription_sharing_usage_limit_exceeded'}, 429);
+            return !closed && tokens.accessToken === token && tokens.expiresAt > now();
+        }
+        return {chatGPTToken: signal => access(id, model, signal), checkChatGPTRetry, onPlanError: error => {
             const value = active();
             if (value?.id !== id) return;
             notice = error.message;

@@ -46,6 +46,9 @@ function create(text,prior=[],enabled=true){
   if(!missing?.length||/(?:缺少|无法|没有可用|不支持|未授权|请(?:提供|补充|选择|上传|确认|指定)|\b(?:cannot|missing|please (?:provide|select|specify))\b)/iu.test(answer))return null;
   return {message:'尚缺可核验的结果（'+missing.join('、')+'）。请继续完成尚缺的部分，保留已有成果。仅当缺少输入或权限时说明阻碍。',requireComplete:true};
  }
- return {snapshot,observe,validate,revise(update){if(enabled)requirements(update,targets);}};
+ function permitsTableResult(){
+  return Object.keys(targets).every(k=>k==='analysis');
+ }
+ return {snapshot,observe,validate,permitsTableResult,revise(update){if(enabled)requirements(update,targets);}};
 }
 module.exports={create,requirements};

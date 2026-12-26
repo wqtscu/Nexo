@@ -296,7 +296,9 @@ struct HistoryView:View {
                 }
                 if !user {
                     let receipt=message.raw.object("tableCalculation")
-                    if !receipt.objects("metrics").isEmpty { MeasurementEvidence(receipt:receipt) }
+                    if receipt.string("method") == "isolated" { IsolatedEvidence(receipt:receipt) }
+                    else if ["stratified","holdout","paired","coincidence"].contains(receipt.string("method")) { ScientificEvidence(receipt:receipt) }
+                    else if !receipt.objects("metrics").isEmpty { MeasurementEvidence(receipt:receipt) }
                     ChatEvidenceLinks(message:message)
                 }
                 if !user, let draftID = message.raw.object("toolDraft")["id"] as? String, !draftID.isEmpty {

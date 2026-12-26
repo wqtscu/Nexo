@@ -48,10 +48,12 @@ def table_delimiter(text, suffix):
     alternatives = [delim for delim in (';', '\t') if consistent(delim)]
     return alternatives[0] if len(alternatives) == 1 else preferred
 
-def header_review(file, *, include_preview=False, columns_only=False):
+def header_review(file, *, include_preview=False, columns_only=False, scientific=False):
     """Infer a conservative default from records, never from filename or subject."""
     file = Path(file)
     if file.suffix.lower() not in ('.csv', '.tsv'):
+        return None
+    if columns_only and file.stat().st_size > (32 if scientific else 16) * 1024 ** 2:
         return None
     if file.stat().st_size > 100 * 1024 * 1024:
         raise ValueError('数据文件超过 100 MB，请拆分后导入')
@@ -81,9 +83,21 @@ def header_review(file, *, include_preview=False, columns_only=False):
                      '首行含可用数值，默认计入数据。若为数字列名，请改选有表头' if comparable else
                      '无法确认首行为列名，默认保留首行'}
     if columns_only:
-        if len(first) > 100 or len(raw) > 16 * 1024 ** 2:
+        if len(first) > (200 if scientific else 100) or len(raw) > (32 if scientific else 16) * 1024 ** 2:
             return None
-        return {'mode': mode, 'columns': first, 'sha256': review['sha256']}
+        result = {'mode': mode, 'columns': first, 'sha256': review['sha256']}
+        if scientific:
+            # A hint for plan selection only. Never send sample records or
+            # assume that an integer column must be a pre-binned category.
+            codes = []
+            for i, label in enumerate(first):
+                seen = {number(r[i]) for r in rest if not absent(r[i])}
+                if (1 < len(seen) <= 12 and all(x is not None and x.is_integer()
+                                                and 0 <= x < 32 for x in seen)):
+                    codes.append(label)
+            if codes:
+                result['possibleCodes'] = codes
+        return result
     if not include_preview:
         return review
     # Use the same parsed records as the header decision. Never drop row one.

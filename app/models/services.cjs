@@ -1,4 +1,5 @@
 const {prepareRequest,normalizeResponse}=require('./providers.cjs');
+const planTransport=require('./chatgpt-transport.cjs');
 const contract=require('../../resources/config-contract.json');
 const ALLOWED=new Set(['composition','materials','mapping','analysis','filters','schema_version','plot_type','template','capacity_unit','current_unit','y_mode','reference_cycle','rate_axis','rate_presentation','cells','cycles','phases','style','dataset_id','layers','derived_series','edit_operations','message','import_data','figure_action','figure_id','figure_title','plots']);
 const STYLE=new Set(Object.keys(contract.default.style));
@@ -39,30 +40,45 @@ function transportError(error,signal){
 }
 async function callDeepSeek(key,model,body,signal,streamOptions){
  if(key?.networkMode==='offline')throw serviceError('离线模式已阻止模型联网；记录、导入、计算和绘图仍可本地使用','OFFLINE_BLOCKED');
+ const subscription=key?.billingChannel==='chatgpt';
  const timeout=body.thinking?.type==='enabled'?240000:90000;
  const combined=signal?AbortSignal.any([signal,AbortSignal.timeout(timeout)]):AbortSignal.timeout(timeout);
- if(combined.aborted)throw transportError(combined.reason,combined);
+ const interrupted=error=>subscription?planTransport.transportError(error,combined,key.language):transportError(error,combined);
+ if(combined.aborted)throw interrupted(combined.reason);
  if(key?.billingChannel==='managed'){
   const result=await require('../commercial/inference.cjs').request(key,model,body,combined,streamOptions);
   if(usageReporter)try{await usageReporter({...usage.normalize(result.response,model),billing:result.billing})}catch{console.warn('模型服务 已返回响应，但本次用量统计未保存。')}
   if(!Array.isArray(body.tools)||!body.tools.length)completedChoice(result.response);
   return result.response;
  }
- const subscription=key?.billingChannel==='chatgpt';
- const request=prepareRequest(subscription?{...key,apiKey:await key.chatGPTToken(combined)}:key,model,body);
+ let token;
+ if(subscription){
+  try{token=await key.chatGPTToken(combined)}catch(error){
+   if(combined.aborted||error?.name==='AbortError'||error?.name==='TimeoutError')throw interrupted(error);
+   throw error;
+  }
+ }
+ const request=prepareRequest(subscription?{...key,apiKey:token}:key,model,body);
  if(streamOptions?.onText){request.body.stream=true;if(!["openai","anthropic","chatgpt"].includes(request.provider))request.body.stream_options={include_usage:true};}
  const encoded=JSON.stringify(request.body,(_key,value)=>typeof value==='string'?require('../runtime/secrets.cjs').redact(value):value);let r;
  if(request.provider==='deepseek'&&Buffer.byteLength(encoded)>48*1024**2)throw serviceError('DeepSeek 单次请求超过 48 MiB。请减少同时发送的图片，或分开处理。','MODEL_REQUEST_TOO_LARGE');
  const send=()=>fetch(request.url,{method:'POST',headers:request.headers,body:encoded,signal:combined,redirect:'error'});
  const agentRequest=body.tools?.length||streamOptions?.onText||streamOptions?.onRetry;
- if(request.provider==='deepseek'&&agentRequest){
+ if(subscription){
+  r=await planTransport.fetchPlan(send,{signal:combined,language:key.language,onRetry:streamOptions?.onRetry,
+   beforeRetry:streamOptions?.beforeRetry,credentialCurrent:()=>key.checkChatGPTRetry?.(token)});
+ }else if(request.provider==='deepseek'&&agentRequest){
   r=await require('./deepseek-retry.cjs').fetchAgent(send,{signal:combined,transportError,
    onRetry:streamOptions?.onRetry,beforeRetry:streamOptions?.beforeRetry});
  }else{
   try{r=await send()}catch(error){throw transportError(error,combined)}
  }
  if(!r.ok){
-  if(subscription){const error=await require('./chatgpt-plan.cjs').httpError(r);key.onPlanError?.(error);throw error;}
+  if(subscription){
+   const error=await require('./chatgpt-plan.cjs').httpError(r);
+   if(combined.aborted)throw interrupted(combined.reason);
+   key.onPlanError?.(error);throw error;
+  }
   const messages={400:'请求格式无效，请检查模型接口设置',401:'API Key 无效，请在模型设置中更新后重试',
    402:'模型服务账户余额不足',403:'服务商拒绝此请求，请检查密钥的模型访问权限',
    413:'本次请求体积过大，请减少同时发送的图片或分开处理',422:'请求参数无效，请检查模型与参数配置',
@@ -81,8 +97,13 @@ async function callDeepSeek(key,model,body,signal,streamOptions){
   }
   response=subscription||(streamOptions?.onText&&sse)?await require('./provider-stream.cjs').readStream(r,request.provider,{...streamOptions,signal:combined}):await r.json();
  }catch(error){
-  if(combined.aborted||error?.name==='AbortError'||error?.name==='TimeoutError')throw transportError(error,combined);
-  if(subscription&&error.code){key.onPlanError?.(error);throw error;}
+  if(combined.aborted||error?.name==='AbortError'||error?.name==='TimeoutError')throw interrupted(error);
+  if(subscription){
+   if(error?.code==='CHATGPT_INVALID_STREAM'||require('./chatgpt-plan.cjs').isPlanError(error)){
+    key.onPlanError?.(error);throw error;
+   }
+   throw interrupted(error);
+  }
   if(error instanceof SyntaxError||error?.name==='SyntaxError')throw serviceError('模型服务 返回了无法解析的接口响应，请稍后重试','INVALID_API_RESPONSE');
   throw transportError(error,combined);
  }

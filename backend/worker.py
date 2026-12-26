@@ -140,6 +140,12 @@ def run(req):
         case 'workbook_columns':
             from workbook_io import column_context
             return column_context(req)
+        case 'scientific_columns':
+            from table_io import header_review
+            return header_review(req['path'], columns_only=True, scientific=True)
+        case 'scientific_review':
+            from scientific_review import evaluate
+            return evaluate(req['path'], req['sha256'], req['plan'])
         case 'measure_columns':
             from table_io import header_review
             return header_review(req['path'], columns_only=True)

@@ -7,9 +7,10 @@
     "reproduce.py": "ee5610792de990e00cca13761bfdd4134bbd5299a27117a2d7ca838909d4d972",
     "plot_engine.py": "df37ea230d89a69d1e26e62a58e20ab15b25e224eb59bb021b8f3698b71d7cff",
     "exporter.py": "3ddc7386991f5fa9dfadd72bb25c4fecd743a6b5491a8fa0329a9a8ab3ef92e8",
-    "worker.py": "909e9018cf0106910f34b59456f5f4f2783bd6fa71a5380450b9342b856b54d7",
+    "worker.py": "98cf7da09378bc95c144320bcfcaf9327dfbb96f349ab324117b0ba0bef7323e",
     "template_fill.py": "ed3f775685410cc2cbd92bec7256dbb488cdf3aaa1e955b9b45201b89c737512",
     "table_measures.py": "70dcd74168dee1120e4edd190d8ea6f5d984587c890bd9a381cff33960aa51aa",
-    "table_io.py": "db03a9e705df7c122de3a085bb28f7aea6d42d27a5b904cadf3178347073a579"
+    "table_io.py": "beaaac311b55801229d00bc781048f37aabb9bbddc9b720ec3ca9b03580f252c",
+    "scientific_review.py": "8224ef255daef6e56ff81b63377882fbda0f63587a94a7123e14d9c7b2b77586"
   }
 }

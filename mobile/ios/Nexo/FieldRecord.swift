@@ -1,0 +1,84 @@
+import Foundation
+
+struct FieldRecord: Codable, Identifiable, Equatable {
+    let id: UUID
+    var title: String
+    var project: String
+    var observation: String
+    var reason: String
+    var next: String
+    var reviewed: Bool
+    let createdAt: Date
+    var updatedAt: Date
+
+    init(pastedText: String = "", now: Date = .now) {
+        id = UUID()
+        let input = pastedText.trimmingCharacters(in: .whitespacesAndNewlines)
+        title = String(input.prefix(48).prefix { !$0.isNewline })
+        project = ""
+        observation = pastedText
+        reason = ""
+        next = ""
+        reviewed = false
+        createdAt = now
+        updatedAt = now
+    }
+
+    var status: String { reviewed ? "已复核" : "待跟进" }
+    var hasTitle: Bool { !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    // This limit applies to a single record's original fields, before export formatting.
+    // Existing archives remain readable even when an older entry exceeds the limit.
+    private struct TextTooLarge: LocalizedError {
+        let excess: Int
+        var errorDescription: String? {
+            "这条记录的文字合计超过 256 KiB（UTF-8）。内容已保留，请至少减少 \(excess) 字节后再试。"
+        }
+    }
+
+    func validateTextSize() throws {
+        let limit = 256 * 1024
+        let bytes = [title, project, observation, reason, next].reduce(0) { $0 + $1.utf8.count }
+        guard bytes <= limit else { throw TextTooLarge(excess: bytes - limit) }
+    }
+
+    func matches(_ query: String) -> Bool {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return term.isEmpty || [title, project, observation, reason, next, status, id.uuidString]
+            .contains { $0.localizedStandardContains(term) }
+    }
+
+    // Keep the complete multiline fields in storage. Only the explicit export is flattened.
+    var plainText: String {
+        func oneLine(_ value: String) -> String {
+            value.split(whereSeparator: \.isNewline).joined(separator: " ")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return [
+            "Nexo · 现场记录",
+            "编号：\(id.uuidString.lowercased())",
+            "更新时间：\(updatedAt.ISO8601Format())",
+            "标题：\(oneLine(title))",
+            "项目或批次：\(oneLine(project))",
+            "观察：\(oneLine(observation))",
+            "判断依据：\(oneLine(reason))",
+            "下一步：\(oneLine(next))",
+            "状态：\(status)"
+        ].joined(separator: "\n")
+    }
+}
+
+struct RecordDraft: Identifiable {
+    let original: FieldRecord?
+    var entry: FieldRecord
+    var id: UUID { entry.id }
+    var changed: Bool {
+        if let original { return entry != original }
+        return [entry.title, entry.project, entry.observation, entry.reason, entry.next].contains { !$0.isEmpty }
+    }
+
+    init(existing: FieldRecord? = nil, pastedText: String = "") {
+        original = existing
+        entry = existing ?? FieldRecord(pastedText: pastedText)
+    }
+}

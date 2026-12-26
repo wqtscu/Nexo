@@ -302,8 +302,13 @@ struct PlotWorkspaceView:View {
         let hasPendingApproval = !m.workspace.object("pendingApproval").isEmpty
         let agent=m.workspace.object("marketAgent")
         let agentTitle = agent["official"] as? Bool == true ? L(agent.string("title")) : agent.string("title")
+        let table = m.selectedReferences.count == 1 && m.selectedReferences.contains { entry in
+            let name = entry.raw.string("filename",entry.title).lowercased()
+            return name.hasSuffix(".csv") || name.hasSuffix(".tsv")
+        }
+        let chatPrompt = table ? L("想用这份数据验证什么？") : L("描述任务，输入 / 选择操作，@ 引用数据")
         let prompt = m.focusedWorkflowResult != nil ? "描述对结果的修改…" : m.panel=="组图" ? "描述排版要求…" :
-            (m.isDots ? "想跟进什么？" : m.focusMode=="chat" && agent.isEmpty ? "描述任务，输入 / 选择操作，@ 引用数据" : "描述任务…")
+            (m.isDots ? "想跟进什么？" : m.focusMode=="chat" && agent.isEmpty ? chatPrompt : "描述任务…")
         return VStack(alignment:.leading,spacing:7){
             if !m.previewingFigure && (!m.figureSelection.isEmpty || !m.workspace.string("activeSkillId").isEmpty) && m.panel != "组图" {FigureSelectionBar()}
             if !m.workspace.objects("agentFolders").isEmpty {

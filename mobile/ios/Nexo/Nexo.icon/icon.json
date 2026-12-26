@@ -1,0 +1,12 @@
+{
+  "fill": { "solid": "extended-srgb:1.00000,1.00000,1.00000,1.00000" },
+  "groups": [
+    {
+      "layers": [
+        { "image-name": "Nexo.png", "name": "Nexo", "glass": false }
+      ],
+      "shadow": { "kind": "neutral", "opacity": 0.08 }
+    }
+  ],
+  "supported-platforms": { "squares": ["iOS"] }
+}

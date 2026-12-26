@@ -65,6 +65,7 @@ final class CoreBridge {
     private var pending: [String: Pending] = [:]
     private var buffer = Data()
     private let lock = NSLock()
+    private var followsLocalProxy = false
     private var bootstrapped = false
     private var stopped = false
     private let startupTimeout: TimeInterval
@@ -112,6 +113,10 @@ final class CoreBridge {
         if serverScript == "shared/server.cjs",
            let catalog = Bundle.main.resourceURL?.appendingPathComponent("agent-catalog", isDirectory: true),
            FileManager.default.fileExists(atPath:catalog.path) {env["NEXO_AGENT_CATALOG"]=catalog.path}
+        // Only an automatically inherited loopback proxy may track port changes.
+        // A developer-provided proxy always takes precedence.
+        let explicitHTTPS = env["HTTPS_PROXY"] != nil || env["https_proxy"] != nil
+        env.removeValue(forKey:"NEXO_LOCAL_PROXY_PORT")
         // Node does not automatically inherit macOS network preferences.
         if let proxy=CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String:Any] {
             for (scheme,flag,hostKey,portKey) in [("HTTPS","HTTPSEnable","HTTPSProxy","HTTPSPort"),("HTTP","HTTPEnable","HTTPProxy","HTTPPort")] {
@@ -120,6 +125,12 @@ final class CoreBridge {
                 }
             }
             if env["HTTPS_PROXY"] != nil || env["HTTP_PROXY"] != nil {env["NODE_USE_ENV_PROXY"]="1";if env["NO_PROXY"]==nil {env["NO_PROXY"]="localhost,127.0.0.1,::1"}}
+        }
+        if !explicitHTTPS, serverScript == "shared/server.cjs",
+           let raw=env["HTTPS_PROXY"], let url=URL(string:raw), url.host=="127.0.0.1",
+           let port=url.port, (1...65535).contains(port) {
+            followsLocalProxy = true
+            env["NEXO_LOCAL_PROXY_PORT"] = String(port)
         }
         if let origin = Bundle.main.object(forInfoDictionaryKey:"NexoManagedGatewayURL") as? String {
             env["NEXO_MANAGED_GATEWAY_URL"] = origin
@@ -190,7 +201,15 @@ final class CoreBridge {
                 }
                 pending[id]=Pending(continuation:continuation,deadline:deadline)
                 if let deadline {DispatchQueue.main.asyncAfter(deadline:.now()+(method=="bootstrap" && !bootstrapped ? startupTimeout : timeout ?? startupTimeout),execute:deadline)}
-                do {try write(["id":id,"method":method,"params":params],requestID:id)}
+                var request:[String:Any] = ["id":id,"method":method,"params":params]
+                if followsLocalProxy, method=="chat" || method=="settingsTest" || method.hasPrefix("chatGPT"),
+                   let proxy=CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String:Any],
+                   (proxy["HTTPSEnable"] as? NSNumber)?.boolValue == true,
+                   proxy["HTTPSProxy"] as? String == "127.0.0.1",
+                   let port=(proxy["HTTPSPort"] as? NSNumber)?.intValue, (1...65535).contains(port) {
+                    request["localProxyPort"] = port
+                }
+                do {try write(request,requestID:id)}
                 catch {finish(id,error:error)}
             }
         } onCancel: { [weak self] in

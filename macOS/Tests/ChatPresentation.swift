@@ -12,6 +12,77 @@ import Combine
   func check(_ value:Bool,_ name:String){FileHandle.standardError.write(Data("\(value ? "PASS":"FAIL") \(name)\n".utf8));if value{checks.append(name)}else{failures.append(name)}}
   func settle(_ host:NSView){for _ in 0..<5{RunLoop.current.run(until:Date(timeIntervalSinceNow:0.02));host.layoutSubtreeIfNeeded()}}
   do {
+    let code = "    # **literal**\n    result = '"+String(repeating:"x",count:160)+"'\n    return result\n"
+    let receipt:[String:Any] = [
+        "method":"isolated","rows":1200,"attempts":2,"filename":"[sample](local).csv","model":"fixture",
+        "steps":"**Mean** of paired measurements","code":code,"sha256":String(repeating:"a",count:64),
+        "scalars":["delta":0.123456789,"n":1200],"bindings":["difference":"delta","change":"delta"]
+    ]
+    let view = IsolatedEvidence(receipt:receipt)
+    check(view.summary == L("计算依据")+" · "+String(format:L("%ld 行"),1200) &&
+          view.results == ["change, difference → delta = 0.123456789","n = 1200"],
+          "isolated evidence keeps exact numbers, aliases and unbound metrics without inventing a comparison")
+    func size(_ evidence:IsolatedEvidence) -> CGSize {
+        NSHostingView(rootView:evidence.frame(width:280)).fittingSize
+    }
+    let closed=size(view)
+    let details=size(IsolatedEvidence(receipt:receipt,expanded:true))
+    let source=size(IsolatedEvidence(receipt:receipt,expanded:true,codeExpanded:true))
+    check(closed.height<40 && details.height>closed.height && source.height>details.height+40 &&
+          abs(source.width-280)<1, "isolated evidence starts on one line and wraps long code only on second disclosure")
+  }
+  do {
+    let sample = """
+    {"filename":"sample.csv","method":"stratified",
+     "plan":{"y":"Response","group":{"column":"Batch","values":["A1","B2"]},"strata":[{"column":"Site"}]},
+     "audit":{"rows":20,"selectedRows":20,"usedRows":20,"filteredRows":0,"missingRows":0},
+     "overall":{"a":{"n":10,"mean":2,"min":1,"max":11,"sd":3.16228,"firstLine":2},
+                "b":{"n":10,"mean":9,"min":0,"max":10,"sd":3.16228,"firstLine":12},"difference":7,"se":1.41421},
+     "sharedStrata":2,"unmatchedStrata":0,"equalWeightDifference":-1,"equalWeightSE":null,
+     "directions":{"positive":0,"negative":2,"zero":0,"oppositeOverall":2,"oppositeEqualWeight":0},
+     "strata":[{"key":["North"],"aN":9,"bN":1,"aMean":1,"bMean":0,"difference":-1,"aLine":2,"bLine":12},
+               {"key":["South"],"aN":1,"bN":9,"aMean":11,"bMean":10,"difference":-1,"aLine":11,"bLine":13}]}
+    """
+    var comparison=try JSONSerialization.jsonObject(with:Data(sample.utf8)) as! [String:Any]
+    comparison["matched"]=comparison["overall"]
+    comparison["sha256"]=String(repeating:"ab",count:32)
+    let mixed=ScientificComparison(comparison)
+    check(mixed.position(-1)==0 && mixed.position(0)==0.125 && mixed.position(7)==1,
+          "opposite signs share the same zero and scale")
+    let negative=ScientificComparison(["method":"stratified","overall":["difference":-4],"equalWeightDifference":-2])
+    let zero=ScientificComparison(["method":"stratified","overall":["difference":0],"equalWeightDifference":0])
+    let missing=ScientificComparison(["method":"stratified","sharedStrata":0,"equalWeightDifference":NSNull()])
+    check(negative.position(0)==1 && negative.position(-2)==0.5 && zero.position(0)==0.5 &&
+          missing.readings[1].value==nil && missing.readings[1].display==L("无共同层"),
+          "negative pairs end at zero, all-zero pairs center and unsupported strata stay missing")
+    let holdout:[String:Any]=["method":"holdout","plan":["y":"Capacity"],"train":["rmse":0.05],
+                              "validation":["rmse":0.75],"baseline":["rmse":1.25]]
+    check(ScientificComparison(holdout).readings.compactMap(\.value)==[0.75,1.25],
+          "holdout compares validation error with the training mean baseline")
+    let paired=ScientificComparison(["method":"paired","difference":2.123456789,"equalUnitDifference":-0.1])
+    let coincidence=ScientificComparison(["method":"coincidence","highRows":500,"highOccasions":80,"sharedOccasions":4])
+    check(paired.readings[0].display=="2.12346" && paired.readings[0].value==2.123456789 &&
+          paired.position(-0.1)==0, "compact numbers retain the original signed pair contrast")
+    check(coincidence.readings.compactMap(\.value)==[80,4],"coincidence compares instants, never rows with instants")
+    func renderEvidence(_ receipt:[String:Any],_ name:String,width:CGFloat,dark:Bool=false,expanded:Bool=false) throws {
+        let view=ScientificEvidence(receipt:receipt,expanded:expanded).padding(16).frame(width:width)
+            .background(Ink.canvas).environment(\.colorScheme,dark ? .dark:.light)
+        let host=NSHostingView(rootView:view)
+        host.appearance=NSAppearance(named:dark ? .darkAqua:.aqua)
+        let size=host.fittingSize
+        check(abs(size.width-width)<1 && size.height>65 && (expanded ? size.height>300:size.height<300),
+              "science evidence fits \(width) pt and respects disclosure state")
+        host.frame=NSRect(origin:.zero,size:size)
+        settle(host)
+        let bitmap=host.bitmapImageRepForCachingDisplay(in:host.bounds)!
+        host.cacheDisplay(in:host.bounds,to:bitmap)
+        try bitmap.representation(using:.png,properties:[:])!.write(to:out.appendingPathComponent("science-\(name).png"))
+    }
+    try renderEvidence(comparison,"summary",width:560)
+    try renderEvidence(holdout,"holdout-dark",width:300,dark:true)
+    try renderEvidence(comparison,"details",width:560,expanded:true)
+  }
+  do {
     let current:[String:Any]=["op":"last","column":"load","record":17,"value":15]
     let baseline:[String:Any]=["op":"first","column":"load","record":2,"value":12]
     let change:[String:Any]=["op":"percent_change","left":current,"right":baseline]
