@@ -165,3 +165,38 @@ test('a standalone table decision still needs approval after disambiguation',{
  pending=false;
  assert.equal(await resolveScope({...intent,request:async()=>{pending=true;return request()}}),undefined);
 });
+test('scale review distinguishes stored readings and requested conversions without sending samples',{
+ skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:180000
+},async t=>{
+ const directory=await fs.mkdtemp(path.join(build,'science-units-'));
+ t.after(()=>fs.rm(directory,{force:true,recursive:true}));
+ const columns=['reading','drift','sparse','constant'];
+ const rows=Array.from({length:24},(_,i)=>[3501+i,-(3101+i)/1e6,i<4?71231+i:'',91351].join(','));
+ const data=Buffer.from([columns.join(','),...rows].join('\n'));
+ const profile={mode:'labels',columns,sha256:crypto.createHash('sha256').update(data).digest('hex')};
+ for(const convert of [false,true]){
+  const text='表中 reading 是原值×1000。计算均值，评估误差。'+(convert?'要求换算到原值单位。':'沿用表内单位。')+
+    '按 JSON 数值键为 mean，字符串键 reason。';
+  let calls=0;
+  const result=await calculate({...opts,text,directory,profile,authorize:async()=>{},readBytes:async()=>data,request:async body=>{
+   const input=JSON.parse(body.messages[1].content);
+   let value;
+   calls++;
+   assert.doesNotMatch(body.messages[1].content,/3501|3101|71231|91351/);
+   if(calls<3){
+    assert.match(body.messages[0].content,/stored unit, comparison unit and requested output unit/);
+    const fields=input.schema.fields;
+    assert.match(fields[0][0],/stored decimal order 3/);
+    assert.match(fields[1][0],/stored decimal order -3/);
+    assert.doesNotMatch(fields[2][0]+fields[3][0],/decimal order/);
+   }
+   if(calls===1)value={steps:convert?'换回原单位':'保持表内单位',
+    code:"return {'mean':df['reading'].mean()"+(convert?'/1000':'')+'}'};
+   else if(calls===2)value={verdict:'accept',review:'已核实单位'};
+   else value={answer:'结果为 {{mean}}'};
+   return {choices:[{message:{content:JSON.stringify(value)}}]};
+  }});
+  assert.equal(calls,3);
+  assert.equal(JSON.parse(result.answer).mean,convert?3.5125:3512.5);
+ }
+});

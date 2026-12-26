@@ -22,3 +22,9 @@ python3 -B benchmarks/frontier/evaluate.py validate --root build/confirmation
 ```
 
 拿到两端输出后按第一轮说明执行 `mask` 和 `score`，均带上 `--root build/confirmation`，并使用新的结果文件和盲评目录。对照时任何一组清单或输入散列变化均应停止，并核对封存版。公开题库后再次运行只能检验回归。
+
+[第三轮独立留出](../replication/README.md)使用另一批新来源。生成三轮数据后可用下方命令核对最新一组与前两组的来源、题面及 CSV。检查会归一化题面的空白、大小写、字符宽度和 UCI 数据集地址，核对来源名、标识和文件指纹。不同网址下的近似数据、语义改写和预训练重叠仍需另行判断。
+
+```sh
+python3 -B benchmarks/frontier/check_split.py --root build/replication --prior build/frontier build/confirmation
+```
