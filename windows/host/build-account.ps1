@@ -14,7 +14,7 @@ if ($Test) {
     # StreamWriter and can prepend an encoding preamble before BaseStream.
     $Node = Join-Path $PSScriptRoot '..\..\runtime\node\node.exe'
     if (!(Test-Path -LiteralPath $Node -PathType Leaf)) {
-        $Node = (Get-Command node.exe -CommandType Application -ErrorAction Stop).Source
+        $Node = (Get-Command node.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     }
     & $Node "$PSScriptRoot\tests\account.cjs" $Exe
     if ($LASTEXITCODE) { throw 'Account helper round-trip failed.' }
