@@ -1,0 +1,155 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto');
+const {root,build}=require('./test-paths.cjs');
+const check=require('../../app/analysis/decision-check.cjs');
+const {calculate}=require('../../app/analysis/isolated-review.cjs');
+const science=require('../../app/analysis/scientific-review.cjs');
+
+test('only decisions that need a substantive check request an independent calculation',()=>{
+ for(const q of ['比较分层误差，解释机制和可能的混杂','计算每日最大负载并给出验收条件',
+  'Estimate the effect and design an independent validation']){
+  assert(science.eligible(q)&&science.compound(q)&&check.needsCheck(q),q);
+ }
+ for(const q of ['计算各批次均值','简单统计表中缺失的记录','Estimate the median'])assert(!check.needsCheck(q));
+ for(const q of ['不要读取附件，列出可行的验证方案','绘制均值曲线并保存文件，评价机制'])assert(!science.eligible(q));
+});
+
+test('a match on supporting metrics cannot mask a requested discrepancy',()=>{
+ const x={rate:0.1+0.2,count:300000000000,unused:36,zero:0,d:1e-20};
+ const y={rate:0.3,count:300000000001,unused:36,zero:1e-24,d:-1e-20};
+ assert.deepEqual(check.comparison(x,y,['count','rate','zero','d','absent']),
+   {same:['rate'],different:['count','zero','d','absent']});
+ assert.deepEqual(check.comparison({a:2},{b:2}),{same:[],different:[]});
+ const diff=check.comparison(x,y,['count']);
+ for(const bad of [undefined,{}, {candidate:0},{candidate:'2'},{candidate:1,resolution:'  '},{candidate:1,resolution:'file:///Users/test'}])
+  assert.equal(check.selection({verdict:'accept',...bad},diff),undefined);
+ assert.deepEqual(check.selection({verdict:'accept',candidate:2,resolution:'使用完整单位'},diff),
+  {index:1,reason:'使用完整单位'});
+});
+
+const sample=Buffer.from('lot,power\n001,3\n002,6\n003,9\n');
+const base={text:'计算末行减首行和总量，判断部署条件，设计独立复核。只返回 JSON，数值键为 change、total，字符串键 diagnosis',
+ slot:{id:'x',name:'private-readings.csv'},profile:{mode:'labels',columns:['lot','power'],
+ sha256:crypto.createHash('sha256').update(sample).digest('hex')},interrupted:()=>false,
+ projectRoot:root,signal:new AbortController().signal};
+const first={steps:'反向差',code:"y=df['power']\nreturn {'change':y.iloc[0]-y.iloc[-1],'total':y.sum()}"};
+const second={steps:'顺向差',code:"y=df['power'].to_list()\nreturn {'change':y[-1]-y[0],'total':sum(y)}"};
+const replacement={steps:'按行序计算',code:"p = df['power'].to_numpy()\nreturn {'change':int(p[-1])-int(p[0]),'total':int(p.sum())}"};
+const reply=o=>({choices:[{message:{content:JSON.stringify(o)}}]});
+const sandbox={skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:180000};
+async function options(t,respond){
+ const directory=await fs.mkdtemp(path.join(build,'decision-check-'));
+ t.after(()=>fs.rm(directory,{force:true,recursive:true}));
+ let permissions=0,reads=0,calls=0;
+ return {...base,directory,authorize:async()=>{assert.equal(++permissions,1)},readBytes:async()=>{assert.equal(++reads,1);return sample},
+  request:async body=>{
+   const input=JSON.parse(body.messages[1].content);
+   assert.doesNotMatch(body.messages[1].content,/private-readings|001|002|003/);
+   assert.equal(reads,1);
+   if(++calls<=2)assert.deepEqual(Object.keys(input).sort(),['columns','question','schema']);
+   return reply(await respond(calls,input,body.messages[0].content));
+  }};
+}
+
+test('only an adjudicated program is passed to the writer and bound to the result',sandbox,async t=>{
+ const prompts=[];
+ const result=await calculate(await options(t,(i,prompt,system)=>{
+  if(i<=2){prompts.push(system);return i===1?first:second}
+  if(i===3){
+   assert.notEqual(prompts[0],prompts[1]);
+   assert.deepEqual(prompt.comparison,{same:['total'],different:['change']});
+   assert.equal(prompt.evidence.scalars.change,-6);
+   assert.equal(prompt.alternative.scalars.change,6);
+   return {verdict:'accept',candidate:2,review:'差值为正。',resolution:'第一份计算将方向颠倒。'};
+  }
+  assert.equal(i,4);
+  assert(!prompt.alternative&&!prompt.comparison);
+  assert.equal(prompt.evidence.code,second.code);
+  return {answer:'暂缓部署，变化 {{change}}'};
+ }));
+ assert.deepEqual(JSON.parse(result.answer),{total:18,change:6,diagnosis:'暂缓部署，变化 6'});
+ assert.equal(result.proof.attempts,2);
+ assert.equal(result.proof.crossCheck.outcome,'resolved');
+ assert.equal(result.proof.crossCheck.selected,2);
+ assert.deepEqual(result.proof.crossCheck.programs,[first,second].map(p=>crypto.createHash('sha256').update(p.code).digest('hex')));
+ assert.equal(result.proof.sha256,base.profile.sha256);
+ assert.match(result.proof.review,/颠倒/);
+});
+
+test('an unexplained conflict cannot be presented as a verified answer',sandbox,async t=>{
+ await assert.rejects(calculate(await options(t,i=>{
+  if(i<=2)return i===1?first:second;
+  assert.equal(i,3);
+  return {verdict:'accept',candidate:1,review:'approved'};
+ })),{code:'UNRESOLVED_CALCULATION'});
+});
+
+test('the third execution replaces both rejected calculations within one authorization',sandbox,async t=>{
+ const result=await calculate(await options(t,(i,input)=>{
+  if(i<=2)return i===1?first:second;
+  if(i===3)return {...replacement,verdict:'revise',resolution:'第一份方向颠倒，按原始行序重算。'};
+  if(i===4){
+   assert.equal(input.evidence.scalars.change,6);
+   assert.equal(input.alternative,undefined);
+   return {verdict:'accept',review:'按行序复核'};
+  }
+  assert.equal(i,5);
+  return {answer:'依据有限'};
+ }));
+ assert.equal(result.proof.crossCheck.outcome,'recomputed');
+ assert.equal(result.proof.attempts,3);
+ assert.equal(result.proof.code,replacement.code);
+});
+
+test('a failed parallel proposal is not evidence, and duplicate code is not corroboration',sandbox,async t=>{
+ for(const bad of [{steps:'bad',code:"return {'change':df['missing'].sum()}"},second,{}, {code:73,steps:'invalid'}]){
+  const result=await calculate(await options(t,(i,input)=>{
+   if(i<=2)return i===1?bad:second;
+   if(i===3){
+    assert.equal(input.alternative,undefined);
+    assert.equal(input.evidence.code,second.code);
+    return {verdict:'accept',review:'仅一份有效计算'};
+   }
+   assert.equal(i,4);
+   return {answer:'暂缓'};
+  }));
+  assert.equal(result.proof.crossCheck,undefined);
+  assert.equal(result.proof.attempts,bad.code?.toString().includes('missing')?2:1);
+ }
+});
+
+test('a supplement during the independent planning step preempts both programs',sandbox,async t=>{
+ let pending=false;
+ const opts=await options(t,i=>{assert(i<=2);pending=true;return second});
+ assert.equal(await calculate({...opts,interrupted:()=>pending}),undefined);
+});
+
+test('revision cannot silently erase a disagreement',sandbox,async t=>{
+ await assert.rejects(calculate(await options(t,i=>{
+  if(i<=2)return i===1?first:second;
+  assert.equal(i,3);
+  return {...replacement,verdict:'revise'};
+ })),{code:'UNRESOLVED_CALCULATION'});
+});
+
+test('a prose request can compare distinct implementations without an output template',sandbox,async t=>{
+ const opts=await options(t,(i,input,system)=>{
+  if(i<=2)return i===1?second:replacement;
+  if(i===3){
+   assert.equal(input.comparison.different.length,0);
+   assert.equal(input.comparison.same.length,2);
+   return {verdict:'accept',candidate:1,review:'仅限本次观察'};
+  }
+  assert.match(system,/complete prose answer/);
+  assert.doesNotMatch(system,/"numbers"/);
+  if(i===4)return {numbers:{change:'change'},strings:{summary:'错误的输出格式'}};
+  assert.equal(i,5);
+  return {answer:'变化 {{change}}，总量 {{total}}'};
+ });
+ const result=await calculate({...opts,text:'按原始顺序计算末次与首次的差和总量，判断能否部署并设计验证方案。'});
+ assert.equal(result.answer,'变化 6，总量 18');
+ assert.equal(result.proof.crossCheck.outcome,'reviewed');
+ assert.equal(result.proof.attempts,2);
+});
