@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const {randomUUID:uuid}=require('node:crypto');
+const {createHash,randomUUID:uuid}=require('node:crypto');
 const {parsePatch}=require('../models/services.cjs');
 const {modelInfo,withReasoning}=require('../models/model-options.cjs');
 const {seriesCatalog}=require('../figures/edit-feedback.cjs');
@@ -22,10 +22,34 @@ const {focusedResult: focusedWorkflowResult}=require('../workflows/artifact-edit
 const teamCheckpoint=require('./team-checkpoint.cjs');
 const taskCheckpoint=require('./task-checkpoint.cjs');
 
+// A failed audit can save a planning request, never an approval, a result
+// or a successful receipt. The exact checkpoint object is the in-memory key.
+const reviewLifetime=5*60*1000;
+function reviewBinding(s,checkpoint,text,model,slot,profile){
+ if(!checkpoint?.tableRequest||checkpoint.sessionId!==s.id||checkpoint.task!==text||
+    !checkpoint.scope||checkpoint.pending||checkpoint.permission!==permissions.profile(s)||
+    checkpoint.receipts.length||checkpoint.supplements.length||
+    checkpoint.referenceIds.length!==1||checkpoint.referenceIds[0]!==slot.id||
+    checkpoint.workflowIds.length!==1||checkpoint.workflowIds[0]!==slot.id||
+    !/^[a-f0-9]{64}$/.test(profile.sha256)||
+    !s.workflowAttachments?.some(a=>a.id===slot.id&&a.sha256===profile.sha256)||
+    s.messages.some(m=>m.runId===checkpoint.runId&&['agent_supplement','agent_tool'].includes(m.kind)))return;
+ return createHash('sha256').update(JSON.stringify([
+  s.id,checkpoint.runId,checkpoint.scope,text,model,slot.id,slot.name,profile.sha256
+ ])).digest('hex');
+}
+function retainReview(plans,{checkpoint,binding,plan}){
+ const entry={binding,plan,expires:Date.now()+reviewLifetime};
+ // Do not keep the checkpoint, session or runtime alive with the timer.
+ entry.timer=setTimeout(item=>{delete item.plan},reviewLifetime,entry).unref();
+ plans.set(checkpoint,entry);
+}
+
 function install({projectRoot,configureTeamFromChat,handlers,current,dataset,datasets,naturalWorkspace,getSettings,getRoot,getKey,activeCalls,saveSessions,storeBuild,
   publicSession,progress,emit,compactClient=()=>false,engine,callDeepSeek,pendingCleanup,approvalBroker,research,literature,fetchOpenFullText,waitForJob,referenceRuntime,
   applyPlot,applyPlotBatch,plotBatteryFiles,applyCodePlot,readPlotCode,
   importAgentFile,importAgentFiles,importVisualReference,importWorkflowTable,userMemory,knowledge,files}){
+const reviewPlans=new WeakMap();
 function requireVision(s){
  const models=s?.teamConfig?.enabled?s.teamConfig.nodes.map(n=>n.model):[getSettings().model];
  if(!models.some(m=>modelInfo(m)?.vision))throw Object.assign(Error('当前模型不支持读图，请选择支持读图的模型，或移除图片后发送。'),{code:'MODEL_VISION_REQUIRED'});
@@ -98,6 +122,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
   }
  }
  const runId=uuid();let imported=0,skillDraft=null,pendingSelectionBatch=0;const batteryBatches=new Map();
+ let pendingReview;
  const checkAccess=async refs=>(await literature()).cloudEvidenceAccess(refs);
  const {createChatEvidence,memoryScope}=require('./chat-evidence.cjs');
  const evidence=createChatEvidence(checkAccess);
@@ -1269,7 +1294,20 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    const reviewer=(scientific||options.scope)?science:(ambiguous?null:measures);
    let result=await reviewer?.calculate(options);
    if(!result&&reviewer===science&&profile&&preferCustom&&!pendingUpdate()){
+    let resumePlan;
+    const entry=retryTable&&reviewPlans.get(taskResume);
+    if(entry){
+     reviewPlans.delete(taskResume);
+     clearTimeout(entry.timer);
+     if(entry.expires>Date.now()&&entry.binding===reviewBinding(s,taskResume,text,model,slot,profile))resumePlan=entry.plan;
+    }
     result=await require('../analysis/isolated-review.cjs').calculate({...options,profile,projectRoot,reviewMode:'adaptive',
+     resumePlan,rememberPlan:({steps,code})=>{
+      const checkpoint=s.taskCheckpoint;
+      const binding=reviewBinding(s,checkpoint,text,model,slot,profile);
+      if(binding&&!resumePlan&&!pendingUpdate()&&checkpoint.runId===runId&&s.agentRun.step===0)
+       pendingReview={checkpoint,binding,plan:{steps,code}};
+     },
      initialRequest:model==='chatgpt:gpt-6.2-sol'?(body,signal)=>options.request({...body,reasoning_effort:'low'},signal):options.request,
      directory:path.join(getRoot(),'table-compute'),
      authorize:()=>approvalBroker.authorize(s,runId,'run_table_code',{title:slot.name},controller.signal,{
@@ -1532,6 +1570,9 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
     const interrupted=['limit','cancelled'].includes(s.agentRun.status)||s.agentRun.failure?.retryRequiresUserAction&&s.agentRun.status==='failed'||
      s.agentRun.status==='incomplete'&&(s.agentRun.completion?.completion?.pending?.length||s.agentRun.goal?.pending?.length||s.agentRun.completion?.stalled)&&!s.agentRun.failure;
     s.agentRun.canResume=Boolean(interrupted&&taskCheckpoint.canResume(s));
+    if(s.agentRun.canResume&&s.agentRun.status==='failed'&&s.agentRun.failure?.retryRequiresUserAction&&
+       s.agentRun.failure.code!=='OFFLINE_BLOCKED'&&pendingReview&&pendingReview.checkpoint===s.taskCheckpoint)
+     retainReview(reviewPlans,pendingReview);
     if(s.agentRun.canResume)message.text+='\n发送“继续”可从已保存的步骤接着处理。';
     else{
      if(s.taskCheckpoint?.pending){

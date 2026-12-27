@@ -382,9 +382,10 @@ const adaptive={reviewMode:'adaptive',text:'用整表计算末次减首次、总
 async function efficient(t,answers,overrides={}){
  const opts=await options(t,(i,data,prompt)=>{
   assert(i<=answers.length,'unexpected extra model call');
+  if(i===1&&overrides.resumePlan)assert(data.evidence,'resumption must begin with executed evidence');
   const answer=answers[i-1];
   return typeof answer==='function'?answer(data,prompt):answer;
- },undefined,sample,1);
+ },undefined,sample,overrides.resumePlan?0:1);
  return calculate({...opts,...adaptive,...overrides});
 }
 
@@ -438,6 +439,40 @@ test('one fresh audit receives executed facts without the analyst verdict and th
  assert.equal(result.proof.review,'方向和行数正确');
  assert(!result.proof.crossCheck);
  assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,reason:'末次增加 6，需外部复核。'});
+});
+
+test('support for a comparison is checked on the selected rows and stays out of requested numeric fields',sandbox,async t=>{
+ const code="x=df.loc[df.power>=6,'power']\nreturn {'change':x.iloc[-1]-x.iloc[0],'total':x.sum(),'retained':len(x),'spread':x.max()-x.min()}";
+ const answer=await efficient(t,[(data,prompt)=>{
+  assert.match(prompt,/actual analysis subset/);
+  return {steps:'筛选后求和与差值',code};
+ },(data,prompt)=>{
+  assert.match(prompt,/computed support/);
+  assert.deepEqual(data.evidence.scalars,{change:3,total:15,retained:2,spread:3});
+  return {verdict:'accept',review:'只比较阈值以上的读数',answer:'仅保留 {{retained}} 条，极差为 {{spread}}。'};
+ }],{text:'只看 power 不低于 6 的记录。'+adaptive.text});
+ assert.equal(answer.proof.scalars.retained,2);
+ assert.deepEqual(answer.proof.bindings,{change:'change',total:'total'});
+ assert.deepEqual(JSON.parse(answer.answer),{change:3,total:15,reason:'仅保留 2 条，极差为 3。'});
+});
+
+test('only a first, executed and unreviewed plan can be retained after interruption',sandbox,async t=>{
+ const saved=[],rememberPlan=item=>saved.push(item);
+ const offline=()=>{throw Object.assign(Error('offline'),{code:'NETWORK_ERROR'})};
+ const failed=async (plans,extra)=>assert.rejects(efficient(t,plans,{rememberPlan,...extra}),{code:'NETWORK_ERROR'});
+ await failed([offline]);
+ await failed([first,{...replacement,verdict:'revise'},offline]);
+ await failed([offline],{resumePlan:second});
+ assert.deepEqual(saved,[]);
+ await failed([second,offline]);
+ assert.deepEqual(saved,[second]);
+ const r=await efficient(t,[data=>{
+  assert.deepEqual(data.evidence,{code:second.code,scalars:{change:6,total:18},rows:3});
+  return {verdict:'accept',review:'按行序核对',answer:'总计 {{total}}。'};
+ }],{resumePlan:{...saved[0],scalars:{change:42},review:'stale',answer:'stale'}});
+ assert.equal(r.proof.attempts,1);
+ assert.equal(r.proof.review,'按行序核对');
+ assert.deepEqual(JSON.parse(r.answer),{change:6,total:18,reason:'总计 18。'});
 });
 
 test('a correction requires fresh execution and review and cannot carry a stale draft',sandbox,async t=>{

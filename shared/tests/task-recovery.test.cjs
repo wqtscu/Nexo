@@ -206,6 +206,96 @@ test('a failed plan stream resumes the same table only on request and with fresh
  assert.equal((await f.raw()).taskCheckpoint,undefined);
 });
 
+const tableSandbox={skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:120000};
+async function interruptedAudit(t,{failures=1,deny=false}={}){
+ const calls=[],grants=[];
+ const f=await open(t,(h,{id,approval:a})=>{
+  assert.equal(a.tool,'run_table_code');
+  assert(a.singleDecision);
+  grants.push(a.runId);
+  const decision=deny&&grants.length>1?'deny':'allow_once';
+  queueMicrotask(()=>h.agentApproval({id,requestId:a.id,runId:a.runId,decision}));
+ });
+ const id=f.id,bytes=Buffer.from('power\n3\n6\n9\n');
+ const {references:[ref]}=await f.h.attachWorkflowChatFiles({id,files:[{name:'meter.csv',base64:bytes.toString('base64')}]});
+ const text='用整表计算末次减首次、总量，判断是否可部署。只返回 JSON，数值键 change、total 和字符串键 reason。';
+ const code="readings=df['power']\nreturn {'change':readings.iloc[-1]-readings.iloc[0],'total':readings.sum()}";
+ respond=body=>{
+  assert(!body.tools);
+  const data=JSON.parse(body.messages[1].content);
+  assert.equal(data.question,text);
+  calls.push(data.evidence?'audit':'plan');
+  if(!data.evidence)return answer(JSON.stringify({steps:'private-method',code}));
+  assert.equal(data.evidence.code,code);
+  assert.deepEqual(data.evidence.scalars,{change:6,total:18});
+  if(failures-- > 0)return disconnected();
+  return answer(JSON.stringify({verdict:'accept',review:'方向正确',answer:'仍需独立复核。'}));
+ };
+ const stopped=await f.h.chat({id,text,references:[ref.id]});
+ assert.equal(stopped.agentRun.status,'failed',stopped.messages.at(-1).text);
+ assert.equal(stopped.agentRun.failure.code,'NETWORK_ERROR');
+ assert(stopped.agentRun.canResume);
+ assert.equal(stopped.messages.at(-1).tableCalculation,undefined);
+ assert.deepEqual(calls,['plan','audit']);
+ assert.deepEqual(grants,[stopped.agentRun.id]);
+ const disk=await f.raw();
+ assert.equal(disk.taskCheckpoint.tableRequest,true);
+ assert.doesNotMatch(JSON.stringify([disk,f.events]),/private-method|readings\.iloc/);
+ return {f,grants,calls,resume:()=>f.h.chat({id,text:'继续'})};
+}
+
+test('a failed audit can skip planning only on explicit continuation with fresh approval',tableSandbox,async t=>{
+ const {calls,grants,resume}=await interruptedAudit(t);
+ const done=await resume();
+ assert.equal(done.agentRun.status,'completed',done.messages.at(-1).text);
+ assert.deepEqual(calls,['plan','audit','audit']);
+ assert.deepEqual(grants,[done.agentRun.resumedFrom,done.agentRun.id]);
+ assert.deepEqual(done.messages.at(-1).tableCalculation.scalars,{change:6,total:18});
+});
+
+test('a second audit failure consumes the stored plan rather than extending it',tableSandbox,async t=>{
+ const {calls,grants,resume}=await interruptedAudit(t,{failures:2});
+ const again=await resume();
+ assert.equal(again.agentRun.status,'failed');
+ assert.equal(again.agentRun.canResume,true);
+ assert.deepEqual(calls,['plan','audit','audit']);
+ const done=await resume();
+ assert.equal(done.agentRun.status,'completed');
+ assert.deepEqual(calls,['plan','audit','audit','plan','audit']);
+ assert.equal(new Set(grants).size,3);
+});
+
+test('a refused continuation never sends cached code for review',tableSandbox,async t=>{
+ const {calls,grants,resume}=await interruptedAudit(t,{deny:true});
+ assert.equal((await resume()).agentRun.status,'denied');
+ assert.deepEqual(calls,['plan','audit']);
+ assert.equal(new Set(grants).size,2);
+});
+
+test('a changed table invalidates an interrupted audit before approval or model access',tableSandbox,async t=>{
+ const {calls,grants,f,resume}=await interruptedAudit(t);
+ const [file]=(await f.raw()).workflowAttachments;
+ await fs.writeFile(file.path,'power\n3\n6\n12\n');
+ const stopped=await resume();
+ assert.equal(stopped.agentRun.status,'failed');
+ assert.match(stopped.messages.at(-1).text,/附件已变化/);
+ assert.deepEqual(calls,['plan','audit']);
+ assert.equal(grants.length,1);
+});
+
+for(const reason of ['restart','expiry']){
+ test('an interrupted audit plans again after '+reason,tableSandbox,async t=>{
+  const {calls,f,resume}=await interruptedAudit(t);
+  if(reason==='restart')await f.reopen();
+  else{
+   const now=Date.now;
+   t.mock.method(Date,'now',()=>now()+6*60*1000);
+  }
+  assert.equal((await resume()).agentRun.status,'completed');
+  assert.deepEqual(calls,['plan','audit','plan','audit']);
+ });
+}
+
 test('invalid streams preserve the checkpoint, identity and quota errors do not',async t=>{
  const {planError}=require('../../app/models/chatgpt-plan.cjs');
  const f=await open(t);

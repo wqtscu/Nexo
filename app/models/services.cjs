@@ -32,6 +32,9 @@ function parsePatch(response){
 const {build,compactContext}=require('../agent/prompt-skills.cjs');
 const usage=require('./usage.cjs');let usageReporter=null;
 function setUsageReporter(fn){usageReporter=fn}
+async function reportUsage(response,model,subscription){
+ if(usageReporter)try{await usageReporter({...usage.normalize(response,model),billing:require('../commercial/inference.cjs').metadata(subscription?'chatgpt':'byok')})}catch{console.warn('模型服务 已返回响应，但本次用量统计未保存。')}
+}
 function payload(...args){return build(...args)}
 function transportError(error,signal){
  if(signal?.reason?.name==='TimeoutError'||error?.name==='TimeoutError')return serviceError('模型服务 请求超时，请稍后重试','REQUEST_TIMEOUT',{name:'TimeoutError'});
@@ -85,7 +88,7 @@ async function callDeepSeek(key,model,body,signal,streamOptions){
    429:'模型服务请求过多，请稍后重试',500:'模型服务暂时不可用，请稍后重试',503:'模型服务繁忙，请稍后重试'};
   throw serviceError(messages[r.status]||`模型请求失败（HTTP ${r.status}）`,'API_HTTP_ERROR',{status:r.status});
  }
- let response;
+ let response,failedCounts;
  try{
   const type=r.headers?.get?.('content-type')?.trim()||'';
   const sse=/^text\/event-stream(?:\s*;|$)/i.test(type);
@@ -95,7 +98,9 @@ async function callDeepSeek(key,model,body,signal,streamOptions){
    await r.body?.cancel?.().catch(()=>{});
    throw serviceError('ChatGPT 未返回预期的流式响应。','CHATGPT_INVALID_STREAM');
   }
-  response=subscription||(streamOptions?.onText&&sse)?await require('./provider-stream.cjs').readStream(r,request.provider,{...streamOptions,signal:combined}):await r.json();
+  response=subscription||(streamOptions?.onText&&sse)?await require('./provider-stream.cjs').readStream(r,request.provider,{
+   ...streamOptions,signal:combined,onFailedUsage:counts=>{failedCounts=counts}
+  }):await r.json();
  }catch(error){
   if(combined.aborted||error?.name==='AbortError'||error?.name==='TimeoutError')throw interrupted(error);
   if(subscription){
@@ -106,10 +111,13 @@ async function callDeepSeek(key,model,body,signal,streamOptions){
   }
   if(error instanceof SyntaxError||error?.name==='SyntaxError')throw serviceError('模型服务 返回了无法解析的接口响应，请稍后重试','INVALID_API_RESPONSE');
   throw transportError(error,combined);
+ }finally{
+  // A failed terminal event always throws. Preserve that error across metering.
+  if(failedCounts)await reportUsage({usage:failedCounts},model,subscription);
  }
  // Metering must never turn a completed, billed response into another model request.
  response=normalizeResponse(request.provider,response);
- if(usageReporter)try{await usageReporter({...usage.normalize(response,model),billing:require('../commercial/inference.cjs').metadata(subscription?'chatgpt':'byok')})}catch{console.warn('模型服务 已返回响应，但本次用量统计未保存。')}
+ await reportUsage(response,model,subscription);
  // Meter a truncated plan turn once and stop before any tool repair or execution.
  const hasTools=Array.isArray(body.tools)&&body.tools.length>0;
  if(subscription||!hasTools)completedChoice(response,hasTools);

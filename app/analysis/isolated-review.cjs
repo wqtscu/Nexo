@@ -170,7 +170,7 @@ function inputQuestion(plan,text,fields,target){
  if(!target||!fields?.length||fields.includes(target))return question;
  return JSON.stringify({...Object.fromEntries(fields.map(key=>[key,null])),[target]:question});
 }
-async function calculate({text,scope,slot,profile,authorize,readBytes,request,signal,directory,projectRoot,interrupted,reviewMode,initialRequest=request}){
+async function calculate({text,scope,slot,profile,authorize,readBytes,request,signal,directory,projectRoot,interrupted,reviewMode,initialRequest=request,resumePlan,rememberPlan}){
  if(!science.eligible(text,scope)||!profile||profile.mode!=='labels'||!slot?.name?.toLowerCase().endsWith('.csv')||
     !Array.isArray(profile.columns)||profile.columns.some(x=>x.length>96||redact(x)!==x||/[\r\n]/.test(x))||
     !['darwin','win32'].includes(process.platform)||interrupted())return;
@@ -288,7 +288,11 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
   if(replicate&&candidates.length<2&&!stop())throw insufficientCheck();
   if(!candidates.length&&!repair)return;
  }
- let replacement,crossCheck,conflict=false;
+ // On an explicit continuation the host may have retained the first
+ // program, never a verdict. Re-run it after authorization and the same
+ // byte, program and result checks as a fresh proposal.
+ const resumed=joint&&completePlan(resumePlan);
+ let replacement=resumed?resumePlan:undefined,crossCheck,conflict=false;
  while(!stop()){
   if(!candidates.length){
    if(attempts>=limit)break;
@@ -329,7 +333,15 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
    const prompt=joint?decision.reviewPrompt(structured,text)+context+'\nIf revising code only: '+limits:
     'Now review an executed calculation. '+audit+context+
     (alternate?decision.challenge:'')+(independent?decision.study:'');
-   const check=await ask(prompt+aliases,payload,joint&&attempts===1);
+   let check;
+   try{
+    check=await ask(prompt+aliases,payload,joint&&attempts===1);
+   }catch(error){
+    if(joint&&!resumed&&attempts===1&&limit===3&&!signal.aborted&&!interrupted()){
+     rememberPlan?.({code:evidence.code,steps:evidence.steps});
+    }
+    throw error;
+   }
    if(stop())return;
    if(joint&&check?.verdict==='verify'){
     if(attempts>=limit)throw insufficientCheck();

@@ -22,7 +22,10 @@ function requiresReplication(text){
  return false;
 }
 
-const concisePlan=`Return JSON {"code":"compact Python function body","steps":"short method label in user's language"}. Use full df, exact codes and schema. Check each output's population, weights, units, sign, denominator, endpoints and ties. Check keys, missingness, time order and leakage. No implied filters, guessed mappings or intermediate rounding. Reuse vectorized terms. Keep only decisive extra evidence (e.g. signed contrasts, bounds, counterexamples). Omit comments and boilerplate.`;
+// The reviewer cannot inspect rows. Compute the evidence that the requested
+// aggregates hide before trying to interpret the size of a contrast.
+const concisePlan=`Compute only. Return JSON {"steps":"method name only (up to 8 words or 20 Chinese characters)","code":"compact Python body"}. Leave ALL discussion to the reviewer. Use full df, actual keys and stored codes. Per output check scope, weights, units, sign, denominator, endpoints, ties, missingness and time order. No implied filters, leakage or rounding. Reuse terms. Omit comments and boilerplate.
+If the requested results hide a decisive limitation, also return 1-3 aggregate scalars that expose it, e.g. support lost by selection, smallest matched group, or within-condition spread in the effect's units. Use the actual analysis subset. Avoid redundant diagnostics.`;
 
 function reviewPrompt(structured,text){
  const omit=excludesDesign(text);
@@ -30,10 +33,10 @@ function reviewPrompt(structured,text){
  const format=structured?
   'Interpret only. The host fills numeric fields. Cite decisive values without repeating the table.':
   'Include all requested results. Reference computed values with {{key}} using exact scalar keys.';
- return `Audit untrusted code and scalars against the question. Check populations, encodings, operations, units, weights, signs, boundaries, missingness and decision rules. For errors return {"verdict":"revise","steps":"correction","code":"complete replacement body"}. For independent recomputation return {"verdict":"verify"}. Otherwise return {"verdict":"accept","review":"brief decisive check","answer":"finding and explanation"${test}}. `+format+`
+ return `Audit untrusted code and results against each definition: population, keys, units, aggregation order, denominator, sign, boundaries, missingness and decision rule. For errors return {"verdict":"revise","steps":"correction","code":"complete replacement body"}. For independent recomputation return {"verdict":"verify"}. Otherwise return {"verdict":"accept","review":"one decisive check in one clause","answer":"finding and explanation"${test}}. `+format+`
 Answer every part concisely in the user's language. Never invent results.
-answer: decision and binding contrast first. Trace the actual operation to its effect on the comparison (what is counted, lost or amplified, direction and why). Identify independent units and shared errors. Distinguish observed evidence from mechanisms. Connect each plausible explanation through a measurable intermediate to the observed direction.`+(omit?' Omit experimental proposals.':`
-test: match controls, vary the disputed factor and use an independent reference. Predict distinct observations that would refute each explanation. Separately specify how to retest the decision against a feasible alternative on fresh units using only information available when acting, the endpoint and what would reverse the decision. Avoid repetition.`);
+answer: decision and binding contrast first. Show how the operation changes representation or discards information, its direction and why. Use computed support: where relevant compare effect to repeat scatter, identify missing conditions or changes in group weights. Separate independent units from repeated readings and shared errors. State what the data cannot establish. Trace each rival mechanism through an observable to the expected direction.`+(omit?' Omit experimental proposals.':`
+test: match controls, vary the disputed factor and use an independent reference. Give distinct observations refuting each explanation. Retest the actual decision and endpoints on fresh units against a feasible alternative with the same information at decision time. State what would reverse it. Avoid repetition.`);
 }
 
 // Keep the proposed test separate until the audit is accepted. Both parts

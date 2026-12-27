@@ -1,7 +1,18 @@
 'use strict';
+// Forward only internally consistent token counts, never the failed response,
+// its error text or its partial tool arguments. Missing cache data stays unknown.
+function failedUsage(usage){
+ const {input_tokens:prompt,output_tokens:completion,total_tokens:total,input_tokens_details:details}=usage??{};
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!count(prompt)||!count(completion)||!count(total)||prompt+completion!==total)return;
+ if(details!=null&&(typeof details!=='object'||Array.isArray(details)))return;
+ const cached=details?.cached_tokens;
+ if(cached!==undefined&&(!count(cached)||cached>prompt))return;
+ return {prompt_tokens:prompt,completion_tokens:completion,total_tokens:total,prompt_cache_hit_tokens:cached};
+}
 // Assemble a complete protocol response before any tool is validated or run.
 // Only public answer text is forwarded; thinking and tool JSON stay internal.
-async function readStream(response,provider,{onText=()=>{},signal}={}){
+async function readStream(response,provider,{onText=()=>{},signal,onFailedUsage}={}){
  const decoder=new TextDecoder(),calls=new Map();let pending='',bytes=0,terminal=false,result=null;
  const chat={choices:[{finish_reason:null,message:{role:'assistant',content:''}}]};
  let claude={content:[],usage:{}},argumentText=new Map(),closedBlocks=new Set();
@@ -15,6 +26,10 @@ async function readStream(response,provider,{onText=()=>{},signal}={}){
   let e;
   try{e=JSON.parse(data)}catch(error){if(provider==='chatgpt')throw invalidStream();throw error}
   if(e?.error||e?.type==='error'||e?.type==='response.failed'){
+   if((provider==='openai'||provider==='chatgpt')&&e.type==='response.failed'&&e.response?.status==='failed'){
+    const counts=failedUsage(e.response.usage);
+    if(counts)onFailedUsage?.(counts);
+   }
    if(provider==='chatgpt')throw require('./chatgpt-plan.cjs').planError(e.response?.error||e.error||e,undefined,response.headers?.get('x-request-id'));
    throw Error('模型流式响应失败，未执行未完成的工具。');
   }
