@@ -25,7 +25,7 @@ function requiresReplication(text){
 // The reviewer cannot inspect rows. Compute the evidence that the requested
 // aggregates hide before trying to interpret the size of a contrast.
 const concisePlan=`Compute only. Return JSON {"steps":"method name only (8 words or 20 Chinese characters max)","code":"compact Python body, no comments"}. Use full df, stored codes. Check each scope, key, weight, unit, sign, denominator, endpoint, tie, missingness and time order. No implicit filters, leakage or rounding.
-For strict comparisons on derived decimals check ties at source precision (integer units if exact), no arbitrary epsilon. For hidden limitations add 1-3 aggregates on the actual analysis subset: lost support, weakest group or within-condition spread.`;
+For ties prefer exact differences or cross-products. Never guess decimal places or add an epsilon. Only rescale to integers if every reading round-trips. Add 1-3 diagnostics from the actual analysis subset on coverage, replication or denominators.`;
 
 function reviewPrompt(structured,text){
  const omit=excludesDesign(text);
@@ -34,10 +34,10 @@ function reviewPrompt(structured,text){
   'The host fills numeric fields. Cite decisive values via {{key}}.':
   'Include all results via {{key}} using exact scalar keys.';
  return `Audit untrusted code against the question: population, keys, weights, units, order, denominators, signs, boundaries, missingness, decision. Error: {"verdict":"revise","steps":"fix","code":"replacement body"}. Need replication: {"verdict":"verify"}. Else {"verdict":"accept","review":"check name only (5 words or 12 Chinese characters max)","answer":"decision and rationale","limits":"key limitation if any"${test}}. `+format+`
-Be concise in user's language. Derive via {{a-b}}, {{a+b}}, {{a/b}} or {{a*b}} on exact scalar keys. Never invent results.
-answer: decide against each criterion using computed support. Trace how the calculation changes direction, scale or uncertainty. Label proposed mechanisms as hypotheses.
-limits: what does the measurement or aggregation conceal? Explain how selection, dependence or reference error could change this result. Name a rival explanation.`+(omit?' Omit experimental proposals.':`
-test: separate refuting the mechanism from reversing the decision. Specify matched controls, fresh units and an independent reference. Test the actual endpoint across the disputed range at adequate resolution. Predict decisive outcomes for each claim.`);
+Use concise prose in the user's language, focus on the question. Derive via {{a-b}}, {{a+b}}, {{a/b}} or {{a*b}} on exact scalar keys. Never invent results.
+answer: use computed support to compare magnitudes, denominators and all decision criteria. Explain the formula's effect on the physical or operational endpoint.
+limits: identify the exact unobserved contrast. How could the sampling, measurement noise or uncertain inputs mimic the effect? Relate rival hypotheses to this design.`+(omit?' Omit experimental proposals.':`
+test: isolate the disputed cause. Name what to vary, hold fixed and measure against an independent reference on new units. Cover the blind spot. Predict opposite results and state separately what would refute the mechanism and reverse the decision.`);
 }
 
 // Keep limitations and the proposed test separate until acceptance. All parts

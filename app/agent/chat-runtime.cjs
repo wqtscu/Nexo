@@ -1382,6 +1382,10 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
     execute:guardedExecutor((name,args)=>continued(name,args,supplementRevision>0),name=>['edit_selection','inspect_data','analyze_data','search_literature'].includes(name)?supplementRevision:undefined),
     onStep:(event,observation)=>onToolStep(event,null,observation),next:calibratedNext,
     onFinish:async outcome=>{s.agentRun.completion=outcome;s.agentRun.status=outcome.status;}});
+   if((scientific||ambiguous)&&attachmentsScope.length===1&&!supplementRevision&&
+      ['completed','completed_with_errors'].includes(s.agentRun.status)&&science.allMetricsMissing(text,answer)){
+    s.agentRun.status='incomplete';
+   }
   }
   if(s.agentRun.goal?.pending.length&&['completed','completed_with_errors'].includes(s.agentRun.status)){
    s.agentRun.status='incomplete';
@@ -1579,8 +1583,10 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
     if(s.agentRun.canResume&&s.agentRun.status==='failed'&&s.agentRun.failure?.retryRequiresUserAction&&
        s.agentRun.failure.code!=='OFFLINE_BLOCKED'&&pendingReview&&pendingReview.checkpoint===s.taskCheckpoint)
      retainReview(reviewPlans,pendingReview);
-    if(s.agentRun.canResume)message.text+='\n发送“继续”可从已保存的步骤接着处理。';
-    else{
+    if(s.agentRun.canResume){
+     // Keep a structured request for missing inputs parseable.
+     if(!science.allMetricsMissing(text,message.text))message.text+='\n发送“继续”可从已保存的步骤接着处理。';
+    }else{
      if(s.taskCheckpoint?.pending){
       s.agentRun.resumeBlocked=true;
       message.text+='\n最后一步未收到完整回执。请核对结果后再指定下一步。';

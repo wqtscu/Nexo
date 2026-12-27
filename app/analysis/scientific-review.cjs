@@ -436,17 +436,29 @@ For EACH disputed mechanism state an observable result that would actually contr
  if(!value?.numbers&&!value?.answer)return;
  return requestObject(request,system+'\nThe response could not be bound to the evidence. Check the output envelope, requested field list and literal scalar names for each reference. If computations do not cover them return {}.',input,signal);
 }
-async function requestObject(request,system,input,signal,tokens=1800){
- const res=await request({messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(input)}],
-  response_format:{type:'json_object'},max_tokens:tokens,temperature:0},signal);
+function parseObject(content){
  try{
-  const raw=res.choices[0].message.content.trim();
+  const raw=content.trim();
   // A single fenced JSON document is equivalent to a bare one. Never
   // extract a fragment from commentary, multiple documents or partial JSON.
   const block=raw.match(/^\x60{3}(?:json)?[ \t]*\r?\n([\s\S]+?)\r?\n\x60{3}$/iu);
   const value=JSON.parse(block?block[1]:raw);
   return record(value)?value:null;
  }catch{return null}
+}
+async function requestObject(request,system,input,signal,tokens=1800){
+ const res=await request({messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(input)}],
+  response_format:{type:'json_object'},max_tokens:tokens,temperature:0},signal);
+ return parseObject(res?.choices?.[0]?.message?.content);
+}
+// A fallback can explain missing inputs in the requested format. A
+// well-formed object with no measurements still leaves the task open.
+function allMetricsMissing(text,answer){
+ if(!/\bJSON\b/iu.test(text))return false;
+ const fields=numericFields(text);
+ if(!fields?.length)return false;
+ const obj=parseObject(answer);
+ return !!obj&&fields.every(k=>Object.hasOwn(obj,k)&&obj[k]===null);
 }
 // Keep original batch labels, names and sample IDs inside the local proof.
 // Only repeat labels the user already supplied or a numeric level explicitly
@@ -491,4 +503,4 @@ async function calculate({text,scope,slot,read,request,signal,preferCustom=false
  return {answer,proof:{...evidence,sha256,estimator,scalars,filename:slot.name,attachmentId:slot.id,
   ...(formatted.numbers?{bindings:formatted.numbers}:{})}};
 }
-module.exports={ambiguous,resolveScope,compound,numericFields,soleTextField,narrativeKey,fieldInput,canRead,adviceOnly,modelStrata,eligible,calculate,render,planFits,guidanceFor,facts,requestObject,writeEvidence};
+module.exports={ambiguous,resolveScope,compound,numericFields,soleTextField,narrativeKey,fieldInput,canRead,adviceOnly,modelStrata,eligible,calculate,render,planFits,guidanceFor,facts,requestObject,writeEvidence,allMetricsMissing};

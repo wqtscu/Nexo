@@ -226,6 +226,37 @@ test('offline attachment tracing preserves source metadata and paged search anch
  assert.equal(again.messages.at(-1).text,trace.messages.at(-1).text);
 });
 
+test('a structured fallback with no measurements keeps the table task open',async t=>{
+ const dataRoot=await fs.mkdtemp(path.join(build,'missing-result-'));
+ const review=require('../../app/analysis/scientific-review.cjs');
+ const text='报告附件整表两组的均值差和标准误，判断差异是否可信。只返回 JSON，数值键 delta、se，字符串键 note。';
+ const answer=JSON.stringify({delta:null,se:null,note:'请补充分组。'});
+ assert(review.allMetricsMissing(text,'```json\n'+answer+'\n```'));
+ assert(!review.allMetricsMissing(text,'{"delta":0,"se":null}'));
+ assert(!review.allMetricsMissing(text,'{"delta":null}'));
+ assert(!review.allMetricsMissing('请解释空值',answer));
+ t.mock.method(review,'calculate',async()=>undefined);
+ t.mock.method(require('../../app/models/services.cjs'),'callDeepSeek',async(_key,_model,body)=>{
+  const content=body.messages[0].content.startsWith('Name a scientific')?'{"title":"Means"}':answer;
+  return {choices:[{finish_reason:'stop',message:{content}}]};
+ });
+ const studio=createStudio({projectRoot:root,dataRoot,dialog:async()=>({canceled:true}),emit(){}});
+ t.after(async()=>{await studio.close();await fs.rm(dataRoot,{recursive:true,force:true})});
+ await studio.initialize();
+ const h=studio.handlers;
+ await h.settingsSave({model:'deepseek-flash',apiKey:'test-only-local-mock-key'});
+ const file={name:'size.csv',base64:Buffer.from('size\n2\n6\n').toString('base64')};
+ for(const prompt of [text,text.replace('报告附件整表','分析整表，计算')]){
+  const {id}=await h.createSession();
+  const {references:[ref]}=await h.attachWorkflowChatFiles({id,files:[file]});
+  const result=await h.chat({id,text:prompt,references:[ref.id]});
+  assert.equal(result.messages.at(-1).text,answer);
+  assert.equal(result.agentRun.status,'incomplete');
+  assert.equal(result.agentRun.completion.status,'incomplete');
+  assert(!result.messages.at(-1).tableCalculation);
+ }
+});
+
 test('text-only table advice and a second requested action cannot finish as a shortcut mean',async t=>{
  const dataRoot=await fs.mkdtemp(path.join(build,'table-intent-'));
  const seen=[];

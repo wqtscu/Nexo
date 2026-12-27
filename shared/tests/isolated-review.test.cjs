@@ -198,6 +198,67 @@ test('repair diagnostics expose only the exception class and compute line',()=>{
  assert.match(hint,/KeyError at body line 5/);
  assert.doesNotMatch(hint,/secret|private|30/);
 });
+
+test('a lossy source scale cannot pass as an exact conversion on an unrounded analysis',{
+ skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:120000
+},async t=>{
+ const directory=await fs.mkdtemp(path.join(build,'science-scale-'));
+ t.after(()=>fs.rm(directory,{recursive:true,force:true}));
+ const bytes=Buffer.from('part,mass\n01,0.29\n02,1.025\n03,-0.215\n04,2.75\n');
+ const profile={mode:'labels',columns:['part','mass'],sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
+ const wrong={steps:'转换',code:"a=df.assign(m=np.rint(df.mass*10).astype('int64'))\nreturn {'total':a.m.sum()/10}"};
+ const exact={steps:'精确合计',code:"a=(1000*df['mass'].to_numpy()).round().astype('int64')\nreturn {'total':a.sum()/1000}"};
+ const direct={steps:'秤量',code:"return {'total':df.mass.sum()}"};
+ const audit={verdict:'accept',review:'已核单位',answer:'合计 {{total}}。'};
+ async function sum(instruction,answers,extra={}){
+  let calls=0;
+  const text=instruction+' 计算总质量，判断是否达标。只给 JSON 数值键 total，字符串键 reason。';
+  const result=await calculate({...opts,profile,text,reviewMode:'adaptive',directory,authorize:async()=>{},
+   readBytes:async()=>bytes,request:async body=>{
+    const input=JSON.parse(body.messages[1].content);
+    const next=answers[calls++];
+    assert(next,'unexpected request');
+    const data=typeof next==='function'?next(input):next;
+    return {choices:[{message:{content:JSON.stringify(data)}}]};
+   },...extra});
+  assert.equal(calls,answers.length);
+  return result;
+ }
+ for(const instruction of ['中途不舍入。','Keep full precision.']){
+  const r=await sum(instruction,[wrong,p=>{
+   assert.equal(p.previous,wrong.code);
+   assert.match(p.repair,/changes observed values/);
+   assert(!p.partialMetrics&&!p.evidence);
+   assert.doesNotMatch(JSON.stringify(p),/1\.025|2\.75|-0\.215/);
+   return exact;
+  },p=>{
+   assert.equal(p.evidence.code,exact.code);
+   assert.deepEqual(p.evidence.scalars,{total:3.85});
+   return audit;
+  }]);
+  assert.equal(r.proof.attempts,2);
+  assert.equal(JSON.parse(r.answer).total,3.85);
+ }
+ const rounded=await sum('先将每行四舍五入至一位小数。',[wrong,audit]);
+ assert.equal(rounded.proof.attempts,1);
+ assert.equal(JSON.parse(rounded.answer).total,3.9);
+ const resumed=await sum('Do not round.',[direct,audit],{resumePlan:wrong});
+ assert.equal(resumed.proof.code,direct.code);
+ assert.equal(resumed.proof.attempts,2);
+ const reassigned={steps:'转换',code:"df=df.assign(m=df.mass.round(decimals=1))\nreturn {'total':df.m.sum()}"};
+ const numeric={steps:'取整',code:"m=np.around(df['mass'],2)\nreturn {'total':m.sum()}"};
+ await assert.rejects(sum('不提前舍入。',[wrong,reassigned,numeric]),{code:'UNRESOLVED_CALCULATION'});
+});
+
+test('worker repair advice is categorical and preserves the calculation scope',()=>{
+ const {repairHint}=require('../../app/analysis/isolated-review.cjs');
+ assert.match(repairHint(Error('ValueError: expected finite metrics')),/finite scalar numbers/);
+ assert.match(repairHint(Error('ValueError: expected a small numeric mapping')),/Keep all stated restrictions/);
+ assert.match(repairHint(Error('Invalid output')),/literal quoted keys/);
+ for(const message of ['ValueError: expected finite metrics secret','unverified secret']){
+  assert.doesNotMatch(repairHint(Error(message)),/secret|finite scalar numbers/);
+ }
+});
 test('review reruns a reversed contrast on the same bytes and binds the actual metrics',{
  skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:185000
 },async t=>{
