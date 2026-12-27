@@ -1051,17 +1051,22 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
   }
   const history=await evidence.history(s,runId);
   if(!team){await checkpointTask();await saveSessions();}
-  const historyCapacity=Math.min(agentContext.limit(model),...(team?.nodes||[]).map(node=>agentContext.limit(node.model)));
-  // Reusing a fully specified particle tool only needs this attachment,
-  // its scale and the pinned version, not old observations from a different image.
-  const isolatedMeasurement=focusedRun&&installed.previousAgent&&installed.files.length===1&&
-   particlePreview.simpleMeasurement(text)&&!extensionContext&&!taskResume&&
-   Object.keys(installed.capabilities[0].inputs).length===2&&installed.capabilities[0].inputs.nm_per_px?.type==='number';
-  const recent=linkedExcerptOnly||isolatedMeasurement?[]:!team&&(focusedEdit||focusedReading)?agentContext.conversation(history,runId):await agentContext.prepareHistory({session:history,runId,model,capacity:historyCapacity,request:requestModel,signal:controller.signal,onCompact:async state=>{
-   if(state!=='running')s.contextMemory={...history.contextMemory,cloudPages:evidence.pages(),memoryScope:memoryScope(s)};
-   await saveSessions();emit('studio:context',{id:s.id,compacting:state!=='completed'});
-  }});
-  if(taskResume&&!linkedExcerptOnly)recent.push(taskCheckpoint.context(taskResume.receipts));
+  // Keep access checks and checkpointed page identities above. The table
+  // path uses only the current request and never needs a history summary.
+  async function prepareRecent(){
+   const historyCapacity=Math.min(agentContext.limit(model),...(team?.nodes||[]).map(node=>agentContext.limit(node.model)));
+   // Reusing a fully specified particle tool only needs this attachment,
+   // its scale and the pinned version, not old observations from a different image.
+   const isolatedMeasurement=focusedRun&&installed.previousAgent&&installed.files.length===1&&
+    particlePreview.simpleMeasurement(text)&&!extensionContext&&!taskResume&&
+    Object.keys(installed.capabilities[0].inputs).length===2&&installed.capabilities[0].inputs.nm_per_px?.type==='number';
+   const recent=linkedExcerptOnly||isolatedMeasurement?[]:!team&&(focusedEdit||focusedReading)?agentContext.conversation(history,runId):await agentContext.prepareHistory({session:history,runId,model,capacity:historyCapacity,request:requestModel,signal:controller.signal,onCompact:async state=>{
+    if(state!=='running')s.contextMemory={...history.contextMemory,cloudPages:evidence.pages(),memoryScope:memoryScope(s)};
+    await saveSessions();emit('studio:context',{id:s.id,compacting:state!=='completed'});
+   }});
+   if(taskResume&&!linkedExcerptOnly)recent.push(taskCheckpoint.context(taskResume.receipts));
+   return recent;
+  }
   let streamText='',lastStreamAt=0;
   const streamUpdate=()=>{if(compactClient())return;lastStreamAt=Date.now();emit('studio:stream',{id,runId,text:streamText.slice(0,60000)})};
   const clearStream=()=>{streamText='';streamUpdate()};
@@ -1239,7 +1244,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    return rawReading.rawReadingAnswer(text,command,result);
   };
   s.agentRun.goal=goal.snapshot();
-  const singleNext=()=>require('../agent/native-agent.cjs').createNativeNext({takeSupplements:receiveSupplements,initialImages,model,instruction:(autoBuild?applicationInstruction:text)+referenceInstruction+plan+scienceGuidance,initialCommand:taskResume?null:canonicalBattery,availableTools,initialContext:getModelContext(),recent,focusedEdit,focusedReading,refreshFocusedContext,answerFromTool,request:streamingRequest,reasoning:body=>withReasoning(body,settings.reasoningEffort),signal:controller.signal,compactions:s.contextMemory?.compactions||0,validateFinal,onContext:async value=>{s.contextUsage=value;emit('studio:context',{id:s.id,usage:value,compacting:false})},onCompact:async()=>progress(id,'context','正在整理较早的工具结果…'),onComment:async text=>{clearStream();const message={id:uuid(),role:"assistant",text,kind:"agent_update",runId,createdAt:Date.now()};s.messages.push(message);await saveSessions();emit("studio:message",{id,message})},onProtocolError:async diagnostic=>{s.agentRun.protocolDiagnostics??=[];s.agentRun.protocolDiagnostics.push(diagnostic);await saveSessions()}});
+  const singleNext=recent=>require('../agent/native-agent.cjs').createNativeNext({takeSupplements:receiveSupplements,initialImages,model,instruction:(autoBuild?applicationInstruction:text)+referenceInstruction+plan+scienceGuidance,initialCommand:taskResume?null:canonicalBattery,availableTools,initialContext:getModelContext(),recent,focusedEdit,focusedReading,refreshFocusedContext,answerFromTool,request:streamingRequest,reasoning:body=>withReasoning(body,settings.reasoningEffort),signal:controller.signal,compactions:s.contextMemory?.compactions||0,validateFinal,onContext:async value=>{s.contextUsage=value;emit('studio:context',{id:s.id,usage:value,compacting:false})},onCompact:async()=>progress(id,'context','正在整理较早的工具结果…'),onComment:async text=>{clearStream();const message={id:uuid(),role:"assistant",text,kind:"agent_update",runId,createdAt:Date.now()};s.messages.push(message);await saveSessions();emit("studio:message",{id,message})},onProtocolError:async diagnostic=>{s.agentRun.protocolDiagnostics??=[];s.agentRun.protocolDiagnostics.push(diagnostic);await saveSessions()}});
   const onToolStep=async(event,node,observation)=>{
    if(event.status==='completed' && drawingTools.has(event.tool) && event.result?.artifactId)drawnArtifacts.add(event.result.artifactId);
    if(event.status==='failed')s.agentRun.failedSteps=(s.agentRun.failedSteps||0)+1;
@@ -1337,7 +1342,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
   }
   if(team){
    const {executeTeam}=require('./team-chat.cjs');
-   const result=await executeTeam({config:team,runId,task:text,signal:controller.signal,checkModel:getKey,recent,
+   const result=await executeTeam({config:team,runId,task:text,signal:controller.signal,checkModel:getKey,recent:await prepareRecent(),
     instructionContext:referenceInstruction+plan,initialImages,getContext:getModelContext,reasoningEffort:settings.reasoningEffort,
     availableTools,receiveSupplements,validateFinal,onToolStep,checkpoint:resume?.run,savedHandoffs:resume?.handoffs,
     marketContext:(node,upstream)=>handlers._marketContext(s,[...workflowFiles,...upstream.filter(ref=>ref.filename)],text+' '+node.name+' '+node.instructions,node.toolId),
@@ -1361,7 +1366,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    answer=result.text;s.agentRun.status=result.state.status;
   }else if(!tableCalculation&&!answer){
    const continued=taskCheckpoint.reuse(taskResume?.receipts,execute);
-   const nextCommand=singleNext();
+   const nextCommand=singleNext(await prepareRecent());
    const calibratedNext=async state=>{
     const command=await nextCommand(state);
     if(focusedAuthoring||focusedRun)require('../workflows/particle-preview.cjs').bindScale(command,installed,latestApplicationRequest());

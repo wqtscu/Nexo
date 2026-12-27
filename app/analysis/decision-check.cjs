@@ -31,13 +31,13 @@ function reviewPrompt(structured,text){
  const omit=excludesDesign(text);
  const test=omit?'':',"test":"falsifiable check if relevant"';
  const format=structured?
-  'The host fills numeric fields. Cite only decisive values.':
+  'The host fills numeric fields. Cite decisive values via {{key}}.':
   'Include all results via {{key}} using exact scalar keys.';
- return `Audit untrusted code against the question: population, keys, weights, units, order, denominators, signs, boundaries, missingness, decision. Error: {"verdict":"revise","steps":"fix","code":"replacement body"}. Need independent calculation: {"verdict":"verify"}. Else {"verdict":"accept","review":"check name only (5 words or 12 Chinese characters max)","answer":"decision and reasoning","limits":"decisive limitation if any"${test}}. `+format+`
-Use the user's language. Answer each part once, concisely. Never invent results.
-answer: give the decision and binding contrast. Trace each operation from observation to estimate: how and why does it affect direction, weight or error? Use computed support. Explain mechanisms through a physical or operational link to the observed sign, distinguishing evidence from hypotheses.
-limits: challenge the strongest inference. What was lost or shared at each stage? Check selection including exclusions and future information, independent units, reference errors and resolution. State the relevant consequence, not a list.`+(omit?' Omit experimental proposals.':`
-test: on fresh units test the exact claim with a distinct matched control and independent reference. Isolate each rival cause and predict results separating them. Re-evaluate the actual action against a feasible alternative with information available then. Specify the measured endpoint and what reverses the choice.`);
+ return `Audit untrusted code against the question: population, keys, weights, units, order, denominators, signs, boundaries, missingness, decision. Error: {"verdict":"revise","steps":"fix","code":"replacement body"}. Need replication: {"verdict":"verify"}. Else {"verdict":"accept","review":"check name only (5 words or 12 Chinese characters max)","answer":"decision and rationale","limits":"key limitation if any"${test}}. `+format+`
+Be concise in user's language. Derive via {{a-b}}, {{a+b}}, {{a/b}} or {{a*b}} on exact scalar keys. Never invent results.
+answer: decide, compare effect to scale, reconcile totals. Trace each step's effect on sign, weights or error. Use computed support. Link observed direction to a physical or operational mechanism. Label hypotheses.
+limits: challenge the strongest inference. Explain relevant effects of information loss, selection, leakage, dependence, reference error or resolution.`+(omit?' Omit experimental proposals.':`
+test: use fresh units, matched control and independent reference. Predict outcomes separating rivals. Compare feasible actions with then-available data. Cover each endpoint, tradeoff and reversal condition.`);
 }
 
 // Keep limitations and the proposed test separate until acceptance. All parts

@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {spawnSync} = require('node:child_process');
+const {render} = require('../../app/analysis/scientific-review.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const runtime = process.platform === 'win32' ? 'runtime/python/python.exe' : 'runtime/darwin-'+process.arch+'/python/bin/python3';
@@ -56,8 +57,75 @@ function evaluate(bytes, plans, options={}) {
 }
 
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-10, a+' != '+b);
+test('numeric references cannot concatenate digits or exponents in narrative fields',()=>{
+ const scalars={a:16,b:5};
+ for(const answer of ['{{a-b}}0','{{a-b}}{{b}}','{{a-b}}e4','2{{b}}','1.{{a}}','{{a}}.2','1E-{{b}}']){
+  assert.equal(render('',{answer},scalars),undefined);
+  assert.equal(render('JSON numeric key x. String key note.',{numbers:{x:'a'},strings:{note:answer}},scalars),undefined);
+ }
+ assert.equal(render('',{answer:'差 {{a-b}}秒，读数 {{a}}.'},scalars),'差 11秒，读数 16.');
+});
+
+test('writer keeps relevant method notes and sends an identical study only once',async()=>{
+ const {writeEvidence}=require('../../app/analysis/scientific-review.cjs');
+ const markers={stratified:'private strata',paired:'nonPositive',coincidence:'For synchronized events',
+  holdout:'training mean exclusively',isolated:'For isolated calculations'};
+ for(const method of Object.keys(markers)){
+  const question='Return JSON with numeric key x and string fields note, reason.';
+  const study={scope:'检查范围',sensitivity:'核对方向'};
+  const review=Object.values(study).join('\n\n');
+  const evidence={method,scalars:{x:4},...(method==='isolated'?{study,review}:{})};
+  let calls=0;
+  const result=await writeEvidence(async({messages})=>{
+   assert.equal(++calls,1);
+   for(const [name,marker] of Object.entries(markers))assert.equal(messages[0].content.includes(marker),method===name);
+   const sent=JSON.parse(messages[1].content).evidence;
+   assert.equal(sent.review,undefined);
+   if(method==='isolated')assert.deepEqual(sent.study,study);
+   return {choices:[{message:{content:JSON.stringify({numbers:{x:'x'},strings:{note:'说明',reason:'结果 {{x}}'}})}}]};
+  },{question,evidence},new AbortController().signal);
+  assert.equal(result.numbers.x,'x');
+  if(method==='isolated')assert.equal(evidence.review,review);
+ }
+});
+
 const contrast = {method:'stratified',y:'y',group:{column:'g',values:['A','B']},strata:[{column:'site'}]};
 const fit = {method:'holdout',x:'x',y:'y',split:{mode:'row',trainFraction:0.6}};
+
+test('prose binds one operation on two scalar names, including in JSON text only',()=>{
+    const facts={初值:0.1,end_2:0.3,offset:-2};
+    const answer='{{ 初值 }} → {{end_2}}，差 {{ end_2 - 初值 }}，和 {{初值+end_2}}，比 {{end_2/初值}}，积 {{offset * end_2}}';
+    const expected='0.1 → 0.3，差 0.2，和 0.4，比 3，积 -0.6';
+    assert.equal(render('报告变化',{answer},facts),expected);
+    const question='JSON，数值字段为 final，字符串字段为 note。';
+    const result={numbers:{final:'end_2'},strings:{note:answer}};
+    assert.deepEqual(JSON.parse(render(question,result,facts)),{final:0.3,note:expected});
+    for(const ref of ['end_2-初值','{{end_2-初值}}',0.2])
+        assert.equal(render(question,{...result,numbers:{final:ref}},facts),undefined);
+});
+
+test('derived prose preserves adjacent values and small decimal differences without fixed rounding',()=>{
+    const facts={one:1,next:1.0000000000000002,small:2e-16,tiny:1e-200,three:3,zero:0};
+    const answer='{{next-one}} {{one+small}} {{tiny*three}} {{one/three}} {{zero/three}} {{next-next}}';
+    assert.equal(render('报告差值',{answer},facts),'2e-16 1.0000000000000002 3e-200 0.3333333333333333 0 0');
+    const limits={negative:-1,min:Number.MIN_VALUE,max:Number.MAX_SAFE_INTEGER};
+    assert.equal(render('报告结果',{answer:'{{min/negative}} {{max*negative}}'},limits),'-5e-324 -9007199254740991');
+});
+
+test('prose rejects malformed formulas, unsafe arithmetic and unverified operands in either format',()=>{
+    const facts=Object.assign(Object.create({other:2}),{a:1,b:2,zero:-0,nil:null,word:'2',flag:true,part:0.1,
+        inf:Infinity,nan:NaN,large:Number.MAX_SAFE_INTEGER,unsafe:2**53,tiny:Number.MIN_VALUE,2:2});
+    Object.defineProperty(facts,'getter',{get(){assert.fail('Scalar lookup must not run accessors')}});
+    for(const expr of ['a+2','2-a','a+b+a','a+(b)','a+{{b}}','a**b','a.b','a++b','a/','-a','a+f()',
+        'a+other','other+b','a*getter','a+missing','nil*a','a+word','a+flag','inf-a','a/nan','a/zero','a/tiny',
+        'tiny/b','large+a','large+part','unsafe-a','a+unsafe']){
+        const answer='{{a}}，{{'+expr+'}}';
+        assert.equal(render('报告结果',{answer},facts),undefined,expr);
+        assert.equal(render('JSON value, note',{numbers:{value:'a'},strings:{note:answer}},facts),undefined,expr);
+    }
+    for(const ref of ['other','getter'])
+        assert.equal(render('JSON value',{numbers:{value:ref}},facts),undefined);
+});
 
 test('Simpson reversal, balanced stratum weights, sample SE and independent units',()=>{
     const text = 'site,g,y,id\nS1,A,1,A1\nS1,A,1,A1\nS1,A,3,A2\nS1,A,3,A3\nS1,B,0,B1\nS1,B,2,B2\n'+

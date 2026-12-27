@@ -378,6 +378,23 @@ test('replication is a computational instruction, not merely a proposed follow-u
  assert.deepEqual(JSON.parse(science.render(q,data,{x:2})),{x:2,a:'yes',b:'no'});
 });
 
+test('contextual transfers and unidentifiable quantities keep a read-only boundary',()=>{
+ for(const q of ['导入前已校准。请按表里样本计算平均误差并验证。','导出后已分批，判断附件中的均值能否外推。',
+  'The export was rounded. Estimate the mean of each column and assess uncertainty.',
+  'Assess the effect of the export filter on the mean of the rows.']){
+  assert(!science.eligible(q)&&science.ambiguous(q),q);
+  assert(science.eligible(q,{text:q}),q);
+ }
+ for(const q of ['请导出后计算表格均值并验证。','导入前已校准，计算表中均值并导出报告，判断影响。',
+  'The import was rounded. Estimate the mean of each column and then export the result.']){
+  assert(!science.ambiguous(q)&&!science.eligible(q,{text:q}),q);
+ }
+ for(const text of ['解释为何样本偏差无法确定。','Explain why the mean is indeterminate.'])
+  assert(science.compound(text)&&science.eligible(text));
+ assert.deepEqual(science.numericFields('Check numeric fields for missing data. Numeric keys: u, v.'),['u','v']);
+ assert.equal(science.numericFields('Numeric keys: u, v. Numeric fields: w, z.'),undefined);
+});
+
 const adaptive={reviewMode:'adaptive',text:'用整表计算末次减首次、总量，判断是否可部署。只返回 JSON，数值键 change、total 和字符串键 reason。'};
 async function efficient(t,answers,overrides={}){
  const opts=await options(t,(i,data,prompt)=>{
@@ -657,6 +674,53 @@ test('the conclusion, limits and experiment share one checked renderer',sandbox,
  assert.equal(JSON.parse(rejected.answer).reason,'待核实。');
 });
 
+test('narrative calculations use the accepted scalars without an extra request',sandbox,async t=>{
+ const result=await efficient(t,[second,(data,prompt)=>{
+  assert.match(prompt,/\{\{a-b\}\}/);
+  return {verdict:'accept',review:'总量与变化',answer:'其差 {{total-change}}，比值 {{total/change}}。'};
+ }]);
+ assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,reason:'其差 12，比值 3。'});
+ assert.equal(result.proof.attempts,1);
+});
+
+test('a rejected input cannot be overruled or leak the model reply',sandbox,async t=>{
+ const refusal={verdict:'clarify'};
+ for(const [missing,pattern] of [['measure',/测量列/],['link',/匹配/],['unit',/标定/],['untrusted',/指标定义/]]){
+  const reply=await efficient(t,[second,{...refusal,missing,answer:'sentinel'}]);
+  const body=JSON.parse(reply.clarification);
+  assert.match(body.reason,pattern);
+  assert.doesNotMatch(body.reason,/sentinel|untrusted/);
+  assert.equal(body.total,null);
+ }
+ for(const [answers,extra] of [
+  [[refusal],{resumePlan:second}],[[second,refusal],{text:'类别列已删除，仅计算其中一组。'+adaptive.text}],
+  [[second,refusal],{}],[[{},second,refusal],{}],[[second,{...refusal,reason:'sentinel'}],{}]
+ ]){
+  const result=await efficient(t,answers,extra);
+  assert.equal(JSON.parse(result.clarification).total,null);
+  assert.doesNotMatch(result.clarification,/sentinel|分组对照表/);
+ }
+});
+
+test('wide profiles share only identical field summaries without hiding a differing column',sandbox,async t=>{
+ for(const tail of ['2','','0.1']){
+  const columns=Array.from({length:12},(_,i)=>'v'+i);
+  const bytes=Buffer.from([columns,columns.map(()=>1),columns.map((_,i)=>i?2:tail)].join('\n')+'\n');
+  const optionsForTable=await options(t,(i,{schema})=>{
+   assert.equal(i,1);
+   if(tail==='2')assert.deepEqual(schema,{rows:2,allColumns:{dtype:'int64',missing:0,distinctNonMissing:2}});
+   else{
+    assert.equal(schema.fields.length,columns.length);
+    assert.deepEqual(schema.fields[0],tail?['float64',0,2]:['float64',1,1]);
+   }
+   return {missing:'measure'};
+  },undefined,bytes);
+  optionsForTable.profile.columns=columns;
+  const result=await calculate({...optionsForTable,...adaptive});
+  assert.match(result.clarification,/测量列/);
+ }
+});
+
 const provisional={...second,assuming:'prefiltered'};
 const checkedScope={verdict:'accept',scope:'conditional',review:'只在所列行内成立',answer:'需确认样件筛选，变化 {{change}}。'};
 test('either first pass can flag population uncertainty without an extra request',sandbox,async t=>{
@@ -710,7 +774,7 @@ test('a provisional scope cannot outlive a rejection, invalid rendering or a ref
   await missing([empty,provisional],{text:text+adaptive.text});
  await missing([provisional],{text:'不允许假定分组。'+adaptive.text});
  await missing([second,checkedScope],{text:'不得猜测分组。'+adaptive.text});
- await missing([second,{verdict:'clarify'}]);
+ await missing([second,{verdict:'clarify',missing:'group'}]);
  await missing([second,{...checkedScope,scope:'unrecognized'}]);
  await missing([second,{verdict:'verify'},provisional]);
  await missing([empty,{...provisional,assuming:'arbitrary'}]);

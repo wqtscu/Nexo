@@ -113,6 +113,60 @@ test('large histories load bounded turn pages without losing any message',()=>{
  assert.deepEqual(ids,list.map(x=>x.id));
  assert(history.page(list,80,{aroundMessageId:'900'}).messages.some(x=>x.id==='900'));
 });
+test('a self-contained table skips history compaction until a fallback needs the conversation',async t=>{
+ const dataRoot=await fs.mkdtemp(path.join(build,'deferred-history-'));
+ const calls=[],summary='转速固定，温度随机。';
+ let fallback=false,recent;
+ // Exercise real compaction with a small budget and an offline transport.
+ const context=require('../../app/agent/agent-context.cjs'),prepare=context.prepareHistory;
+ t.mock.method(context,'prepareHistory',options=>prepare({...options,capacity:2048}));
+ t.mock.method(require('../../app/models/services.cjs'),'callDeepSeek',async(_key,_model,body)=>{
+  const reply=content=>({choices:[{finish_reason:'stop',message:{content}}]});
+  const input=JSON.parse(body.messages[1].content);
+  if(input.previousSummary!==undefined){
+   calls.push('summary');
+   assert(input.messages.some(m=>m.text.includes('转速固定')));
+   return reply(summary);
+  }
+  if(input.columns){
+   calls.push('measures');
+   assert(!JSON.stringify(body).includes('转速固定'));
+   return reply(JSON.stringify({metrics:fallback?[]:[{key:'avg',op:'mean',column:'power'}]}));
+  }
+  calls.push('conversation');
+  recent=input.recent_conversation;
+  return reply('已了解。');
+ });
+ const studio=createStudio({projectRoot:root,dataRoot,dialog:async()=>({canceled:true}),emit(){}});
+ t.after(async()=>{await studio.close();await fs.rm(dataRoot,{recursive:true,force:true})});
+ await studio.initialize();
+ const h=studio.handlers;
+ await h.settingsSave({model:'deepseek-flash',apiKey:'test-only-local-mock-key'});
+ const {id}=await h.createSession();
+ const seed=await h.chat({id,text:'请概括以下背景。'+'转速固定，温度随机。'.repeat(48)});
+ assert.equal(seed.agentRun.status,'completed',seed.messages.at(-1).text);
+ assert.deepEqual(calls,['conversation']);
+ calls.length=0;
+ const file={name:'power.csv',base64:Buffer.from('power,run\n2,1\n6,2\n').toString('base64')};
+ const {references:[ref]}=await h.attachWorkflowChatFiles({id,files:[file]});
+ const query={id,references:[ref.id],text:'整表 power 的平均值是多少？只返回 JSON，键为 avg。'};
+ const done=await h.chat(query);
+ assert.equal(done.agentRun.status,'completed',done.messages.at(-1).text);
+ assert.deepEqual(calls,['measures']);
+ assert.equal(done.messages.at(-1).tableCalculation.values.avg,4);
+ const review=t.mock.method(require('../../app/analysis/scientific-review.cjs'),'calculate',async()=>({clarification:'请提供批次列。'}));
+ const question=await h.chat({...query,text:'用整表计算各批次功率均值，判断批次偏差是否可靠。'});
+ review.mock.restore();
+ assert.equal(question.agentRun.status,'incomplete');
+ assert.deepEqual(calls,['measures']);
+ fallback=true;
+ const result=await h.chat(query);
+ assert.equal(result.agentRun.status,'completed',result.messages.at(-1).text);
+ assert.deepEqual(calls,['measures','measures','summary','conversation']);
+ assert(recent.some(m=>m.kind==='context_summary'&&m.text.includes(summary)));
+ assert(recent.some(m=>m.text===done.messages.at(-1).text));
+ assert(recent.some(m=>m.text===question.messages.at(-1).text));
+});
 test('a newly confirmed kind overrides an unrelated reference, defaults remain scoped',()=>{
  const ref={name:'sample',sha256:'a'.repeat(64)},settings={styleReferences:[{kind:'line',reference:ref,updatedAt:1}],plotStyleMemory:[{kind:'line',state:'confirmed',updatedAt:2,style:{font_pt:14}}]};
  assert(!style.current(settings,'line'));assert(!style.current(settings,'bar'));
