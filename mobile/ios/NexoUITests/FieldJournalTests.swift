@@ -260,9 +260,13 @@ final class FieldJournalTests: XCTestCase {
         let save = app.buttons["field.save"]
         XCTAssertTrue(save.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts[title].exists)
+        XCTAssertTrue(save.isEnabled, "A valid suggestion should be ready to append")
         tap(save)
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: save)
+        wait(for: [closed], timeout: 10)
+        XCTAssertTrue(app.staticTexts[next + "\n" + advice].waitForExistence(timeout: 10),
+                      "Pending screen: \(paste.exists), alerts: \(app.alerts.count), detail: \(app.buttons["分享预览"].exists)")
         XCTAssertTrue(app.buttons["移回待跟进"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts[next + "\n" + advice].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts[observation].exists)
         XCTAssertTrue(app.staticTexts[reason].exists)
         app.terminate()

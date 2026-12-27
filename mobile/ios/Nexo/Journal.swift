@@ -8,7 +8,6 @@ struct Journal: View {
     @State private var draft: RecordDraft?
     @State private var issue: String?
     @State private var path: [UUID] = []
-    @State private var savedDestination: UUID?
     @State private var importing = false
     @State private var imported: RecordDraft?
 
@@ -44,28 +43,16 @@ struct Journal: View {
             .navigationDestination(for: UUID.self) { id in
                 RecordPreview(id: id, pendingOnly: pendingOnly)
             }
-            .sheet(item: $draft, onDismiss: openSavedRecord) { item in
-                RecordEditor(initial: item) {
-                    query = ""
-                    // The updated record may be outside the pending filter.
-                    if pendingOnly || item.suggestion != nil { savedDestination = item.id }
-                }
-            }
-            .sheet(isPresented: $importing, onDismiss: {
-                draft = imported
-                imported = nil
-            }) {
-                TextImport { imported = $0 }
-            }
             .reportIssue($issue)
         }
-    }
-
-    private func openSavedRecord() {
-        guard let id = savedDestination else { return }
-        savedDestination = nil
-        guard !notebook.unavailable, notebook.entries.contains(where: { $0.id == id }) else { return }
-        path = [id]
+        // Keep the presenter outside the filtered list. Open the saved ID
+        // on successful persistence, even if the pending list stays empty.
+        .sheet(item: $draft) { item in
+            RecordEditor(initial: item) {
+                query = ""
+                if pendingOnly || item.suggestion != nil { path = [item.id] }
+            }
+        }
     }
 
     private var newEntry: some View {
@@ -101,6 +88,13 @@ struct Journal: View {
             } else {
                 QuickStart(compact: hasEntries, choose: { draft = RecordDraft(template: $0) },
                            importText: { importing = true })
+                    .sheet(isPresented: $importing, onDismiss: {
+                        guard let ready = imported else { return }
+                        imported = nil
+                        draft = ready
+                    }) {
+                        TextImport { imported = $0 }
+                    }
             }
         }
         .frame(maxWidth: 620).frame(maxWidth: .infinity)
