@@ -3,7 +3,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
-const {runWorker} = require('./worker-client.cjs');
+const {prepareWorker} = require('./worker-client.cjs');
 
 // windows/package.py binds this to the actual release binary before archiving.
 // No editable workflow, command-line switch, environment or catalog selects it.
@@ -29,7 +29,7 @@ async function verifyBinary() {
     if (createHash('sha256').update(bytes).digest('hex') !== isolationSHA256) throw Error(pinError);
 }
 
-function launch(args, request, signal, timeoutMs) {
+function launch(runWorker, args, timeoutMs) {
     const env = {};
     for (const key of ['SYSTEMROOT','WINDIR','LOCALAPPDATA','USERPROFILE','TEMP','TMP']) {
         if (process.env[key]) env[key] = process.env[key];
@@ -37,21 +37,22 @@ function launch(args, request, signal, timeoutMs) {
     return runWorker({
         command:helper, args,
         options:{cwd:root, shell:false, env, stdio:['pipe','pipe','pipe']}
-    }, request, signal, {
-        timeoutMs, maxOutputBytes:request === undefined ? 65536 : maxBytes,
+    }, {
+        timeoutMs, maxOutputBytes:args.length ? 65536 : maxBytes,
         waitForExitOnStop:true, strictReply:true
     });
 }
 
 async function probe(signal) {
     // Preparing the pinned files accepts no workload and cannot authorize one.
-    if (await launch(['--prepare-runtime'], undefined, signal, setupTimeoutMs) !== true) {
+    const runProbe = prepareWorker(undefined, signal);
+    if (await launch(runProbe, ['--prepare-runtime'], setupTimeoutMs) !== true) {
         throw Error('隔离运行库准备失败');
     }
     signal.throwIfAborted();
     await verifyBinary();
     signal.throwIfAborted();
-    return launch(['--self-test'], undefined, signal, 180000);
+    return launch(runProbe, ['--self-test'], 180000);
 }
 
 let passed = false;
@@ -103,13 +104,12 @@ async function runIsolatedOperator({source, inputs, requires = [], signal}) {
             !Array.isArray(requires) || !requires.every(name => typeof name === 'string')) {
         throw Error('无效的计算节点，未执行计算。');
     }
-    const request = {source, inputs, requires};
-    if (Buffer.byteLength(JSON.stringify(request)) > maxBytes) throw Error('单次工作流输入超过 28 MiB');
+    const runWorker = prepareWorker({source, inputs, requires}, signal, maxBytes, '单次工作流输入超过 28 MiB');
     await checkWindowsIsolation(signal);
     // Recheck after the initial potentially long inspection, before handing over source.
     await verifyBinary();
     signal?.throwIfAborted();
-    return launch([], request, signal, 65000);
+    return launch(runWorker, [], 65000);
 }
 
 module.exports = {isolationSHA256, setupTimeoutMs, checkWindowsIsolation, runIsolatedOperator};

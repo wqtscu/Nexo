@@ -23,12 +23,15 @@ const disconnected=()=>{throw Object.assign(Error('test interruption'),{code:'NE
 const instruction='请核对数据来源并给出简短结果。';
 const settings={apiKey:'synthetic-test-only',model:'deepseek-flash',networkMode:'cloud',reasoningEffort:'none',cloudConsentVersion:1};
 const options=dir=>({projectRoot:root,dataRoot:dir,dialog:async()=>({canceled:true}),openPath(){},openExternal(){assert.fail('unexpected external action')}});
-async function open(t){
+async function open(t,onApproval){
  await fs.mkdir(base,{recursive:true});
  const dir=await fs.mkdtemp(path.join(base,'task-')),file=path.join(dir,'sessions.json');
  const events=[];
  const create=async()=>{
-  const studio=createStudio({...options(dir),emit:(type,event)=>events.push({type,event:structuredClone(event)})});
+  const studio=createStudio({...options(dir),emit:(type,event)=>{
+   events.push({type,event:structuredClone(event)});
+   if(type==='studio:approval'&&event.approval)onApproval?.(studio.handlers,event);
+  }});
   await studio.initialize();
   await studio.handlers.settingsSave(settings);
   return studio;
@@ -134,6 +137,65 @@ test('restart recognizes an interrupted native task and restores only its scoped
  assert(!JSON.stringify(got).includes('private-sentinel'));
  assert.equal(completed.agentRun.canResume,false);
  assert.equal((await f.raw()).taskCheckpoint,undefined);
+});
+
+test('a failed plan stream resumes the same table only on request and with fresh approval',
+ {skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:90000},async t=>{
+ const grants=[];
+ const f=await open(t,(h,{id,approval:a})=>{
+  grants.push(a);
+  const decision=a.tool==='run_table_code'&&a.singleDecision?'allow_once':'deny';
+  queueMicrotask(()=>h.agentApproval({id,requestId:a.id,runId:a.runId,decision}));
+ });
+ const {id}=f,bytes=Buffer.from('lot,power\n001,3\n002,6\n003,9\n');
+ const {references:[ref]}=await f.h.attachWorkflowChatFiles({id,files:[{name:'synthetic.csv',base64:bytes.toString('base64')}]});
+ const text='用整表计算末次减首次、总量，判断是否可部署。只返回 JSON，数值键 change、total 和字符串键 reason。';
+ let calls=0;
+ respond=body=>{
+  if(++calls===1){
+   const stream=new Response('data: '+JSON.stringify({type:'response.failed',response:{error:{code:'server_error',message:'private-sentinel'}}})+'\n\n');
+   return require('../../app/models/provider-stream.cjs').readStream(stream,'chatgpt');
+  }
+  const data=JSON.parse(body.messages[1].content);
+  assert.equal(data.question,text);
+  if(calls===2)return answer(JSON.stringify({steps:'按行序求差',code:"x=df['power']\nreturn {'change':x.iloc[-1]-x.iloc[0],'total':x.sum()}"}));
+  assert.equal(calls,3);
+  assert.deepEqual(data.evidence.scalars,{change:6,total:18});
+  return answer(JSON.stringify({verdict:'accept',review:'已核对方向',answer:'仍需独立复核。'}));
+ };
+ const stopped=await f.h.chat({id,text,references:[ref.id]});
+ assert.equal(stopped.agentRun.status,'failed');
+ assert.equal(stopped.agentRun.canResume,true);
+ assert.equal(stopped.agentRun.failure.code,'CHATGPT_HTTP_ERROR');
+ assert.equal(calls,1);
+ assert.equal(grants.length,1);
+ assert(!JSON.stringify(await f.raw()).includes('private-sentinel'));
+ await f.reopen();
+ assert.equal(calls,1);
+ const resumed=await f.h.chat({id,text:'继续'});
+ assert.equal(resumed.agentRun.status,'completed',resumed.messages.at(-1).text);
+ assert.equal(resumed.agentRun.resumedFrom,stopped.agentRun.id);
+ assert.deepEqual(grants.map(a=>a.runId),[stopped.agentRun.id,resumed.agentRun.id]);
+ assert.equal(calls,3);
+ assert.equal(resumed.messages.at(-1).tableCalculation.attachmentId,ref.id);
+ assert.equal((await f.raw()).taskCheckpoint,undefined);
+});
+
+test('invalid streams preserve the checkpoint, identity and quota errors do not',async t=>{
+ const {planError}=require('../../app/models/chatgpt-plan.cjs');
+ const f=await open(t);
+ for(const [error,canResume] of [
+  [Object.assign(Error('incomplete'),{code:'CHATGPT_INVALID_STREAM'}),true],
+  [planError({},502),true],[planError({},401),false],[planError({},403),false],
+  [planError({code:'subscription_sharing_usage_limit_exceeded'}),false]
+ ]){
+  let calls=0;
+  respond=()=>{calls++;throw error};
+  const state=await f.h.chat({id:f.id,text:instruction});
+  assert.equal(calls,1);
+  assert.equal(state.agentRun.canResume,canResume);
+  assert.equal(Boolean((await f.raw()).taskCheckpoint),canResume);
+ }
 });
 
 test('cancel is resumable, permission changes block continuation, and unrelated chat starts fresh',async t=>{

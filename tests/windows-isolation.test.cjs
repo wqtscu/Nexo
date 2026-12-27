@@ -29,12 +29,15 @@ function fakeBridge({bound=true,missing=false,symlink=false,prepare=()=>true,han
             readFile:async()=>state.bytes
         },
         './worker-client.cjs': {
-            runWorker:async(plan,payload,signal,options)=>{
-                const call={plan,payload,signal,options};
-                calls.push(call);
-                if (plan.args[0]==='--prepare-runtime') return prepare(call);
-                if (handle) return handle(call);
-                return plan.args.length ? proof : payload.inputs;
+            prepareWorker(request,signal,maxInputBytes,inputError) {
+                const payload=request===undefined ? undefined : JSON.parse(JSON.stringify(request));
+                return async (plan,options)=>{
+                    const call={plan,payload,signal,options,maxInputBytes,inputError};
+                    calls.push(call);
+                    if (plan.args[0]==='--prepare-runtime') return prepare(call);
+                    if (handle) return handle(call);
+                    return plan.args.length ? proof : payload.inputs;
+                };
             }
         }
     };
@@ -79,9 +82,11 @@ test('a successful probe is shared and sends only JSON data to the fixed program
     const [setup,probe,...jobs]=runtime.calls;
     assert.deepEqual([...setup.plan.args],['--prepare-runtime']);
     assert.equal(setup.options.timeoutMs,8*60*1000);
+    assert.equal(setup.options.maxOutputBytes,65536);
     assert.equal(setup.payload,undefined);
     assert.deepEqual([...probe.plan.args],['--self-test']);
     assert.equal(probe.options.timeoutMs,180000);
+    assert.equal(probe.options.maxOutputBytes,65536);
     assert.equal(probe.payload,undefined);
     for(const call of runtime.calls){
         assert.equal(call.plan.command,path.resolve(__dirname,'../Nexo.Isolate.exe'));
@@ -93,6 +98,8 @@ test('a successful probe is shared and sends only JSON data to the fixed program
     }
     for(const call of jobs) {
         assert.equal(call.plan.args.length,0);
+        assert.equal(call.maxInputBytes,28*1024**2);
+        assert.match(call.inputError,/28 MiB/);
         assert.equal(call.options.timeoutMs,65000);
         assert.equal(call.options.maxOutputBytes,28*1024**2);
         assert.deepEqual(Object.keys(call.payload).sort(),['inputs','requires','source']);
@@ -101,6 +108,21 @@ test('a successful probe is shared and sends only JSON data to the fixed program
     runtime.state.bytes=Buffer.from('different bytes after prior check');
     await assert.rejects(runtime.runIsolatedOperator(job),/未执行/);
     assert.equal(runtime.calls.length,5);
+});
+
+test('an isolated job snapshots its inputs and dependency pins once before cold setup',async()=>{
+    let encodings=0;
+    const inputs={title:'初始 🧪',toJSON(){encodings++;return {title:this.title};}};
+    const requires=['pandas==3.1.0'];
+    const runtime=fakeBridge({prepare:()=>{
+        inputs.title='changed during setup';
+        requires[0]='other==1';
+        return true;
+    }});
+    const result=await runtime.runIsolatedOperator({...job,inputs,requires});
+    assert.equal(encodings,1);
+    assert.deepEqual(result,{title:'初始 🧪'});
+    assert.deepEqual(runtime.calls[2].payload.requires,['pandas==3.1.0']);
 });
 
 test('a failed or cancelled preparation never starts a probe or a workload',async()=>{
@@ -222,7 +244,7 @@ test('an edited node is routed to the gate and cannot invoke the fixed runner or
                 runIsolatedOperator:async request=>{calls.push(request);throw Error('isolation unavailable');}
             };
             if(id==='./platform.cjs') return {resolveRuntimePaths:()=>({}),resolvePython:()=>assert.fail('Unexpected direct Python')};
-            if(id==='./worker-client.cjs') return {runWorker:()=>assert.fail('Unexpected fixed runner')};
+            if(id==='./worker-client.cjs') return {prepareWorker:()=>assert.fail('Unexpected fixed runner')};
             return req(id);
         }};
     vm.runInNewContext(fs.readFileSync(file,'utf8'),context);

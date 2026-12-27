@@ -8,9 +8,19 @@ function workerArguments(plan,windows){
     !Array.isArray(args) || args.some(a=>a==='utf8'||a==='-Xutf8'))return args;
  return ['-X','utf8',...args];
 }
-function runWorker(plan,request,signal,{timeoutMs=240000,maxOutputBytes=16*1024*1024,maxRssBytes,waitForExitOnStop=false,strictReply=false}={}){return new Promise((resolve,reject)=>{
- if(signal?.aborted){reject(Error('已取消本地计算'));return;}
+// Keep the exact JSON checked before asynchronous job setup for the stdin write.
+function prepareWorker(request,signal,maxInputBytes,inputError){
+ if(signal?.aborted)throw Error('已取消本地计算');
  const input=JSON.stringify(request);
+ if(signal?.aborted)throw Error('已取消本地计算');
+ if(maxInputBytes!==undefined&&Buffer.byteLength(input)>maxInputBytes)throw Error(inputError);
+ return (plan,options)=>runEncodedWorker(plan,input,signal,options);
+}
+async function runWorker(plan,request,signal,options={}){
+ return prepareWorker(request,signal)(plan,options);
+}
+function runEncodedWorker(plan,input,signal,{timeoutMs=240000,maxOutputBytes=16*1024*1024,maxRssBytes,waitForExitOnStop=false,strictReply=false}={}){return new Promise((resolve,reject)=>{
+ if(signal?.aborted){reject(Error('已取消本地计算'));return;}
  const windows=process.platform==='win32';
  const child=spawn(plan.command,workerArguments(plan,windows),{...plan.options,detached:!windows,...(windows?{windowsHide:true}:{})});let out=[],bytes=0,err='',settled=false,timer,reaper,closed=false;
  const signalWorker=(signal,exiting=false)=>{
@@ -53,4 +63,4 @@ function runWorker(plan,request,signal,{timeoutMs=240000,maxOutputBytes=16*1024*
  });
  child.stdin.end(input);
  });}
-module.exports={runWorker,workerArguments};
+module.exports={runWorker,prepareWorker,workerArguments};

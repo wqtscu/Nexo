@@ -1234,7 +1234,11 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
   const scientific=science.eligible(text);
   const ambiguous=!scientific&&science.ambiguous(text)&&/[.]csv$/i.test(slot?.name);
   const pendingUpdate=()=>s.messages.some(m=>m.runId===runId&&m.kind==='agent_supplement'&&m.delivery==='pending');
-  if(!handoff&&!team&&!taskResume&&!resume&&!unavailable&&!storeBuild&&!locked&&!s.marketAgent&&!s.databaseContext&&!s.experimentContext&&
+  // An explicit continuation after a failed table request must pass the
+  // original file checks and obtain fresh compute approval. Never resume a
+  // tool sequence or supplemental instruction as a new table calculation.
+  const retryTable=taskResume?.tableRequest===true&&!taskResume.receipts.length&&!taskResume.supplements.length;
+  if(!handoff&&!team&&(!taskResume||retryTable)&&!resume&&!unavailable&&!storeBuild&&!locked&&!s.marketAgent&&!s.databaseContext&&!s.experimentContext&&
      !editTarget&&!extensionContext&&!focusedRun&&!canAuthorApplication&&!imageReferences.length&&!retryFolderId&&
      workflowFiles.length===1&&visibleFiles.length===1&&selectedReferences.length===1&&attachmentsScope.length===1&&
      !noTools&&!fieldNote&&science.canRead(text)&&goal.permitsTableResult()&&!pendingUpdate()&&(scientific||ambiguous||measures.eligible(text))){
@@ -1254,7 +1258,13 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    };
    const preferCustom=!!(projectRoot&&['darwin','win32'].includes(process.platform)&&permissions.profile(s)!=='read_only');
    const options={slot,text,read,preferCustom,signal:controller.signal,interrupted:pendingUpdate,
-      request:(body,signal)=>streamingRequest(body,signal,{focused:true})};
+      request:async(body,signal)=>{
+       try{return await streamingRequest(body,signal,{focused:true})}
+       catch(error){
+        if(s.taskCheckpoint&&!signal.aborted&&!pendingUpdate())s.taskCheckpoint.tableRequest=true;
+        throw error;
+       }
+      }};
    if(ambiguous)options.scope=await science.resolveScope(options);
    const reviewer=(scientific||options.scope)?science:(ambiguous?null:measures);
    let result=await reviewer?.calculate(options);
@@ -1488,8 +1498,11 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    ...(fieldReplyHeader?{fieldReplyHeader}:{}),...(tableCalculation?{tableCalculation}:{}),...(pendingApplication?{pendingApplication}:{}),...(cited.citations.length?{citations:cited.citations}:{}),...(paperTarget.choices?{literatureChoices:{projectId:readingLibrary(),documents:paperTarget.choices}}:{}),...(paperTarget.explicit?{literatureTarget:{projectId:readingLibrary(),...paperTarget.selected}}:{}),kind:'agent',runId,...(s.messages.some(m=>m.runId===runId&&m.figureId===s.activeFigureId&&m.artifactId&&m.artifactId===s.artifact?.id&&m.kind==='agent_tool')?{figureId:s.activeFigureId,artifactId:s.artifact?.id}:{}),createdAt:Date.now()});
  }catch(e){
   s.agentRun.status=controller.signal.aborted?'cancelled':e.code==='AGENT_PERMISSION_DENIED'?'denied':e.code==='AGENT_INCOMPLETE'?'incomplete':'failed';
-  const recoverable=!controller.signal.aborted&&(['NETWORK_ERROR','REQUEST_TIMEOUT','OFFLINE_BLOCKED'].includes(e.code)||
-   e.code==='API_HTTP_ERROR'&&[429,500,502,503,504].includes(e.status));
+  // A plan stream can end with an error event after HTTP 200. Keep the
+  // checkpoint for manual continuation without resending a billed request.
+  const recoverable=!controller.signal.aborted&&(['NETWORK_ERROR','REQUEST_TIMEOUT','OFFLINE_BLOCKED','CHATGPT_INVALID_STREAM'].includes(e.code)||
+   e.code==='API_HTTP_ERROR'&&[429,500,502,503,504].includes(e.status)||
+   e.code==='CHATGPT_HTTP_ERROR'&&(e.status===undefined||[500,502,503,504].includes(e.status)));
   if(recoverable)s.agentRun.failure={code:e.code,retryRequiresUserAction:true,canContinueLocally:true};
   const retryNotice=s.agentRun.modelRetries?`模型请求已自动重试 ${s.agentRun.modelRetries} 次。`:'未自动重试。';
   const recovery=recoverable?'\n'+retryNotice+'已保留完成的操作和本地数据。':'';

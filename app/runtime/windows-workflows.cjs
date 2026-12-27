@@ -6,7 +6,7 @@ const path = require('node:path');
 const fs = require('node:fs/promises');
 const {digest, requireThat} = require('../workflows/contract.cjs');
 const {resolvePython, resolveRuntimePaths, windowsEnvironment} = require('./platform.cjs');
-const {runWorker} = require('./worker-client.cjs');
+const {prepareWorker} = require('./worker-client.cjs');
 const {isolationSHA256, checkWindowsIsolation, runIsolatedOperator} = require('./windows-isolate.cjs');
 
 const release = 'f1609e50997b4e544642ef14c01705fb4104d91261f84b5b7ce07d1242127ac7';
@@ -38,8 +38,7 @@ function createWindowsExecutor({projectRoot, directory, bundledOnly = false}) {
             return runIsolatedOperator({source, inputs, requires, signal});
         }
         // Only the approved digest and input data cross the Python boundary.
-        const request = {operator, inputs};
-        requireThat(Buffer.byteLength(JSON.stringify(request)) <= maxBytes, '单次工作流输入超过 28 MiB');
+        const runWorker = prepareWorker({operator, inputs}, signal, maxBytes, '单次工作流输入超过 28 MiB');
         const python = await interpreter();
         const parent = path.join(directory, 'jobs');
         await fs.mkdir(parent, {recursive:true, mode:0o700});
@@ -53,7 +52,7 @@ function createWindowsExecutor({projectRoot, directory, bundledOnly = false}) {
             const packages = approved.requires.length > 0;
             return await runWorker({command:python, args:['-I','-X','utf8','-B','-u',...(!packages ? ['-S'] : []),runner],
                 options:{cwd:job, env, shell:false, stdio:['pipe','pipe','pipe']}},
-                request, signal, {timeoutMs:packages ? 60000 : 25000, maxOutputBytes:maxBytes, waitForExitOnStop:true});
+                {timeoutMs:packages ? 60000 : 25000, maxOutputBytes:maxBytes, waitForExitOnStop:true});
         } finally {
             await fs.rm(job, {recursive:true, force:true, maxRetries:5, retryDelay:100});
         }

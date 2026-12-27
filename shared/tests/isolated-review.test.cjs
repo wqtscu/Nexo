@@ -20,6 +20,37 @@ test('denial and stale bytes stop execution before the model can propose any cod
  await assert.rejects(()=>calculate({...denied,authorize:async()=>{},readBytes:async()=>Buffer.from('stale')}),/表格已变化/);
  assert.equal(await calculate({...denied,interrupted:()=>true}),undefined);
 });
+test('a verified padding list skips one CSV parse and preserves the exact standalone frame',{
+ skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:90000
+},async t=>{
+ const directory=await fs.mkdtemp(path.join(build,'science-parser-'));
+ t.after(()=>fs.rm(directory,{force:true,recursive:true}));
+ const execute=require('../../app/workflows/execute.cjs').createPythonExecutor({projectRoot:root,directory});
+ const {requires}=require('../../app/analysis/table-solver.cjs');
+ const columns=['code','批,次','reading','count'];
+ const sample=(rows,zeroPadded)=>({columns,zeroPadded,
+  data:Buffer.from('\ufeffcode,"批,次",reading,count\r\n'+rows).toString('base64')});
+ const cases=[
+  sample('1,9,1.2345678901234567,0\r\nNA,,NA,1\r\n001,"09",-0.01,2',['code','批,次']),
+  sample('1,9,1.2345678901234567,0\r\nNA,,NA,1\r\n2,8,-0.01,2',[])
+ ];
+ // Compare the actual pandas frames inside one sandbox. Only counts leave it.
+ const source=program("frames.append(df)\nreturn {'n':len(df)}")+`
+from unittest.mock import patch
+frames = []
+parse_table = run
+def run(inputs):
+    counts = []
+    for case in inputs["cases"]:
+        frames.clear()
+        for job in ({k:v for k,v in case.items() if k != "zeroPadded"}, case):
+            with patch.object(pd, "read_csv", wraps=pd.read_csv) as parser:
+                parse_table(job)
+                counts.append(parser.call_count)
+        pd.testing.assert_frame_equal(*frames, check_exact=True)
+    return counts`;
+ assert.deepEqual(await execute({source,requires,inputs:{cases},signal:opts.signal}),[2,1,2,1]);
+});
 test('the schema distinguishes user-named categories from empty cells without sampling private values',{
  skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:90000
 },async t=>{
@@ -92,8 +123,8 @@ test('review reruns a reversed contrast on the same bytes and binds the actual m
  let approvals=0,reads=0,calls=0;
  const result=await calculate({...opts,text,directory,authorize:async()=>{approvals++},readBytes:async()=>{reads++;return csv},request:async body=>{
   const input=JSON.parse(body.messages[1].content);calls++;
-  assert(!/readings\.csv|001|003/.test(body.messages[1].content));
-  const code="x=df['kwh']\nreturn {'total':x.sum(),'change':x.iloc[-1]-x.iloc[0]}";
+  assert(!/readings\.csv|001|003|zeroPadded/.test(body.messages[1].content));
+  const code="assert df['time'].nunique()==4\nx=df['kwh']\nreturn {'total':x.sum(),'change':x.iloc[-1]-x.iloc[0]}";
   let value;
   if(calls===1){
    assert.deepEqual(input.schema.fields,[['zero-padded string',0,4],['int64',0,4]]);

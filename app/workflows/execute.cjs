@@ -4,7 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 const {performance} = require('node:perf_hooks');
-const {runWorker} = require('../runtime/worker-client.cjs');
+const {prepareWorker} = require('../runtime/worker-client.cjs');
 const {resolvePython, resolveRuntimePaths} = require('../runtime/platform.cjs');
 const {values, graph, outputSchemas, refOf, requireThat, own, sha256} = require('./contract.cjs');
 
@@ -69,11 +69,10 @@ function createPythonExecutor({projectRoot, directory, pythonCommand, configured
             await fs.writeFile(profilePath, profile, {mode: 0o400});
             const env = {PATH: '/usr/bin:/bin', LANG: 'en_US.UTF-8', TMPDIR: cache, MPLBACKEND: 'Agg',
                 MPLCONFIGDIR: cache, MPL_IGNORE_SYSTEM_FONTS: '1', OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1'};
-            const request = {inputs, requires};
-            requireThat(Buffer.byteLength(JSON.stringify(request)) <= 28 * 1024 ** 2, '单次工作流输入超过 28 MiB');
+            const runWorker = prepareWorker({inputs, requires}, signal, 28 * 1024 ** 2, '单次工作流输入超过 28 MiB');
             return await runWorker({command: '/usr/bin/sandbox-exec',
                 args: ['-f', profilePath, python, '-I', '-B', '-X','pycache_prefix='+cache, ...(!requires.length ? ['-S'] : []), runner],
-                options: {cwd: workspace, env, stdio: ['pipe', 'pipe', 'pipe'], shell: false}}, request, signal,
+                options: {cwd: workspace, env, stdio: ['pipe', 'pipe', 'pipe'], shell: false}},
             {timeoutMs: requires.length ? 60000 : 25000, maxOutputBytes: 28 * 1024 ** 2, maxRssBytes: 700 * 1024 ** 2, waitForExitOnStop: true});
         } finally {
             await fs.rm(workspace, {recursive: true, force: true});

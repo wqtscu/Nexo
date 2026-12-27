@@ -388,14 +388,18 @@ async function efficient(t,answers,overrides={}){
  return calculate({...opts,...adaptive,...overrides});
 }
 
-test('one fresh audit can answer a decision while the host alone supplies all numbers',sandbox,async t=>{
- const result=await efficient(t,[second,(data,system)=>{
-  assert.equal(data.evidence.code,second.code);
-  assert.deepEqual(data.evidence.scalars,{change:6,total:18});
+test('one fresh audit receives executed facts without the analyst verdict and the host supplies numbers',sandbox,async t=>{
+ const plan={...second,steps:'Analyst believes the change was negative.'};
+ const result=await efficient(t,[plan,(data,system)=>{
+  assert.deepEqual(data.evidence,{rows:3,scalars:{change:6,total:18},code:plan.code});
+  assert(!JSON.stringify(data).includes(plan.steps));
+  assert(!system.includes(plan.steps));
   assert.match(system,/independent reference/i);
   return {verdict:'accept',review:'方向和行数正确',answer:'末次增加 {{change}}，需外部复核。',numbers:{total:-5}};
  }]);
  assert.equal(result.proof.attempts,1);
+ assert.equal(result.proof.method,'isolated');
+ assert.equal(result.proof.steps,plan.steps);
  assert.equal(result.proof.review,'方向和行数正确');
  assert(!result.proof.crossCheck);
  assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,reason:'末次增加 6，需外部复核。'});
@@ -404,11 +408,12 @@ test('one fresh audit can answer a decision while the host alone supplies all nu
 test('a correction requires fresh execution and review and cannot carry a stale draft',sandbox,async t=>{
  const result=await efficient(t,[first,{...replacement,verdict:'revise',answer:'must never appear'},
   data=>{
-   assert.equal(data.evidence.scalars.change,6);
-   assert.equal(data.evidence.code,replacement.code);
+   assert.deepEqual(data.evidence,{rows:3,scalars:{change:6,total:18},code:replacement.code});
+   assert(!JSON.stringify(data).includes(replacement.steps));
    return {verdict:'accept',review:'direction confirmed',answer:'变化 {{change}}，总量 {{total}}'};
   }],{text:'计算总量和末次减首次，判断该变化是否可靠。'});
  assert.equal(result.answer,'变化 6，总量 18');
+ assert.equal(result.proof.steps,replacement.steps);
  assert.equal(result.proof.attempts,2);
  assert.equal(await efficient(t,[second,{verdict:'reject',answer:'ineligible'}]),undefined);
 });
@@ -420,6 +425,8 @@ test('escalation keeps a second implementation blind and refuses duplicate evide
   return second;
  },data=>{
   assert.deepEqual(data.comparison.different,['change']);
+  assert.equal(data.evidence.steps,first.steps);
+  assert.equal(data.alternative.steps,second.steps);
   return {verdict:'accept',candidate:2,resolution:'前者符号相反',review:'重新核算了方向'};
  },data=>{
   assert.equal(data.evidence.code,second.code);
@@ -433,7 +440,11 @@ test('escalation keeps a second implementation blind and refuses duplicate evide
 });
 
 test('the combined review cannot bypass placeholders or interrupted work',sandbox,async t=>{
- const result=await efficient(t,[second,{verdict:'accept',review:'核对完毕',answer:'{{unknown}}'}, {answer:'变化 {{change}}'}]);
+ const result=await efficient(t,[second,{verdict:'accept',review:'核对完毕',answer:'{{unknown}}'},data=>{
+  assert.equal(data.evidence.steps,second.steps);
+  assert.equal(data.evidence.review,'核对完毕');
+  return {answer:'变化 {{change}}'};
+ }]);
  assert.equal(JSON.parse(result.answer).reason,'变化 6');
  let stopped=false;
  assert.equal(await efficient(t,[second,()=>{stopped=true;return {verdict:'accept',review:'ok',answer:'ignore'}}],

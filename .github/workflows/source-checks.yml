@@ -54,6 +54,6 @@ jobs:
         shell: powershell
         run: .\windows\isolation\build.ps1
       - name: Test the calculation bridge and local storage
-        run: node --test tests/windows-isolation.test.cjs shared/tests/windows-protected-accounts.test.cjs
+        run: node --test tests/windows-isolation.test.cjs shared/tests/worker-input.test.cjs shared/tests/windows-protected-accounts.test.cjs
       - name: Verify scientific evidence in Windows chat
         run: node windows/validation/scientific-evidence.cjs

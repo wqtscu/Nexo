@@ -14,9 +14,12 @@ const libraries='import pandas as pd, numpy as np, io, base64, math';
 const readTable=[
   'def run(inputs):',
   '    raw = base64.b64decode(inputs["data"])',
-  '    raw_text = pd.read_csv(io.BytesIO(raw), dtype=str, keep_default_na=False, encoding="utf-8-sig")',
-  '    preserve = {name:str for name in raw_text if raw_text[name].str.fullmatch(r"0[0-9]+").any()}',
-  '    del raw_text',
+  '    if "zeroPadded" in inputs:',
+  '        preserve = {name:str for name in inputs["zeroPadded"]}',
+  '    else:',
+  '        raw_text = pd.read_csv(io.BytesIO(raw), dtype=str, keep_default_na=False, encoding="utf-8-sig")',
+  '        preserve = {name:str for name in raw_text if raw_text[name].str.fullmatch(r"0[0-9]+").any()}',
+  '        del raw_text',
   '    df = pd.read_csv(io.BytesIO(raw), dtype=preserve, low_memory=False, float_precision="round_trip", encoding="utf-8-sig")',
   '    if list(df.columns) != inputs["columns"] or df.empty: raise ValueError("CSV header mismatch")',
 ];
@@ -64,7 +67,7 @@ const describe=[libraries,'import re',...readTable,
  '                if counts.get(word, 0) >= 3: matches.append([len(fields), index])',
  '                if len(matches) >= 12: break',
  '        fields.append([kind, int(column.isna().sum()), distinct])',
- '    return {"rows":len(df), "layout":["dtype","missing","distinctNonMissing"], "fields":fields, "matches":matches}'
+ '    return {"rows":len(df), "layout":["dtype","missing","distinctNonMissing"], "fields":fields, "matches":matches, "zeroPadded":list(preserve)}'
 ].join('\n');
 function program(body){
  const code=checkedBody(body);
@@ -168,11 +171,15 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  if(complex){
   inputs.checkScale=scaleContext.test(text);
   const words=mentionedWords(text);
-  try{input.schema=await execute({source:describe,requires,inputs:{...inputs,words},signal})}
+  let description;
+  try{description=await execute({source:describe,requires,inputs:{...inputs,words},signal})}
   catch{signal.throwIfAborted();return}
   if(stop())return;
-  const {matches}=input.schema;
-  delete input.schema.matches;
+  // Reuse the fixed profiler's scan only for these verified bytes, even when
+  // no columns needed preservation. Keep the hint out of model requests.
+  const {matches,zeroPadded,...schema}=description;
+  inputs.zeroPadded=zeroPadded;
+  input.schema=schema;
   if(matches?.length)input.schema.literalNonMissingCategories=matches.map(([c,w])=>[profile.columns[c],words[w]]);
  }
  const context=(inputs.checkScale?units:'')+(complex&&timeline.test(text)?population:'');
@@ -272,7 +279,10 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
   let evidence=candidates[0],draft;
   if(complex){
    const alternate=candidates[1];
-   const payload={...input,evidence};
+   // Keep the analyst's interpretation in the local receipt. A single-program
+   // audit starts with the executed evidence, including after a correction.
+   const payload={...input,evidence:joint?
+    {rows:evidence.rows,scalars:evidence.scalars,code:evidence.code}:evidence};
    if(alternate){
     payload.alternative=alternate;
     payload.comparison=decision.comparison(evidence.scalars,alternate.scalars,names);
