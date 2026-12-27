@@ -225,6 +225,33 @@ test('storage constraints and proposed policies are not instructions to edit pro
    '计算误差，验证后才修改质检规则.csv','请修改规则后重新计算误差，判断变化。'])
   assert(!eligible(s));
 });
+test('transfer history can be classified as context without accepting a requested operation',async()=>{
+ const {ambiguous,resolveScope}=require('../../app/analysis/scientific-review.cjs');
+ const opts={slot:{name:'internal.csv'},signal:new AbortController().signal,interrupted:()=>false};
+ for(const text of [
+  '设备已导入本次记录。按附件估计加权均值，判断误差是否可接受。',
+  '附件在导出过程中丢失了精度，估计均值并评估风险。',
+  '请根据导出的数据计算附件的均值，评估误差。',
+  'Please calculate the table mean and assess rounding during export.',
+  'Estimate the mean of the table and assess possible rounding during export.'
+ ]){
+  assert(!eligible(text)&&ambiguous(text),text);
+  for(const needsAction of [true,false]){
+   const scope=await resolveScope({...opts,text,request:async body=>{
+    assert.deepEqual(JSON.parse(body.messages[1].content),{question:text});
+    return reply({selfContained:true,tableOnly:true,needsHistory:false,needsAction});
+   }});
+   assert.equal(eligible(text,scope),!needsAction);
+  }
+ }
+ for(const text of ['评估附件的平均误差，导出结果。','请导入时保留表格字段并评估均值偏差。',
+  '曾导入的附件要再导出到文件，估计均值并判断风险。',
+  'Calculate and assess the mean of the table, then export a report.']){
+  assert(!ambiguous(text)&&!eligible(text,{text}),text);
+  await resolveScope({...opts,text,request:assert.fail});
+ }
+});
+
 test('disambiguation sees only the new question and cannot grant edits or reuse a prior decision',async()=>{
  const {resolveScope,ambiguous}=require('../../app/analysis/scientific-review.cjs');
  const question='按整表计算每行与上次读数的差，评估漂移。';

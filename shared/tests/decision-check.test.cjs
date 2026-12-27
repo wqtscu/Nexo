@@ -518,6 +518,56 @@ test('restricted labels are bound outside Python without admitting prohibited to
  assert.deepEqual(r.proof.bindings,{metric_1:'metric_1',input:'metric_2',open:'metric_3'});
 });
 
+test('an unconditional empty plan gets one independent input check and no invented receipt',sandbox,async t=>{
+ const empty={steps:'untrusted-sentinel',code:'return { }'};
+ const r=await efficient(t,[empty,(input,system)=>{
+  assert.deepEqual(Object.keys(input).sort(),['columns','question','schema']);
+  assert.doesNotMatch(JSON.stringify(input),/untrusted-sentinel/);
+  assert.match(system,/missing/);
+  return {missing:'link'};
+ }]);
+ assert.deepEqual(Object.keys(r),['clarification']);
+ const parsed=JSON.parse(r.clarification);
+ assert.deepEqual(parsed,{change:null,total:null,reason:parsed.reason});
+ assert.match(parsed.reason,/匹配/);
+ for(const invalid of [empty,{missing:'__proto__'},{missing:'group',answer:'sentinel'}]){
+  const result=await efficient(t,[empty,invalid]);
+  assert.deepEqual(Object.keys(result),['clarification']);
+  assert.match(JSON.parse(result.clarification).reason,/指标定义/);
+ }
+});
+
+test('a structured clarification preserves requested labels without exposing internal aliases',sandbox,async t=>{
+ const text='用整表计算总量和均值，判断误差与风险。只返回 JSON，数值键 input、open，字符串键 note。';
+ const opts=await options(t,(i,data)=>{
+  assert.deepEqual(Object.keys(data).sort(),['columns','question','resultAliases','schema']);
+  assert.deepEqual(data.resultAliases,[['input','metric_1'],['open','metric_2']]);
+  assert(i<=2);
+  return i===1?{steps:'unknown',code:'return {}'}:{missing:'unit'};
+ },undefined,sample,0);
+ const r=await calculate({...opts,reviewMode:'adaptive',text});
+ assert.deepEqual(Object.keys(r),['clarification']);
+ const parsed=JSON.parse(r.clarification);
+ assert.deepEqual(parsed,{input:null,open:null,note:parsed.note});
+ assert.match(parsed.note,/标定/);
+});
+
+test('a recovered program and a conditional empty branch still need verified output and review',sandbox,async t=>{
+ const empty={steps:'unknown',code:'return {}'};
+ const conditional={...second,code:'if not len(df): return {}\n'+second.code};
+ for(const plans of [[empty,second],[conditional]]){
+  const result=await efficient(t,[...plans,data=>{
+   assert.deepEqual(data.evidence.scalars,{change:6,total:18});
+   return {verdict:'accept',review:'两个指标都核对完成。',answer:'变化为 {{change}}。'};
+  }]);
+  assert.equal(result.proof.attempts,1);
+  assert.equal(result.proof.code,plans.at(-1).code);
+  assert.equal(JSON.parse(result.answer).change,6);
+ }
+ const bad={steps:'invalid',code:"return {'change':df['missing'].sum(),'total':1}"};
+ await assert.rejects(efficient(t,[empty,bad,bad]),{code:'UNRESOLVED_CALCULATION'});
+});
+
 test('failed calculations stop at the authorized budget without a general agent restart',sandbox,async t=>{
  const missing={steps:'invalid column',code:"return {'change':df['missing'].sum(),'total':1}"};
  await assert.rejects(efficient(t,[missing,missing,missing]),{code:'UNRESOLVED_CALCULATION'});

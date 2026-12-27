@@ -1282,7 +1282,13 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
      })});
    }
    controller.signal.throwIfAborted();
-   if(result&&!pendingUpdate()&&!validateFinal(result.answer,result.proof)){
+   if(result?.clarification&&!pendingUpdate()){
+    // A request for missing inputs is neither a verified calculation nor
+    // permission to restart the task with the general tool set.
+    answer=result.clarification;
+    s.agentRun.status='incomplete';
+    s.agentRun.completion={status:'incomplete',steps:0};
+   }else if(result&&!pendingUpdate()&&!validateFinal(result.answer,result.proof)){
     goal.observe('analyze_data',result.proof);
     s.agentRun.goal=goal.snapshot();
     tableCalculation={...result.proof,model};
@@ -1315,7 +1321,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
     }
    });
    answer=result.text;s.agentRun.status=result.state.status;
-  }else if(!tableCalculation){
+  }else if(!tableCalculation&&!answer){
    const continued=taskCheckpoint.reuse(taskResume?.receipts,execute);
    const nextCommand=singleNext();
    const calibratedNext=async state=>{

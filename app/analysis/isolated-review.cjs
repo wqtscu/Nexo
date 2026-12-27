@@ -146,6 +146,30 @@ function insufficientCheck(){
 function completePlan(plan){
  return typeof plan?.code==='string'&&typeof plan.steps==='string'&&!!plan.steps.trim();
 }
+// A literal empty result is the planner's "not identifiable" signal. A
+// conditional return inside a real program still needs to be executed.
+function declinesEstimate(plan){
+ return completePlan(plan)&&/^\s*return\s*\{\s*\}\s*;?\s*$/u.test(plan.code);
+}
+const clarify=`
+Recheck whether the supplied information identifies the estimate. Respect an explicitly confirmed scope, but do not assume unlabelled mixed records belong to one group. If calculable, supply the normal program. If a required input is missing, instead return exactly {"missing":"group|link|unit|measure|definition"} with one reason: membership, pairing key, calibration, data column or estimand. No estimates or prose.`;
+function inputQuestion(plan,text,fields,target){
+ const messages={
+  group:['请补充每行所属的类别或样本分组对照表，才能按指定范围计算。','Please provide group labels for each row or a mapping to the requested group.'],
+  link:['请说明哪些字段用于匹配同一个样本或同一次观测。','Which fields match the same sample or observation across records?'],
+  unit:['请确认读数的存储单位，以及换算为目标单位所需的标定关系。','Please confirm the stored units and the calibration required for conversion.'],
+  measure:['请补充计算所需的测量列，或说明附件中哪些列对应这些测量。','Please supply the required measurements or identify the columns that contain them.'],
+  definition:['现有信息不足以确定结果。请确认统计对象、筛选条件和指标定义。','Please confirm the population, selection criteria and metric definitions.']
+ };
+ // No model text, file values or invented measurements in a clarification.
+ const k=plan?.missing;
+ const choice=typeof k==='string'&&Object.keys(plan).length===1&&Object.hasOwn(messages,k)?k:'definition';
+ const question=messages[choice][/\p{Script=Han}/u.test(text)?0:1];
+ // Preserve an unambiguous requested object without inferring a value
+ // for any quantity. These nulls never enter the calculation evidence.
+ if(!target||!fields?.length||fields.includes(target))return question;
+ return JSON.stringify({...Object.fromEntries(fields.map(key=>[key,null])),[target]:question});
+}
 async function calculate({text,scope,slot,profile,authorize,readBytes,request,signal,directory,projectRoot,interrupted,reviewMode,initialRequest=request}){
  if(!science.eligible(text,scope)||!profile||profile.mode!=='labels'||!slot?.name?.toLowerCase().endsWith('.csv')||
     !Array.isArray(profile.columns)||profile.columns.some(x=>x.length>96||redact(x)!==x||/[\r\n]/.test(x))||
@@ -188,7 +212,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  const context=(inputs.checkScale?units:'')+(complex&&timeline.test(text)?population:'');
  const aliases=input.resultAliases?'\nFor each [output, internal] in resultAliases, use ONLY the internal name in the code. The host restores requested output names. Access reserved column labels by position.':'';
  const contract=(joint?decision.concisePlan+'\n'+limits+context:propose+(complex?design:'')+context)+aliases;
- const limit=complex?3:2;
+ let limit=complex?3:2;
  let attempts=0;
  // Reduce effort only on the first bounded pass. Repairs, disagreements
  // and independent derivations retain the normal model configuration.
@@ -268,9 +292,20 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  while(!stop()){
   if(!candidates.length){
    if(attempts>=limit)break;
-   const plan=replacement??await ask(contract,{...input,...repair},joint&&attempts===0&&!repair);
+   let plan=replacement??await ask(contract,{...input,...repair},joint&&attempts===0&&!repair);
    replacement=undefined;
    repair=undefined;
+   if(joint&&attempts===0&&declinesEstimate(plan)){
+    if(stop())return;
+    // Use one existing repair slot. Do not execute a known-empty body or
+    // count it as an execution in the evidence for a corrected program.
+    limit--;
+    plan=await ask(contract+clarify,input);
+    if(stop())return;
+    if(!completePlan(plan)||declinesEstimate(plan)||Object.hasOwn(plan,'missing')){
+     return {clarification:inputQuestion(plan,text,original,target)};
+    }
+   }
    const item=await evaluate(plan);
    if(stop())return;
    if(!item){

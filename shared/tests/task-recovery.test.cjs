@@ -139,6 +139,31 @@ test('restart recognizes an interrupted native task and restores only its scoped
  assert.equal((await f.raw()).taskCheckpoint,undefined);
 });
 
+test('unidentifiable groups request clarification without a tool restart or evidence on disk',
+ {skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:90000},async t=>{
+ let grants=0,calls=0;
+ const f=await open(t,(h,{id,approval:a})=>{
+  grants++;
+  assert.equal(a.tool,'run_table_code');
+  queueMicrotask(()=>h.agentApproval({id,requestId:a.id,runId:a.runId,decision:'allow_once'}));
+ });
+ const bytes=Buffer.from('pressure,mass\n4,3\n6,4\n');
+ const {references:[ref]}=await f.h.attachWorkflowChatFiles({id:f.id,files:[{name:'sample.csv',base64:bytes.toString('base64')}]});
+ respond=body=>{
+  assert(!body.tools);
+  assert(++calls<=2);
+  return answer(JSON.stringify(calls===1?{steps:'untrusted-sentinel',code:'return {}'}:{missing:'group'}));
+ };
+ const reply=await f.h.chat({id:f.id,references:[ref.id],text:'用附件整表计算各批次质量均值，判断批次偏差是否可靠。'});
+ assert.equal(calls,2);
+ assert.equal(grants,1);
+ assert.equal(reply.agentRun.status,'incomplete');
+ const msg=reply.messages.at(-1);
+ assert.match(msg.text,/分组对照表/);
+ assert(!msg.error&&!msg.tableCalculation);
+ assert(!JSON.stringify(await f.raw()).includes('untrusted-sentinel'));
+});
+
 test('a failed plan stream resumes the same table only on request and with fresh approval',
  {skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:90000},async t=>{
  const grants=[];
