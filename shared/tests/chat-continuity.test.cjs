@@ -25,6 +25,18 @@ test('the requested figures and panel need independent receipts, including after
  goal.revise('不用合成一张组图');assert.equal(goal.validate('完成'),null);
  for(const text of ['如何绘制折线图？','不要画图','解释一下如何计算均值'])assert.equal(guard.create(text).snapshot(),undefined);
 });
+test('a prohibition is not a request for an execution receipt',()=>{
+ for(const text of ['只给建议，不调用工具。','请勿运行工具','不要调用任何工具，解释结果','No tools.','Please do not use any tools.']){
+  assert(guard.forbidsTools(text),text);
+  assert.equal(guard.create(text).snapshot(),undefined);
+  const goal=guard.create('调用工具');
+  assert.deepEqual(goal.snapshot().pending,['工具运行']);
+  goal.revise(text);
+  assert.equal(goal.snapshot(),undefined);
+ }
+ for(const text of ['使用工具','不要执行这个工具，再绘制折线图','如果不调用工具会怎样？','Do not run this tool.'])assert(!guard.forbidsTools(text),text);
+ assert.deepEqual(guard.requirements('不调用这个工具，画图'),{chart:1});
+});
 test('no repeat loop after a successful operation and no duplicate goal receipts',async()=>{
  let executions=0,finish;
  await require('../../app/agent/workspace-agent.cjs').runAgent({stallLimit:3,progressLimit:120,

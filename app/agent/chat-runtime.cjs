@@ -225,7 +225,9 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    }
  }
  const knowledgeContext=knowledge?.context(text);
- const goal=require('./task-goal.cjs').create(text,taskResume?.receipts,!team&&!linkedExcerptOnly&&!noFigure&&!autoBuild&&!chatApplications.requested(text)&&!s.marketAgent&&s.agentPermission!=='read_only');
+ const {create:createGoal,forbidsTools}=require('./task-goal.cjs');
+ let noTools=forbidsTools(text);
+ const goal=createGoal(text,taskResume?.receipts,!team&&!linkedExcerptOnly&&!noFigure&&!autoBuild&&!chatApplications.requested(text)&&!s.marketAgent&&s.agentPermission!=='read_only');
  const overview=()=>({...agentOverview(s),folders:roots.map(({id,name})=>({id,name})),
   ...(discovery.file?{selected_files:[discovery.file],file_guidance:'Use the named file matched inside the authorized folder. Inspect by exact rootId/path. Preserve source units and cite the file, sheet and range.'}:{}),
   ...(discovery.database?{local_database_profile:discovery.database}:{}),
@@ -264,6 +266,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
  const defaultExecution={model,key,controller};
  let sourceReference;
  const execute=async(name,a,proposalApproved=false,scope=defaultExecution)=>{
+  if(noTools||fieldNote?.standalone)throw Error('本轮只提供文字回复，不调用工具。');
   if(retryFolderId&&!retryTools.has(name))throw Error('此次仅恢复授权文件夹读取和分析，未执行其他操作。');
   if(locked&&excludedForLock.has(name))throw Error('本轮只核对已定位的指定论文，不能切换或新增其他来源。');
   if(discovery.libraryId&&['manage_literature','organize_literature','classify_literature','save_discovered_papers','fetch_open_full_text'].includes(name))throw Error('自动匹配的文献集合仅供本轮检索和阅读。');
@@ -1136,7 +1139,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
   const scienceGuidance=science.guidanceFor(text);
   if(fieldNote)referenceInstruction+=fieldNote.evidence;
   const applicationTools = new Set(['build_local_app','publish_local_app','run_installed_agent']);
-  const availableTools=tools=>fieldNote?.standalone||linkedExcerptOnly||citationPolicyQuestion()?[]:tools.filter(({function:{name}})=>
+  const availableTools=tools=>noTools||fieldNote?.standalone||linkedExcerptOnly||citationPolicyQuestion()?[]:tools.filter(({function:{name}})=>
    (!handoff||handoff.allows(name)) && support.allowsLiteratureTool(text,name) &&
    (!locked||!excludedForLock.has(name)) &&
    (!(focusedAuthoring||focusedRun)||supplementRevision>0||applicationTools.has(name)) &&
@@ -1159,7 +1162,9 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    const result=[];
    for(const item of updates){
     text+='\n用户后续补充：'+item.text;
-    goal.revise(item.text);s.agentRun.goal=goal.snapshot();
+    if(!noTools)goal.revise(item.text);
+    noTools||=forbidsTools(item.text);
+    s.agentRun.goal=goal.snapshot();
     if(s.databaseContext)browseSelection=recordBrowse.scope(item.text)||browseSelection;
     if(s.databaseContext||s.experimentContext)tailRequested=recordBrowse.readsTail(item.text)||tailRequested;
     browsedRecords=false;readRecordTail=false;
@@ -1232,7 +1237,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
   if(!handoff&&!team&&!taskResume&&!resume&&!unavailable&&!storeBuild&&!locked&&!s.marketAgent&&!s.databaseContext&&!s.experimentContext&&
      !editTarget&&!extensionContext&&!focusedRun&&!canAuthorApplication&&!imageReferences.length&&!retryFolderId&&
      workflowFiles.length===1&&visibleFiles.length===1&&selectedReferences.length===1&&attachmentsScope.length===1&&
-     !fieldNote&&science.canRead(text)&&goal.permitsTableResult()&&!pendingUpdate()&&(scientific||ambiguous||measures.eligible(text))){
+     !noTools&&!fieldNote&&science.canRead(text)&&goal.permitsTableResult()&&!pendingUpdate()&&(scientific||ambiguous||measures.eligible(text))){
    let profile;
    const read=async(action,params={})=>{
     controller.signal.throwIfAborted();

@@ -206,6 +206,11 @@ test('a pasted field note keeps its original text but its next step grants no to
  const saved=await h.sessionGet({id});
  assert.equal(saved.messages.find(m=>m.id===response.id).fieldReplyHeader,response.fieldReplyHeader);
  assert(!state.messages.some(m=>m.kind==='agent_tool'||m.tableCalculation));
+ const next=await h.createSession();
+ const extra=await h.chat({id:next.id,text:note+'\n\n请给我验证建议，不调用工具。'});
+ assert.equal(extra.agentRun.status,'completed');
+ assert.equal(extra.messages.findLast(m=>m.kind==='agent').fieldReplyHeader,response.fieldReplyHeader);
+ assert(!extra.messages.some(m=>m.kind==='agent_tool'||m.tableCalculation));
 });
 test('coverage in a scientific question is not a request to overwrite files',()=>{
  for(const q of ['分析工况覆盖与分层差','不同站点同场超标的频率','给出筛查召回率，说明覆盖情况'])assert(eligible(q));
