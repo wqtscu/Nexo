@@ -82,6 +82,14 @@ final class FieldJournalTests: XCTestCase {
         let heading = "Nexo · 现场记录"
         let text = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", heading)).firstMatch
+        let format = app.buttons["handoff.format"]
+        XCTAssertTrue(format.waitForExistence(timeout: 10))
+        XCTAssertFalse(text.exists)
+        for field in [title, project, status, observation, reason, next] {
+            XCTAssertTrue(app.staticTexts[field].exists, "Missing preview field \(field)")
+        }
+        if app.launchArguments.contains("UICTContentSizeCategoryAccessibilityM") { capture("06-share", dark: true) }
+        tap(format)
         XCTAssertTrue(text.waitForExistence(timeout: 10))
         let lines = text.label.components(separatedBy: "\n")
         XCTAssertEqual(lines.count, 9)
@@ -98,7 +106,9 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertTrue(app.buttons["handoff.copy"].isEnabled)
         XCTAssertTrue(app.buttons["handoff.copy"].isHittable)
         XCTAssertTrue(app.buttons["分享这条记录"].exists)
-        if app.launchArguments.contains("UICTContentSizeCategoryAccessibilityM") { capture("06-share", dark: true) }
+        tap(format)
+        XCTAssertTrue(app.staticTexts[observation].waitForExistence(timeout: 10))
+        XCTAssertFalse(text.exists)
         tap(app.buttons["关闭"])
         return (id, time)
     }

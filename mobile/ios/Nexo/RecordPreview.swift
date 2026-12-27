@@ -95,7 +95,9 @@ struct RecordSection: View {
 private struct SharePreviewSheet: View {
     let entry: FieldRecord
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
     @State private var copied = false
+    @State private var showText = false
 
     var body: some View {
         let text = entry.plainText
@@ -107,14 +109,23 @@ private struct SharePreviewSheet: View {
                             .font(.subheadline).foregroundStyle(.secondary)
                             .accessibilityIdentifier("handoff.limit")
                     }
-                    Text(verbatim: text)
-                        .font(.callout).lineSpacing(5).textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(18)
-                        .background(Color(uiColor: .secondarySystemBackground),
-                                    in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    Text("粘贴到桌面 Nexo 对话。收到建议后，回到「跟进」确认。")
-                        .font(.footnote).foregroundStyle(.secondary)
+                    if showText {
+                        Text(verbatim: text)
+                            .font(.callout).lineSpacing(5).textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(entry.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                            if !entry.project.isEmpty { Text(entry.project).foregroundStyle(.secondary) }
+                            Text(entry.status).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Divider()
+                        RecordSection("观察", text: entry.observation)
+                        RecordSection("判断依据", text: entry.reason)
+                        RecordSection("下一步", text: entry.next)
+                        Text("分享内容含记录编号和更新时间，供桌面建议匹配原记录。")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
                 .frame(maxWidth: 620, alignment: .leading).padding(24)
                 .frame(maxWidth: .infinity)
@@ -126,6 +137,7 @@ private struct SharePreviewSheet: View {
                         copied = true
                     } label: {
                         Label(copied ? "已复制" : "复制记录", systemImage: copied ? "checkmark" : "doc.on.doc")
+                            .foregroundStyle(scheme == .dark ? Color.black : Color.white)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
@@ -145,6 +157,11 @@ private struct SharePreviewSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(showText ? "预览" : "原文") { showText.toggle() }
+                        .accessibilityLabel(showText ? "查看记录预览" : "查看完整分享文本")
+                        .accessibilityIdentifier("handoff.format")
+                }
             }
         }
     }
