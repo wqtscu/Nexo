@@ -6,6 +6,23 @@ final class HandoffTests: XCTestCase {
     private let instant = Date(timeIntervalSince1970: 1_700_000_000.875)
     private let suggestion = "按工位分层。\n保留未更换夹具的对照样。"
 
+    func testTimelineAndSearchShowTheRelevantPassageWithoutChangingTheRecord() {
+        var entry = FieldRecord()
+        entry.title = "复核"
+        entry.observation = "读数波动"
+        entry.reason = String(repeating: "复测🧪\n", count: 100) + "Check fixture"
+        entry.next = "更换工位"
+        let original = entry.plainText
+        XCTAssertEqual(entry.preview(pendingOnly: false, query: ""), "读数波动")
+        XCTAssertEqual(entry.preview(pendingOnly: true, query: ""), "更换工位")
+        XCTAssertTrue(entry.matches("  FIXTURE "))
+        XCTAssertTrue(entry.preview(pendingOnly: true, query: "  FIXTURE ").hasSuffix("Check fixture"))
+        XCTAssertEqual(entry.plainText, original)
+        entry.observation = entry.title
+        entry.reason = "   "
+        XCTAssertEqual(entry.preview(pendingOnly: false, query: ""), "更换工位")
+    }
+
     private func withNotebook(_ test: (Notebook, URL, FieldRecord) throws -> Void) throws {
         let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: folder) }

@@ -18,6 +18,21 @@ final class FieldJournalTests: XCTestCase {
         control.tap()
     }
 
+    private func capture(_ name: String) {
+        #if targetEnvironment(simulator)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "NexoJournal-" + name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        #endif
+    }
+
+    private func checkExcerpt(_ text: String) {
+        let preview = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(preview.waitForExistence(timeout: 10), "Missing excerpt \(text)")
+    }
+
     private func enter(_ value: String, in label: String) {
         // SwiftUI reports a vertical TextField as a text view on some iOS releases.
         let match = NSPredicate(format: "label CONTAINS %@ OR placeholderValue == %@", label, label)
@@ -48,14 +63,21 @@ final class FieldJournalTests: XCTestCase {
         ])
         // Inspect the handoff actions without writing to the system pasteboard.
         XCTAssertTrue(app.buttons["handoff.copy"].isEnabled)
+        XCTAssertTrue(app.buttons["handoff.copy"].isHittable)
         XCTAssertTrue(app.buttons["分享这条记录"].exists)
+        if app.launchArguments.contains("UICTContentSizeCategoryAccessibilityM") { capture("06-share") }
         tap(app.buttons["关闭"])
         return (id, time)
     }
 
     func testRecordHandoffAndFollowUpSurviveRelaunch() throws {
         continueAfterFailure = false
+        let appearance = XCUIDevice.shared.appearance
+        defer { XCUIDevice.shared.appearance = appearance }
+        XCUIDevice.shared.appearance = .light
         app.launch()
+        XCTAssertTrue(app.buttons["field.create"].waitForExistence(timeout: 10))
+        capture("01-start")
         tap(app.buttons["field.create"])
         let save = app.buttons["field.save"]
         XCTAssertTrue(save.waitForExistence(timeout: 10))
@@ -66,16 +88,25 @@ final class FieldJournalTests: XCTestCase {
         enter(reason, in: "判断依据")
         enter(next, in: "下一步")
         tap(save)
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        checkExcerpt(observation)
+        capture("02-journal")
         tap(row)
+        XCTAssertTrue(app.buttons["分享预览"].waitForExistence(timeout: 10))
+        capture("03-detail")
         let original = try checkPreview(status: "待跟进")
 
         tap(app.tabBars.buttons["跟进"])
+        checkExcerpt(next)
         tap(row)
+        XCTAssertTrue(app.buttons["标记已复核"].waitForExistence(timeout: 10))
+        capture("04-followup")
         tap(app.buttons["标记已复核"])
         let removed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: row)
         wait(for: [removed], timeout: 10)
 
         app.terminate()
+        XCUIDevice.shared.appearance = .dark
         app.launch()
         tap(row)
         let reviewed = try checkPreview(status: "已复核")
@@ -85,8 +116,11 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertTrue(app.buttons["标记已复核"].waitForExistence(timeout: 10))
 
         app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
         app.launch()
         tap(app.tabBars.buttons["跟进"])
+        checkExcerpt(next)
+        capture("05-dark")
         tap(row)
         let restored = try checkPreview(status: "待跟进")
         XCTAssertEqual(restored.id, original.id)

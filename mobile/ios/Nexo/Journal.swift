@@ -3,6 +3,7 @@ import SwiftUI
 struct Journal: View {
     let pendingOnly: Bool
     @EnvironmentObject private var notebook: Notebook
+    @Environment(\.calendar) private var calendar
     @State private var query = ""
     @State private var draft: RecordDraft?
     @State private var issue: String?
@@ -32,11 +33,8 @@ struct Journal: View {
                     recordList
                 }
             }
-            .navigationTitle(pendingOnly ? "跟进" : "现场")
+            .navigationTitle(pendingOnly ? "待跟进" : "现场记录")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("Nexo").font(.headline).tracking(-0.5).foregroundStyle(.primary)
-                }
                 if !notebook.unavailable && (hasEntries || !query.isEmpty) {
                     ToolbarItem(placement: .topBarTrailing) {
                         if pendingOnly {
@@ -77,14 +75,11 @@ struct Journal: View {
 
     private var emptyState: some View {
         ContentUnavailableView {
-            VStack(spacing: 16) {
-                Image("Nexo").resizable().scaledToFit().frame(width: 76, height: 76).accessibilityHidden(true)
-                Text(pendingOnly ? "暂无待跟进事项" : "记下现场的变化")
-                    .font(.title2.weight(.semibold))
-            }
+            Label(pendingOnly ? "暂无待跟进事项" : "刚刚观察到了什么？",
+                  systemImage: pendingOnly ? "checkmark.circle" : "waveform.path")
         } description: {
-            Text(pendingOnly ? "粘贴桌面建议，确认后追加到原记录。普通文字会新建草稿。"
-                             : "记录观察、判断依据和下一步。")
+            Text(pendingOnly ? "粘贴桌面建议，核对后追加到原记录。"
+                             : "先记下变化，稍后再补充判断依据。")
         } actions: {
             if pendingOnly {
                 paste.controlSize(.large)
@@ -96,28 +91,41 @@ struct Journal: View {
 
     private var recordList: some View {
         let matching = records
-        return List(matching) { entry in
-            NavigationLink(value: entry.id) {
-                EntryRow(entry: entry, pendingOnly: pendingOnly)
-            }
-            .listRowInsets(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 16))
-            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                Button {
-                    do { try notebook.toggleReview(entry) }
-                    catch { issue = error.localizedDescription }
-                } label: {
-                    Label(entry.reviewed ? "移回跟进" : "标记已复核",
-                          systemImage: entry.reviewed ? "arrow.uturn.backward" : "checkmark")
-                }.tint(.accentColor)
+        let days = Dictionary(grouping: matching) { calendar.startOfDay(for: $0.updatedAt) }
+        return List {
+            ForEach(days.keys.sorted(by: >), id: \.self) { day in
+                Section {
+                    ForEach(days[day] ?? []) { entry in row(entry) }
+                } header: {
+                    Text(day.formatted(.dateTime.year().month().day()))
+                        .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                        .textCase(nil)
+                }
             }
         }
         .listStyle(.plain)
         .scrollDismissesKeyboard(.interactively)
-        .searchable(text: $query, placement: .navigationBarDrawer, prompt: "搜索标题、项目或记录内容")
+        .searchable(text: $query, placement: .navigationBarDrawer, prompt: "搜索项目、观察或依据")
         .overlay {
             if matching.isEmpty {
                 ContentUnavailableView.search(text: query)
             }
+        }
+    }
+
+    private func row(_ entry: FieldRecord) -> some View {
+        NavigationLink(value: entry.id) {
+            EntryRow(entry: entry, pendingOnly: pendingOnly, query: query)
+        }
+        .listRowInsets(EdgeInsets(top: 15, leading: 20, bottom: 15, trailing: 16))
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button {
+                do { try notebook.toggleReview(entry) }
+                catch { issue = error.localizedDescription }
+            } label: {
+                Label(entry.reviewed ? "移回跟进" : "标记已复核",
+                      systemImage: entry.reviewed ? "arrow.uturn.backward" : "checkmark")
+            }.tint(.accentColor)
         }
     }
 }
@@ -125,33 +133,33 @@ struct Journal: View {
 private struct EntryRow: View {
     let entry: FieldRecord
     let pendingOnly: Bool
-
-    private var excerpt: String {
-        let options = pendingOnly ? [entry.next, entry.observation, entry.reason]
-                                  : [entry.observation, entry.reason, entry.next]
-        return options.first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? ""
-    }
+    let query: String
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(entry.title).font(.headline).lineLimit(2)
-            if !excerpt.isEmpty && excerpt != entry.title {
-                Text(excerpt).foregroundStyle(.secondary).lineLimit(2)
+        let preview = entry.preview(pendingOnly: pendingOnly, query: query)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(entry.title).font(.headline).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            if !preview.isEmpty {
+                Text(preview).font(.subheadline).foregroundStyle(.secondary)
+                    .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { metadata }
-                VStack(alignment: .leading, spacing: 5) { metadata }
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                if !pendingOnly {
+                    Label(entry.status, systemImage: entry.reviewed ? "checkmark.circle" : "circle.dashed")
+                        .foregroundStyle(entry.reviewed ? Color.secondary : Color.accentColor)
+                        .layoutPriority(1)
+                }
+                if !entry.project.isEmpty {
+                    Text(entry.project).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                }
+                Text(entry.updatedAt, format: .dateTime.hour().minute()).monospacedDigit()
+                    .layoutPriority(1)
             }.font(.caption).foregroundStyle(.secondary)
         }.padding(.trailing, 6).accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder private var metadata: some View {
-        if !pendingOnly {
-            Label(entry.status, systemImage: entry.reviewed ? "checkmark.circle" : "circle.dashed")
-                .foregroundStyle(entry.reviewed ? Color.secondary : Color.accentColor)
-        }
-        if !entry.project.isEmpty { Text(entry.project).lineLimit(1) }
-        Text(entry.updatedAt, format: .dateTime.year().month().day().hour().minute())
     }
 }
 

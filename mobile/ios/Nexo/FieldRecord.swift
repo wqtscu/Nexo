@@ -49,6 +49,26 @@ struct FieldRecord: Codable, Identifiable, Equatable {
             .contains { $0.localizedStandardContains(term) }
     }
 
+    // Show the matching passage even when it is deep inside a long rationale.
+    // Slicing here only affects the list, never the editor or handoff.
+    func preview(pendingOnly: Bool, query: String) -> String {
+        let fields = pendingOnly ? [next, observation, reason] : [observation, reason, next]
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !term.isEmpty {
+            for text in fields {
+                guard let hit = text.localizedStandardRange(of: term) else { continue }
+                let start = text.index(hit.lowerBound, offsetBy: -12, limitedBy: text.startIndex) ?? text.startIndex
+                let context = text[start...].prefix(160).split(whereSeparator: \.isNewline).joined(separator: " ")
+                return (start == text.startIndex ? "" : "…") + context
+            }
+        }
+        for text in fields {
+            let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !value.isEmpty && value != title { return String(value.prefix(160)) }
+        }
+        return ""
+    }
+
     // Keep the complete multiline fields in storage. Only the explicit export is flattened.
     var plainText: String {
         func oneLine(_ value: String) -> String {

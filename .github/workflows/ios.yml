@@ -16,6 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Exercise the journal and handoff on an isolated iPhone
+        id: simulator
         run: |
           set -euo pipefail
           work="$(mktemp -d "$RUNNER_TEMP/nexo.XXXXXX")/build"
@@ -31,3 +32,43 @@ jobs:
             -testLanguage zh-Hans -testRegion CN -parallel-testing-enabled NO \
             -derivedDataPath "$work/DerivedData" -resultBundlePath "$work/Tests.xcresult" \
             COMPILER_INDEX_STORE_ENABLE=NO
+          echo "work=$work" >> "$GITHUB_OUTPUT"
+      - name: Collect only the named synthetic journal views
+        if: github.event_name == 'push'
+        working-directory: ${{ steps.simulator.outputs.work }}
+        run: |
+          set -euo pipefail
+          xcrun xcresulttool export attachments --path Tests.xcresult --output-path Attachments
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          source = Path("Attachments")
+          target = Path("Screens")
+          target.mkdir()
+          expected = {"01-start", "02-journal", "03-detail", "04-followup", "05-dark", "06-share"}
+          for test in json.loads((source / "manifest.json").read_bytes()):
+              if "testRecordHandoffAndFollowUpSurviveRelaunch" not in test["testIdentifier"]:
+                  continue
+              for item in test["attachments"]:
+                  name = item["suggestedHumanReadableName"]
+                  view = next((v for v in expected if name.startswith("NexoJournal-" + v)), None)
+                  if not view or item["isAssociatedWithFailure"]:
+                      continue
+                  path = source / item["exportedFileName"]
+                  if path.parent != source or path.is_symlink() or not path.is_file():
+                      raise ValueError("Unexpected attachment path")
+                  data = path.read_bytes()
+                  if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                      raise ValueError("Expected a PNG")
+                  (target / (view + ".png")).write_bytes(data)
+                  expected.remove(view)
+          if expected:
+              raise ValueError(f"Missing journal views: {sorted(expected)}")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name == 'push'
+        with:
+          name: nexo-ios-journal
+          path: ${{ steps.simulator.outputs.work }}/Screens/*.png
+          if-no-files-found: error
+          retention-days: 3
