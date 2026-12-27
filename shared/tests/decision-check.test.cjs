@@ -645,3 +645,108 @@ test('only the first proposal and audit can use the initial request configuratio
  await assert.rejects(run([second,second],'请独立复算总量和差值。'),{code:'UNRESOLVED_CALCULATION'});
  assert.deepEqual(routes,['normal','normal']);
 });
+
+test('the conclusion, limits and experiment share one checked renderer',sandbox,async t=>{
+ const verdict={verdict:'accept',review:'独立样本数',answer:'总计 {{total}}。',limits:'仅反映本批。',test:'换一批重复。'};
+ const result=await efficient(t,[second,verdict]);
+ assert.equal(JSON.parse(result.answer).reason,'总计 18。\n\n仅反映本批。\n\n换一批重复。');
+ assert.equal(check.reviewedAnswer(verdict,'reason','请勿设计实验'),verdict.answer+'\n\n仅反映本批。');
+ assert.equal(check.reviewedAnswer({...verdict,limits:verdict.answer,test:''}),verdict.answer);
+ for(const limits of [null, [], {answer:'untrusted'},42])assert.equal(check.reviewedAnswer({...verdict,limits}),undefined);
+ const rejected=await efficient(t,[second,{...verdict,limits:'{{uncomputed}}'},()=>({answer:'待核实。'})]);
+ assert.equal(JSON.parse(rejected.answer).reason,'待核实。');
+});
+
+const provisional={...second,assuming:'prefiltered'};
+const checkedScope={verdict:'accept',scope:'conditional',review:'只在所列行内成立',answer:'需确认样件筛选，变化 {{change}}。'};
+test('either first pass can flag population uncertainty without an extra request',sandbox,async t=>{
+ for(const plan of [second,provisional]){
+  const result=await efficient(t,[(data,prompt)=>{
+   assert.match(prompt,/"assuming":"prefiltered"/);
+   return plan;
+  },(data,prompt)=>{
+   assert.match(prompt,/"scope":"conditional"/);
+   return checkedScope;
+  }]);
+  assert.equal(result.proof.scopeAssumption,'prefiltered');
+  assert.match(JSON.parse(result.answer).reason,/^以下结果仅在/);
+ }
+ const saved=[];
+ await assert.rejects(efficient(t,[provisional,()=>{throw Error('offline')}],{
+  rememberPlan:p=>saved.push(p)
+ }),/offline/);
+ assert.deepEqual(saved,[]);
+});
+
+test('an uncertain population needs a separate agreement and a host qualification',sandbox,async t=>{
+ const text='仅考虑冷加工样件，若有必要，请给出有条件的估计。'+adaptive.text;
+ const result=await efficient(t,[{},provisional,(data,prompt)=>{
+  assert.match(prompt,/Scope is unverified/);
+  assert.equal(data.evidence.scalars.total,18);
+  assert(!Object.hasOwn(data.evidence,'steps'));
+  return checkedScope;
+ }],{text});
+ const {change,total,reason}=JSON.parse(result.answer);
+ assert.deepEqual([change,total],[6,18]);
+ assert.match(reason,/^以下结果仅在附件已按目标范围筛选时成立/);
+ assert.match(reason,/需确认样件筛选，变化 6/);
+ assert.equal(result.proof.scopeAssumption,'prefiltered');
+ assert.match(result.proof.review,/请先确认/);
+ assert.equal(result.proof.attempts,1);
+ const plain=await efficient(t,[{},provisional,checkedScope],{text:'Estimate the total and change in power for the subset. Explain the mechanism and assess whether to deploy.'});
+ assert.match(plain.answer,/^These results apply only if/);
+});
+
+test('a provisional scope cannot outlive a rejection, invalid rendering or a refusal to assume',sandbox,async t=>{
+ const empty={steps:'未确定',code:'return {}'};
+ const missing=async (answers,extra={})=>{
+  const result=await efficient(t,answers,extra);
+  assert.deepEqual(Object.keys(result),['clarification']);
+  const {total,change,reason}=JSON.parse(result.clarification);
+  assert.deepEqual([total,change],[null,null]);
+  assert.match(reason,/分组对照表/);
+ };
+ for(const text of ['原始记录混合了多类，已删除类别列。','不要假设已筛选。','Unfiltered data. ','Do not assume a group. '])
+  await missing([empty,provisional],{text:text+adaptive.text});
+ await missing([provisional],{text:'不允许假定分组。'+adaptive.text});
+ await missing([second,checkedScope],{text:'不得猜测分组。'+adaptive.text});
+ await missing([second,{verdict:'clarify'}]);
+ await missing([second,{...checkedScope,scope:'unrecognized'}]);
+ await missing([second,{verdict:'verify'},provisional]);
+ await missing([empty,{...provisional,assuming:'arbitrary'}]);
+ await missing([empty,{...provisional,missing:'group'}]);
+ await missing([empty,{...provisional,code:'return {}'}]);
+ for(const last of [{...checkedScope,scope:undefined},{...checkedScope,verdict:'clarify'},
+  {...checkedScope,verdict:'verify'},{...checkedScope,answer:'{{not_bound}}'}])
+  await missing([empty,provisional,last]);
+ const saved=[];
+ await assert.rejects(efficient(t,[empty,provisional,()=>{throw Error('offline')}],{
+  rememberPlan:p=>saved.push(p)
+ }),/offline/);
+ assert.deepEqual(saved,[]);
+});
+
+test('uncertainty survives corrections, independent checks and transposed fields',sandbox,async t=>{
+ const saved=[];
+ const stop=async answers=>{
+  const result=await efficient(t,answers,{rememberPlan:p=>saved.push(p)});
+  assert.deepEqual(Object.keys(result),['clarification']);
+  assert.equal(JSON.parse(result.clarification).total,null);
+ };
+ await stop([{...second,scope:'conditional'}]);
+ await stop([{...second,missing:'group'}]);
+ await stop([second,{...checkedScope,assuming:'prefiltered'}]);
+ await stop([second,{verdict:'verify'},replacement,{...checkedScope,candidate:1}]);
+ await stop([second,{verdict:'revise',steps:'缺列',code:'def solve(df):\n    return {}'}]);
+ await stop([{steps:'错误列',code:"return {'total':df['missing'].sum()}"},{}]);
+ const parallel=await calculate(await options(t,i=>i===1?provisional:second));
+ assert.deepEqual(Object.keys(parallel),['clarification']);
+ assert.deepEqual(saved,[]);
+});
+
+test('a prohibition on assumptions differs from asking about a confounder',sandbox,async t=>{
+ const blocked=await efficient(t,[provisional],{text:'Do not make any assumptions. '+adaptive.text});
+ assert.deepEqual(Object.keys(blocked),['clarification']);
+ const allowed=await efficient(t,[provisional,checkedScope],{text:'可按已筛选条件估计，请解释混杂影响。'+adaptive.text});
+ assert.equal(allowed.proof.scopeAssumption,'prefiltered');
+});

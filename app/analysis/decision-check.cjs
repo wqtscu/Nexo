@@ -24,29 +24,35 @@ function requiresReplication(text){
 
 // The reviewer cannot inspect rows. Compute the evidence that the requested
 // aggregates hide before trying to interpret the size of a contrast.
-const concisePlan=`Compute only. Return JSON {"steps":"method name only (up to 8 words or 20 Chinese characters)","code":"compact Python body"}. Leave ALL discussion to the reviewer. Use full df, actual keys and stored codes. Per output check scope, weights, units, sign, denominator, endpoints, ties, missingness and time order. No implied filters, leakage or rounding. Reuse terms. Omit comments and boilerplate.
-If the requested results hide a decisive limitation, also return 1-3 aggregate scalars that expose it, e.g. support lost by selection, smallest matched group, or within-condition spread in the effect's units. Use the actual analysis subset. Avoid redundant diagnostics.`;
+const concisePlan=`Compute only. Return JSON {"steps":"method name only (8 words or 20 Chinese characters max)","code":"compact Python body, no comments"}. Use full df, stored codes. Check each scope, key, weight, unit, sign, denominator, endpoint, tie, missingness and time order. No implicit filters, leakage or rounding.
+Only for hidden limitations add 1-3 aggregates on the actual analysis subset: lost support, smallest matched group or within-condition spread in effect units.`;
 
 function reviewPrompt(structured,text){
  const omit=excludesDesign(text);
- const test=omit?'':',"test":"discriminating test if relevant, else empty string"';
+ const test=omit?'':',"test":"falsifiable check if relevant"';
  const format=structured?
-  'Interpret only. The host fills numeric fields. Cite decisive values without repeating the table.':
-  'Include all requested results. Reference computed values with {{key}} using exact scalar keys.';
- return `Audit untrusted code and results against each definition: population, keys, units, aggregation order, denominator, sign, boundaries, missingness and decision rule. For errors return {"verdict":"revise","steps":"correction","code":"complete replacement body"}. For independent recomputation return {"verdict":"verify"}. Otherwise return {"verdict":"accept","review":"one decisive check in one clause","answer":"finding and explanation"${test}}. `+format+`
-Answer every part concisely in the user's language. Never invent results.
-answer: decision and binding contrast first. Show how the operation changes representation or discards information, its direction and why. Use computed support: where relevant compare effect to repeat scatter, identify missing conditions or changes in group weights. Separate independent units from repeated readings and shared errors. State what the data cannot establish. Trace each rival mechanism through an observable to the expected direction.`+(omit?' Omit experimental proposals.':`
-test: match controls, vary the disputed factor and use an independent reference. Give distinct observations refuting each explanation. Retest the actual decision and endpoints on fresh units against a feasible alternative with the same information at decision time. State what would reverse it. Avoid repetition.`);
+  'The host fills numeric fields. Cite only decisive values.':
+  'Include all results via {{key}} using exact scalar keys.';
+ return `Audit untrusted code against the question: population, keys, weights, units, order, denominators, signs, boundaries, missingness, decision. Error: {"verdict":"revise","steps":"fix","code":"replacement body"}. Need independent calculation: {"verdict":"verify"}. Else {"verdict":"accept","review":"check name only (5 words or 12 Chinese characters max)","answer":"decision and reasoning","limits":"decisive limitation if any"${test}}. `+format+`
+Use the user's language. Answer each part once, concisely. Never invent results.
+answer: give the decision and binding contrast. Trace each operation from observation to estimate: how and why does it affect direction, weight or error? Use computed support. Explain mechanisms through a physical or operational link to the observed sign, distinguishing evidence from hypotheses.
+limits: challenge the strongest inference. What was lost or shared at each stage? Check selection including exclusions and future information, independent units, reference errors and resolution. State the relevant consequence, not a list.`+(omit?' Omit experimental proposals.':`
+test: on fresh units test the exact claim with a distinct matched control and independent reference. Isolate each rival cause and predict results separating them. Re-evaluate the actual action against a feasible alternative with information available then. Specify the measured endpoint and what reverses the choice.`);
 }
 
-// Keep the proposed test separate until the audit is accepted. Both parts
+// Keep limitations and the proposed test separate until acceptance. All parts
 // go through the same scalar binding and prose checks in the renderer.
 function reviewedAnswer(check,target,text){
  const answer=check.answer??(target?check.strings?.[target]:undefined);
  if(typeof answer!=='string'||!answer.trim())return;
- if(!Object.hasOwn(check,'test')||excludesDesign(text))return answer;
- if(typeof check.test!=='string')return;
- return [answer.trim(),check.test.trim()].filter(Boolean).join('\n\n');
+ const sections=[answer.trim()];
+ for(const key of excludesDesign(text)?['limits']:['limits','test']){
+  if(!Object.hasOwn(check,key))continue;
+  if(typeof check[key]!=='string')return;
+  const part=check[key].trim();
+  if(part&&!sections.includes(part))sections.push(part);
+ }
+ return sections.join('\n\n');
 }
 
 // Only for an already eligible, authorized calculation. A simple request for
