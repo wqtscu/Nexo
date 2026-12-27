@@ -37,7 +37,15 @@ final class FieldJournalTests: XCTestCase {
 
     private func capture(_ name: String, dark: Bool = false) {
         #if targetEnvironment(simulator)
-        let screenshot = app.screenshot()
+        // Appearance changes can reach the window after the control tree.
+        // Keep the last frame and require the rendered pixels to match.
+        let deadline = Date().addingTimeInterval(5)
+        var screenshot = app.screenshot()
+        while Date() < deadline, let image = screenshot.image.cgImage, let level = brightness(image),
+              dark ? level >= 0.4 : level <= 0.6 {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            screenshot = app.screenshot()
+        }
         let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = "NexoJournal-" + name
         attachment.lifetime = .keepAlways
@@ -99,8 +107,8 @@ final class FieldJournalTests: XCTestCase {
         continueAfterFailure = false
         let appearance = XCUIDevice.shared.appearance
         defer { XCUIDevice.shared.appearance = appearance }
-        app.launch()
         XCUIDevice.shared.appearance = .light
+        app.launch()
         XCTAssertTrue(app.buttons["field.create"].waitForExistence(timeout: 10))
         capture("01-start")
         tap(app.buttons["field.create"])
@@ -131,8 +139,8 @@ final class FieldJournalTests: XCTestCase {
         wait(for: [removed], timeout: 10)
 
         app.terminate()
-        app.launch()
         XCUIDevice.shared.appearance = .dark
+        app.launch()
         tap(row)
         let reviewed = try checkPreview(status: "已复核")
         XCTAssertEqual(reviewed.id, original.id)
@@ -143,8 +151,8 @@ final class FieldJournalTests: XCTestCase {
         app.terminate()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
                                 "-NexoDarkPreview"]
-        app.launch()
         XCUIDevice.shared.appearance = .dark
+        app.launch()
         tap(app.tabBars.buttons["跟进"])
         checkExcerpt(next)
         XCTAssertEqual(XCUIDevice.shared.appearance, .dark)
