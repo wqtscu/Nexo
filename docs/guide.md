@@ -102,19 +102,23 @@ python3 -B scripts/restore-studies.py --astronomy /path/to/Pantheon+SH0ES.dat --
 
 真实数据验收用 `npm run test:data`。它从 `test-data` 读取「Neox test data」原件，验证 NDAX、Excel 选区、图片和导出，自动清理临时产物。可用 `NEXO_TEST_DATA` 指定该数据目录的绝对路径。Origin `.opju` 会被跳过。`npm test` 运行代码单测。聊天、项目和设置位于 `~/Library/Application Support/Nexo/native-data`。
 
+### 多人协作
+
+不同开发者用各自的 GitHub 和 Codex 登录，通过 [Fork 和 PR 协作](../CONTRIBUTING.md)。每个任务从官方 `develop` 创建独立分支。手机、桌面和共享逻辑在工单中分配负责人，跨端约定有变更时共同确认输入、输出和兼容性。多人不必共享一个 Dot、电脑账户或模型订阅。
+
 ### Dot 协调云端开发与本地实测
 
-每项任务只设一名开发负责人，日常 PR 选择 `codex/nexo-research-handoff` 作为目标分支。下方三端回执由 Codex 核对，Dot 负责安排会话和转交结果。
+每项任务只设一名开发负责人，日常 PR 选择 `develop` 作为目标分支。下方三端回执由 Codex 核对，Dot 负责安排会话和转交结果。
 
 把以下任务交给同一个 Dot。每台电脑用单独的本地线程，Git 负责同步源码，三方用同一个 40 位提交号交接。这里只同步程序，研究数据和个人资料仍由各设备保管。
 
-> 在仓库 wqtscu/Nexo 从 codex/nexo-research-handoff 开始，先读 AGENTS.md 和 docs/guide.md 的「Dot 协调云端开发与本地实测」。按我的需求在云端独立分支开发，每轮只交接一个已审查的提交。云端跑离线检查，分别请已连接的 Mac 和 Windows 在隔离目录检出同一提交实测。仅收集三个 JSON 回执。失败时说明失败阶段、复现条件和影响，修复后对新提交重新验收。离线设备标为待测。不要读取私人工作区、移动正式安装、自动合并、发布或在普通任务中调用真实密钥。最后汇报提交号、自动结果、人工待测项及回退方法。
+> 在仓库 wqtscu/Nexo 从 develop 开始，先读 AGENTS.md 和 docs/guide.md 的「Dot 协调云端开发与本地实测」。按我的需求在云端独立分支开发，每轮只交接一个已审查的提交。云端跑离线检查，分别请已连接的 Mac 和 Windows 在隔离目录检出同一提交实测。仅收集三个 JSON 回执。失败时说明失败阶段、复现条件和影响，修复后对新提交重新验收。离线设备标为待测。不要读取私人工作区、移动正式安装、自动合并、发布或在普通任务中调用真实密钥。最后汇报提交号、自动结果、人工待测项及回退方法。
 
 **第一次连接**　在两台设备上的 ChatGPT 应用里，分别从同一个 Dot 的 Computers 入口允许访问。执行本地任务期间设备保持在线，应用保持开启。配置 Codex 云环境时选择该仓库和交接分支，需 Git、Python 3.10+ 和 Node 24。无需上传运行时、缓存或个人配置。仅在可信设备授权，随时可撤销。[设备授权](https://learn.chatgpt.com/docs/dots/computers-and-apps) · [任务如何交接](https://learn.chatgpt.com/docs/dots/tasks-and-memory)
 
 **版本交接**　由 Dot 记录目标、允许的设备和数据范围、验收场景及提交号。按任务从交接分支创建 `codex/` 开头的开发分支。开发端在提交前执行 `git add -- <逐项审核的程序文件>`、`git diff --cached --stat` 和 `python3 -B scripts/repository_guard.py`。先审查新文件及历史，发现敏感内容立即停止传输。扫描覆盖暂存内容、常见密钥和本地路径，不能识别所有私密图片、文档和自定义格式。切勿把模型文件、实验原件、导出的聊天、系统凭据、演示录屏和原始日志放入 Git。
 
-从 `git rev-parse HEAD` 取得提交号。两端独立检出该提交，先用 `git remote -v` 确认哪个远端指向 `wqtscu/Nexo`，不要在交接记录中粘贴远端地址。若其名称为 `nexo`，可用 `git fetch nexo codex/nexo-research-handoff` 后执行 `git worktree add --detach ../nexo-qa <完整提交号>`。后续换成对应任务分支和一个新的短路径。遇到旧目录有改动就保留原目录。先审查来源及差异，尤其检查脚本、工作流和读取文件权限的变更。以下命令从干净检出目录运行，`REV` 用 Dot 给出的值，不能在目标机自行用另一个 HEAD 代替。脚本在 `build/dot/` 建立一次性 Git 快照，完成时清理。未跟踪文件不会加入快照。
+从 `git rev-parse HEAD` 取得提交号。两端独立检出该提交，先用 `git remote -v` 确认哪个远端指向 `wqtscu/Nexo`，不要在交接记录中粘贴远端地址。若其名称为 `nexo`，可用 `git fetch nexo develop` 后执行 `git worktree add --detach ../nexo-qa <完整提交号>`。后续换成对应任务分支和一个新的短路径。遇到旧目录有改动就保留原目录。先审查来源及差异，尤其检查脚本、工作流和读取文件权限的变更。以下命令从干净检出目录运行，`REV` 用 Dot 给出的值，不能在目标机自行用另一个 HEAD 代替。脚本在 `build/dot/` 建立一次性 Git 快照，完成时清理。未跟踪文件不会加入快照。
 
 **云端**　Linux 运行无密钥、无模型费用的检查。推送 `codex/**` 分支和创建 PR 时，仓库工作流也会按代码提交号运行。Actions 受仓库权限和额度限制，可直接在云电脑运行等价命令。
 

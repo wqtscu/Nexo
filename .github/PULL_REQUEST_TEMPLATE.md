@@ -6,7 +6,7 @@
 
 ## 核对提交与验证
 
-- [ ] 日常内测 PR 的目标为 `codex/nexo-research-handoff`。其他目标须注明原因
+- [ ] 日常内测 PR 的目标为 `develop`。其他目标须注明原因
 - [ ] 已检查暂存清单，已运行 `python3 -B scripts/repository_guard.py`
 - [ ] 不含原始数据、日志、凭据、私有路径、缓存、外部链接文件或安装包
 

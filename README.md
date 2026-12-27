@@ -24,4 +24,4 @@
 node --test shared/tests/provider-stream.test.cjs shared/tests/static-contract.test.cjs
 ```
 
-[使用与开发指南](docs/guide.md) · [科研评测](benchmarks/scientific-reasoning/README.md) · [产品愿景](docs/nexo-lab-vision.md)
+[使用与开发指南](docs/guide.md) · [参与开发](CONTRIBUTING.md) · [科研评测](benchmarks/scientific-reasoning/README.md) · [产品愿景](docs/nexo-lab-vision.md)

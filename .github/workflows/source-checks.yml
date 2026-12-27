@@ -2,7 +2,7 @@ name: Nexo offline checks
 on:
   workflow_dispatch:
   push:
-    branches: ['codex/**', main]
+    branches: ['codex/**', develop, main]
   pull_request:
 permissions:
   contents: read
@@ -10,6 +10,26 @@ concurrency:
   group: nexo-source-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  merge-result:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Check the proposed merge
+        run: python3 -B scripts/repository_guard.py --revision HEAD
+      - name: Run offline checks on the merge
+        run: node --test shared/tests/provider-stream.test.cjs shared/tests/static-contract.test.cjs
+      - name: Test team workflow
+        run: |
+          test -f tests/test_team.py
+          python3 -B -m unittest discover -s tests -p 'test_team.py'
   source:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -25,6 +45,10 @@ jobs:
         env:
           NEXO_REV: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 -B scripts/dot_flow.py cloud --commit "$NEXO_REV"
+      - name: Test team workflow
+        run: |
+          test -f tests/test_team.py
+          python3 -B -m unittest discover -s tests -p 'test_team.py'
       - name: Save only the per-commit receipt
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

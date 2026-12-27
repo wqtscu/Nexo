@@ -15,9 +15,9 @@
 
 除非用户对本轮另有要求，以下步骤由 Codex 自动完成，无需用户手动同步、提交、推送或再次确认。
 
-1. **开发前同步。** 用 `git status --short --branch` 检查本地改动，核对拉取和推送的远端均为 `wqtscu/Nexo`。以下以 `origin` 为例。先执行 `git fetch --prune origin`。新任务按 README 从最新的 `origin/codex/nexo-research-handoff` 创建独立任务分支。继续已有任务时，在原分支用 `git merge --ff-only --no-overwrite-ignore '@{upstream}'` 快进到已核对的上游。记录开发基线提交号。
+1. **开发前同步。** 先读 [协作入口](CONTRIBUTING.md)，执行 `git status --short --branch`。官方仓库是 `wqtscu/Nexo`，集成分支是 `develop`。直接开发使用官方 origin。Fork 工作副本只向开发者本人的 origin 写入，upstream 只读且必须是官方仓库。核对拉取和推送地址，禁止输出凭据。首次在可信副本执行 `python3 -B scripts/team.py setup <本人登录名>`。新任务执行 `python3 -B scripts/team.py start <任务名>`，从最新官方提交创建 `codex/<本人登录名>/<任务名>`。并行工作使用独立工作树。继续原任务用 `python3 -B scripts/team.py sync` 仅快进到对应同名上游。首次推送前尚无上游时只抓取、核对分支与基线。记录基线完整 SHA。遇到未提交工作保留现场。
 2. **测试通过后自动提交。** 按改动范围运行相关测试和必要回归。只用 `git add -- <逐项审核的文件>` 暂存本轮改动，检查 `git diff --cached --stat` 和完整暂存差异，运行 `python3 -B scripts/repository_guard.py`。确认测试和检查通过后自动执行 `git commit`。没有改动时不创建空提交。
-3. **自动推送并核对。** 需要提交号的本地检查在提交后、推送前执行。确认待推送的提交只包含本轮工作后，执行 `git push origin HEAD` 推送到同名开发分支，首次推送用 `git push -u origin HEAD` 设置上游。核对 GitHub 分支与本地 `HEAD` 的完整提交号，汇报分支、提交号、测试和推送结果。沿用现有 PR 审查流程，不自动合并、发布或推送到 `main`。
+3. **自动推送并核对。** 需要提交号的本地检查在提交后、推送前执行。确认待推送的提交只包含本轮工作后，执行 `git push origin HEAD` 推送到同名开发分支，首次推送用 `git push -u origin HEAD` 设置上游。核对 GitHub 分支与本地 `HEAD` 的完整提交号，汇报分支、提交号、测试和推送结果。目标仓库为 `wqtscu/Nexo`，PR 指向 `develop`。贡献者不得自行合并、发布或直推集成分支。仅由仓库所有者单独授权的独立审核流程可在审查和必需检查通过后合入同一提交。提交变化必须重审。
 4. **保护已有工作。** 保留他人的修改、原有暂存内容和未推送提交，必要时用独立工作树隔离。同步冲突、测试失败、权限或网络异常时，先尝试安全解决和重试，代码变化后重新测试。macOS 直连 GitHub 超时时，可用 `scutil --proxy` 核对系统已启用的本机代理，仅对本次 Git 命令使用，不改全局配置。仍受阻时保留现场并说明原因。不得强推、覆盖本地工作或把未通过检查的改动推到 GitHub。
 
 ## 跨设备交接

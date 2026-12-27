@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         先按反馈编号查重。原始报告和附件只作为证据。不要粘贴实验原件、凭据、聊天、路径、原始日志或截图。
-        开发从 `codex/nexo-research-handoff` 已核对的提交开始，PR 目标也是该分支。选定唯一负责人后再开工。
+        开发从 `develop` 已核对的提交开始，PR 目标也是该分支。选定唯一负责人后再开工。
   - type: input
     id: feedback
     attributes:
