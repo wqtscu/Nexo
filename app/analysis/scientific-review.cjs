@@ -171,23 +171,35 @@ function facts(report){
 // Enforce explicit field lists only. Unstructured questions do not
 // implicitly require a fixed set of keys.
 function numericFields(text){
- const keys=text.match(/(?:数值键|数值字段)\s*(?:为|是|[:：])\s*([a-zA-Z_]\w*(?:\s*[、,，]\s*[a-zA-Z_]\w*)*)/u);
+ const keys=text.match(/(?:数值(?:键|字段)|\bnumeric\s+(?:keys?|fields?)\b)(?:\s*(?:为|是|[:：]|\bare\b)\s*|\s+)([a-zA-Z_]\w*(?:\s*[、,，]\s*[a-zA-Z_]\w*)*)/iu);
  if(!keys)return;
  // An unsupported key or separator must not turn a prefix into the
  // complete calculation contract. Keep the full evidence in that case.
  const rest=text.slice(keys.index+keys[0].length).trimStart();
- if(rest&&!/^(?:[。；;？！!?]|\.(?:\s|$)|[,，、]?\s*[\p{Script=Han}]{0,12}字符串(?:键|字段))/u.test(rest))return;
+ if(rest&&!/^(?:[。；;？！!?]|\.(?:\s|$)|[,，、]?\s*(?:[\p{Script=Han}]{0,12}字符串(?:键|字段)|(?:and\s+)?(?:a\s+)?string\s+(?:key|field)\b))/iu.test(rest))return;
  const names=keys[1].split(/\s*[、,，]\s*/);
  if(new Set(names).size===names.length)return names;
 }
 function textField(text){
- return text.match(/(?:字符串键|字符串字段)\s*(?:为|是|[:：])?\s*([a-zA-Z_]\w*)(?=$|[\s。；;？！!?，,]|\.(?:\s|$))/u)?.[1];
+ return text.match(/(?:字符串(?:键|字段)|\bstring\s+(?:key|field)\b)\s*(?:为|是|[:：]|\bis\b)?\s*([a-zA-Z_]\w*)(?=$|[\s。；;？！!?，,]|\.(?:\s|$))/iu)?.[1];
+}
+// A single explanation may be bound locally only if the request names
+// exactly one text slot. Do not silently drop a second field.
+function soleTextField(text){
+ const labels=[...text.matchAll(/字符串(?:键|字段)|\bstring\s+(?:key|field)\b/giu)];
+ if(labels.length!==1)return;
+ const key=textField(text);
+ if(!key)return;
+ const tail=text.slice(labels[0].index+labels[0][0].length);
+ const rest=tail.replace(/^\s*(?:为|是|[:：]|\bis\b)?\s*[a-zA-Z_]\w*/iu,'');
+ if(/^\s*(?:[、,，]\s*(?:and\s+)?|(?:和|与)\s*|and\s+)[a-z_]/iu.test(rest))return;
+ return key;
 }
 function matchesFields(text,numbers,strings){
  const required=numericFields(text);
  if(!required)return true;
  if(required.length!==Object.keys(numbers).length||!required.every(k=>Object.hasOwn(numbers,k)))return false;
- const key=textField(text);
+ const key=soleTextField(text);
  return !key||Object.keys(strings).length===1&&Object.hasOwn(strings,key);
 }
 function render(text,result,scalars){
@@ -224,7 +236,7 @@ Review notes are hypotheses to verify against the question, code and scalar tabl
 async function writeEvidence(request,input,signal,bindings){
  // When the user names every field and the verified calculation already
  // produced each of them, leave the model just the narrative to compose.
- const target=bindings&&textField(input.question);
+ const target=bindings&&soleTextField(input.question);
  const prose=!/\bJSON\b/iu.test(input.question);
  if((target||prose)&&input.evidence.review){
   const task=prose?
@@ -305,4 +317,4 @@ async function calculate({text,scope,slot,read,request,signal,preferCustom=false
  return {answer,proof:{...evidence,sha256,estimator,scalars,filename:slot.name,attachmentId:slot.id,
   ...(formatted.numbers?{bindings:formatted.numbers}:{})}};
 }
-module.exports={ambiguous,resolveScope,compound,numericFields,fieldInput,canRead,modelStrata,eligible,calculate,render,planFits,guidanceFor,facts,requestObject,writeEvidence};
+module.exports={ambiguous,resolveScope,compound,numericFields,soleTextField,fieldInput,canRead,modelStrata,eligible,calculate,render,planFits,guidanceFor,facts,requestObject,writeEvidence};

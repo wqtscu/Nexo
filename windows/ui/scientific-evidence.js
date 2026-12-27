@@ -115,6 +115,19 @@ function scientific(receipt,section){
  ]))+section(t('计算假设'),lines(list(receipt.limitations).map(text)))
 }
 
+// Retries do not imply replication. Only label a comparison if the receipt
+// identifies two different programs. Keep rejected values and code private.
+function comparisonLabel(receipt){
+ const check=fields(receipt.crossCheck),programs=list(check.programs)
+ if(!Number.isSafeInteger(receipt.attempts)||receipt.attempts<2||programs.length!==2||
+  !programs.every(x=>/^[0-9a-f]{64}$/.test(text(x)))||programs[0]===programs[1])return ''
+ if(check.outcome==='recomputed'&&receipt.attempts>=3)return t('已重新计算')
+ if(![1,2].includes(check.selected)||!Array.isArray(check.different))return ''
+ if(check.outcome==='resolved'&&check.different.length&&text(check.resolution).trim())return t('已处理计算分歧')
+ if(check.outcome==='reviewed'&&!check.different.length&&list(check.same).length)return t('已比对两份计算')
+ return ''
+}
+
 function evidence(receipt,esc){
  const isolated=receipt.method==='isolated',fixed=methods.has(receipt.method)
  if(fixed&&(!receipt.plan||!receipt.audit))return ''
@@ -125,7 +138,7 @@ function evidence(receipt,esc){
  const fold=(name,html)=>'<details><summary>'+esc(name)+'</summary>'+html+'</details>'
  const file=text(receipt.filename).split(/[\\/]/).pop()
  const meta=[text(receipt.model)&&t('模型')+' '+receipt.model,Number.isSafeInteger(receipt.attempts)&&
-  receipt.attempts>0&&t('尝试次数')+' '+receipt.attempts].filter(Boolean).join(' · ')
+  receipt.attempts>0&&t('尝试次数')+' '+receipt.attempts,isolated&&comparisonLabel(receipt)].filter(Boolean).join(' · ')
  let body=section(t('输入'),file)+(meta?'<p class="meta">'+esc(meta)+'</p>':'')
  if(fixed)body+=scientific(receipt,section)
  else if(isolated)body+=section(t('方法'),text(receipt.steps))

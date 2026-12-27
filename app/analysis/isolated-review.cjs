@@ -105,10 +105,13 @@ function bindingsFor(names,scalars){
  if(!names?.length||!names.every(k=>Object.hasOwn(scalars,k)))return;
  return Object.fromEntries(names.map(k=>[k,k]));
 }
+function insufficientCheck(){
+ return Object.assign(Error('未能取得两份独立的有效计算，无法完成交叉核对。'),{code:'UNRESOLVED_CALCULATION'});
+}
 function completePlan(plan){
  return typeof plan?.code==='string'&&typeof plan.steps==='string'&&!!plan.steps.trim();
 }
-async function calculate({text,scope,slot,profile,authorize,readBytes,request,signal,directory,projectRoot,interrupted}){
+async function calculate({text,scope,slot,profile,authorize,readBytes,request,signal,directory,projectRoot,interrupted,reviewMode}){
  if(!science.eligible(text,scope)||!profile||profile.mode!=='labels'||!slot?.name?.toLowerCase().endsWith('.csv')||
     !Array.isArray(profile.columns)||profile.columns.some(x=>x.length>96||redact(x)!==x||/[\r\n]/.test(x))||
     !['darwin','win32'].includes(process.platform)||interrupted())return;
@@ -123,8 +126,15 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  const inputs={data:bytes.toString('base64'),columns:profile.columns};
  const execute=createPythonExecutor({directory,projectRoot});
  const input={question:text,columns:profile.columns};
- const complex=science.compound(text);
- const names=/\bJSON\b/iu.test(text)&&science.numericFields(text);
+ const replicate=decision.requiresReplication(text);
+ const complex=replicate||science.compound(text);
+ const structured=/\bJSON\b/iu.test(text);
+ const names=structured&&science.numericFields(text);
+ const target=names&&science.soleTextField(text);
+ // For a self-contained question, a fresh reviewer can inspect the actual
+ // program and write the interpretation together. Keep separate derivations
+ // for requested replication, ambiguous output contracts and escalations.
+ let joint=reviewMode==='adaptive'&&complex&&!replicate&&(!structured||!!target);
  if(complex){
   inputs.checkScale=scaleContext.test(text);
   const words=mentionedWords(text);
@@ -136,14 +146,14 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
   if(matches?.length)input.schema.literalNonMissingCategories=matches.map(([c,w])=>[profile.columns[c],words[w]]);
  }
  const context=(inputs.checkScale?units:'')+(complex&&timeline.test(text)?population:'');
- const contract=propose+(complex?design:'')+context;
+ const contract=joint?decision.concisePlan+'\n'+limits+context:propose+(complex?design:'')+context;
  const limit=complex?3:2;
  let attempts=0;
  const ask=(system,payload)=>science.requestObject(request,system,payload,signal,3600);
  // The two analysts receive identical question and schema. Neither sees a
  // proposal, result or repair hint from the other. All executions, including
  // corrections, consume the original per-approval budget.
- const independent=complex&&decision.needsCheck(text);
+ const independent=complex&&!joint&&(replicate||decision.needsCheck(text));
  let repair;
  async function evaluate(plan,reportIssue=issue=>{repair=issue}){
   if(stop()||attempts>=limit||!completePlan(plan))return;
@@ -208,6 +218,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
    if(item)candidates.push(item);
   }
   repair=issues.find(Boolean);
+  if(replicate&&candidates.length<2&&!stop())throw insufficientCheck();
   if(!candidates.length&&!repair)return;
  }
  let replacement,crossCheck,conflict=false;
@@ -225,7 +236,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
    }
    candidates.push(item);
   }
-  let evidence=candidates[0];
+  let evidence=candidates[0],draft;
   if(complex){
    const alternate=candidates[1];
    const payload={...input,evidence};
@@ -234,9 +245,26 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
     payload.comparison=decision.comparison(evidence.scalars,alternate.scalars,names);
     conflict=payload.comparison.different.length>0;
    }
-   const check=await ask('Now review an executed calculation. '+audit+context+
-    (alternate?decision.challenge:'')+(independent?decision.study:''),payload);
+   const prompt=joint?decision.reviewPrompt(structured)+'\nIf revising code only: '+limits+context:
+    'Now review an executed calculation. '+audit+context+
+    (alternate?decision.challenge:'')+(independent?decision.study:'');
+   const check=await ask(prompt,payload);
    if(stop())return;
+   if(joint&&check?.verdict==='verify'){
+    if(attempts>=limit)throw insufficientCheck();
+    // No first program, result or proposed answer reaches the new analyst.
+    const plan=await ask(contract+decision.alternative,input);
+    if(stop())return;
+    let key;
+    try{key=checkedBody(plan?.code)}catch{throw insufficientCheck()}
+    if(key===evidence.code)throw insufficientCheck();
+    const next=await evaluate(plan);
+    if(stop())return;
+    if(!next)throw insufficientCheck();
+    candidates.push(next);
+    joint=false;
+    continue;
+   }
    if(check?.verdict==='revise'&&attempts<limit){
     if(conflict&&alternate&&!decision.resolution(check))break;
     replacement=check;
@@ -254,6 +282,10 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
     crossCheck=decision.record(candidates,payload.comparison,chosen);
    }
    evidence.review=study?Object.values(study).join('\n\n'):redact(check.review).slice(0,2200);
+   if(joint&&typeof check.answer==='string'&&redact(check.answer)===check.answer){
+    draft=structured?{numbers:bindingsFor(names,evidence.scalars),strings:{[target]:check.answer}}:
+      {answer:check.answer};
+   }
    if(study)evidence.study=study;
    // Keep calculation, selection and audit blind to the prospective design.
    // Only the writer compares it with the selected, reviewed calculation.
@@ -269,15 +301,19 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
    crossCheck.same.length===Object.keys(bindings).length;
   const writing=compact?{...evidence}:evidence;
   if(compact)delete writing.code;
-  const formatted=await science.writeEvidence(request,{question:text,evidence:writing},signal,bindings);
-  if(stop())return;
-  if(bindings&&formatted?.numbers&&Object.values(formatted.numbers).every(k=>typeof k==='string'))formatted.numbers=bindings;
-  const answer=science.render(text,formatted,scalars);
+  let answer=draft&&science.render(text,draft,scalars);
+  if(!answer){
+   const formatted=await science.writeEvidence(request,{question:text,evidence:writing},signal,bindings);
+   if(stop())return;
+   if(bindings&&formatted?.numbers&&Object.values(formatted.numbers).every(k=>typeof k==='string'))formatted.numbers=bindings;
+   answer=science.render(text,formatted,scalars);
+  }
   if(!answer)break;
   if(crossCheck?.resolution)evidence.review=crossCheck.resolution+'\n\n'+evidence.review;
   return {answer,proof:{...evidence,attempts,attachmentId:slot.id,filename:slot.name,sha256:profile.sha256,
     ...(crossCheck?{crossCheck}:{}),...(bindings?{bindings}:{})}};
  }
  if(conflict&&!stop())throw decision.unresolved();
+ if(replicate&&!stop())throw insufficientCheck();
 }
 module.exports={calculate,program,verifiedPayload,repairHint};

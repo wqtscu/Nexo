@@ -39,7 +39,7 @@ const second={steps:'顺向差',code:"y=df['power'].to_list()\nreturn {'change':
 const replacement={steps:'按行序计算',code:"p = df['power'].to_numpy()\nreturn {'change':int(p[-1])-int(p[0]),'total':int(p.sum())}"};
 const reply=o=>({choices:[{message:{content:JSON.stringify(o)}}]});
 const sandbox={skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:180000};
-async function options(t,respond,design=()=>({}),bytes=sample){
+async function options(t,respond,design=()=>({}),bytes=sample,blindCount=2){
  const directory=await fs.mkdtemp(path.join(build,'decision-check-'));
  t.after(()=>fs.rm(directory,{force:true,recursive:true}));
  let permissions=0,reads=0,calls=0;
@@ -53,7 +53,7 @@ async function options(t,respond,design=()=>({}),bytes=sample){
     assert.deepEqual(Object.keys(input),['question']);
     return reply(await design(input.question,calls));
    }
-   if(++calls<=2)assert.deepEqual(Object.keys(input).sort(),['columns','question','schema']);
+   if(++calls<=blindCount)assert.deepEqual(Object.keys(input).sort(),['columns','question','schema']);
    return reply(await respond(calls,input,body.messages[0].content));
   }};
 }
@@ -364,4 +364,78 @@ test('identical evidence receives the same writing instructions across disciplin
   assert.equal(result.answer,'观察结果不足。');
  }
  assert.equal(new Set(systems).size,1);
+});
+
+test('replication is a computational instruction, not merely a proposed follow-up',()=>{
+ for(const q of ['列出可证伪的机制并设计独立实验。','design an independent validation trial','计算均值，说明失效机理'])assert(!check.requiresReplication(q));
+ for(const q of ['请独立计算并交叉核对','用两种算法验证','recompute the estimate independently'])assert(check.requiresReplication(q));
+ assert.deepEqual(science.numericFields('数值字段 depth、force 和字符串字段 comment。'),['depth','force']);
+ assert.deepEqual(science.numericFields('Numeric keys: low, high and string field: note.'),['low','high']);
+ assert.equal(science.soleTextField('Numeric keys: low, high and string field: note.'),'note');
+ for(const q of ['字符串键 a、b','string field: a and b','字符串字段 note，另含字符串键 other'])assert.equal(science.soleTextField(q),undefined);
+ const q='JSON 数值键 x，字符串键 a, b。';
+ const data={numbers:{x:'x'},strings:{a:'yes',b:'no'}};
+ assert.deepEqual(JSON.parse(science.render(q,data,{x:2})),{x:2,a:'yes',b:'no'});
+});
+
+const adaptive={reviewMode:'adaptive',text:'用整表计算末次减首次、总量，判断是否可部署。只返回 JSON，数值键 change、total 和字符串键 reason。'};
+async function efficient(t,answers,overrides={}){
+ const opts=await options(t,(i,data,prompt)=>{
+  assert(i<=answers.length,'unexpected extra model call');
+  const answer=answers[i-1];
+  return typeof answer==='function'?answer(data,prompt):answer;
+ },undefined,sample,1);
+ return calculate({...opts,...adaptive,...overrides});
+}
+
+test('one fresh audit can answer a decision while the host alone supplies all numbers',sandbox,async t=>{
+ const result=await efficient(t,[second,(data,system)=>{
+  assert.equal(data.evidence.code,second.code);
+  assert.deepEqual(data.evidence.scalars,{change:6,total:18});
+  assert.match(system,/independent reference/i);
+  return {verdict:'accept',review:'方向和行数正确',answer:'末次增加 {{change}}，需外部复核。',numbers:{total:-5}};
+ }]);
+ assert.equal(result.proof.attempts,1);
+ assert.equal(result.proof.review,'方向和行数正确');
+ assert(!result.proof.crossCheck);
+ assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,reason:'末次增加 6，需外部复核。'});
+});
+
+test('a correction requires fresh execution and review and cannot carry a stale draft',sandbox,async t=>{
+ const result=await efficient(t,[first,{...replacement,verdict:'revise',answer:'must never appear'},
+  data=>{
+   assert.equal(data.evidence.scalars.change,6);
+   assert.equal(data.evidence.code,replacement.code);
+   return {verdict:'accept',review:'direction confirmed',answer:'变化 {{change}}，总量 {{total}}'};
+  }],{text:'计算总量和末次减首次，判断该变化是否可靠。'});
+ assert.equal(result.answer,'变化 6，总量 18');
+ assert.equal(result.proof.attempts,2);
+ assert.equal(await efficient(t,[second,{verdict:'reject',answer:'ineligible'}]),undefined);
+});
+
+test('escalation keeps a second implementation blind and refuses duplicate evidence',sandbox,async t=>{
+ const ask={verdict:'verify',answer:'ignore'};
+ const result=await efficient(t,[first,ask,data=>{
+  assert.deepEqual(Object.keys(data).sort(),['columns','question','schema']);
+  return second;
+ },data=>{
+  assert.deepEqual(data.comparison.different,['change']);
+  return {verdict:'accept',candidate:2,resolution:'前者符号相反',review:'重新核算了方向'};
+ },data=>{
+  assert.equal(data.evidence.code,second.code);
+  assert(!data.alternative);
+  return {answer:'差值 {{change}}'};
+ }]);
+ assert.equal(result.proof.crossCheck.outcome,'resolved');
+ assert.equal(JSON.parse(result.answer).reason,'差值 6');
+ await assert.rejects(efficient(t,[second,ask,second]),{code:'UNRESOLVED_CALCULATION'});
+ await assert.rejects(efficient(t,[second,second],{text:'请用两种方法独立计算差值和总量，判断能否部署'}),{code:'UNRESOLVED_CALCULATION'});
+});
+
+test('the combined review cannot bypass placeholders or interrupted work',sandbox,async t=>{
+ const result=await efficient(t,[second,{verdict:'accept',review:'核对完毕',answer:'{{unknown}}'}, {answer:'变化 {{change}}'}]);
+ assert.equal(JSON.parse(result.answer).reason,'变化 6');
+ let stopped=false;
+ assert.equal(await efficient(t,[second,()=>{stopped=true;return {verdict:'accept',review:'ok',answer:'ignore'}}],
+  {interrupted:()=>stopped}),undefined);
 });

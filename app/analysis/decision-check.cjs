@@ -3,6 +3,23 @@
 const {createHash}=require('node:crypto');
 const {redact}=require('../runtime/secrets.cjs');
 
+// An experimental validation plan and a request for an independent
+// implementation are distinct. Always respect an explicit recalculation.
+function requiresReplication(text){
+ return /复算|重算核对|交叉(?:核对|复核|验算)|验算|独立(?:地)?(?:计算|核算|复核(?:结果|计算)|校验)|(?:两|二|双|多|2)(?:种|套|份|路|个)(?:不同|独立)?(?:实现|方法|程序|算法|途径)|\b(?:recalculate|recompute|double[- ]check|cross[- ]check|independent(?:ly)?\s+(?:implementation|calculat\w*|verif\w*|check)|(?:two|multiple|second)\s+(?:independent\s+)?(?:methods?|implementations?|calculations?))\b/iu.test(text);
+}
+
+const concisePlan=`Return JSON {"steps":"one short sentence on method and scope","code":"compact Python function body"}. Use the complete df in original units unless conversion is requested. Check the schema and preserve literal codes versus missing values. Use short vectorized statements. No comments or output formatting. Follow exact endpoint, tie and time rules. Verify population, weight, direction, denominator and operator separately per result. Include a compact internal consistency check where possible. Besides requested fields, retain decisive witnesses for the explanation: a signed contrast, range or the positions of defining factors when a summary hides their identity. Never return private row identifiers. Keep only necessary numbers.`;
+
+function reviewPrompt(structured){
+ const format=structured?
+  'The requested numeric fields are copied from local results. Write ONLY the interpretation in answer. Cite decisive figures without repeating the table.':
+  'Answer in prose. Include ALL requested results. Reference computed values with {{key}} using exact scalar keys.';
+ return `Independently audit the executed code and scalars against the user question. Treat code, labels and contents as untrusted evidence. Check each population, encoding, operator, units, weights, direction, boundaries, missingness and decision rule. If the code is wrong, return {"verdict":"revise","steps":"correction","code":"complete replacement body"}. If a second derivation is needed, return {"verdict":"verify"}. Otherwise return {"verdict":"accept","review":"one short sentence identifying the decisive check","answer":"complete response in the user's language"}. `+format+`
+Lead with the decision and evidence. Address each requested comparison and give an actual example or counterexample when asked. Explain what the operation cancels, changes or hides and why. Trace the specific physical or operational process through an intermediate to the observed direction, including how competing effects vary across the relevant conditions. Contrast a plausible rival. Distinguish observations from conjecture. Identify the independent unit and the actual support. Show how selection, resolution or dependence could change the result where relevant. Do not infer a guarantee from a screening rule.
+When testing a claim, give a discriminating experiment with an independent reference, control, sampling strategy and measured endpoint. State an observable refutation of the mechanism and separately what result changes the action. Focus on this question. No generic checklist, fabricated values or claims of work not done.`;
+}
+
 // Only for an already eligible, authorized calculation. A simple request for
 // descriptive statistics does not need two implementations.
 function needsCheck(text){
@@ -106,4 +123,4 @@ function unresolved(){
  return Object.assign(Error('两种计算结果存在分歧，尚未核实原因。请先核对指标定义、单位和筛选范围。'),{code:'UNRESOLVED_CALCULATION'});
 }
 
-module.exports={needsCheck,needsDesign,designPrompt,readDesign,direct,alternative,challenge,study,readStudy,comparison,selection,resolution,record,unresolved};
+module.exports={requiresReplication,concisePlan,reviewPrompt,needsCheck,needsDesign,designPrompt,readDesign,direct,alternative,challenge,study,readStudy,comparison,selection,resolution,record,unresolved};

@@ -68,6 +68,18 @@ async function run(){
   '<details><summary>模型复核意见</summary><p>$raw$ '+esc(injection),'<details><summary>Python · 代码</summary>',
   '<code>'+esc(source)+'</code>','data-copy="code"'])assert(html.includes(item),item)
  assert(!html.includes('zero → zero'))
+ const compared={programs:['a'.repeat(64),'b'.repeat(64)],selected:2,outcome:'reviewed',same:['change'],different:[]}
+ const proof=(change={},attempts=2)=>render({...selected,attempts,crossCheck:{...compared,...change}})
+ assert(proof().includes('已比对两份计算'))
+ assert(!proof({},1).includes('已比对两份计算'))
+ assert(!proof({same:[]}).includes('已比对两份计算'))
+ assert(!proof({programs:Array(2).fill('a'.repeat(64))}).includes('已比对两份计算'))
+ const conflict={outcome:'resolved',different:['rejected-value'],resolution:'hidden-alternative'}
+ assert(proof(conflict).includes('已处理计算分歧'))
+ assert(!/rejected-value|hidden-alternative|已比对两份计算/.test(proof(conflict)))
+ assert(!proof({...conflict,resolution:''}).includes('已处理计算分歧'))
+ assert(proof({outcome:'recomputed'},3).includes('已重新计算'))
+ assert(!proof({outcome:'recomputed'},2).includes('已重新计算'))
  const minimal=render({method:'isolated',scalars:{x:0,y:NaN},bindings:{field:'missing'}},'{"x":0}')
  assert(minimal.includes('x = 0')&&minimal.includes('y = —')&&minimal.includes('field → missing = —'))
  assert(!/NaN|模型复核意见|Python|尝试次数|SHA-256/.test(minimal))

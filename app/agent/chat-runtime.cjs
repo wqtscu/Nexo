@@ -1254,7 +1254,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    const reviewer=(scientific||options.scope)?science:(ambiguous?null:measures);
    let result=await reviewer?.calculate(options);
    if(!result&&reviewer===science&&profile&&preferCustom&&!pendingUpdate()){
-    result=await require('../analysis/isolated-review.cjs').calculate({...options,profile,projectRoot,
+    result=await require('../analysis/isolated-review.cjs').calculate({...options,profile,projectRoot,reviewMode:'adaptive',
      directory:path.join(getRoot(),'table-compute'),
      authorize:()=>approvalBroker.authorize(s,runId,'run_table_code',{title:slot.name},controller.signal,{
       title:'隔离计算整张表',detail:slot.name+' · '+model,singleDecision:true,
