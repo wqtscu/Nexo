@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="252dp" android:height="126dp"
+    android:viewportWidth="252" android:viewportHeight="126">
+    <!-- Paper, binding and field notes -->
+    <path android:fillColor="#60A1CFBB"
+        android:pathData="M43,82C23,51 74,19 113,37C147,52 160,8 194,25C226,41 218,94 175,103C135,112 69,112 43,82Z" />
+    <path android:fillColor="#F2CB80" android:pathData="M121,31A23,23 0,1 1,167 31A23,23 0,1 1,121 31" />
+    <path android:fillColor="#4885B09F" android:pathData="M52,101Q126,89 205,103Q169,120 91,113Z" />
+    <group android:rotation="-13" android:pivotX="102" android:pivotY="66">
+        <path android:fillColor="#185C4E" android:pathData="M69,21H131Q139,21 139,29V106Q139,113 132,113H69Q61,113 61,105V29Q61,21 69,21Z" />
+        <path android:fillColor="#B9D7C8" android:strokeColor="#20584F" android:strokeWidth="1.7"
+            android:pathData="M69,20H129Q136,20 136,27V103Q136,109 130,109H69Q63,109 63,102V27Q63,20 69,20Z" />
+        <path android:fillColor="#FFFCF0" android:strokeColor="#20584F" android:strokeWidth="1.8"
+            android:pathData="M68,16H129Q136,16 136,23V98Q136,104 130,104H68Q62,104 62,98V22Q62,16 68,16Z" />
+        <path android:strokeColor="#C9DCCF" android:strokeWidth="1.2"
+            android:pathData="M74,17V103M80,42H126M80,52H126M80,62H126M80,72H126M80,82H126M80,92H126" />
+        <path android:strokeColor="#20584F" android:strokeWidth="2.8" android:strokeLineCap="round"
+            android:pathData="M58,28H67M58,41H67M58,54H67M58,67H67M58,80H67M58,93H67M82,31H100" />
+        <path android:strokeColor="#258776" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M81,63C87,64 88,50 92,50C96,50 95,57 100,57C106,57 107,42 114,42L125,42M81,81H106M81,91H98" />
+        <path android:fillColor="#E3A258" android:pathData="M111,42A3.5,3.5 0,1 1,118 42A3.5,3.5 0,1 1,111 42" />
+    </group>
+    <!-- Glass flask with a meniscus and bubbles -->
+    <path android:fillColor="#F2FFFDF5" android:strokeColor="#185C4E" android:strokeWidth="2"
+        android:pathData="M154,42H173V60L194,93Q200,105 188,105H139Q127,105 133,93L154,60Z" />
+    <path android:fillColor="#64C5A6"
+        android:pathData="M147,78Q154,74 165,79Q175,83 181,79L191,95Q194,102 187,102H140Q133,102 136,95Z" />
+    <path android:fillColor="#25957E"
+        android:pathData="M139,91Q149,96 166,90Q180,85 188,90L191,95Q194,102 187,102H140Q133,102 136,95Z" />
+    <path android:fillColor="#F8FFFA" android:strokeColor="#185C4E" android:strokeWidth="2"
+        android:pathData="M153,37H174Q180,37 177,43Q176,44 174,44H153Q147,44 150,38Q151,37 153,37Z" />
+    <path android:strokeColor="#185C4E" android:strokeWidth="1.6" android:strokeLineCap="round"
+        android:pathData="M168,51H173M169,57H173M170,64H175" />
+    <path android:fillColor="#DEF6D5"
+        android:pathData="M155,86A2.5,2.5 0,1 1,160 86A2.5,2.5 0,1 1,155 86M169,95A1.8,1.8 0,1 1,172.6 95A1.8,1.8 0,1 1,169 95" />
+    <path android:fillColor="#389D85"
+        android:pathData="M159,29A2.2,2.2 0,1 1,163.4 29A2.2,2.2 0,1 1,159 29M168,19A3.4,3.4 0,1 1,174.8 19A3.4,3.4 0,1 1,168 19" />
+    <path android:strokeColor="#53A791" android:strokeWidth="2" android:strokeLineCap="round"
+        android:pathData="M29,58H39M34,53V63M49,16H55M52,13V19M206,48H218M212,42V54M211,84H217M214,81V87" />
+</vector>

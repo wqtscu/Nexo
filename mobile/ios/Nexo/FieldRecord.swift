@@ -93,16 +93,29 @@ struct RecordDraft: Identifiable {
     let original: FieldRecord?
     var entry: FieldRecord
     var suggestion: String?
+    var template: CaptureTemplate?
+    var focusField: RecordField?
+    private var inheritedProject = ""
     var id: UUID { entry.id }
     var changed: Bool {
         if let suggestion { return !suggestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         if let original { return entry != original }
-        return [entry.title, entry.project, entry.observation, entry.reason, entry.next].contains { !$0.isEmpty }
+        return entry.project != inheritedProject ||
+            [entry.title, entry.observation, entry.reason, entry.next].contains { !$0.isEmpty }
     }
 
-    init(existing: FieldRecord? = nil, pastedText: String = "") {
+    init(existing: FieldRecord? = nil, pastedText: String = "", template: CaptureTemplate? = nil,
+         focusField: RecordField? = nil) {
         original = existing
         entry = existing ?? FieldRecord(pastedText: pastedText)
+        self.template = template
+        self.focusField = focusField
+    }
+
+    init(continuing project: String) {
+        self.init()
+        inheritedProject = project
+        entry.project = project
     }
 
     var suggestionProblem: String? {

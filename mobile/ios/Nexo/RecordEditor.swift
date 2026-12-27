@@ -7,8 +7,7 @@ struct RecordEditor: View {
     @State private var confirmDiscard = false
     @State private var showContext = false
     @State private var issue: String?
-    @FocusState private var focus: Focus?
-    private enum Focus { case title, observation }
+    @FocusState private var focus: RecordField?
     private let saved: () -> Void
 
     init(initial: RecordDraft, saved: @escaping () -> Void = {}) {
@@ -32,6 +31,7 @@ struct RecordEditor: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
+            .background(Color.paper.ignoresSafeArea())
             .navigationTitle(editorTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -57,7 +57,7 @@ struct RecordEditor: View {
                 }
             }
             .reportIssue($issue)
-            .onAppear { if !draft.entry.hasTitle { focus = .title } }
+            .onAppear { focus = draft.entry.hasTitle ? draft.focusField : .title }
         }
         .interactiveDismissDisabled(draft.changed)
     }
@@ -85,7 +85,7 @@ struct RecordEditor: View {
                 .textSelection(.enabled)
             }
             .padding(16)
-            .background(Color(uiColor: .secondarySystemBackground),
+            .background(Color.lagoon.opacity(0.07),
                         in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityIdentifier("field.context")
         }
@@ -99,29 +99,61 @@ struct RecordEditor: View {
     }
 
     @ViewBuilder private var recordEditor: some View {
+        let hints = draft.template?.prompts
         VStack(alignment: .leading, spacing: 12) {
-            TextField("标题", text: $draft.entry.title, axis: .vertical)
-                .font(.title.weight(.bold)).lineLimit(1...4)
+            Menu {
+                Button("自由记录") { draft.template = nil }
+                ForEach(CaptureTemplate.allCases, id: \.self) { template in
+                    Button { draft.template = template } label: {
+                        Label(template.rawValue, systemImage: template.symbol)
+                    }
+                }
+            } label: {
+                HStack {
+                    Label(draft.template?.rawValue ?? "自由记录", systemImage: draft.template?.symbol ?? "pencil.line")
+                    Image(systemName: "chevron.down").font(.caption)
+                }
+                .font(.subheadline.weight(.medium)).frame(minHeight: 38)
+            }
+            .accessibilityIdentifier("field.template")
+            TextField(hints?.title ?? "标题", text: $draft.entry.title, axis: .vertical)
+                .font(.title2.bold()).foregroundStyle(Color.ink).lineLimit(1...4)
                 .focused($focus, equals: .title).accessibilityLabel("标题，必填")
-            TextField("项目或批次", text: $draft.entry.project)
-                .font(.subheadline).textInputAutocapitalization(.never)
-                .submitLabel(.next).onSubmit { focus = .observation }
+            Text("只需填写标题，其他内容可以稍后补。").font(.footnote).foregroundStyle(.secondary)
+            HStack {
+                Image(systemName: "folder").foregroundStyle(Color.lagoon)
+                TextField("项目或批次", text: $draft.entry.project)
+                    .font(.subheadline).textInputAutocapitalization(.never)
+                    .focused($focus, equals: .project).accessibilityIdentifier("field.project")
+                    .submitLabel(.next).onSubmit { focus = .observation }
+                let projects = FieldProject.groups(in: notebook.entries).filter { !$0.id.isEmpty }
+                if !projects.isEmpty {
+                    Menu {
+                        ForEach(projects) { project in
+                            Button(project.title) { draft.entry.project = project.id }
+                        }
+                    } label: {
+                        Label("选择已有项目", systemImage: "chevron.down.circle")
+                            .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+                    }
+                }
+            }
+            .frame(minHeight: 44)
         }
         Divider()
-        field("观察", prompt: "发生了什么变化？", text: $draft.entry.observation)
-            .focused($focus, equals: .observation)
-        field("判断依据", prompt: "哪些现象让你作出这个判断？", text: $draft.entry.reason)
-        field("下一步", prompt: "怎样验证这个判断？", text: $draft.entry.next)
+        field(.observation, prompt: hints?.observation, text: $draft.entry.observation)
+        field(.reason, prompt: hints?.reason, text: $draft.entry.reason)
+        field(.next, prompt: hints?.next, text: $draft.entry.next)
         Divider()
         Label("仅保存在本机，不自动备份或同步。", systemImage: "lock")
             .font(.footnote).foregroundStyle(.secondary)
     }
 
-    private func field(_ label: String, prompt: String, text: Binding<String>) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(label).font(.headline).accessibilityAddTraits(.isHeader)
-            TextField(prompt, text: text, axis: .vertical)
-                .lineLimit(2...10).accessibilityLabel(label)
+    private func field(_ field: RecordField, prompt: String?, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text(field.rawValue).font(.headline).foregroundStyle(Color.lagoon).accessibilityAddTraits(.isHeader)
+            TextField(prompt ?? field.question, text: text, axis: .vertical)
+                .lineLimit(2...10).focused($focus, equals: field).accessibilityLabel(field.rawValue)
         }
     }
 }

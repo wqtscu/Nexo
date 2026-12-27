@@ -113,6 +113,57 @@ final class FieldJournalTests: XCTestCase {
         return (id, time)
     }
 
+    private func checkGuideAndCapture() {
+        let example = app.buttons["field.example"]
+        let wasEmpty = example.exists
+        tap(wasEmpty ? example : app.buttons["field.help"])
+        checkExcerpt("换了夹具，容量就下降了？")
+        tap(app.buttons["完成"])
+        if wasEmpty { XCTAssertTrue(example.waitForExistence(timeout: 10)) }
+        tap(app.buttons["实验观察"])
+        let save = app.buttons["field.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10))
+        XCTAssertFalse(save.isEnabled)
+        XCTAssertTrue(app.buttons["field.template"].exists)
+        tap(app.buttons["取消"])
+        tap(app.buttons["field.import"])
+        let prepare = app.buttons["import.prepare"]
+        XCTAssertTrue(prepare.waitForExistence(timeout: 10))
+        XCTAssertFalse(prepare.isEnabled)
+        tap(app.buttons["取消"])
+    }
+
+    private func checkResearchQuestion() {
+        tap(app.buttons["handoff.ask"])
+        checkExcerpt("设计一个能区分它们的对照")
+        tap(app.buttons["handoff.format"])
+        let text = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Nexo · 现场记录")).firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 10))
+        let lines = text.label.components(separatedBy: "\n")
+        guard lines.count == 11 else { return XCTFail("Missing question after the nine-line record") }
+        XCTAssertEqual(lines[7], "下一步：\(next)")
+        XCTAssertEqual(lines[8], "状态：待跟进")
+        XCTAssertTrue(lines[9].isEmpty)
+        XCTAssertTrue(lines[10].contains("推翻原来的猜想"))
+        XCTAssertTrue(app.buttons["handoff.copy"].isEnabled)
+        tap(app.buttons["关闭"])
+    }
+
+    private func checkProject() {
+        tap(app.tabBars.buttons["项目"])
+        let group = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", project)).firstMatch
+        tap(group)
+        checkExcerpt(observation)
+        tap(app.buttons["project.create"])
+        let field = app.textFields["field.project"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertEqual(field.value as? String, project)
+        XCTAssertFalse(app.buttons["field.save"].isEnabled)
+        tap(app.buttons["取消"])
+    }
+
     func testRecordHandoffAndFollowUpSurviveRelaunch() throws {
         continueAfterFailure = false
         let appearance = XCUIDevice.shared.appearance
@@ -121,6 +172,7 @@ final class FieldJournalTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["field.create"].waitForExistence(timeout: 10))
         capture("01-start")
+        checkGuideAndCapture()
         tap(app.buttons["field.create"])
         let save = app.buttons["field.save"]
         XCTAssertTrue(save.waitForExistence(timeout: 10))
@@ -138,6 +190,8 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertTrue(app.buttons["分享预览"].waitForExistence(timeout: 10))
         capture("03-detail")
         let original = try checkPreview(status: "待跟进")
+        checkResearchQuestion()
+        checkProject()
 
         tap(app.tabBars.buttons["跟进"])
         checkExcerpt(next)

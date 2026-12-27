@@ -11,6 +11,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal enum class Tab(val label: String) { Field("现场"), Follow("跟进"), Projects("项目") }
+
 class Notebook(app: Application) : AndroidViewModel(app) {
     var records by mutableStateOf(emptyList<FieldRecord>())
         private set
@@ -19,14 +21,26 @@ class Notebook(app: Application) : AndroidViewModel(app) {
     var loadFailed by mutableStateOf(false)
         private set
     var message by mutableStateOf<String?>(null)
-    var following by mutableStateOf(false)
+    internal var tab by mutableStateOf(Tab.Field)
         private set
+    var project by mutableStateOf<String?>(null)
+        private set
+    var projectPending by mutableStateOf(false)
+    var showReviewed by mutableStateOf(false)
+    var guide by mutableStateOf(false)
+    var importText by mutableStateOf<String?>(null)
     var searching by mutableStateOf(false)
     var query by mutableStateOf("")
     var selectedId by mutableStateOf<String?>(null)
     var draft by mutableStateOf<FieldRecord?>(null)
+    internal var capture by mutableStateOf<Capture?>(null)
+        private set
+    internal var focusField by mutableStateOf<MissingField?>(null)
+        private set
     internal var suggestion by mutableStateOf<DesktopPaste.Suggestion?>(null)
     var preview by mutableStateOf(false)
+        private set
+    internal var question by mutableStateOf<DesktopQuestion?>(null)
     var confirmDiscard by mutableStateOf(false)
 
     val selected: FieldRecord? get() = records.firstOrNull { it.id == selectedId }
@@ -52,9 +66,16 @@ class Notebook(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun switchTab(pending: Boolean) {
-        if (pending == following) return
-        following = pending
+    internal fun switchTab(destination: Tab) {
+        if (busy) return
+        tab = destination
+        showReviewed = false
+        openProject(null)
+    }
+
+    fun openProject(name: String?) {
+        project = name
+        projectPending = false
         selectedId = null
         stopSearch()
     }
@@ -65,12 +86,16 @@ class Notebook(app: Application) : AndroidViewModel(app) {
     }
 
     fun paste(text: String) {
-        if (busy || loadFailed || draft != null || suggestion != null) return
+        if (busy || loadFailed || text.isBlank() || draft != null || suggestion != null) return
         when (val result = parseDesktopPaste(text, records)) {
             DesktopPaste.PlainText -> newRecord(text)
-            is DesktopPaste.Rejected -> message = result.message
+            is DesktopPaste.Rejected -> {
+                message = result.message
+                return
+            }
             is DesktopPaste.Suggestion -> suggestion = result
         }
+        importText = null
     }
 
     fun confirmSuggestion() {
@@ -84,30 +109,51 @@ class Notebook(app: Application) : AndroidViewModel(app) {
 
     fun discard() {
         confirmDiscard = false
+        importText = null
         draft = null
         suggestion = null
     }
 
-    fun newRecord(text: String = "") {
+    internal fun newRecord(text: String = "", template: Capture? = null) {
         if (busy || loadFailed) return
+        guide = false
         selectedId = null
-        val first = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
-        val titleEnd = first.offsetByCodePoints(0, minOf(48, first.codePointCount(0, first.length)))
-        draft = FieldRecord(title = first.substring(0, titleEnd), observation = text)
+        capture = template
+        focusField = null
+        draft = createDraft(text, project.orEmpty())
+    }
+
+    internal fun edit(record: FieldRecord, focus: MissingField? = null) {
+        capture = null
+        focusField = focus
+        draft = record
+    }
+
+    internal fun openPreview(record: FieldRecord, request: DesktopQuestion? = null) {
+        if (!record.fitsByteLimit()) {
+            message = SIZE_WARNING
+            return
+        }
+        question = request
+        preview = true
     }
 
     fun back() {
         if (busy) return
         val editing = draft
         when {
+            guide -> guide = false
+            importText != null -> if (importText.isNullOrBlank()) importText = null else confirmDiscard = true
             preview -> preview = false
             suggestion != null -> confirmDiscard = true
             editing != null -> {
-                if (editing == (selected ?: FieldRecord(id = editing.id))) draft = null
+                if (editing == (selected ?: FieldRecord(id = editing.id, project = project.orEmpty()))) draft = null
                 else confirmDiscard = true
             }
             selectedId != null -> selectedId = null
             searching -> stopSearch()
+            project != null -> openProject(null)
+            tab != Tab.Field -> switchTab(Tab.Field)
         }
     }
 
@@ -139,6 +185,12 @@ class Notebook(app: Application) : AndroidViewModel(app) {
                     return@launch
                 }
                 records = listOf(saved) + records.filterNot { it.id == saved.id }
+                if (project != null && project != saved.projectKey) openProject(saved.projectKey)
+                if (tab == Tab.Follow && (new || suggestion != null)) {
+                    showReviewed = saved.reviewed
+                    stopSearch()
+                }
+                if (suggestion != null) message = "已追加到原记录的「下一步」。"
                 draft = null
                 suggestion = null
                 selectedId = saved.id

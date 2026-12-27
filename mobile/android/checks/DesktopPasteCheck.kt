@@ -53,4 +53,55 @@ fun main() {
     val padding = "a".repeat(DESKTOP_TEXT_LIMIT - exported.length - 2)
     check(record.copy(title = record.title + padding + "🧪").asPlainText().length == 6000)
     check(record.copy(title = record.title + padding + "🧪x").asPlainText().length == 6001)
+
+    val grouped = listOf(
+        record, minimal.copy(id = "blank", project = " \n"), record.copy(id = "same", project = " A ", reviewed = false),
+        record.copy(id = "case", project = "a"), record.copy(id = "named", project = "未归档"),
+    ).projects()
+    check(grouped.keys.toList() == listOf("A", "", "a", "未归档"))
+    check(grouped.getValue("A").filterNot { it.reviewed }.single().id == "same")
+    check(grouped.getValue("").single().id == "blank")
+    check(grouped.getValue("未归档").single().id == "named")
+
+    val firstLine = "组".repeat(47) + "🧪"
+    val transcript = " \r\n  " + firstLine + "讨论\r\n下一步：核查\n状态：已复核"
+    val imported = createDraft(transcript, "A")
+    check(imported.title == firstLine && imported.observation == transcript)
+    check(!imported.reviewed && imported.next.isEmpty() && imported.project == "A")
+    check(imported.createdAt == 0L && imported.updatedAt == 0L)
+    check(createDraft("", "A").project == "A" && createDraft("", "").title.isEmpty())
+    check(Capture.entries.map { it.title } == listOf("实验观察", "异常排查", "组会猜想", "学术会议"))
+    check(minimal.missingField == MissingField.Observation)
+    check(imported.missingField == MissingField.Reason)
+    check(imported.copy(reason = "初步判断", next = "  ").missingField == MissingField.Next)
+    check(record.copy(project = "  ").missingField == MissingField.Project)
+    check(record.missingField == null)
+    check(imported.defaultQuestion == DesktopQuestion.Conditions)
+    check(record.copy(next = "").defaultQuestion == DesktopQuestion.Counterexample)
+    check(record.defaultQuestion == DesktopQuestion.Verification)
+
+    val longReason = "a".repeat(150) + "🧪" + "b".repeat(11) + "A17 夹具更换"
+    val detailed = record.copy(reason = longReason)
+    val preview = detailed.excerpt("a17", pending = false)
+    check("A17" in preview && preview.startsWith("…🧪"))
+    check(detailed.excerpt("", pending = true) == detailed.next && detailed.reason == longReason)
+
+    check(record.handoff(null) == exported)
+    val history = DesktopQuestion.ProjectHistory
+    check(history.label == "回查项目")
+    check(history.text == "只查桌面当前项目已授权的实验记录。找出与这次判断相关的旧观察和反例，注明记录名称与版本，给出下一步对照。")
+    check(record.handoff(history) == exported + "\n\n" + history.text)
+    check(listOf(record, minimal, imported, record.copy(next = "")).none { it.defaultQuestion == history })
+    for (option in DesktopQuestion.entries) {
+        val text = imported.handoff(option)
+        check(text.lines().size == 11 && text.lines()[8] == "状态：待跟进")
+        check(text.substringAfter("\n\n") == option.text)
+        check(text.substringBefore("\n\n") == imported.asPlainText())
+        val gap = DESKTOP_TEXT_LIMIT - record.handoff(option).length - 2
+        val exact = record.copy(title = record.title + "a".repeat(gap) + "🧪")
+        check(exact.handoff(option).length == DESKTOP_TEXT_LIMIT)
+        val tooLong = exact.copy(title = exact.title + "字")
+        check(tooLong.handoff(option).length > DESKTOP_TEXT_LIMIT)
+        check(tooLong.handoff(null).length < DESKTOP_TEXT_LIMIT)
+    }
 }

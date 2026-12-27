@@ -39,29 +39,37 @@ class MainActivity : ComponentActivity() {
 }
 
 private val Day = lightColorScheme(
-    primary = Color(0xFF151817),
+    primary = Color(0xFF146558),
     onPrimary = Color.White,
-    secondary = Color(0xFF006E60),
-    secondaryContainer = Color(0xFFE7F6F1),
-    background = Color.White,
-    surface = Color.White,
-    onSurface = Color(0xFF151817),
-    onSurfaceVariant = Color(0xFF5F6865),
-    surfaceVariant = Color(0xFFF3F5F4),
-    outline = Color(0xFF989F9D),
-    outlineVariant = Color(0xFFE4E8E6),
+    secondary = Color(0xFF31665C),
+    secondaryContainer = Color(0xFFE1EFE7),
+    onSecondaryContainer = Color(0xFF144D42),
+    background = Color(0xFFFBFAF5),
+    onBackground = Color(0xFF1B2926),
+    surface = Color(0xFFFBFAF5),
+    onSurface = Color(0xFF1B2926),
+    onSurfaceVariant = Color(0xFF596660),
+    surfaceVariant = Color(0xFFF0F1E9),
+    surfaceContainer = Color(0xFFF5F5EE),
+    surfaceContainerHigh = Color.White,
+    outline = Color(0xFF727E79),
+    outlineVariant = Color(0xFFDEE2DA),
 )
 
 private val Night = darkColorScheme(
-    primary = Color(0xFFF2F5F4),
-    onPrimary = Color(0xFF101212),
-    secondary = Color(0xFF62D8C3),
-    secondaryContainer = Color(0xFF173A34),
-    background = Color(0xFF101212),
-    surface = Color(0xFF101212),
-    onSurface = Color(0xFFF2F5F4),
-    onSurfaceVariant = Color(0xFFABB5B0),
-    surfaceVariant = Color(0xFF202423),
+    primary = Color(0xFF8DD9C3),
+    onPrimary = Color(0xFF103F34),
+    secondary = Color(0xFF8DD9C3),
+    secondaryContainer = Color(0xFF1D3931),
+    onSecondaryContainer = Color(0xFFBBEFDE),
+    background = Color(0xFF111916),
+    onBackground = Color(0xFFE7F0EB),
+    surface = Color(0xFF111916),
+    onSurface = Color(0xFFE7F0EB),
+    onSurfaceVariant = Color(0xFFACBDB6),
+    surfaceVariant = Color(0xFF1E2B26),
+    surfaceContainer = Color(0xFF18211E),
+    surfaceContainerHigh = Color(0xFF20302A),
     outline = Color(0xFF88928F),
     outlineVariant = Color(0xFF303635),
 )
@@ -95,14 +103,10 @@ internal fun copyRecord(context: Context, notebook: Notebook, plain: String) {
     }
 }
 
-internal fun shareText(context: Context, notebook: Notebook, record: FieldRecord) {
-    if (!record.fitsByteLimit()) {
-        notebook.message = SIZE_WARNING
-        return
-    }
+internal fun shareText(context: Context, notebook: Notebook, plain: String) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, record.asPlainText())
+        putExtra(Intent.EXTRA_TEXT, plain)
     }
     try {
         context.startActivity(Intent.createChooser(send, "分享现场记录"))
@@ -115,6 +119,7 @@ internal fun shareText(context: Context, notebook: Notebook, record: FieldRecord
 private fun Workspace(notebook: Notebook) {
     val context = LocalContext.current
     val selected = notebook.selected
+    val imported = notebook.importText
     val editing = notebook.draft
     val suggestion = notebook.suggestion
     val message = notebook.message
@@ -125,7 +130,8 @@ private fun Workspace(notebook: Notebook) {
         }
     }
     BackHandler(
-        enabled = suggestion != null || editing != null || selected != null || notebook.searching || notebook.busy,
+        enabled = suggestion != null || editing != null || selected != null || notebook.searching || notebook.busy ||
+            notebook.guide || imported != null || notebook.tab != Tab.Field,
         onBack = notebook::back,
     )
     BoxWithConstraints(
@@ -135,17 +141,19 @@ private fun Workspace(notebook: Notebook) {
         val wide = maxWidth >= 840.dp
         val page = Modifier.widthIn(max = 680.dp).fillMaxSize()
         when {
+            notebook.guide -> HandoffGuide(notebook, page)
+            imported != null -> TextImport(notebook, imported, page)
             suggestion != null -> SuggestionEditor(notebook, suggestion, page)
             editing != null -> Editor(notebook, editing, page)
             notebook.preview && selected != null -> SharePreview(notebook, selected, page)
-            wide -> Row(Modifier.widthIn(max = 1200.dp).fillMaxSize()) {
+            wide && notebook.records.isNotEmpty() -> Row(Modifier.widthIn(max = 1200.dp).fillMaxSize()) {
                 RecordList(notebook, Modifier.width(384.dp).fillMaxHeight(), wide = true)
                 VerticalDivider()
                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
                     if (selected != null) {
                         key(selected.id) { Detail(notebook, selected, page) }
                     } else {
-                        EmptyMessage("选择一条记录", "在这里查看观察、依据和下一步。")
+                        HandoffGuide(notebook, page, inline = true)
                     }
                 }
             }

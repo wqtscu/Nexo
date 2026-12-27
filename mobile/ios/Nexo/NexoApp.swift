@@ -27,16 +27,15 @@ struct NexoApp: App {
 }
 
 private struct JournalTabs: View {
-    @Environment(\.colorScheme) private var scheme
-
     var body: some View {
         TabView {
             Journal(pendingOnly: false)
                 .tabItem { Label("现场", systemImage: "book.closed") }
             Journal(pendingOnly: true)
                 .tabItem { Label("跟进", systemImage: "checklist") }
+            Projects()
+                .tabItem { Label("项目", systemImage: "folder") }
         }
-        .tint(scheme == .dark ? Color(red: 0.25, green: 0.83, blue: 0.75)
-                             : Color(red: 0, green: 0.44, blue: 0.40))
+        .tint(Color.lagoon)
     }
 }
