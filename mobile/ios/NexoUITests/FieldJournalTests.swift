@@ -141,7 +141,8 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertTrue(app.buttons["标记已复核"].waitForExistence(timeout: 10))
 
         app.terminate()
-        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
+                                "-NexoDarkPreview"]
         app.launch()
         XCUIDevice.shared.appearance = .dark
         tap(app.tabBars.buttons["跟进"])

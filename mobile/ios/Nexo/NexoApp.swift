@@ -4,7 +4,13 @@ import SwiftUI
 struct NexoApp: App {
     @StateObject private var notebook = Notebook()
     @Environment(\.scenePhase) private var phase
-    @Environment(\.colorScheme) private var scheme
+    private var tint: Color {
+        Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0.25, green: 0.83, blue: 0.75, alpha: 1)
+                : UIColor(red: 0, green: 0.44, blue: 0.40, alpha: 1)
+        })
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -15,8 +21,11 @@ struct NexoApp: App {
                     .tabItem { Label("跟进", systemImage: "checklist") }
             }
             .environmentObject(notebook)
-            .tint(scheme == .dark ? Color(red: 0.25, green: 0.83, blue: 0.75)
-                                   : Color(red: 0.0, green: 0.44, blue: 0.40))
+            .tint(tint)
+            #if DEBUG && targetEnvironment(simulator)
+            // The test runner's appearance can differ from the app window.
+            .preferredColorScheme(ProcessInfo.processInfo.arguments.contains("-NexoDarkPreview") ? .dark : nil)
+            #endif
             .privacySensitive()
             .overlay {
                 if phase == .background {
