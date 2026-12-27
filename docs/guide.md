@@ -14,7 +14,7 @@ Nexo 是本地科研工作台。用对话交代研究问题，附上数据，在
 
 在 Mac 或 Windows 展开「计算依据」查看输入、指标、代码和模型复核意见。重试次数不能证明两次独立计算已完成。复核仍使用同一模型。判断实验建议时，分别看什么观测能反驳解释、什么结果会改变决策。模型给出的验证方案仍需实测。
 
-开发者可用六组各 100 道的科学决策题检查多步分析与实际判断，包括[初测](../benchmarks/frontier/README.md)、[复验](../benchmarks/confirmation/README.md)、[独立留出](../benchmarks/replication/README.md)、[决策复算](../benchmarks/fieldstudy/README.md)、[实验设计](../benchmarks/prospective/README.md)和[科学推理及用量](../benchmarks/clarity/README.md)。公开后均用于回归。用[公开数据表](../benchmarks/research-tables/README.md)核对数值计算，用[模拟涂布记录](../benchmarks/research-handoff/README.md)检查交接、版本和项目隔离。
+开发者可用七组各 100 道的科学决策题检查多步分析与实际判断，包括[初测](../benchmarks/frontier/README.md)、[复验](../benchmarks/confirmation/README.md)、[独立留出](../benchmarks/replication/README.md)、[决策复算](../benchmarks/fieldstudy/README.md)、[实验设计](../benchmarks/prospective/README.md)、[科学推理及用量](../benchmarks/clarity/README.md)和[科学判断与响应时间](../benchmarks/stride/README.md)。公开后均用于回归。用[公开数据表](../benchmarks/research-tables/README.md)核对数值计算，用[模拟涂布记录](../benchmarks/research-handoff/README.md)检查交接、版本和项目隔离。
 
 ## 先运行离线检查
 
