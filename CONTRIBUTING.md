@@ -22,7 +22,12 @@ python3 -B scripts/team.py start issue-42
 
 > 先读 README 和 AGENTS.md。只处理当前工单约定的范围，核对当前任务分支和基线。先写可复现的检查，改完运行相关测试，逐文件审查后提交并推送到我的同名分支。汇报完整 SHA、修改、验证范围、未测项目及风险。未经我授权，不在 GitHub 发消息。
 
-首次推送使用 `git push -u origin HEAD`。在另一台设备完成首次配置后，运行 `git fetch --prune origin` 和 `git switch --track origin/codex/alice/issue-42`。若本地已有此分支，切回它并运行 `python3 -B scripts/team.py sync`。核对 `git rev-parse HEAD` 与交接 SHA。出现分歧时保留双方提交，先协调再解决冲突。
+首次推送使用 `git push -u origin HEAD`。换设备继续同一任务时，首次配置做到 `setup` 即可，跳过 `start`。
+
+1. 运行 `git fetch --prune origin`。首次接手用 `git switch --track origin/codex/alice/issue-42`，已有本地分支用 `git switch codex/alice/issue-42`。
+2. 两种情况都要运行 `python3 -B scripts/team.py sync`，抓取官方基线并同步个人任务分支。核对 `git rev-parse HEAD` 与交接 SHA，若不一致就保留双方提交，先协调再继续。
+
+旧任务若缺少协作脚本或测试，保留原分支。在已完成首次配置的新版克隆中用 `start` 从最新官方 `develop` 新建任务分支，逐项迁入已审查的改动，再测试并提交 PR。
 
 ## 提交审查
 

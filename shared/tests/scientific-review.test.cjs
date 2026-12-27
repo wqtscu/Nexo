@@ -353,3 +353,79 @@ test('a selected table is not a request to read it for a lesson or an explicitly
  for(const q of ['根据之前的分析结论讨论这张表中的均值。','按整表计算均值，独立复算，并新增一列。'])
   assert(!canRead(q),q);
 });
+const historyQuestion='只查桌面当前项目已授权的实验记录。找出与这次判断相关的旧观察和反例，注明记录名称与版本，给出下一步对照。';
+const fieldBlock=['Nexo · 现场记录','编号：11111111-2222-4333-8444-555555555555','更新时间：2026-03-01T05:00:00Z',
+ '标题：讨论中的另一个解释','项目或批次：Other','观察：噪声','判断依据：可能有漂移','下一步：'+historyQuestion,'状态：待跟进'].join('\n');
+
+test('only the explicit project request can read records returned by this turn',()=>{
+ const {fieldInput}=require('../../app/analysis/scientific-review.cjs');
+ const {scope}=require('../../app/research/handoff-scope.cjs');
+ for(const question of ['', '请核对附件',historyQuestion]){
+  const note=fieldInput((fieldBlock+'\n\n'+question).replaceAll('\n','\r\n'));
+  const gate=scope(note.instruction,note);
+  assert.equal(note.projectReview===true,question===historyQuestion);
+  assert.equal(gate.allows('inspect_data'),question==='请核对附件');
+  assert.equal(gate.allows('query_records'),question===historyQuestion);
+  for(const tool of ['prepare_experiment','run_plot_code','search_literature','manage_literature','import_file'])
+   assert(!gate.allows(tool));
+  assert(!gate.allows('query_records',{includeArchived:true}));
+  assert(!gate.allows('query_records',{includeProtocols:true}));
+  assert(!gate.allows('read_record',{record_id:'old'}));
+  if(note.projectReview){
+   gate.observe({records:[{id:'old',revision:3}]});
+   assert(gate.allows('read_record',{record_id:'old'}));
+   assert(!gate.allows('read_record',{record_id:'other'}));
+   assert.throws(()=>gate.verify('old',4));
+   gate.verify('old',3);
+  }
+ }
+ for(const bad of [fieldBlock+'\n'+fieldBlock,fieldBlock.replace('编号：','错误：'),fieldBlock.replace('11111111','oops')]){
+  const input=fieldInput(bad+'\n\n'+historyQuestion);
+  assert(!input.projectReview);
+  assert(!scope(input.instruction,input).allows('query_records'));
+ }
+});
+
+test('a meeting hypothesis looks back only inside the selected desktop project and preserves a reply link',async t=>{
+ const dir=await fs.mkdtemp(path.join(build,'meeting-handoff-'));
+ const service=require('../../app/models/services.cjs'),original=service.callDeepSeek;
+ const text=fieldBlock+'\n\n'+historyQuestion;
+ let queries=0;
+ service.callDeepSeek=async(_key,_model,body)=>{
+  if(body.messages[0].content.startsWith('Name a scientific'))return reply({title:'Review'});
+  const tools=body.tools.map(t=>t.function.name);
+  assert(tools.includes('query_records'));
+  assert(tools.every(tool=>['query_records','read_record'].includes(tool)));
+  assert(!JSON.stringify(body.messages).includes('outside-observation'));
+  if(++queries===1)return {choices:[{finish_reason:'tool_calls',message:{tool_calls:[
+   {id:'check-1',type:'function',function:{name:'query_records',arguments:'{"handoff":"overview"}'}}
+  ]}}]};
+  const toolsText=body.messages.filter(m=>m.role==='tool').map(m=>m.content).join('');
+  assert(toolsText.includes('within-observation'));
+  return {choices:[{finish_reason:'stop',message:{content:'旧记录 Local v1 中对照也有噪声。应复测对照。'}}]};
+ };
+ const studio=require('../studio-core.cjs').createStudio({projectRoot:root,dataRoot:dir,emit:()=>{},
+  dialog:async()=>({canceled:true}),openPath:async()=>{},openExternal:async()=>{}});
+ t.after(async()=>{service.callDeepSeek=original;await studio.close();await fs.rm(dir,{recursive:true,force:true})});
+ await studio.initialize();
+ const h=studio.handlers;
+ await h.settingsSave({apiKey:'offline-stub-not-a-key',model:'deepseek-flash'});
+ const blank=await h.createSession();
+ const prompt=await h.chat({id:blank.id,text});
+ assert.match(prompt.messages.at(-1).text,/先从桌面研究项目/);
+ assert.equal(queries,0);
+ const project_id=(await h.notebookProjectCreate({name:'Desktop'})).id;
+ const other=(await h.notebookProjectCreate({name:'Other'})).id;
+ const save=(project_id,name,notes)=>h.notebookSave({project_id,payload:{name,notes,status:'running',researchLinks:[]}});
+ await save(other,'Other','outside-observation');
+ const local=await save(project_id,'Local','within-observation');
+ const chat=await h.researchCreateChat({project_id});
+ const state=await h.chat({id:chat.id,text});
+ assert.equal(state.agentRun.status,'completed',state.messages.at(-1).text);
+ assert.equal(queries,2);
+ const answer=state.messages.findLast(m=>m.kind==='agent'&&m.role==='assistant');
+ assert.deepEqual(answer.researchEvidence.records.map(r=>[r.id,r.revision]),[[local.id,local.revision]]);
+ assert.equal(answer.researchResultId,undefined);
+ assert.equal(answer.fieldReplyHeader,require('../../app/analysis/scientific-review.cjs').fieldInput(text).replyHeader);
+ assert.equal(state.messages.find(m=>m.role==='user').text,text);
+});

@@ -5,7 +5,22 @@ const rules='只把有出处的观察写作事实，标明来源和版本。分�
 const selected='仅核对以下记录。版本不符时请标为待复核。';
 const project='只查当前项目有权访问的本地实验记录，核对相关条件和批次。';
 const readOnly=new Set(['inspect_file','inspect_data','analyze_data','view_image','read_database_context','read_computed_report','query_records','read_record']);
-function scope(text){
+function scope(text,fieldNote){
+ // A field review is always read-only. A project lookup is a separate,
+ // explicit action that exposes only the current project's record tools.
+ if(fieldNote){
+  const visible=new Map();
+  const tools=fieldNote.standalone?[]:fieldNote.projectReview?
+   ['query_records','read_record']:['inspect_file','inspect_data','analyze_data','view_image'];
+  return {
+   observe(page){for(const row of page.records)visible.set(row.id,row.revision)},
+   allows(name,args){
+    if(!tools.includes(name)||args?.includeArchived||args?.includeProtocols)return false;
+    return name!=='read_record'||!args||visible.has(args.record_id);
+   },
+   verify(id,revision){if(!visible.has(id)||visible.get(id)!==revision)throw Error('记录不在本次查询范围内或版本已变化。')}
+  };
+ }
  const labels=Object.values(translations).find(lang=>lang[rules]&&text.includes(lang[rules]));
  if(!labels)return;
  const ids=new Map();

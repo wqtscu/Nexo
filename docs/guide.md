@@ -118,7 +118,11 @@ python3 -B scripts/restore-studies.py --astronomy /path/to/Pantheon+SH0ES.dat --
 
 **版本交接**　由 Dot 记录目标、允许的设备和数据范围、验收场景及提交号。按任务从交接分支创建 `codex/` 开头的开发分支。开发端在提交前执行 `git add -- <逐项审核的程序文件>`、`git diff --cached --stat` 和 `python3 -B scripts/repository_guard.py`。先审查新文件及历史，发现敏感内容立即停止传输。扫描覆盖暂存内容、常见密钥和本地路径，不能识别所有私密图片、文档和自定义格式。切勿把模型文件、实验原件、导出的聊天、系统凭据、演示录屏和原始日志放入 Git。
 
-从 `git rev-parse HEAD` 取得提交号。两端独立检出该提交，先用 `git remote -v` 确认哪个远端指向 `wqtscu/Nexo`，不要在交接记录中粘贴远端地址。若其名称为 `nexo`，可用 `git fetch nexo develop` 后执行 `git worktree add --detach ../nexo-qa <完整提交号>`。后续换成对应任务分支和一个新的短路径。遇到旧目录有改动就保留原目录。先审查来源及差异，尤其检查脚本、工作流和读取文件权限的变更。以下命令从干净检出目录运行，`REV` 用 Dot 给出的值，不能在目标机自行用另一个 HEAD 代替。脚本在 `build/dot/` 建立一次性 Git 快照，完成时清理。未跟踪文件不会加入快照。
+开发端用 `git rev-parse HEAD` 记录完整提交号。两台设备分别核对官方远端指向 `wqtscu/Nexo`，不要在交接记录中粘贴远端地址。以下以 Fork 的 `upstream` 为例，直接克隆官方仓库时改用 `origin`。
+
+1. 验收尚未合并的 PR（含外部 Fork）时，按实际编号运行 `git fetch upstream refs/pull/42/head`。验收集成分支用 `git fetch upstream develop`。尚未开 PR 的任务从已核对的开发者仓库抓取对应任务分支。
+2. 核对 `git rev-parse FETCH_HEAD` 与交接的 40 位提交号。若不一致，停止验收并重新确认版本。审查来源、各次提交和完整差异，尤其是脚本、工作流及文件访问权限。**未经审查的外部代码不得在本机运行。**
+3. 审查通过后用 `git worktree add --detach ../nexo-qa <已核对的完整提交号>` 创建独立工作树。每次使用新的短路径，保留旧目录中的改动。进入新目录后运行下方命令，`REV` 使用交接提交号。脚本在 `build/dot/` 建立一次性 Git 快照，完成时清理。未跟踪文件不会加入快照。
 
 **云端**　Linux 运行无密钥、无模型费用的检查。推送 `codex/**` 分支和创建 PR 时，仓库工作流也会按代码提交号运行。Actions 受仓库权限和额度限制，可直接在云电脑运行等价命令。
 

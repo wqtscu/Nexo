@@ -148,7 +148,11 @@ function fieldInput(text){
  const linked=framed&&note.标题.trim()&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)&&
   /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(stamp)&&Number.isFinite(Date.parse(stamp))&&
   new Date(stamp).toISOString()===stamp.slice(0,-1)+'.000Z';
+ // Only an explicit request outside a complete record can opt into a
+ // project lookup. The phone's project label never selects a database.
+ const projectReview=linked&&instruction.startsWith('只查桌面当前项目已授权的实验记录。');
  return {original:text,instruction:instruction||'复核这份现场记录，区分观察、判断依据和待验证事项。',standalone:!instruction,
+   ...(projectReview?{projectReview:true}:{}),
    ...(linked?{replyHeader:'Nexo · 桌面建议\n编号：'+id+'\n记录时间：'+stamp}:{}),
    evidence:'\n'+fieldGuide+'\nField note data: '+JSON.stringify(framed?note:text)};
 }
