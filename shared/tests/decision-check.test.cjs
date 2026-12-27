@@ -439,3 +439,40 @@ test('the combined review cannot bypass placeholders or interrupted work',sandbo
  assert.equal(await efficient(t,[second,()=>{stopped=true;return {verdict:'accept',review:'ok',answer:'ignore'}}],
   {interrupted:()=>stopped}),undefined);
 });
+
+test('a text-field clause cannot become a required numeric identifier',()=>{
+ for(const separator of [', ', ', and ', ' and a ', ', and a ']){
+  const q='Numeric fields: x, y'+separator+'string field: note.';
+  assert.deepEqual(science.numericFields(q),['x','y']);
+  assert.equal(science.soleTextField(q),'note');
+ }
+ assert.deepEqual(science.numericFields('Numeric fields: string, field, and.'),['string','field','and']);
+ assert.equal(science.render('show results',{answer:'mean = {{ mean }}'},{mean:0}),'mean = 0');
+ assert(!science.render('show results',{answer:'{{ mean + 1 }}'},{mean:1}));
+});
+
+test('a whole JSON document may be fenced, never extracted from other text',async()=>{
+ const fence=String.fromCharCode(96).repeat(3);
+ const body=fence+'json\n{"steps":"ok"}\n'+fence;
+ const parse=content=>science.requestObject(async()=>({choices:[{message:{content}}]}),'',{},new AbortController().signal);
+ assert.deepEqual(await parse(body),{steps:'ok'});
+ for(const text of ['before '+body,body+'\nend',body+'\n'+body,'[{}]','{"x":1}{}',body.slice(0,-1)])assert.equal(await parse(text),null);
+});
+
+test('restricted labels are bound outside Python without admitting prohibited tokens',sandbox,async t=>{
+ const opts=await options(t,(i,data)=>{
+  assert.deepEqual(data.resultAliases,[['input','metric_2'],['open','metric_3']]);
+  if(i===1)return {steps:'aggregate',code:"return {'metric_1':len(df),'metric_2':np.asarray(df.power.sum()),'metric_3':df.power.mean()}"};
+  assert.equal(i,2);
+  assert.deepEqual(data.evidence.scalars,{metric_1:3,metric_2:18,metric_3:6});
+  return {verdict:'accept',review:'checked',strings:{summary:'Total {{ metric_2 }}'},numbers:{input:-7}};
+ },undefined,sample,0);
+ const r=await calculate({...opts,reviewMode:'adaptive',text:'Calculate count, total and mean. Assess the evidence. JSON. Numeric fields: metric_1, input, open, and string field: summary.'});
+ assert.deepEqual(JSON.parse(r.answer),{metric_1:3,input:18,open:6,summary:'Total 18'});
+ assert.deepEqual(r.proof.bindings,{metric_1:'metric_1',input:'metric_2',open:'metric_3'});
+});
+
+test('failed calculations stop at the authorized budget without a general agent restart',sandbox,async t=>{
+ const missing={steps:'invalid column',code:"return {'change':df['missing'].sum(),'total':1}"};
+ await assert.rejects(efficient(t,[missing,missing,missing]),{code:'UNRESOLVED_CALCULATION'});
+});

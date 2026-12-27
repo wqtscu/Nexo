@@ -260,3 +260,21 @@ test('disambiguation sees only the new question and cannot grant edits or reuse 
  }
  assert.equal(await resolveScope({...opts,interrupted:()=>true,request:assert.fail}),undefined);
 });
+
+test('partial word matches can only request clarification of scope',async()=>{
+ const {resolveScope,ambiguous}=require('../../app/analysis/scientific-review.cjs');
+ const slot={name:'example.csv'};
+ const signal=new AbortController().signal;
+ for(const text of ['用附件全表计算不同上游供应商的均值，判断可靠性。','用整表比较不同上限下的比例，评估风险。']){
+  assert(!eligible(text));
+  assert(ambiguous(text));
+  const resolve=needsHistory=>resolveScope({text,slot,signal,interrupted:()=>false,
+   request:async()=>reply({selfContained:true,tableOnly:true,needsAction:false,needsHistory})});
+  assert.equal(await resolve(true),undefined);
+  assert(eligible(text,await resolve(false)));
+ }
+ for(const text of ['附件全表计算均值并判断，规则同上。','同上，分析附件全表并计算比例，评估效果。','用刚才的方法计算全表均值，评估风险。','用附件计算不同上限的均值，评估后保存结果。']){
+  assert(!eligible(text));
+  assert(!ambiguous(text));
+ }
+});

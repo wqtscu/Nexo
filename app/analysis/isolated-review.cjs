@@ -76,6 +76,7 @@ function program(body){
   '    values = {}',
   '    for k, v in result.items():',
   '        if not isinstance(k,str) or not k.isidentifier() or len(k)>80: raise ValueError("invalid field")',
+  '        if type(v) is np.ndarray and v.ndim == 0 and v.dtype.kind in "iuf": v = v[()]',
   '        if isinstance(v,(bool,np.bool_)) or not isinstance(v,(int,float,np.integer,np.floating)) or not math.isfinite(v): raise ValueError("expected finite metrics")',
   '        if isinstance(v,(int,np.integer)) and abs(int(v))>9007199254740991: raise ValueError("integer out of range")',
   '        values[k] = float(v)',
@@ -99,11 +100,39 @@ function repairHint(error){
  const frames=error.diagnostics?.frames;
  const line=Array.isArray(frames)&&frames.findLast(f=>f?.function==='compute')?.line;
  const where=Number.isSafeInteger(line)&&line>=3&&line<=8002?' at body line '+(line-2):'';
- return (kind||'Computation failed')+where+'. Check named columns, dates, indexing, empty groups, finite output, pandas 3 APIs and restricted code. Never substitute a constant for a failed computation.';
+ const help={
+  KeyError:'Verify exact column labels, group keys and the index after aggregation.',
+  TypeError:'Check scalar versus Series, data types and supported pandas 3 arguments.',
+  IndexError:'Check empty selections and distinguish positions from labels.',
+  AttributeError:'Use the supplied libraries and supported DataFrame and Series APIs.',
+  NameError:'Define every variable. Use built-ins, pd, np and math only, without imports.',
+  ZeroDivisionError:'Verify denominators and support. Omit optional undefined diagnostics.',
+  ValueError:'Check shape, missing groups, conversions and finite numeric output.'
+ };
+ return (kind||'Computation failed')+where+'. '+(help[kind]||
+  'Use a different, compact approach. No imports, I/O or helpers. Return only required finite numeric scalars under quoted literal keys.')+
+  ' Do not change the population or invent estimates. Never substitute a constant for a failed computation.';
 }
-function bindingsFor(names,scalars){
+function bindingsFor(names,scalars,original=names){
  if(!names?.length||!names.every(k=>Object.hasOwn(scalars,k)))return;
- return Object.fromEntries(names.map(k=>[k,k]));
+ return Object.fromEntries(names.map((k,i)=>[original[i],k]));
+}
+// Some harmless output labels are also prohibited tokens in Python source.
+// Keep the execution policy intact and bind those labels on the host.
+function resultNames(keys,input){
+ if(!keys?.length)return keys;
+ const reserved=new Set([...keys,...input.columns]);
+ return keys.map(k=>{
+  if(['constructor','prototype','__proto__'].includes(k))return k;
+  try{checkedBody(k);return k}catch{
+   let n=1;
+   while(reserved.has('metric_'+n))n++;
+   const name='metric_'+n;
+   reserved.add(name);
+   (input.resultAliases??=[]).push([k,name]);
+   return name;
+  }
+ });
 }
 function insufficientCheck(){
  return Object.assign(Error('未能取得两份独立的有效计算，无法完成交叉核对。'),{code:'UNRESOLVED_CALCULATION'});
@@ -129,7 +158,8 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  const replicate=decision.requiresReplication(text);
  const complex=replicate||science.compound(text);
  const structured=/\bJSON\b/iu.test(text);
- const names=structured&&science.numericFields(text);
+ const original=structured&&science.numericFields(text);
+ const names=resultNames(original,input);
  const target=names&&science.soleTextField(text);
  // For a self-contained question, a fresh reviewer can inspect the actual
  // program and write the interpretation together. Keep separate derivations
@@ -146,7 +176,8 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
   if(matches?.length)input.schema.literalNonMissingCategories=matches.map(([c,w])=>[profile.columns[c],words[w]]);
  }
  const context=(inputs.checkScale?units:'')+(complex&&timeline.test(text)?population:'');
- const contract=joint?decision.concisePlan+'\n'+limits+context:propose+(complex?design:'')+context;
+ const aliases=input.resultAliases?'\nFor each [output, internal] in resultAliases, use ONLY the internal name in the code. The host restores requested output names. Access reserved column labels by position.':'';
+ const contract=(joint?decision.concisePlan+'\n'+limits+context:propose+(complex?design:'')+context)+aliases;
  const limit=complex?3:2;
  let attempts=0;
  const ask=(system,payload)=>science.requestObject(request,system,payload,signal,3600);
@@ -173,7 +204,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
   const steps=redact(plan.steps).slice(0,800);
   const evidence={method:'isolated',rows,steps,scalars,code};
   if(redact(JSON.stringify(evidence))!==JSON.stringify(evidence))return;
-  if(complex&&names&&!bindingsFor(names,scalars)){
+  if(complex&&names&&!bindingsFor(names,scalars,original)){
    reportIssue({previous:code,partialMetrics:scalars,
     repair:'Re-examine partialMetrics and the schema. Check whether a date encoding, unit assumption or added restriction emptied the selected population. Never relax user criteria. Return each requested metric using the exact key. Missing: '+names.filter(k=>!Object.hasOwn(scalars,k)).join(', ')+'. If undefined, do not invent estimates.'});
    return;
@@ -248,7 +279,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
    const prompt=joint?decision.reviewPrompt(structured)+'\nIf revising code only: '+limits+context:
     'Now review an executed calculation. '+audit+context+
     (alternate?decision.challenge:'')+(independent?decision.study:'');
-   const check=await ask(prompt,payload);
+   const check=await ask(prompt+aliases,payload);
    if(stop())return;
    if(joint&&check?.verdict==='verify'){
     if(attempts>=limit)throw insufficientCheck();
@@ -282,9 +313,11 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
     crossCheck=decision.record(candidates,payload.comparison,chosen);
    }
    evidence.review=study?Object.values(study).join('\n\n'):redact(check.review).slice(0,2200);
-   if(joint&&typeof check.answer==='string'&&redact(check.answer)===check.answer){
-    draft=structured?{numbers:bindingsFor(names,evidence.scalars),strings:{[target]:check.answer}}:
-      {answer:check.answer};
+   if(joint){
+    const answer=check.answer??(structured?check.strings?.[target]:undefined);
+    if(typeof answer==='string'&&redact(answer)===answer){
+     draft=structured?{numbers:bindingsFor(names,evidence.scalars,original),strings:{[target]:answer}}:{answer};
+    }
    }
    if(study)evidence.study=study;
    // Keep calculation, selection and audit blind to the prospective design.
@@ -292,7 +325,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
    if(priorDesign)evidence.priorDesign=priorDesign;
   }
   const {scalars}=evidence;
-  const bindings=bindingsFor(names,scalars);
+  const bindings=bindingsFor(names,scalars,original);
   // Only the selected program can supply the final explanation and numbers.
   // When all explicitly requested results have been checked twice and
   // reviewed, the writer needs the method and accepted facts, not a third
@@ -315,5 +348,10 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  }
  if(conflict&&!stop())throw decision.unresolved();
  if(replicate&&!stop())throw insufficientCheck();
+ // Once the authorized compute budget has been spent on a self-contained
+ // analysis, do not silently start a second run with unrelated tools.
+ if(reviewMode==='adaptive'&&complex&&attempts>=limit&&!stop()){
+  throw Object.assign(Error('本轮隔离计算已达到次数上限，结果未通过复核。请核对字段、单位和筛选条件。'),{code:'UNRESOLVED_CALCULATION'});
+ }
 }
 module.exports={calculate,program,verifiedPayload,repairHint};
