@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 @MainActor
 final class FieldJournalTests: XCTestCase {
@@ -18,12 +19,36 @@ final class FieldJournalTests: XCTestCase {
         control.tap()
     }
 
-    private func capture(_ name: String) {
+    // Test the rendered content. The system appearance alone does not establish
+    // which style a freshly launched window or its presented sheet is using.
+    private func brightness(_ image: CGImage) -> Double? {
+        let width = 32, height = 64
+        var samples = [UInt8](repeating: 0, count: width * height)
+        return samples.withUnsafeMutableBytes { bytes in
+            guard let context = CGContext(data: bytes.baseAddress, width: width, height: height,
+                                          bitsPerComponent: 8, bytesPerRow: width,
+                                          space: CGColorSpaceCreateDeviceGray(),
+                                          bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
+            context.interpolationQuality = .high
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return Double(bytes.reduce(0) { $0 + Int($1) }) / Double(bytes.count * 255)
+        }
+    }
+
+    private func capture(_ name: String, dark: Bool = false) {
         #if targetEnvironment(simulator)
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+        let screenshot = app.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = "NexoJournal-" + name
         attachment.lifetime = .keepAlways
         add(attachment)
+        guard let image = screenshot.image.cgImage, let value = brightness(image) else {
+            XCTFail("Could not measure \(name)")
+            return
+        }
+        print("Journal brightness \(name) = \(value)")
+        if dark { XCTAssertLessThan(value, 0.4, "Expected dark content in \(name)") }
+        else { XCTAssertGreaterThan(value, 0.6, "Expected light content in \(name)") }
         #endif
     }
 
@@ -65,7 +90,7 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertTrue(app.buttons["handoff.copy"].isEnabled)
         XCTAssertTrue(app.buttons["handoff.copy"].isHittable)
         XCTAssertTrue(app.buttons["分享这条记录"].exists)
-        if app.launchArguments.contains("UICTContentSizeCategoryAccessibilityM") { capture("06-share") }
+        if app.launchArguments.contains("UICTContentSizeCategoryAccessibilityM") { capture("06-share", dark: true) }
         tap(app.buttons["关闭"])
         return (id, time)
     }
@@ -74,8 +99,8 @@ final class FieldJournalTests: XCTestCase {
         continueAfterFailure = false
         let appearance = XCUIDevice.shared.appearance
         defer { XCUIDevice.shared.appearance = appearance }
-        XCUIDevice.shared.appearance = .light
         app.launch()
+        XCUIDevice.shared.appearance = .light
         XCTAssertTrue(app.buttons["field.create"].waitForExistence(timeout: 10))
         capture("01-start")
         tap(app.buttons["field.create"])
@@ -106,8 +131,8 @@ final class FieldJournalTests: XCTestCase {
         wait(for: [removed], timeout: 10)
 
         app.terminate()
-        XCUIDevice.shared.appearance = .dark
         app.launch()
+        XCUIDevice.shared.appearance = .dark
         tap(row)
         let reviewed = try checkPreview(status: "已复核")
         XCTAssertEqual(reviewed.id, original.id)
@@ -118,9 +143,11 @@ final class FieldJournalTests: XCTestCase {
         app.terminate()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
         app.launch()
+        XCUIDevice.shared.appearance = .dark
         tap(app.tabBars.buttons["跟进"])
         checkExcerpt(next)
-        capture("05-dark")
+        XCTAssertEqual(XCUIDevice.shared.appearance, .dark)
+        capture("05-dark", dark: true)
         tap(row)
         let restored = try checkPreview(status: "待跟进")
         XCTAssertEqual(restored.id, original.id)

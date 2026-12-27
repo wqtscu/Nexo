@@ -98,7 +98,8 @@ struct Journal: View {
                     ForEach(days[day] ?? []) { entry in row(entry) }
                 } header: {
                     Text(day.formatted(.dateTime.year().month().day()))
-                        .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color(uiColor: .label).opacity(0.75))
                         .textCase(nil)
                 }
             }
