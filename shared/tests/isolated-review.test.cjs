@@ -7,6 +7,62 @@ const csv=Buffer.from('time,kwh\n001,3\n1,4\n003,9\n4,2\n');
 const opts={text:'滚动预测误差，JSON 字段为 mae, diagnosis',slot:{id:'x',name:'readings.csv'},
  profile:{mode:'labels',columns:['time','kwh'],sha256:crypto.createHash('sha256').update(csv).digest('hex')},
  signal:new AbortController().signal,projectRoot:root,interrupted:()=>false};
+
+test('a disconnected optional proposal can leave an audited calculation, never a fabricated replication',{
+ skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:180000
+},async t=>{
+ const directory=await fs.mkdtemp(path.join(build,'science-proposals-'));
+ t.after(()=>fs.rm(directory,{force:true,recursive:true}));
+ const {fetchPlan}=require('../../app/models/chatgpt-transport.cjs');
+ const disconnect=await fetchPlan(async()=>{throw new TypeError('fetch failed',{cause:{code:'ECONNRESET'}})},
+  {signal:opts.signal}).catch(e=>e);
+ const text='计算总量，判断部署风险，解释机制并设计验证实验。只返回 JSON，数值键为 total，字符串键为 reason、risk。';
+ const one={steps:'列和',code:"return {'total':df['kwh'].sum()}"};
+ const two={steps:'逐行合计',code:"return {'total':sum(df['kwh'])}"};
+ const audit={verdict:'accept',review:'核对总量'};
+ const write={numbers:{total:'total'},strings:{reason:'暂缓部署',risk:'未设对照'}};
+ async function run(sequence,extra={}){
+  const inputs=[];
+  try{
+   return await calculate({...opts,text,directory,reviewMode:'adaptive',authorize:async()=>{},readBytes:async()=>csv,
+    request:async body=>{
+     const next=sequence[inputs.length];
+     inputs.push(JSON.parse(body.messages[1].content));
+     if(next instanceof Error)throw next;
+     const value=typeof next==='function'?next(inputs.at(-1)):next;
+     return {choices:[{message:{content:JSON.stringify(value)}}]};
+    },...extra});
+  }finally{assert.equal(inputs.length,sequence.length)}
+ }
+ const result=await run([disconnect,two,disconnect,input=>{
+  assert.equal(input.alternative,undefined);
+  assert.equal(input.evidence.code,two.code);
+  assert.equal(input.evidence.scalars.total,18);
+  return audit;
+ },write]);
+ assert.equal(result.proof.attempts,1);
+ assert.equal(result.proof.crossCheck,undefined);
+ assert.equal(result.proof.priorDesign,undefined);
+ assert.equal(result.proof.review,audit.review);
+ assert.equal(JSON.parse(result.answer).total,18);
+
+ const explicit={text:text+'请独立复算。'};
+ const pair=await run([one,two,disconnect,{...audit,candidate:1},write],explicit);
+ assert.equal(pair.proof.crossCheck.programs.length,2);
+ assert.equal(pair.proof.priorDesign,undefined);
+ await assert.rejects(run([one,disconnect,{}],explicit),e=>e===disconnect);
+ const missing=await run([disconnect,{missing:'unit'},{}]);
+ assert.match(missing.clarification,/单位/);
+ assert.equal(missing.proof,undefined);
+ for(const failed of [disconnect,{}, {steps:'无效',code:"return {'total':df['missing'].sum()}"}]){
+  await assert.rejects(run([disconnect,failed,{}]),e=>e===disconnect);
+ }
+ await assert.rejects(run([one,disconnect,{},{}]),e=>e===disconnect);
+ const other=Object.assign(Error(disconnect.message),{code:'NETWORK_ERROR'});
+ await assert.rejects(run([disconnect,one,other]),e=>e===other);
+ const stop=new AbortController();
+ await assert.rejects(run([disconnect,one,()=>{stop.abort();return {}}],{signal:stop.signal}),{name:'AbortError'});
+});
 test('custom table routines retain the existing restricted Python boundary and a numeric-only result',()=>{
  for(const body of ['import os','open("x")','df.to_csv("x")','exec(df.a[1])','print(__name__)'])assert.throws(()=>program(body));
  assert(verifiedPayload({rows:4,scalars:{n:4,mae:0}}, "return {'n': 4, 'mae': 0}"));

@@ -7,11 +7,32 @@ const analysis=/同步|同场|同一时刻|不同站点|筛查|灵敏度|特异�
 const incompatible=/画图|制图|绘制|作图|导入|导出|覆盖\s*(?:源|原|已有|现有|文件|数据|附件|这|旧|内容|结果|表格|记录|输出|[a-z]+\.)|执行代码|上次|上一轮|刚才|同上|原来的|交接|查文献|联网|\b(?:plot|chart|draw|save|import|export|web search)\b|\b(?:earlier|previous) (?:answer|response|chat|conversation|result)\b/iu;
 const judgement=/可识别|无法确定|能否确定|否决|判据|论证|验收|归因|机制|机理|证伪|反驳|评估|判定|决策|判断|依据|局限|支持|可靠|假设|风险|权衡|复核|检验|验证|能否|是否|上线|部署|推广|偏倚|证据|措施|改善|建议|可行|反例|失效|如何解释|\b(?:identifiability|identifiable|indeterminate|assess|validate|validation|acceptance|mechanism|hypothesis|evidence|recommend|decide|deploy|justify|limitations?|trade.?off|evaluate|risk)\b/iu;
 const quantitative=/计算|对比|比较|统计|比率|比例|占比|变化|差异|分母|阈值|测算|指标|均值|均方|中位|分位|百分|平均|总量|计数|估算|估计|误差|频率|采样|样本|偏差|方差|概率|比值|标准差|增益|斜率|求出|\b(?:estimate|compute|calculate|measure|compare|sample|median|ratio|quantile|rate|threshold|variance|mean|accuracy|cost)\b/iu;
+// A measurement and a decision can be expressed as nouns or questions.
+// Require both signals. A format request, a header or a file on its own
+// must not send a user into the code review flow.
+const estimates=/差值|增幅|降幅|升幅|波动|极差|合计|残差|得分|超限率|检出率|占用率|次数|排序|算出|算一下|分组算|分别算|百分位|时滞|系数|\b(?:p\d{2}|averages?|means|medians|rates|ratios|differences?|changes?|errors?|shares?|drift|per (?:[a-z]+ )?(?:unit|day|hour|sample|batch)|work out|derive|bias|estimates|measurements?|comparisons?|percentiles?|proportions?|percentages?|fractions?|frequenc(?:y|ies)|slopes?|totals?|counts?|weighted|deviations?|residuals?|variability|precision|uncertainty|gains?|losses?|trends?|standard deviation|mae|mse)\b/iu;
+const inference=/[作做]出?决定|达标|可信|结论|推断|推翻|否定|应否|该不该|有无依据|取舍|优先|放行|能不能|会不会|够不够|合不合|靠不靠|准不准|行不行|值不值|合适|意味着|合理|讨论|说明.{0,8}(?:原因|影响|偏差|局限)|解释.{0,8}(?:原因|现象|差异|变化|影响|结果)|\b(?:decisions?|recommendations?|assessments?|evaluations?|deployments?|justification|verdict|acceptab(?:le|ility)|conclusions?|inference|interpret(?:ation)?|whether|should|trust|credib(?:le|ility)|defensible|extrapolat\w*|reliab(?:le|ility)|risks|supported|supports|reject|refut\w*|falsif\w*|explain(?:s|ed|ing)?|explanations?|confound\w*|causal\w*)\b/iu;
+// A choice after the calculation may be implicit in a second question.
+// Do not turn "what is the average?" into a decision request.
+function asksForDecision(text){
+ if(!tableReference.test(text))return false;
+ const clauses=text.split(/[，。；？！;!?\n]|\.\s+/u);
+ let measured=false;
+ for(const part of clauses){
+  if(measured&&/还是|能说|值得|吗[ \t]*$|^\s*(?:would|could|should|which|does|do|can)\b(?!\s+you\s+(?:calculate|give|report|compute|list)\b)/iu.test(part))return true;
+  if(analysis.test(part)||quantitative.test(part)||estimates.test(part))measured=true;
+ }
+ return false;
+}
 function compound(text){
  // Requesting a second derivation is itself a quantitative review,
  // even if the user did not ask for an interpretation.
- return (analysis.test(text)||quantitative.test(text))&&(judgement.test(text)||requiresReplication(text));
+ return (analysis.test(text)||quantitative.test(text)||estimates.test(text))&&
+   (judgement.test(text)||inference.test(text)||requiresReplication(text)||asksForDecision(text));
 }
+// Keep external actions and dependent follow-ups out of the single table
+// route even when they contain statistical terms.
+const externalWork=/另存|写入|写进|(?:加|插入|新增|添加)(?:一|两|多|几)?列|画(?:一|个|出|张|条|幅).{0,14}(?:图|曲线)|上回|上个对话|上一条回复|上轮|上一次的(?:分析|回答|结果)|查阅文献|搜索文献|可视化|出图|生成.{0,4}(?:图表|曲线)|\b(?:overwrite|(?:add|insert|update|edit|change) (?:a |an |the |another |new ){0,2}(?:columns?|file|figure|chart|plot|table)|visuali[sz]e|graph|web lookup|search (?:the )?(?:web|literature)|look up|(?:last|prior|previous|earlier) (?:message|analysis|turn|session|file|reply|chat)|(?:write|append) (?:it |the results? )?to)\b/iu;
 // A capacity limit or a conditional decision in the experiment can mention
 // storage or a policy change. Do not mistake either for a requested file edit.
 function requestsEdit(text){
@@ -131,8 +152,26 @@ function fieldInput(text){
    ...(linked?{replyHeader:'Nexo · 桌面建议\n编号：'+id+'\n记录时间：'+stamp}:{}),
    evidence:'\n'+fieldGuide+'\nField note data: '+JSON.stringify(framed?note:text)};
 }
+const denyZh=/(?:不要|禁止|无需|不允许|不用|暂不|(?:^|[，。！？；\s]|先|请|暂时)别|不准|不得|勿|不(?=使?用|参考|依赖))/u;
+const denyEn=/\b(?:do not|don['’]t|never|without|must not)\s+(?:(?:actually|yet|even|directly)\s+)?/iu;
+const skipFileZh=new RegExp(denyZh.source+String.raw`\s*(?:再|去|直接)?(?:使用|用|读取?|打开|访问|参考|依赖|处理|分析)?(?:这|该|所附|上传|提供|的|一|份|个|张|\s){0,8}(?:附件|附表|数据|文件|表格(?!展示|返回|作答|输出)|表(?=[里中内，。！？\s]|$)|CSV|TSV)`,'iu');
+const skipFileEn=new RegExp(denyEn.source+String.raw`(?:read(?:ing)?|open(?:ing)?|access(?:ing)?|process(?:ing)?|us(?:e|ing)|rely(?:ing)? on|refer(?:ring)? to)\s+(?:(?:this|the|my|our|your|an?|these|any|attached|provided|uploaded|input|source|selected)\s+){0,5}(?:data(?:sets?)?|files?|attachments?|csv|tsv|tables?|spreadsheets?)\b`,'iu');
+const skipCalculationZh=new RegExp(denyZh.source+String.raw`[^，。；！？\n]{0,6}(?:分析|计算|回归|读取|拟合|处理|统计|打开|访问|读表|读文件|读附件)`,'u');
+const skipCalculationEn=new RegExp(denyEn.source+String.raw`(?:read(?:ing)?|calculat(?:e|ing)|comput(?:e|ing)|analy[sz](?:e|ing)|fit(?:ting)?|open(?:ing)?|access(?:ing)?|process(?:ing)?)\b`,'iu');
+// A definition or a lesson needs no measurements. A second instruction to
+// apply the method to this table is a separate case.
+function adviceOnly(text){
+ if(skipFileZh.test(text)||skipFileEn.test(text))return true;
+ if(/(?:不要|禁止|无需|请勿|不用|先别)(?:做|进行)?任何(?:计算|分析|统计)(?:[，。！？]|$)|\b(?:do not|don['’]t|never) (?:compute|calculate|analy[sz]e) anything\b/iu.test(text))return true;
+ if(tableReference.test(text)||/[；;。!！?？]\s*\S|(?:并|然后|再|[，,]\s*)(?:请|帮我)?(?:算|计算|给出)|\b(?:and|then) (?:give|calculate|compute|report|apply)\b/iu.test(text))return false;
+ return /^\s*(?:(?:请|帮我)?(?:什么是|教我|(?:解释|介绍|说明|讲讲|怎么|如何)[^，。；！？\n]{0,16}(?:概念|定义|公式|什么是|计算方法|计算均值))|(?:please )?(?:explain (?:what|how)|what (?:is|are) (?:an?|the definition of)\s|how (?:to|can I|do I|should I|would I))\b)/iu.test(text);
+}
+// Both the fixed measures and the scientific planner must defer multi-step
+// edits and references to past work to the conversation agent.
 function canRead(text){
- return !fieldRecord.test(text)&&!/(?:不要|不使用|禁止|无需|请勿|不允许|不用|暂不).{0,6}(?:分析|计算|回归|读取|拟合|处理|统计)|\b(?:do not|don't|never)\s+(?:read|calculate|compute|analyse|analyze|fit)\b/iu.test(text);
+ return !fieldRecord.test(text)&&!externalWork.test(text)&&!adviceOnly(text)&&
+   !skipCalculationZh.test(text)&&!skipCalculationEn.test(text)&&
+   !/(?:之前|前面|上一次)的?(?:分析|结论|回答|结果|对话|文件)/u.test(text);
 }
 const scalarName=/^[\p{L}_][\p{L}_0-9]*$/u;
 function planFits(text,plan,headers){
@@ -452,4 +491,4 @@ async function calculate({text,scope,slot,read,request,signal,preferCustom=false
  return {answer,proof:{...evidence,sha256,estimator,scalars,filename:slot.name,attachmentId:slot.id,
   ...(formatted.numbers?{bindings:formatted.numbers}:{})}};
 }
-module.exports={ambiguous,resolveScope,compound,numericFields,soleTextField,narrativeKey,fieldInput,canRead,modelStrata,eligible,calculate,render,planFits,guidanceFor,facts,requestObject,writeEvidence};
+module.exports={ambiguous,resolveScope,compound,numericFields,soleTextField,narrativeKey,fieldInput,canRead,adviceOnly,modelStrata,eligible,calculate,render,planFits,guidanceFor,facts,requestObject,writeEvidence};

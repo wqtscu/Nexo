@@ -251,8 +251,9 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
  }
  const knowledgeContext=knowledge?.context(text);
  const {create:createGoal,forbidsTools}=require('./task-goal.cjs');
- let noTools=forbidsTools(text);
- const goal=createGoal(text,taskResume?.receipts,!team&&!linkedExcerptOnly&&!noFigure&&!autoBuild&&!chatApplications.requested(text)&&!s.marketAgent&&s.agentPermission!=='read_only');
+ const tableAdvice=instruction=>attachmentsScope.length>0&&attachmentsScope.every(x=>/\.(?:csv|tsv)$/iu.test(x.name))&&science.adviceOnly(instruction);
+ let noTools=forbidsTools(text)||tableAdvice(text);
+ const goal=createGoal(text,taskResume?.receipts,!noTools&&!team&&!linkedExcerptOnly&&!noFigure&&!autoBuild&&!chatApplications.requested(text)&&!s.marketAgent&&s.agentPermission!=='read_only');
  const overview=()=>({...agentOverview(s),folders:roots.map(({id,name})=>({id,name})),
   ...(discovery.file?{selected_files:[discovery.file],file_guidance:'Use the named file matched inside the authorized folder. Inspect by exact rootId/path. Preserve source units and cite the file, sheet and range.'}:{}),
   ...(discovery.database?{local_database_profile:discovery.database}:{}),
@@ -1193,7 +1194,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    for(const item of updates){
     text+='\n用户后续补充：'+item.text;
     if(!noTools)goal.revise(item.text);
-    noTools||=forbidsTools(item.text);
+    noTools||=forbidsTools(item.text)||tableAdvice(item.text);
     s.agentRun.goal=goal.snapshot();
     if(s.databaseContext)browseSelection=recordBrowse.scope(item.text)||browseSelection;
     if(s.databaseContext||s.experimentContext)tailRequested=recordBrowse.readsTail(item.text)||tailRequested;

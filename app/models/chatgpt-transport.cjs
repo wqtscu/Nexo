@@ -24,16 +24,28 @@ const notices = {
 };
 const notice = (kind,language) => notices[kind][languages.indexOf(language)] ?? notices[kind][0];
 
-// Fetch wraps connection errors in TypeError. A failed address race is safe
-// only if every attempt failed before connecting. Never infer this from text.
-function notConnected(error) {
-    if (!error || error.name === 'AbortError' || error.name === 'TimeoutError') return false;
-    const cause = error.code ? error : error.cause ?? error;
-    if (cause instanceof AggregateError) return cause.errors.length > 0 && cause.errors.every(notConnected);
-    if (cause.name === 'AbortError' || cause.name === 'TimeoutError') return false;
+// Only unwrap fetch's ordinary TypeError. A transport code with another
+// underlying cause is ambiguous, including on individual address failures.
+function connectionCause(error) {
+    if (!error || error.name === 'AbortError' || error.name === 'TimeoutError') return;
+    const cause = error instanceof TypeError && !error.code ? error.cause ?? error : error;
+    if (cause.cause != null || cause.name === 'AbortError' || cause.name === 'TimeoutError') return;
+    return cause;
+}
+
+function failedAddress(cause) {
+    if (!cause || cause instanceof AggregateError) return false;
     if (cause.code === 'EAI_AGAIN') return !cause.syscall || cause.syscall === 'getaddrinfo';
     return (cause.code === 'UND_ERR_CONNECT_TIMEOUT' && (!cause.syscall || cause.syscall === 'connect')) ||
         (cause.syscall === 'connect' && ['ETIMEDOUT','ECONNREFUSED','EHOSTUNREACH','ENETUNREACH'].includes(cause.code));
+}
+
+function notConnected(error) {
+    const cause = connectionCause(error);
+    if (!(cause instanceof AggregateError)) return failedAddress(cause);
+    // Node can copy the first address's code onto the aggregate itself.
+    return cause.errors.length > 0 && (!cause.code || cause.code === cause.errors[0]?.code) &&
+        cause.errors.every(item => failedAddress(connectionCause(item)));
 }
 
 function transportError(error, signal, language) {
@@ -52,13 +64,29 @@ function transportError(error, signal, language) {
     return Object.assign(safe, {code:'NETWORK_ERROR'});
 }
 
+// Keep provenance local to the original fetch rejection. A public NETWORK_ERROR
+// also covers TLS and stream failures, and is not enough to drop a proposal.
+const connectionFailures = new WeakSet();
+function connectionFailure(error, signal, language) {
+    const safe = transportError(error, signal, language);
+    const cause = connectionCause(error);
+    if (!signal.aborted && (notConnected(error) || (!(cause instanceof AggregateError) &&
+            ['ECONNRESET','EPIPE','UND_ERR_SOCKET'].includes(cause?.code)))) {
+        connectionFailures.add(safe);
+    }
+    return safe;
+}
+function isConnectionFailure(error) {
+    return connectionFailures.has(error);
+}
+
 // One extra connection attempt, using the same request, token and deadline.
 // HTTP statuses and any failures while consuming a response are out of scope.
 async function fetchPlan(send, {signal, language, onRetry, beforeRetry, credentialCurrent}) {
     if (signal.aborted) throw transportError(signal.reason, signal, language);
     try { return await send(); }
     catch (error) {
-        if (signal.aborted || !notConnected(error)) throw transportError(error, signal, language);
+        if (signal.aborted || !notConnected(error)) throw connectionFailure(error, signal, language);
     }
     try { Promise.resolve(onRetry?.({attempt:2, maxAttempts:2, status:null, delayMs})).catch(() => {}); } catch {}
     try {
@@ -71,7 +99,7 @@ async function fetchPlan(send, {signal, language, onRetry, beforeRetry, credenti
     if (signal.aborted) throw transportError(signal.reason, signal, language);
     if (credentialCurrent?.() === false) throw Error(notice('changed',language));
     try { return await send(); }
-    catch (error) { throw transportError(error, signal, language); }
+    catch (error) { throw connectionFailure(error, signal, language); }
 }
 
-module.exports = {fetchPlan, transportError};
+module.exports = {fetchPlan, transportError, isConnectionFailure};

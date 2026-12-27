@@ -225,3 +225,39 @@ test('offline attachment tracing preserves source metadata and paged search anch
  const again=await h.chat({id:child.id,text:'溯源',references:[attachment.id]});
  assert.equal(again.messages.at(-1).text,trace.messages.at(-1).text);
 });
+
+test('text-only table advice and a second requested action cannot finish as a shortcut mean',async t=>{
+ const dataRoot=await fs.mkdtemp(path.join(build,'table-intent-'));
+ const seen=[];
+ t.mock.method(require('../../app/models/services.cjs'),'callDeepSeek',async(_key,_model,body)=>{
+  const reply=content=>({choices:[{finish_reason:'stop',message:{content}}]});
+  if(body.messages[0].content.startsWith('Name a scientific'))return reply('{"title":"Explanation"}');
+  seen.push(body.tools?.length??0);
+  assert(!JSON.stringify(body.messages).includes('hidden_measurement'));
+  return reply(body.tools?.length?'无法修改文件。':'仅解释定义，未读表或修改文件。');
+ });
+ for(const name of ['scientific-review','attachment-measures','isolated-review']){
+  t.mock.method(require('../../app/analysis/'+name+'.cjs'),'calculate',assert.fail);
+ }
+ const studio=createStudio({projectRoot:root,dataRoot,dialog:async()=>({canceled:true}),emit(){}});
+ t.after(async()=>{await studio.close();await fs.rm(dataRoot,{recursive:true,force:true})});
+ await studio.initialize();
+ const h=studio.handlers;
+ await h.settingsSave({model:'deepseek-flash',apiKey:'test-only-local-mock-key'});
+ const file={name:'readings.csv',base64:Buffer.from('hidden_measurement,run\n2,1\n6,2\n').toString('base64')};
+ for(const [text,tools] of [
+  ['不要使用附件，只讨论均值与中位数。',false],
+  ['Do not use the attached file. Explain what a mean is.',false],
+  ['How should I calculate the average?',false],
+  ['按整表计算均值，判断能否放行，并新增一列。',true],
+  ['Compare the mean of all rows and update the figure after the assessment.',true],
+ ]){
+  const {id}=await h.createSession();
+  const {references:[ref]}=await h.attachWorkflowChatFiles({id,files:[file]});
+  const before=seen.length;
+  const result=await h.chat({id,text,references:[ref.id]});
+  assert.equal(seen.length,before+1,text);
+  assert.equal(seen.at(-1)>0,tools,text);
+  assert(!result.messages.some(m=>m.tableCalculation||m.kind==='agent_tool'),text);
+ }
+});

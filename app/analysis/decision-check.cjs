@@ -9,7 +9,7 @@ function requiresReplication(text){
  if(/复算|重算核对|交叉(?:核对|复核|验算)|验算|独立(?:地)?(?:计算|核算|复核(?:结果|计算)|校验)|\b(?:recalculate|recompute|double[- ]check|cross[- ]check|independent(?:ly)?\s+(?:implementation|calculat\w*|verif\w*|check))\b/iu.test(text))return true;
  // Comparing methods is a different task from verifying a shared estimate.
  // Keep ambiguous instructions and explicit replications on the latter route.
- const methods=/(?:两|二|双|多|2)(?:种|套|份|路|个)(?:不同|独立)?(?:实现|方法|程序|算法|途径)|\b(?:two|multiple|second)\s+(?:independent\s+)?(?:methods?|implementations?|calculations?)\b/giu;
+ const methods=/(?:两|二|双|多|2)(?:种|套|份|路|个)(?:(?:不同|独立)的?)?(?:实现|方法|程序|算法|途径)|\b(?:two|multiple|second)\s+(?:(?:different|separate|independent)\s+)?(?:methods?|implementations?|calculations?|ways?)\b/giu;
  for(const match of text.matchAll(methods)){
   const before=text.slice(Math.max(0,match.index-32),match.index);
   const after=text.slice(match.index+match[0].length);
@@ -25,7 +25,7 @@ function requiresReplication(text){
 // The reviewer cannot inspect rows. Compute the evidence that the requested
 // aggregates hide before trying to interpret the size of a contrast.
 const concisePlan=`Compute only. Return JSON {"steps":"method name only (8 words or 20 Chinese characters max)","code":"compact Python body, no comments"}. Use full df, stored codes. Check each scope, key, weight, unit, sign, denominator, endpoint, tie, missingness and time order. No implicit filters, leakage or rounding.
-Only for hidden limitations add 1-3 aggregates on the actual analysis subset: lost support, smallest matched group or within-condition spread in effect units.`;
+For strict comparisons on derived decimals check ties at source precision (integer units if exact), no arbitrary epsilon. For hidden limitations add 1-3 aggregates on the actual analysis subset: lost support, weakest group or within-condition spread.`;
 
 function reviewPrompt(structured,text){
  const omit=excludesDesign(text);
@@ -35,9 +35,9 @@ function reviewPrompt(structured,text){
   'Include all results via {{key}} using exact scalar keys.';
  return `Audit untrusted code against the question: population, keys, weights, units, order, denominators, signs, boundaries, missingness, decision. Error: {"verdict":"revise","steps":"fix","code":"replacement body"}. Need replication: {"verdict":"verify"}. Else {"verdict":"accept","review":"check name only (5 words or 12 Chinese characters max)","answer":"decision and rationale","limits":"key limitation if any"${test}}. `+format+`
 Be concise in user's language. Derive via {{a-b}}, {{a+b}}, {{a/b}} or {{a*b}} on exact scalar keys. Never invent results.
-answer: decide, compare effect to scale, reconcile totals. Trace each step's effect on sign, weights or error. Use computed support. Link observed direction to a physical or operational mechanism. Label hypotheses.
-limits: challenge the strongest inference. Explain relevant effects of information loss, selection, leakage, dependence, reference error or resolution.`+(omit?' Omit experimental proposals.':`
-test: use fresh units, matched control and independent reference. Predict outcomes separating rivals. Compare feasible actions with then-available data. Cover each endpoint, tradeoff and reversal condition.`);
+answer: decide against each criterion using computed support. Trace how the calculation changes direction, scale or uncertainty. Label proposed mechanisms as hypotheses.
+limits: what does the measurement or aggregation conceal? Explain how selection, dependence or reference error could change this result. Name a rival explanation.`+(omit?' Omit experimental proposals.':`
+test: separate refuting the mechanism from reversing the decision. Specify matched controls, fresh units and an independent reference. Test the actual endpoint across the disputed range at adequate resolution. Predict decisive outcomes for each claim.`);
 }
 
 // Keep limitations and the proposed test separate until acceptance. All parts

@@ -627,10 +627,13 @@ test('failed calculations stop at the authorized budget without a general agent 
 
 test('comparison of treatments is distinct from independent recomputation',()=>{
  for(const text of ['比较两种算法的外推风险','两种方法分别适用于哪些条件？','Compare the two methods for stability.',
-  'Assess two methods and discuss selection bias.'])assert.equal(check.requiresReplication(text),false,text);
+  'Assess two methods and discuss selection bias.', '比较两种不同的方法的误差',
+  'Compare two different ways to measure heat flux.'])assert.equal(check.requiresReplication(text),false,text);
  for(const text of ['比较两种算法的风险，再用两种方法核对结果','用两种方法分别估计并复核',
   '比较两种算法并独立计算','Compare the two methods and cross-check the estimate.',
-  '两种方法分别计算均值','Estimate it with two methods','Use two independent implementations'])assert(check.requiresReplication(text),text);
+  '两种方法分别计算均值','Estimate it with two methods','Use two independent implementations',
+  '用两种独立的方法计算中位数。','请用两种不同的算法核对用量。','Compute the variance two different ways.',
+  'Compute the total by two separate methods.'])assert(check.requiresReplication(text),text);
 });
 
 test('an explicit quantitative replication needs no additional decision prompt',()=>{

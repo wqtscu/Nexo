@@ -4,6 +4,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {callDeepSeek, setUsageReporter} = require('../../app/models/services.cjs');
 const {resource} = require('../../app/models/chatgpt-plan.cjs');
+const {isConnectionFailure} = require('../../app/models/chatgpt-transport.cjs');
 const model = 'chatgpt:gpt-6.2-sol';
 const failure = cause => new TypeError('private transport detail', {cause});
 const packet = data => Buffer.from('data: ' + JSON.stringify(data) + '\n\n');
@@ -57,11 +58,56 @@ test('all addresses failed before connecting, but a second DNS failure ends the 
         if(n===1)throw failure(new AggregateError([{code:'UND_ERR_CONNECT_TIMEOUT'},{code:'EAI_AGAIN'}]));
         throw failure({code:'EAI_AGAIN',syscall:'getaddrinfo'});
     });
-    await assert.rejects(f.invoke(),{code:'NETWORK_ERROR'});
+    await assert.rejects(f.invoke(),e=>e.code==='NETWORK_ERROR'&&isConnectionFailure(e));
     assert.equal(f.attempts.length,2);
     assert.equal(f.retries.length,1);
     assert.deepEqual(f.errors,[]);
     assert.deepEqual(f.usage,[]);
+});
+
+test('nested causes cannot grant a retry or excuse a missing proposal',async t => {
+    let reason;
+    const f = fixture(t,() => {throw reason;});
+    const tls = {code:'ERR_TLS_CERT_ALTNAME_INVALID'};
+    const dns = {code:'EAI_AGAIN'};
+    const timeout = {code:'UND_ERR_CONNECT_TIMEOUT',cause:tls};
+    const cases = [
+        timeout, failure(timeout),
+        failure(new AggregateError([{code:'ECONNREFUSED',syscall:'connect',cause:tls},dns])),
+        failure(new AggregateError([dns,{...dns,cause:{name:'AbortError'}}])),
+        new AggregateError([dns], 'private', {cause:{code:'ECONNRESET'}}),
+        failure(Object.assign(new AggregateError([dns]),tls)),
+        failure(new AggregateError([new AggregateError([dns,{name:'AbortError'}])]))
+    ];
+    for (const problem of cases) {
+        reason = problem;
+        const before = f.attempts.length;
+        await assert.rejects(f.invoke(),e=>!!e.code&&!isConnectionFailure(e));
+        assert.equal(f.attempts.length,before+1);
+    }
+    assert.deepEqual(f.retries,[]);
+});
+
+test('only a genuine connection rejection can excuse a missing optional proposal',async t => {
+    let reason;
+    const f = fixture(t,() => {throw reason;});
+    for (const code of ['ECONNRESET','EPIPE','UND_ERR_SOCKET']) {
+        reason = failure({code});
+        await assert.rejects(f.invoke(),e => {
+            assert(isConnectionFailure(e));
+            assert(!isConnectionFailure(Object.assign(Error(e.message),e)));
+            assert(!isConnectionFailure(reason));
+            return e.code==='NETWORK_ERROR';
+        });
+    }
+    for (const cause of [{code:'CERT_HAS_EXPIRED'}, {code:'UND_ERR_HEADERS_TIMEOUT'},
+        {code:'ECONNRESET',cause:{code:'ERR_TLS_CERT_ALTNAME_INVALID'}},
+        new AggregateError([{code:'ECONNRESET'}, {code:'EAI_AGAIN'}]), Error('ECONNRESET')]) {
+        reason = failure(cause);
+        await assert.rejects(f.invoke(),e=>!!e.code&&!isConnectionFailure(e));
+    }
+    assert.equal(f.attempts.length,8);
+    assert.deepEqual(f.retries,[]);
 });
 
 test('resets, TLS, ambiguous waits, mixed causes and permanent DNS errors never replay or affect account status',async t => {
@@ -99,7 +145,8 @@ test('even a connect-like error after SSE delivery cannot repeat partial text or
     for (const code of ['ECONNRESET','EAI_AGAIN','UND_ERR_CONNECT_TIMEOUT']) {
         error=Object.assign(Error('private detail'),{code});
         await assert.rejects(f.invoke({onText:s=>text.push(s)}),e =>
-            e.code===(code==='UND_ERR_CONNECT_TIMEOUT'?'REQUEST_TIMEOUT':'NETWORK_ERROR') && !e.message.includes('private'));
+            e.code===(code==='UND_ERR_CONNECT_TIMEOUT'?'REQUEST_TIMEOUT':'NETWORK_ERROR') && !e.message.includes('private') &&
+                !isConnectionFailure(e));
     }
     assert.deepEqual(text,['partial','partial','partial']);
     assert.equal(f.attempts.length,3);
@@ -114,7 +161,7 @@ test('HTTP authorization, quota and service errors stay on the plan path without
     for (const [status,code] of [[401,'subscription_sharing_invalid_user'],[403,'CHATGPT_HTTP_ERROR'],
         [429,'subscription_sharing_usage_limit_exceeded'],[503,'CHATGPT_HTTP_ERROR']]) {
         reply=Response.json({error:{code,message:'private'}},{status});
-        await assert.rejects(f.invoke(),{code,status});
+        await assert.rejects(f.invoke(),e=>e.code===code&&e.status===status&&!isConnectionFailure(e));
         assert.equal(f.errors.at(-1).code,code);
     }
     assert.equal(f.errors.length,4);
@@ -127,7 +174,7 @@ test('cancellation and timeout interrupt the wait, with no second attempt or sen
     for (const [name,code] of [['AbortError','REQUEST_CANCELLED'],['TimeoutError','REQUEST_TIMEOUT']]) {
         const c = new AbortController();
         await assert.rejects(f.invoke({onRetry:()=>c.abort(new DOMException('private',name))},c.signal),
-            e=>e.name===name && e.code===code && !e.message.includes('private'));
+            e=>e.name===name && e.code===code && !e.message.includes('private') && !isConnectionFailure(e));
     }
     assert.equal(f.attempts.length,2);
     assert.deepEqual(f.errors,[]);

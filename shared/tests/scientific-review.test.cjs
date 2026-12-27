@@ -305,3 +305,51 @@ test('partial word matches can only request clarification of scope',async()=>{
   assert(!ambiguous(text));
  }
 });
+
+test('a requested scientific judgment can be a noun or a second question in either language',()=>{
+ const {compound,canRead}=require('../../app/analysis/scientific-review.cjs');
+ for(const q of [
+  'Give the absolute deviations and a recommendation about long-term drift.',
+  'Compare average power by day. Include a deployment decision and its limitations.',
+  'From the dataset estimate the total counts. Would adding controls change that inference?',
+  '分别计算两组标准差，说明不同采样率的影响。',
+  '比较新旧流程的增幅，并讨论选择偏差。',
+  '附件中按批次算出均值。先换新的传感器还是检查供电？'
+ ])assert(canRead(q)&&eligible(q)&&compound(q),q);
+ for(const q of ['What is the mean of all rows?', 'CSV, can you report the mean?', '看看这张表，能给出日均值吗？',
+  'Give me a recommendation.', '把说明文字翻译成英文。','统计所有行的平均值。'])
+  assert(!compound(q),q);
+});
+
+test('a quantitative decision cannot supersede an explicit restriction or a second deliverable',()=>{
+ const {canRead,ambiguous}=require('../../app/analysis/scientific-review.cjs');
+ for(const q of ['Don’t calculate the average. Explain the decision process.',
+  'Without accessing the CSV, explain what an error budget means.',
+  'Do not analyse the table. Compare the definitions of bias and accuracy.',
+  '暂时别打开附件。说明怎么评估样本偏差。','不得读取原始表，判断该怎么计算增幅。'])
+  assert(!canRead(q)&&!eligible(q)&&!ambiguous(q),q);
+ for(const q of ['Compare the means in the CSV and update the figure after the assessment.',
+  'Compare the CSV rates to our last analysis and make a decision.',
+  '按附件算出两组平均值，判断是否合格，并新增一列。','讨论表格中均值差异并画一张分组图。'])
+  assert(!eligible(q)&&!ambiguous(q)&&!eligible(q,{text:q}),q);
+});
+
+test('a selected table is not a request to read it for a lesson or an explicitly excluded input',async()=>{
+ const {canRead,adviceOnly}=require('../../app/analysis/scientific-review.cjs');
+ for(const q of [
+  '不要使用附件，只讨论均值与方差的概念。','请勿参考这份文件，给我判断重复性的原则。',
+  'Do not use the attached file. Explain the mean.',
+  'Without relying on this dataset, explain whether the median is robust.',
+  'Explain what a mean is.', 'How should I calculate the average?', '如何计算均值？'
+ ]){
+  assert(adviceOnly(q)&&!canRead(q)&&!eligible(q),q);
+  await calculate({text:q,slot:{name:'sample.csv'},read:assert.fail,request:assert.fail});
+ }
+ for(const q of ['说明各批次的均值如何随温度变化，计算并判断差异是否可信。',
+  'How should I interpret the slope? Compute it for each condition in the table.',
+  'What is the median count for each batch and which is more reliable?',
+  '分别计算各批次的均值，判断结果。','附件按设备类别统计故障率，判断是否达标。'])
+  assert(!adviceOnly(q)&&canRead(q)&&eligible(q),q);
+ for(const q of ['根据之前的分析结论讨论这张表中的均值。','按整表计算均值，独立复算，并新增一列。'])
+  assert(!canRead(q),q);
+});
