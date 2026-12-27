@@ -7,6 +7,8 @@ struct Journal: View {
     @State private var query = ""
     @State private var draft: RecordDraft?
     @State private var issue: String?
+    @State private var path: [UUID] = []
+    @State private var savedDestination: UUID?
 
     private var records: [FieldRecord] {
         notebook.entries.filter { (!pendingOnly || !$0.reviewed) && $0.matches(query) }
@@ -17,7 +19,7 @@ struct Journal: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if notebook.unavailable {
                     ContentUnavailableView {
@@ -48,11 +50,22 @@ struct Journal: View {
             .navigationDestination(for: UUID.self) { id in
                 RecordPreview(id: id, pendingOnly: pendingOnly)
             }
-            .sheet(item: $draft) { item in
-                RecordEditor(initial: item) { query = "" }
+            .sheet(item: $draft, onDismiss: openSavedRecord) { item in
+                RecordEditor(initial: item) {
+                    query = ""
+                    // The updated record may be outside the pending filter.
+                    if pendingOnly { savedDestination = item.id }
+                }
             }
             .reportIssue($issue)
         }
+    }
+
+    private func openSavedRecord() {
+        guard let id = savedDestination else { return }
+        savedDestination = nil
+        guard !notebook.unavailable, notebook.entries.contains(where: { $0.id == id }) else { return }
+        path = [id]
     }
 
     private var newEntry: some View {

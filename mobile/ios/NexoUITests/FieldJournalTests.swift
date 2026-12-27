@@ -159,6 +159,7 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertTrue(app.buttons["标记已复核"].waitForExistence(timeout: 10))
 
         app.terminate()
+        let normalArguments = app.launchArguments
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
                                 "-NexoDarkPreview"]
         XCUIDevice.shared.appearance = .dark
@@ -171,5 +172,51 @@ final class FieldJournalTests: XCTestCase {
         let restored = try checkPreview(status: "待跟进")
         XCTAssertEqual(restored.id, original.id)
         XCTAssertGreaterThan(restored.time, reviewed.time)
+
+        #if targetEnvironment(simulator)
+        // Only the disposable CI simulator may receive a synthetic clipboard item.
+        if ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "NexoQA" {
+            app.terminate()
+            app.launchArguments = normalArguments
+            app.launch()
+            tap(row)
+            tap(app.buttons["标记已复核"])
+            XCTAssertTrue(app.buttons["移回待跟进"].waitForExistence(timeout: 10))
+            let latest = try checkPreview(status: "已复核")
+            XCTAssertEqual(latest.id, original.id)
+            try checkReviewedHandoff(id: latest.id, time: latest.time)
+        }
+        #endif
     }
+
+    #if targetEnvironment(simulator)
+    private func checkReviewedHandoff(id: UUID, time: Date) throws {
+        tap(app.tabBars.buttons["跟进"])
+        let paste = app.descendants(matching: .any)["followup.paste"]
+        XCTAssertTrue(paste.waitForExistence(timeout: 10))
+        XCTAssertFalse(row.exists)
+        let advice = "Repeat with a second fixture"
+        let reply = ["Nexo · 桌面建议", "编号：\(id.uuidString.lowercased())",
+                     "记录时间：\(time.ISO8601Format())", "", advice].joined(separator: "\r\n")
+        UIPasteboard.general.setItems([["public.utf8-plain-text": reply]],
+                                      options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: paste)
+        wait(for: [enabled], timeout: 10)
+        tap(paste)
+        let save = app.buttons["field.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts[title].exists)
+        tap(save)
+        XCTAssertTrue(app.buttons["移回待跟进"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts[next + "\n" + advice].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts[observation].exists)
+        XCTAssertTrue(app.staticTexts[reason].exists)
+        app.terminate()
+        app.launch()
+        tap(row)
+        XCTAssertTrue(app.staticTexts[next + "\n" + advice].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["移回待跟进"].exists)
+        print("Reviewed handoff confirmed and reloaded")
+    }
+    #endif
 }
