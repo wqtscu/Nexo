@@ -216,7 +216,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  const structured=/\bJSON\b/iu.test(text);
  const original=structured&&science.numericFields(text);
  const names=resultNames(original,input);
- const target=names&&science.soleTextField(text);
+ const target=science.narrativeKey(text,original);
  // For a self-contained question, a fresh reviewer can inspect the actual
  // program and write the interpretation together. Keep separate derivations
  // for requested replication, ambiguous output contracts and escalations.

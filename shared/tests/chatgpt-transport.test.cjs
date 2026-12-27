@@ -150,3 +150,66 @@ test('the connection notice follows the selected language, with no private netwo
     }
     assert.equal(f.attempts.length,5);
 });
+
+test('pending or rejected cleanup cannot block plan results or overwrite errors and usage',async t => {
+    const usage = {input_tokens:4,output_tokens:1,total_tokens:5};
+    let reply;
+    const f = fixture(t,() => reply);
+    for (const status of ['completed','failed','wrong-mime']) for (const reject of [false,true]) {
+        const cleanup = Promise.withResolvers();
+        const previous = f.usage.length;
+        let cancelled = 0;
+        const body = new ReadableStream({
+            start(c) {
+                const response = {status,output:[],usage};
+                if (status==='failed') response.error = {code:'server_error'};
+                c.enqueue(packet({type:'response.'+status,response}));
+                c.enqueue(Buffer.alloc(16*1024));
+            },
+            cancel() {cancelled++;return reject?Promise.reject(Error('cleanup')):cleanup.promise;}
+        });
+        reply = new Response(body,{headers:{'Content-Type':status==='wrong-mime'?'text/html':'text/event-stream'}});
+        const task = Promise.race([f.invoke(),new Promise(resolve=>setImmediate(resolve))]);
+        try {
+            if (status==='completed') assert.equal((await task)?.choices[0].finish_reason,'stop');
+            else await assert.rejects(task,{code:status==='failed'?'CHATGPT_HTTP_ERROR':'CHATGPT_INVALID_STREAM'});
+            assert.equal(cancelled,1);
+            assert.deepEqual(f.usage.slice(previous).map(u=>u.total),status==='wrong-mime'?[]:[5]);
+        } finally {cleanup.resolve();}
+    }
+    assert.equal(f.attempts.length,6);
+    assert.deepEqual(f.retries,[]);
+});
+
+test('cancelling from a delta suppresses later events in the same chunk',async t => {
+    const stop = new AbortController(), text = [];
+    const deltas = ['first','second'].map(delta=>packet({type:'response.output_text.delta',delta}));
+    const f = fixture(t,()=>new Response(Buffer.concat(deltas)));
+    await assert.rejects(f.invoke({onText:s=>{text.push(s);stop.abort();}},stop.signal),{code:'REQUEST_CANCELLED'});
+    assert.deepEqual(text,['first']);
+    assert.equal(f.attempts.length,1);
+    assert.deepEqual(f.usage,[]);
+});
+
+test('cancellation during metering keeps one receipt but never delivers the tool',async t => {
+    const stop = new AbortController();
+    const f = fixture(t,()=>new Response(packet({type:'response.completed',response:{status:'completed',
+        output:[{type:'function_call',call_id:'a',name:'tool',arguments:'{}'}],
+        usage:{input_tokens:4,output_tokens:1,total_tokens:5}}})));
+    setUsageReporter(async row=>{f.usage.push(row);await Promise.resolve();stop.abort();});
+    const body = {messages:[{role:'user',content:'fixture'}],tools:[{type:'function',function:{name:'tool'}}]};
+    await assert.rejects(callDeepSeek(f.key,model,body,stop.signal),{code:'REQUEST_CANCELLED'});
+    assert.deepEqual(f.usage.map(u=>u.total),[5]);
+    assert.equal(f.attempts.length,1);
+});
+
+test('a failure receipt buffered with a cancelled delta is still counted once',async t => {
+    const stop = new AbortController();
+    const first = packet({type:'response.output_text.delta',delta:'first'});
+    const failed = packet({type:'response.failed',response:{status:'failed',error:{code:'server_error'},
+        usage:{input_tokens:4,output_tokens:1,total_tokens:5}}});
+    const f = fixture(t,()=>new Response(Buffer.concat([first,failed,failed])));
+    await assert.rejects(f.invoke({onText:()=>stop.abort()},stop.signal),{code:'REQUEST_CANCELLED'});
+    assert.deepEqual(f.usage.map(u=>u.total),[5]);
+    assert.equal(f.attempts.length,1);
+});

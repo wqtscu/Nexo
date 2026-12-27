@@ -814,3 +814,64 @@ test('a prohibition on assumptions differs from asking about a confounder',sandb
  const allowed=await efficient(t,[provisional,checkedScope],{text:'可按已筛选条件估计，请解释混杂影响。'+adaptive.text});
  assert.equal(allowed.proof.scopeAssumption,'prefiltered');
 });
+
+test('numeric results keep their names across explicit text declarations',()=>{
+ for(const sentence of [
+  '数值字段为 slope、offset，文本字段为 rationale。',
+  '数值键：slope, offset 和文本键 rationale。',
+  'Numeric fields: slope, offset, and a text field: rationale.',
+  'Numeric keys: slope, offset. Text key is rationale.',
+  'Numeric fields: slope, offset and string field rationale.'
+ ]){
+  const text='JSON '+sentence;
+  const keys=science.numericFields(text);
+  assert.deepEqual(keys,['slope','offset'],text);
+  assert.equal(science.narrativeKey(text,keys),'rationale',text);
+  const numbers={slope:'m',offset:'b'}, values={m:-2,b:1};
+  assert.equal(science.render(text,{numbers,strings:{wrong:'unbound'}},values),undefined);
+  assert.deepEqual(JSON.parse(science.render(text,{numbers,strings:{rationale:'s = {{m}}'}},values)),
+   {slope:-2,offset:1,rationale:'s = -2'});
+ }
+ for(const clause of ['文本键 slope。','文本键 reason，字符串字段 limitation。',
+  'text field a or b','text fields: a, b','text field: a and b','text key __proto__']){
+  assert.equal(science.narrativeKey(clause,['slope','offset']),undefined,clause);
+ }
+});
+
+test('source declarations and incomplete lists cannot shorten the output schema',()=>{
+ const source='The input table has numeric fields: u, v. Its text field is batch. ';
+ const output=source+'Assess noise. Return JSON. Numeric key: rms. Text field: source.';
+ assert.deepEqual(science.numericFields(output),['rms']);
+ assert.equal(science.soleTextField(output),'source');
+ const free='原始表含有数值键 a、b，文本键 label。按要求计算，以 JSON 回答。';
+ assert.equal(science.numericFields(free),undefined);
+ assert.equal(science.soleTextField(free),undefined);
+ const filter='Calculate the mean where text field batch equals A. Return JSON with numeric key mean.';
+ assert.equal(science.soleTextField(filter),undefined);
+ assert.deepEqual(JSON.parse(science.render(filter,{numbers:{mean:'m'}},{m:2})),{mean:2});
+ for(const verb of ['named','called']){
+  const q='Return JSON. Numeric key mean. Text field '+verb+' summary.';
+  assert.equal(science.narrativeKey(q,science.numericFields(q)),'summary');
+ }
+ for(const join of ['以及','另设']){
+  const q='JSON 数值键 mean、sd，'+join+'字符串字段 note。';
+  assert.deepEqual(science.numericFields(q),['mean','sd']);
+  assert.equal(science.render(q,{numbers:{mean:'m'}},{m:2}),undefined);
+ }
+ assert.equal(science.soleTextField('JSON with a text field for caveats.'),undefined);
+ for(const q of ['Numeric fields: rate, total, etc. Text field: note.',
+  '数值键 u、温度和文本键解释。','数值字段 a、b，文本字段 note。数值字段 c。']){
+  assert.equal(science.numericFields(q),undefined,q);
+ }
+});
+
+test('one text slot still requires a fresh audit of computed results',sandbox,async t=>{
+ const text='计算功率总量与首尾变化（末次减首次），评估是否部署。输出 JSON，数值字段 change、total，文本字段 explanation。';
+ const result=await efficient(t,[second,({evidence})=>{
+  assert.deepEqual(evidence.scalars,{change:6,total:18});
+  return {verdict:'accept',review:'已核实',answer:'变化 {{change}}。'};
+ }],{text});
+ assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,explanation:'变化 6。'});
+ assert.equal(result.proof.attempts,1);
+ assert.deepEqual(result.proof.bindings,{change:'change',total:'total'});
+});

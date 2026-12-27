@@ -95,7 +95,7 @@ async function callDeepSeek(key,model,body,signal,streamOptions){
   // Some plan responses omit Content-Type. Consume the original stream once.
   // A terminal Responses event is still required before accepting any tools.
   if(subscription&&type&&!sse){
-   await r.body?.cancel?.().catch(()=>{});
+   void r.body?.cancel?.().catch(()=>{});
    throw serviceError('ChatGPT 未返回预期的流式响应。','CHATGPT_INVALID_STREAM');
   }
   response=subscription||(streamOptions?.onText&&sse)?await require('./provider-stream.cjs').readStream(r,request.provider,{
@@ -118,6 +118,8 @@ async function callDeepSeek(key,model,body,signal,streamOptions){
  // Metering must never turn a completed, billed response into another model request.
  response=normalizeResponse(request.provider,response);
  await reportUsage(response,model,subscription);
+ // A cancellation during metering must still prevent tool execution.
+ if(subscription&&combined.aborted)throw interrupted(combined.reason);
  // Meter a truncated plan turn once and stop before any tool repair or execution.
  const hasTools=Array.isArray(body.tools)&&body.tools.length>0;
  if(subscription||!hasTools)completedChoice(response,hasTools);

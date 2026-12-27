@@ -107,3 +107,40 @@ for(const provider of ['deepseek','openai','anthropic'])test(provider+' complete
  try{await Promise.race([job,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Completed stream still waits for EOF')),150)})]);assert(closed,'completed response releases the transport reader');}
  finally{clearTimeout(timer);if(!closed)controller.close();await job.catch(()=>{});}
 });
+
+const terminal=Buffer.from(packet({type:'response.completed',response:{status:'completed',output:[]}}));
+const nextTurn=()=>new Promise(resolve=>setImmediate(resolve));
+test('ChatGPT ignores trailing events and lets a short HTTP tail reach EOF',async()=>{
+ const late=Buffer.from(packet({type:'response.output_text.delta',delta:'late'}));
+ let controller,cancelled=false;const text=[];
+ const body=new ReadableStream({
+  start(c){controller=c;c.enqueue(Buffer.concat([terminal,late]))},
+  cancel(){cancelled=true}
+ });
+ const job=readStream({body},'chatgpt',{onText:s=>text.push(s)});
+ const result=await Promise.race([job,nextTurn()]);
+ assert.equal(result?.status,'completed','must deliver before EOF');
+ controller.enqueue(late);controller.close();
+ await nextTurn();
+ assert.deepEqual(text,[]);assert.equal(cancelled,false);assert.equal(body.locked,false);
+});
+test('ChatGPT bounds the HTTP tail by time, bytes, chunks and cancellation',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ for(const limit of ['time','bytes','chunks','abort']){
+  const stop=new AbortController();let cancelled=0;
+  const body=new ReadableStream({
+   start(c){
+    c.enqueue(terminal);
+    if(limit==='bytes')c.enqueue(Buffer.alloc(16*1024));
+    if(limit==='chunks')for(let i=0;i<64;i++)c.enqueue(Buffer.alloc(0));
+   },
+   cancel(){cancelled++}
+  });
+  const result=await Promise.race([readStream({body},'chatgpt',{signal:stop.signal}),nextTurn()]);
+  assert.equal(result?.status,'completed',limit);
+  if(limit==='time'){t.mock.timers.tick(99);assert.equal(cancelled,0);t.mock.timers.tick(1)}
+  if(limit==='abort'){assert.equal(cancelled,0);stop.abort()}
+  await nextTurn();
+  assert.equal(cancelled,1,limit);assert.equal(body.locked,false,limit);
+ }
+});

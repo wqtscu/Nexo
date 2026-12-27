@@ -1,4 +1,28 @@
 'use strict';
+// After a validated terminal event the provider may send a short trailer
+// before EOF. Let fetch reuse the connection without waiting on that trailer
+// or handing any of it to the parser. Cleanup must never mask a result.
+async function drainTrailer(body,signal){
+ const reader=body.getReader();
+ const stop=()=>{void reader.cancel().catch(()=>{})};
+ const timer=setTimeout(stop,100);
+ timer.unref?.();
+ signal?.addEventListener('abort',stop,{once:true});
+ try{
+  let bytes=0;
+  for(let chunks=0;chunks<64;chunks++){
+   const {done,value}=await reader.read();
+   if(done)return;
+   bytes+=value.byteLength;
+   if(bytes>=16384)break;
+  }
+  stop();
+ }finally{
+  clearTimeout(timer);
+  signal?.removeEventListener('abort',stop);
+  reader.releaseLock();
+ }
+}
 // Forward only internally consistent token counts, never the failed response,
 // its error text or its partial tool arguments. Missing cache data stays unknown.
 function failedUsage(usage){
@@ -16,7 +40,9 @@ async function readStream(response,provider,{onText=()=>{},signal,onFailedUsage}
  const decoder=new TextDecoder(),calls=new Map();let pending='',bytes=0,terminal=false,result=null;
  const chat={choices:[{finish_reason:null,message:{role:'assistant',content:''}}]};
  let claude={content:[],usage:{}},argumentText=new Map(),closedBlocks=new Set();
- const emit=text=>{if(typeof text==='string'&&text)onText(text)};
+ // Stop public output immediately, but still account for a failed terminal
+ // event already buffered in this chunk. No new chunk is admitted on abort.
+ const emit=text=>{if(!signal?.aborted&&typeof text==='string'&&text)onText(text)};
  function invalidStream(message){
   return provider==='chatgpt'?Object.assign(Error('ChatGPT 回复不完整或格式异常，请重试。'),{code:'CHATGPT_INVALID_STREAM'}):Error(message);
  }
@@ -65,13 +91,24 @@ async function readStream(response,provider,{onText=()=>{},signal,onFailedUsage}
   }
  }
  if(!response.body)throw invalidStream('模型没有返回响应流');
- stream: for await(const chunk of response.body){
-  signal?.throwIfAborted();bytes+=chunk.byteLength;if(bytes>32*1024*1024)throw Error('模型响应超过大小限制');
-  pending+=decoder.decode(chunk,{stream:true});let match;
-  while((match=/\r?\n\r?\n/.exec(pending))){const packet=pending.slice(0,match.index);pending=pending.slice(match.index+match[0].length);event(packet);
-   // The protocol terminator is authoritative. Some providers keep HTTP open
-   // afterwards; leaving the iterator also releases/cancels its reader.
-   if(terminal){pending='';break stream;}
+ const body=response.body;
+ const planStream=provider==='chatgpt'&&typeof body.getReader==='function'&&typeof body.values==='function';
+ // Breaking out of a default Web Stream iterator awaits the cancel promise.
+ const chunks=planStream?body.values({preventCancel:true}):body;
+ try{
+  stream: for await(const chunk of chunks){
+   signal?.throwIfAborted();bytes+=chunk.byteLength;if(bytes>32*1024*1024)throw Error('模型响应超过大小限制');
+   pending+=decoder.decode(chunk,{stream:true});let match;
+   while((match=/\r?\n\r?\n/.exec(pending))){
+    const packet=pending.slice(0,match.index);pending=pending.slice(match.index+match[0].length);event(packet);
+    if(terminal){pending='';break stream;}
+   }
+   signal?.throwIfAborted();
+  }
+ }finally{
+  if(planStream){
+   if(terminal&&result&&!signal?.aborted)void drainTrailer(body,signal).catch(()=>{});
+   else void body.cancel().catch(()=>{});
   }
  }
  pending+=decoder.decode();if(pending.trim())event(pending);signal?.throwIfAborted();

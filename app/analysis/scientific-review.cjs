@@ -202,33 +202,87 @@ function facts(report){
 }
 // Enforce explicit field lists only. Unstructured questions do not
 // implicitly require a fixed set of keys.
+// Parse the same type vocabulary in both clauses. The separator before a
+// text declaration must never make "and" or "text" a numeric identifier.
+const textLabel=/(?:字符串|文本)(?:键|字段)|\b(?:string|text)\s+(?:keys?|fields?)\b/giu;
+const connector=/(?:和|与|以及|及|且|另|再)?(?:附|含|给|加|设)?(?:一个|唯一的?)?|(?:and\s+)?(?:(?:a|one|the)\s+)?(?:(?:single|only)\s+)?/iu;
+const nextText=new RegExp(String.raw`^(?:[,，、]\s*)?(?:${connector.source})\s*(?:${textLabel.source})`,'iu');
+// Input schemas often use the same words as output declarations. Ignore
+// only clear source descriptions before the first JSON format marker.
+// The full question still goes to the analyst and the reviewer.
+function outputSpec(text){
+ const marker=text.search(/\bJSON\b/iu);
+ if(marker<1)return text;
+ const parts=text.slice(0,marker).split(/(?<=[。；;！？!?]|\.\s)/u);
+ let source=false;
+ return parts.filter(part=>{
+  const input=/^\s*(?:(?:输入|源|原始)(?:表|数据|文件)(?:中?的|包含|含有)|(?:in\s+)?(?:the\s+)?(?:input|source|csv|dataset)\b)/iu.test(part);
+  const instruction=/返回|给出|输出|要求|添加|生成|\b(?:return|output|report|include|add|provide|produce)\b/iu.test(part);
+  source=!instruction&&(input||source&&/^\s*(?:其|its\b)/iu.test(part));
+  return !source;
+ }).join('')+text.slice(marker);
+}
+const identifier=/^[A-Za-z_]\w*/u;
+// A column in a filter is not an output slot. Before a JSON instruction
+// require an explicit reporting verb, even if the input type is named.
+function describesInput(text,offset){
+ const before=text.slice(0,offset);
+ const clause=before.split(/[。；;.!?！？\n]/u).at(-1);
+ if(/(?:按|根据|读取|筛选|检查|输入|源表|原始)(?:表中|的)?\s*$|\b(?:where|whose|input|source|filter|read|check|contains?)\s+(?:the\s+)?$/iu.test(clause))return true;
+ const marker=text.search(/\bJSON\b/iu);
+ return marker>offset&&!/返回|给出|输出|\b(?:return|output|report|provide)\b/iu.test(before);
+}
 function numericFields(text){
  // Descriptions of numeric fields may precede the declaration. Accept
  // only a single complete list. Never bind a partial or ambiguous set.
- const mentions=text.matchAll(/(?:数值(?:键|字段)|\bnumeric\s+(?:keys?|fields?)\b)(?:\s*(?:为|是|[:：]|\bare\b)\s*|\s+)([a-zA-Z_]\w*(?:\s*[、,，]\s*(?!(?:and\s+)?(?:a\s+)?string\s+(?:key|field)\b)[a-zA-Z_]\w*)*)/giu);
+ text=outputSpec(text);
+ const declarations=text.matchAll(/(?:数值(?:键|字段)|\bnumeric\s+(?:keys?|fields?)\b)(?:\s*(?:为|是|[:：]|\b(?:is|are)\b)\s*|\s+)/giu);
  let result;
- for(const keys of mentions){
-  const rest=text.slice(keys.index+keys[0].length).trimStart();
-  if(rest&&!/^(?:[。；;？！!?]|\.(?:\s|$)|[,，、]?\s*(?:[\p{Script=Han}]{0,12}字符串(?:键|字段)|(?:and\s+)?(?:a\s+)?string\s+(?:key|field)\b))/iu.test(rest))continue;
-  const names=keys[1].split(/\s*[、,，]\s*/);
-  if(result||new Set(names).size!==names.length)return;
-  result=names;
+ for(const declaration of declarations){
+  if(describesInput(text,declaration.index))continue;
+  let rest=text.slice(declaration.index+declaration[0].length);
+  const names=[];
+  for(;;){
+   const name=rest.match(identifier)?.[0];
+   if(!name)break;
+   names.push(name);
+   rest=rest.slice(name.length).trimStart();
+   if(!rest||/^(?:[。；;？！!?]|\.(?:\s|$))/u.test(rest)||nextText.test(rest)){
+    const incomplete=names.length>1&&/^etc$/iu.test(name);
+    if(result||incomplete||new Set(names).size!==names.length)return;
+    result=names;
+    break;
+   }
+   if(!/^[、,，]/u.test(rest))break;
+   rest=rest.slice(1).trimStart();
+  }
  }
  return result;
-}
-function textField(text){
- return text.match(/(?:字符串(?:键|字段)|\bstring\s+(?:key|field)\b)\s*(?:为|是|[:：]|\bis\b)?\s*([a-zA-Z_]\w*)(?=$|[\s。；;？！!?，,]|\.(?:\s|$))/iu)?.[1];
 }
 // A single explanation may be bound locally only if the request names
 // exactly one text slot. Do not silently drop a second field.
 function soleTextField(text){
- const labels=[...text.matchAll(/字符串(?:键|字段)|\bstring\s+(?:key|field)\b/giu)];
- if(labels.length!==1)return;
- const key=textField(text);
- if(!key)return;
+ text=outputSpec(text);
+ const labels=[...text.matchAll(textLabel)];
+ if(labels.length!==1||/s$/iu.test(labels[0][0])||describesInput(text,labels[0].index))return;
  const tail=text.slice(labels[0].index+labels[0][0].length);
- const rest=tail.replace(/^\s*(?:为|是|[:：]|\bis\b)?\s*[a-zA-Z_]\w*/iu,'');
- if(/^\s*(?:[、,，]\s*(?:and\s+)?|(?:和|与)\s*|and\s+)[a-z_]/iu.test(rest))return;
+ const declaration=tail.replace(/^\s*(?:为|是|[:：]|\b(?:is|called|named)\b)?\s*/iu,'');
+ const key=declaration.match(identifier)?.[0];
+ if(!key)return;
+ const rest=declaration.slice(key.length);
+ if(/^\s+(?:(?:equals?|matches?|contains?|is|has)\b|[=<>])/iu.test(rest))return;
+ if(/^\s+[a-z_]/iu.test(rest)&&/^(?:for|with|to|as|of|in)$/iu.test(key))return;
+ if(rest&&!/^(?:[\s。；;？！!?，,]|\.(?:\s|$))/u.test(rest))return;
+ if(/^\s*(?:[、,，]\s*(?:and\s+)?|(?:和|与|或)\s*|(?:and|or)\s+)[a-z_]/iu.test(rest))return;
+ return key;
+}
+// The host can supply a single narrative only for disjoint, bindable keys.
+// An ambiguous request keeps the full review and output validation path.
+function narrativeKey(text,numbers){
+ if(!numbers?.length)return;
+ const key=soleTextField(text);
+ if(!key||numbers.includes(key))return;
+ if([key,...numbers].some(k=>k.length>80||['constructor','prototype','__proto__'].includes(k)))return;
  return key;
 }
 function matchesFields(text,numbers,strings){
@@ -304,7 +358,7 @@ Review notes are hypotheses to verify against the question, code and scalar tabl
 async function writeEvidence(request,input,signal,bindings){
  // When the user names every field and the verified calculation already
  // produced each of them, leave the model just the narrative to compose.
- const target=bindings&&soleTextField(input.question);
+ const target=bindings&&narrativeKey(input.question,Object.keys(bindings));
  const prose=!/\bJSON\b/iu.test(input.question);
  if((target||prose)&&input.evidence.review){
   const task=prose?
@@ -398,4 +452,4 @@ async function calculate({text,scope,slot,read,request,signal,preferCustom=false
  return {answer,proof:{...evidence,sha256,estimator,scalars,filename:slot.name,attachmentId:slot.id,
   ...(formatted.numbers?{bindings:formatted.numbers}:{})}};
 }
-module.exports={ambiguous,resolveScope,compound,numericFields,soleTextField,fieldInput,canRead,modelStrata,eligible,calculate,render,planFits,guidanceFor,facts,requestObject,writeEvidence};
+module.exports={ambiguous,resolveScope,compound,numericFields,soleTextField,narrativeKey,fieldInput,canRead,modelStrata,eligible,calculate,render,planFits,guidanceFor,facts,requestObject,writeEvidence};
