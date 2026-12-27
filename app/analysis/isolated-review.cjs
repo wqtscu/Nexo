@@ -25,9 +25,9 @@ const readTable=[
 ];
 // A unit definition may describe an existing encoding or request a conversion.
 // For those requests only, provide a coarse scale check without exposing a row.
-const scaleContext=/原值|乘以|放大|缩小|换算|倍率|折算|表内单位|还原.{0,5}单位|单位.{0,4}(?:倍|转换)|[×÷]\s*[+−-]?\d|\b(?:convert|scale[ds]?|multiplied|original units?|stored units?)\b/iu;
+const scaleContext=/原值|乘以|放大|缩小|换算|倍率|折算|(?:表内|存储|计数|编码)单位|还原.{0,5}单位|单位.{0,4}(?:倍|转换|[0-9])|分辨[率力]|每格|刻度|精确到|标定|原始码|[×÷]\s*[+−-]?\d|\b(?:convert|scale[ds]?|multiplied|original units?|stored units?|units? of|per (?:count|tick)|resolution|calibrat\w*)\b|(?:[为是按]|记作|表示|标注|折合|对应|\b(?:increments?|steps?) of)\s*\d{0,15}\.\d{1,15}\s*(?![eE][+\-−]?\d)[a-zµμΩ°]{1,6}(?![a-z0-9_])/iu;
 const units=`
-Check stored unit, comparison unit and requested output unit. Encoded values are already scaled. Convert exactly once only when asked, including thresholds. Check signs, offsets, powers and cancellation. Decimal order is floor(log10(median nonzero absolute value)), not a multiplier.`;
+Check stored unit, comparison unit and requested output unit. Derive the physical value of one count. A column in units of q means count × q. Resolution alone never rescales physical readings. Convert once, checking offsets, signs, powers, thresholds and cancellation. Decimal order is floor(log10(median nonzero absolute value)), not a multiplier.`;
 
 const timeline=/时区|小时|月份|季度|半年|年度|工作日|报告期|跨日|日界|日历|时段|时间戳|当地时间|\b(?:UTC|GMT|hourly|hours?|calendar|timestamps?|time\s*zones?|fiscal|quarter|reporting period)\b/iu;
 const population=`
@@ -39,7 +39,8 @@ function mentionedWords(question){
  const words=redact(question).match(/[\p{L}][\p{L}\p{M}0-9_-]*/gu)||[];
  return [...new Set(words.filter(x=>x.length>=2&&x.length<=48&&question.includes(x)))].slice(0,128);
 }
-const describe=[libraries,'import re',...readTable,
+const numericProfile=require('node:fs').readFileSync(require('node:path').join(__dirname,'numeric-profile.py'),'utf8');
+const describe=[numericProfile,'def pandas_profile(inputs):','    '+libraries,...readTable.slice(1),
  '    fields = []',
  '    matches = []',
  '    for name, column in df.items():',
@@ -48,7 +49,7 @@ const describe=[libraries,'import re',...readTable,
  '        elif pd.api.types.is_string_dtype(column):',
  '            sample = column.dropna().head(100)',
  '            if len(sample) and sample.str.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}([ T].*)?").all(): kind = "ISO-like string"',
- '        elif pd.api.types.is_numeric_dtype(column) and re.search(r"(?:^|_)(?:day|date|ordinal|doy|time)(?:$|_)|日序|日期", name, re.I):',
+ '        elif pd.api.types.is_numeric_dtype(column) and _TIME.search(name):',
  '            x = column.dropna()',
  '            if len(x) and x.mod(1).eq(0).all():',
  '                if x.between(1,366).all(): kind += " (possible day of year or relative index)"',
@@ -67,7 +68,9 @@ const describe=[libraries,'import re',...readTable,
  '                if counts.get(word, 0) >= 3: matches.append([len(fields), index])',
  '                if len(matches) >= 12: break',
  '        fields.append([kind, int(column.isna().sum()), distinct])',
- '    return {"rows":len(df), "layout":["dtype","missing","distinctNonMissing"], "fields":fields, "matches":matches, "zeroPadded":list(preserve)}'
+ '    return {"rows":len(df), "layout":["dtype","missing","distinctNonMissing"], "fields":fields, "matches":matches, "zeroPadded":list(preserve)}',
+ 'def run(inputs):',
+ '    return numeric_profile(inputs) or pandas_profile(inputs)'
 ].join('\n');
 function program(body){
  const code=checkedBody(body);
@@ -288,7 +291,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
     payload.comparison=decision.comparison(evidence.scalars,alternate.scalars,names);
     conflict=payload.comparison.different.length>0;
    }
-   const prompt=joint?decision.reviewPrompt(structured)+'\nIf revising code only: '+limits+context:
+   const prompt=joint?decision.reviewPrompt(structured,text)+context+'\nIf revising code only: '+limits:
     'Now review an executed calculation. '+audit+context+
     (alternate?decision.challenge:'')+(independent?decision.study:'');
    const check=await ask(prompt+aliases,payload,joint&&attempts===1);
@@ -326,7 +329,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
    }
    evidence.review=study?Object.values(study).join('\n\n'):redact(check.review).slice(0,2200);
    if(joint){
-    const answer=check.answer??(structured?check.strings?.[target]:undefined);
+    const answer=decision.reviewedAnswer(check,target,text);
     if(typeof answer==='string'&&redact(answer)===answer){
      draft=structured?{numbers:bindingsFor(names,evidence.scalars,original),strings:{[target]:answer}}:{answer};
     }
@@ -366,4 +369,4 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
   throw Object.assign(Error('本轮隔离计算已达到次数上限，结果未通过复核。请核对字段、单位和筛选条件。'),{code:'UNRESOLVED_CALCULATION'});
  }
 }
-module.exports={calculate,program,verifiedPayload,repairHint};
+module.exports={calculate,program,verifiedPayload,repairHint,describe};

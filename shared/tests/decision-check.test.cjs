@@ -388,6 +388,41 @@ async function efficient(t,answers,overrides={}){
  return calculate({...opts,...adaptive,...overrides});
 }
 
+test('a proposed validation joins the accepted interpretation only as checked prose',sandbox,async t=>{
+ const verdict={verdict:'accept',review:'方向正确',answer:'末次变化 {{change}}。'};
+ const test='固定载荷后换独立仪表。若差异消失，撤回漂移解释。';
+ const result=await efficient(t,[second,{...verdict,test}]);
+ assert.deepEqual(JSON.parse(result.answer),{change:6,total:18,reason:'末次变化 6。\n\n'+test});
+ for(const value of [{change:12},['text'],null,17]){
+  assert.equal(check.reviewedAnswer({...verdict,test:value}),undefined);
+ }
+ assert.equal(check.reviewedAnswer({...verdict,answer:' ',test}),undefined);
+ assert.equal(check.reviewedAnswer({...verdict,test:''}),verdict.answer);
+ for(const request of ['不要设计实验。','Do not propose an experiment.']){
+  const text=request+adaptive.text;
+  assert.doesNotMatch(check.reviewPrompt(true,text),/independent reference|"test"/);
+  assert.equal(check.reviewedAnswer({...verdict,test},'reason',text),verdict.answer);
+ }
+ const invalid=await efficient(t,[second,{...verdict,test:'{{unmeasured}}'},()=>({answer:'待验证'})]);
+ assert.equal(JSON.parse(invalid.answer).reason,'待验证');
+});
+
+test('implicit unit scales and instrument resolution reach both analyst and reviewer',sandbox,async t=>{
+ for(const [detail,expected] of [['两列均为 0.25 μL。',true],['仪器分辨力仅指显示。',true],
+   ['Stored units of velocity.',true],['误差容限为 1.0e-6。',false],['p < 0.05 and effect size.',false]]){
+  function validate(prompt){
+   assert.equal(prompt.includes('Resolution alone'),expected);
+   if(expected&&prompt.includes('If revising code only')){
+    assert(prompt.indexOf('Resolution alone')<prompt.indexOf('If revising code only'));
+   }
+  }
+  const result=await efficient(t,[(data,prompt)=>{validate(prompt);return second},
+   (data,prompt)=>{validate(prompt);return {verdict:'accept',review:'核对单位',answer:'待验证'}}],
+   {text:detail+adaptive.text});
+  assert.equal(result.proof.attempts,1);
+ }
+});
+
 test('one fresh audit receives executed facts without the analyst verdict and the host supplies numbers',sandbox,async t=>{
  const plan={...second,steps:'Analyst believes the change was negative.'};
  const result=await efficient(t,[plan,(data,system)=>{

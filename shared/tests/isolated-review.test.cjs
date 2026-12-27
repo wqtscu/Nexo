@@ -51,6 +51,34 @@ def run(inputs):
     return counts`;
  assert.deepEqual(await execute({source,requires,inputs:{cases},signal:opts.signal}),[2,1,2,1]);
 });
+test('bounded decimal CSV profiles agree with pandas and defer ambiguous formats to it',{
+ skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:90000
+},async t=>{
+ const directory=await fs.mkdtemp(path.join(build,'numeric-profile-'));
+ t.after(()=>fs.rm(directory,{force:true,recursive:true}));
+ const execute=require('../../app/workflows/execute.cjs').createPythonExecutor({projectRoot:root,directory});
+ const {requires}=require('../../app/analysis/table-solver.cjs');
+ const sample=(rows,columns=['批次','value'])=>({columns,checkScale:true,
+  data:Buffer.from('\ufeff'+columns.join(',')+'\r\n'+rows).toString('base64')});
+ const direct=sample(Array.from({length:35},(_,i)=>[i%5,i===1?'-0.0':-i/400].join(',')).join('\r\n'));
+ const fallback=['001,3','1,','NA,1','1,1.0e7','"3",1','1,2025-08-20','1,2\n\n2,5',
+  '1,1234567890123456','1,'+'x'.repeat(140000)].map(rows=>sample(rows));
+ fallback.push(sample('2,0',['day','value']));
+ const {describe}=require('../../app/analysis/isolated-review.cjs');
+ const source=describe+[
+  '', 'profile = run',
+  'def run(inputs):',
+  '    import sys',
+  '    first = profile(inputs["direct"])',
+  '    assert "pandas" not in sys.modules',
+  '    assert first == pandas_profile(inputs["direct"])',
+  '    for job in inputs["fallback"]:',
+  '        assert numeric_profile(job) is None',
+  '        assert profile(job) == pandas_profile(job)',
+  '    return first["rows"]'
+ ].join('\n');
+ assert.equal(await execute({source,requires,inputs:{direct,fallback},signal:opts.signal}),35);
+});
 test('the schema distinguishes user-named categories from empty cells without sampling private values',{
  skip:process.platform!=='darwin'||process.env.NEXO_WORKFLOW_VERIFY_SANDBOX!=='1',timeout:90000
 },async t=>{
