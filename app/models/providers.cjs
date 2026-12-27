@@ -51,9 +51,10 @@ function prepareRequest(credential,model,body){
   if(!b.tools && b.response_format && !input.some(x=>typeof x.content==='string'?/json/i.test(x.content):Array.isArray(x.content)&&x.content.some(c=>/json/i.test(c.text||''))))input.push({role:'user',content:'Return the requested result as JSON.'});
   const functions=b.tools?.map(t=>({type:'function',name:t.function.name,description:t.function.description,parameters:t.function.parameters,strict:false}));
   const tools=functions?.length ? (chatGPT ? [{type:'namespace',name:'nexo',description:'Tools executed by the local Nexo research workspace.',tools:functions}] : functions) : undefined;
+  const lowEffort=chatGPT&&item.slug==='gpt-6.2-sol'&&!b.tools&&b.response_format?.type==='json_object'&&b.reasoning_effort==='low';
   const instructions=b.messages.filter(x=>x.role==='system').map(x=>x.content).join('\n');
   return {provider,url,headers,body:{model:chatGPT?item.slug:model,instructions,input,store:false,include:['reasoning.encrypted_content'],
-   ...(chatGPT?{stream:true}:{reasoning:{effort},max_output_tokens:Math.max(256,b.max_tokens||2048)}),
+   ...(chatGPT?{stream:true,...(lowEffort?{reasoning:{effort}}:{})}:{reasoning:{effort},max_output_tokens:Math.max(256,b.max_tokens||2048)}),
    ...(tools?{tools,tool_choice:b.tool_choice==='none'?'none':'auto'}:b.response_format?{text:{format:{type:'json_object'}}}:{})}};
  }else if(provider==='anthropic'){
   const messages=b.messages.filter(x=>x.role!=='system').map(x=>{

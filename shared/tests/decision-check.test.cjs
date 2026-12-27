@@ -476,3 +476,41 @@ test('failed calculations stop at the authorized budget without a general agent 
  const missing={steps:'invalid column',code:"return {'change':df['missing'].sum(),'total':1}"};
  await assert.rejects(efficient(t,[missing,missing,missing]),{code:'UNRESOLVED_CALCULATION'});
 });
+
+test('comparison of treatments is distinct from independent recomputation',()=>{
+ for(const text of ['比较两种算法的外推风险','两种方法分别适用于哪些条件？','Compare the two methods for stability.',
+  'Assess two methods and discuss selection bias.'])assert.equal(check.requiresReplication(text),false,text);
+ for(const text of ['比较两种算法的风险，再用两种方法核对结果','用两种方法分别估计并复核',
+  '比较两种算法并独立计算','Compare the two methods and cross-check the estimate.',
+  '两种方法分别计算均值','Estimate it with two methods','Use two independent implementations'])assert(check.requiresReplication(text),text);
+});
+
+test('an explicit quantitative replication needs no additional decision prompt',()=>{
+ for(const q of ['请独立复算总量和差值。','Recompute the estimate independently.','用两种算法计算均值']){
+  assert(science.eligible(q)&&science.compound(q)&&check.requiresReplication(q),q);
+ }
+ for(const q of ['不要读取附件，独立计算均值','复算总量并保存到文件','复算刚才的总量','Recompute the previous result and plot the mean.']){
+  assert(!science.eligible(q)&&!science.ambiguous(q),q);
+ }
+});
+
+test('only the first proposal and audit can use the initial request configuration',sandbox,async t=>{
+ const routes=[];
+ async function run(answers,text=adaptive.text){
+  const opts=await options(t,()=>answers.shift(),undefined,sample,1);
+  const send=mode=>(...args)=>{routes.push(mode);return opts.request(...args)};
+  routes.length=0;
+  return calculate({...opts,...adaptive,text,request:send('normal'),initialRequest:send('initial')});
+ }
+ const accept={verdict:'accept',review:'复核通过',answer:'差值 {{change}}'};
+ const result=await run([first,{...replacement,verdict:'revise'},accept]);
+ assert.deepEqual(routes,['initial','initial','normal']);
+ assert.equal(result.proof.attempts,2);
+ assert.equal(JSON.parse(result.answer).change,6);
+ await run([{steps:'缺少字段',code:"return {'total':df['power'].sum()}"},second,accept]);
+ assert.deepEqual(routes,['initial','normal','normal']);
+ await assert.rejects(run([second,{verdict:'verify'},second]),{code:'UNRESOLVED_CALCULATION'});
+ assert.deepEqual(routes,['initial','initial','normal']);
+ await assert.rejects(run([second,second],'请独立复算总量和差值。'),{code:'UNRESOLVED_CALCULATION'});
+ assert.deepEqual(routes,['normal','normal']);
+});

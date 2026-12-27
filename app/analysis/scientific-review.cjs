@@ -2,12 +2,15 @@
 // A narrow computation boundary. Only the question, headers and aggregated
 // evidence cross it. Plans are data, never executable model output.
 const {redact}=require('../runtime/secrets.cjs');
+const {requiresReplication}=require('./decision-check.cjs');
 const analysis=/同步|同场|同一时刻|不同站点|筛查|灵敏度|特异度|召回率|精确率|阳性预测|成对|加权|估计误差|差中差|反事实|预测性能|测量偏差|多重比较|分位点|稳健性|敏感性分析|误报|漏报|频谱|工况|拟合|匹配|预报|滚动|滞后|效应量|置信区间|标准化|相关系数|交叉验证|不确定性|重采样|组间|配对|成对比较|同时出现|独立事件|独立性|独立观测|同步超|共现|分块|组内|分层|层内|各层|共同支持|层等权|分组内|混杂|辛普森|控制.{0,12}后|因果|外推|留出|外部验证|回归|训练集|测试集|验证集|预测.{0,12}误差|\b(?:cross.validation|matched pairs?|forecast|lagged|correlation|confidence interval|paired|coinciden\w*|co-occurrence|independent events?|stratif\w*|confound\w*|simpson|causal\w*|hold.?out|out.of.sample|regression|test set|generaliz\w*|rmse)\b/iu;
 const incompatible=/画图|制图|绘制|作图|导入|导出|覆盖\s*(?:源|原|已有|现有|文件|数据|附件|这|旧|内容|结果|表格|记录|输出|[a-z]+\.)|执行代码|上次|上一轮|刚才|同上|原来的|交接|查文献|联网|\b(?:plot|chart|draw|save|import|export|web search)\b|\b(?:earlier|previous) (?:answer|response|chat|conversation|result)\b/iu;
 const judgement=/否决|判据|论证|验收|归因|机制|机理|证伪|反驳|评估|判定|决策|判断|依据|局限|支持|可靠|假设|风险|权衡|复核|检验|验证|能否|是否|上线|部署|推广|偏倚|证据|措施|改善|建议|可行|反例|失效|如何解释|\b(?:assess|validate|validation|acceptance|mechanism|hypothesis|evidence|recommend|decide|deploy|justify|limitations?|trade.?off|evaluate|risk)\b/iu;
 const quantitative=/计算|对比|比较|统计|比率|比例|占比|变化|差异|分母|阈值|测算|指标|均值|均方|中位|分位|百分|平均|总量|计数|估算|估计|误差|频率|采样|样本|偏差|方差|概率|比值|标准差|增益|斜率|求出|\b(?:estimate|compute|calculate|measure|compare|sample|median|ratio|quantile|rate|threshold|variance|mean|accuracy|cost)\b/iu;
 function compound(text){
- return judgement.test(text)&&(analysis.test(text)||quantitative.test(text));
+ // Requesting a second derivation is itself a quantitative review,
+ // even if the user did not ask for an interpretation.
+ return (analysis.test(text)||quantitative.test(text))&&(judgement.test(text)||requiresReplication(text));
 }
 // A capacity limit or a conditional decision in the experiment can mention
 // storage or a policy change. Do not mistake either for a requested file edit.

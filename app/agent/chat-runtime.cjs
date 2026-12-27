@@ -1260,6 +1260,7 @@ async function agentChat({id,text,fieldNote,habit,referenceInstruction='',imageR
    let result=await reviewer?.calculate(options);
    if(!result&&reviewer===science&&profile&&preferCustom&&!pendingUpdate()){
     result=await require('../analysis/isolated-review.cjs').calculate({...options,profile,projectRoot,reviewMode:'adaptive',
+     initialRequest:model==='chatgpt:gpt-6.2-sol'?(body,signal)=>options.request({...body,reasoning_effort:'low'},signal):options.request,
      directory:path.join(getRoot(),'table-compute'),
      authorize:()=>approvalBroker.authorize(s,runId,'run_table_code',{title:slot.name},controller.signal,{
       title:'隔离计算整张表',detail:slot.name+' · '+model,singleDecision:true,

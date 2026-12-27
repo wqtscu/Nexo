@@ -25,3 +25,17 @@ test('Responses JSON mode places JSON instruction in input even if system carrie
 test('interface language is a default and cannot override an explicit output-language request',()=>{
  const b=base('deepseek-flash');b.messages[1].content='Use English for generated records and analysis; preserve original source labels.';const r=prepareRequest({...auth('deepseek'),language:'zh-Hans'},b.model,b);const rule=r.body.messages[0].content;assert(rule.startsWith(b.messages[0].content));assert(rule.includes('Simplified Chinese unless the user requests another language'));assert.equal(r.body.messages.length,b.messages.length);assert.equal(r.body.messages[1].content,b.messages[1].content);assert(rule.includes('column and figure labels, and verbatim quotations'));
 });
+
+test('low effort for subscription analysis is opt-in and confined to supported structured requests',()=>{
+ const model='chatgpt:gpt-6.2-sol';
+ const key={...auth('chatgpt'),billingChannel:'chatgpt'};
+ const send=(extra,id=model)=>prepareRequest(key,id,{...base(id),...extra}).body;
+ const low={reasoning_effort:'low'};
+ assert.deepEqual(send(low).reasoning,{effort:'low'});
+ for(const request of [send({}),send({reasoning_effort:'none'}),send({...low,response_format:undefined}),
+  send(low,'chatgpt:other'),send({...low,tools:[{function:{name:'inspect',parameters:{type:'object'}}}]})]){
+  assert.equal(request.reasoning,undefined);
+  assert.equal(request.stream,true);
+  assert.equal(request.store,false);
+ }
+});

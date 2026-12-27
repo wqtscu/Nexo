@@ -140,7 +140,7 @@ function insufficientCheck(){
 function completePlan(plan){
  return typeof plan?.code==='string'&&typeof plan.steps==='string'&&!!plan.steps.trim();
 }
-async function calculate({text,scope,slot,profile,authorize,readBytes,request,signal,directory,projectRoot,interrupted,reviewMode}){
+async function calculate({text,scope,slot,profile,authorize,readBytes,request,signal,directory,projectRoot,interrupted,reviewMode,initialRequest=request}){
  if(!science.eligible(text,scope)||!profile||profile.mode!=='labels'||!slot?.name?.toLowerCase().endsWith('.csv')||
     !Array.isArray(profile.columns)||profile.columns.some(x=>x.length>96||redact(x)!==x||/[\r\n]/.test(x))||
     !['darwin','win32'].includes(process.platform)||interrupted())return;
@@ -180,7 +180,9 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  const contract=(joint?decision.concisePlan+'\n'+limits+context:propose+(complex?design:'')+context)+aliases;
  const limit=complex?3:2;
  let attempts=0;
- const ask=(system,payload)=>science.requestObject(request,system,payload,signal,3600);
+ // Reduce effort only on the first bounded pass. Repairs, disagreements
+ // and independent derivations retain the normal model configuration.
+ const ask=(system,payload,initial=false)=>science.requestObject(initial?initialRequest:request,system,payload,signal,3600);
  // The two analysts receive identical question and schema. Neither sees a
  // proposal, result or repair hint from the other. All executions, including
  // corrections, consume the original per-approval budget.
@@ -256,7 +258,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
  while(!stop()){
   if(!candidates.length){
    if(attempts>=limit)break;
-   const plan=replacement??await ask(contract,{...input,...repair});
+   const plan=replacement??await ask(contract,{...input,...repair},joint&&attempts===0&&!repair);
    replacement=undefined;
    repair=undefined;
    const item=await evaluate(plan);
@@ -279,7 +281,7 @@ async function calculate({text,scope,slot,profile,authorize,readBytes,request,si
    const prompt=joint?decision.reviewPrompt(structured)+'\nIf revising code only: '+limits+context:
     'Now review an executed calculation. '+audit+context+
     (alternate?decision.challenge:'')+(independent?decision.study:'');
-   const check=await ask(prompt+aliases,payload);
+   const check=await ask(prompt+aliases,payload,joint&&attempts===1);
    if(stop())return;
    if(joint&&check?.verdict==='verify'){
     if(attempts>=limit)throw insufficientCheck();

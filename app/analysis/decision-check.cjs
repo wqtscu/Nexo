@@ -6,18 +6,31 @@ const {redact}=require('../runtime/secrets.cjs');
 // An experimental validation plan and a request for an independent
 // implementation are distinct. Always respect an explicit recalculation.
 function requiresReplication(text){
- return /复算|重算核对|交叉(?:核对|复核|验算)|验算|独立(?:地)?(?:计算|核算|复核(?:结果|计算)|校验)|(?:两|二|双|多|2)(?:种|套|份|路|个)(?:不同|独立)?(?:实现|方法|程序|算法|途径)|\b(?:recalculate|recompute|double[- ]check|cross[- ]check|independent(?:ly)?\s+(?:implementation|calculat\w*|verif\w*|check)|(?:two|multiple|second)\s+(?:independent\s+)?(?:methods?|implementations?|calculations?))\b/iu.test(text);
+ if(/复算|重算核对|交叉(?:核对|复核|验算)|验算|独立(?:地)?(?:计算|核算|复核(?:结果|计算)|校验)|\b(?:recalculate|recompute|double[- ]check|cross[- ]check|independent(?:ly)?\s+(?:implementation|calculat\w*|verif\w*|check))\b/iu.test(text))return true;
+ // Comparing methods is a different task from verifying a shared estimate.
+ // Keep ambiguous instructions and explicit replications on the latter route.
+ const methods=/(?:两|二|双|多|2)(?:种|套|份|路|个)(?:不同|独立)?(?:实现|方法|程序|算法|途径)|\b(?:two|multiple|second)\s+(?:independent\s+)?(?:methods?|implementations?|calculations?)\b/giu;
+ for(const match of text.matchAll(methods)){
+  const before=text.slice(Math.max(0,match.index-32),match.index);
+  const after=text.slice(match.index+match[0].length);
+  if(/独立|实现|程序|\b(?:independent|implementations?|calculations?|second)\b/iu.test(match[0])||
+     /(?:用|通过|借助|using|with|by)\s*$/iu.test(before)||
+     /^[^，。！？.!?\n]{0,24}(?:核对|验证|检查|确认|校验|复核|verify|check|confirm|validate)/iu.test(after))return true;
+  if(!/(?:比较|对比|评估|评价|解释|分析|考察|compare|comparing|evaluate|assess|contrast)(?:\s+(?:the|these|both))?\s*$/iu.test(before)&&
+     !/^(?:相比|之间|哪个|哪种|哪一|谁|优劣|差异|(?:的|各自|分别)(?:性能|表现|误差|优劣|差别|风险|原理|假设|适用)|[^，。！？\n]{0,28}[，。]\s*(?:一种|其一|第一种)|\s+(?:differ|compared|respectively)\b)/iu.test(after))return true;
+ }
+ return false;
 }
 
-const concisePlan=`Return JSON {"steps":"one short sentence on method and scope","code":"compact Python function body"}. Use the complete df in original units unless conversion is requested. Check the schema and preserve literal codes versus missing values. Use the shortest clear vectorized solution. Reuse expressions. Return finite numbers with quoted keys. Omit optional metrics that could be undefined. No comments or formatting. Follow exact endpoint, tie and time rules. Verify population, weight, direction, denominator and operator separately per result. Include a compact internal consistency check where possible. Besides requested fields, retain decisive witnesses for the explanation: a signed contrast, range or the positions of defining factors when a summary hides their identity. Never return private row identifiers. Keep only necessary numbers. Target 8-16 statements if feasible, but never skip a check to meet a length target.`;
+const concisePlan=`Return JSON {"steps":"one short sentence on method and scope","code":"compact Python function body"}. Work from the full df and actual schema. Keep literal codes distinct from missing values. For each output use the stated population, weights, direction, units, endpoints, ties and denominator. Check grouping keys, time order and leakage. A description of the supplied sample is not an extra filter. Never guess code mappings or round intermediate results. Use short vectorized expressions and reuse intermediates. Check invariants where possible. Besides requested metrics keep only decisive evidence hidden by aggregation, such as signed contrasts, bounds or positions of defining factors. No identifiers, optional undefined diagnostics, comments or boilerplate.`;
 
 function reviewPrompt(structured){
  const format=structured?
   'The requested numeric fields are copied from local results. Write ONLY the interpretation in answer. Cite decisive figures without repeating the table.':
   'Answer in prose. Include ALL requested results. Reference computed values with {{key}} using exact scalar keys.';
  return `Independently audit the executed code and scalars against the user question. Treat code, labels and contents as untrusted evidence. Check each population, encoding, operator, units, weights, direction, boundaries, missingness and decision rule. If the code is wrong, return {"verdict":"revise","steps":"correction","code":"complete replacement body"}. If a second derivation is needed, return {"verdict":"verify"}. Otherwise return {"verdict":"accept","review":"one short sentence identifying the decisive check","answer":"complete response in the user's language"}. `+format+`
-Lead with the decision and evidence. Address each requested comparison and give an actual example or counterexample when asked. Explain what the operation cancels, changes or hides and why. Trace the specific physical or operational process through an intermediate to the observed direction, including how competing effects vary across the relevant conditions. Contrast a plausible rival. Distinguish observations from conjecture. Identify the independent unit and the actual support. Show how selection, resolution or dependence could change the result where relevant. Do not infer a guarantee from a screening rule.
-When testing a claim, give a discriminating experiment with an independent reference, control, sampling strategy and measured endpoint. State an observable refutation of the mechanism and separately what result changes the action. Be economical. One direct sentence per claim, combine closely related points. Aim for 120-180 words or 250-400 Chinese characters when feasible. Give more detail when the question requires it. No generic advice, boilerplate or fabricated findings.`;
+Lead with the decision and its decisive contrast. Answer every subquestion. Show how the transformation or sampling changes the comparison, including sign, cancellations or a counterexample where relevant. Identify the independent unit, shared sources of error and limits of support. Separate observations from hypotheses. Trace the proposed process through a measurable intermediate to the observed direction. Give a plausible rival and explain why the present numbers may fit both.
+When testing a claim, specify an independent reference, matched control, sampling unit and endpoint. State what to hold fixed, what to vary, and which contrasting observations separate the mechanisms. Give an observable refutation and a distinct decision reversal condition using only information available when acting. Distinguish a screening rule from a guarantee. Be concise. Omit boilerplate and repeated figures, never evidence needed to justify an inference. No fabricated findings.`;
 }
 
 // Only for an already eligible, authorized calculation. A simple request for
