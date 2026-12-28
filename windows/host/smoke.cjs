@@ -17,11 +17,14 @@ assert(!sealed.equals(sample));
 if(!account('unprotect',sealed,true).equals(sample))throw Error('DPAPI round-trip failed');
 account('unprotect',sample,false);
 console.log('PASS: protected, restored and rejected synthetic account data.');
+const labels=spawnSync(path.join(root,'Nexo.exe'),['--local-sample-labels'],{cwd:root,windowsHide:true,input:Buffer.from('invalid'),timeout:8000});
+assert.equal(labels.status,0);assert.equal(labels.stdout.toString(),'null');
+console.log('PASS: damaged label input rejected without starting the desktop.');
 const window=spawnSync(path.join(root,'Nexo.exe'),['--ui-smoke'],{cwd:root,timeout:70000,stdio:'ignore'});
 if(window.error) throw window.error;
 if(window.status===8) throw Error('Check menu layout, language, composer shortcuts, WebView2 search, the PDF worker and offline ChatGPT settings.');
 if(window.status!==0) throw Error('Nexo --ui-smoke failed with exit code '+window.status);
-console.log('PASS: WebView2 startup, menu bounds at three sizes, language, attachment menu, slash templates, search, local PDF worker and offline ChatGPT entry.');
+console.log('PASS: WebView2 startup, menu bounds at three sizes, language, menu focus, IME guard, Shift+Enter, keyboard slash templates, search, local PDF worker, parallel and Chinese views, formula indices and offline ChatGPT entry.');
 
 const study=spawnSync(path.join(root,'Nexo.exe'),['--study-smoke'],{cwd:root,timeout:175000,stdio:'ignore'});
 if(study.error)throw study.error;

@@ -45,7 +45,7 @@ class FieldLinksTest(unittest.TestCase):
     def data(self, dataset):
         return next(d for d in self.call('structured_state')['datasets'] if d['id'] == dataset)
 
-    @unittest.skipUnless(os.environ.get('NEXO_SAMPLE_LABEL_HOST'), 'requires local macOS barcode recognition')
+    @unittest.skipUnless(os.environ.get('NEXO_SAMPLE_LABEL_HOST'), 'requires the local Nexo sample label reader')
     def test_photo_only_sample_code_is_read_from_archived_pixels(self):
         # Generated QR containing sample_id=C-007, with no EXIF, filename or text hint.
         photo = base64.b64decode(

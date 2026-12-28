@@ -15,7 +15,7 @@ ISOLATE_EXE = "Nexo.Isolate.exe"
 ISOLATE_MODULE = "app/runtime/windows-isolate.cjs"
 ISOLATE_PIN = re.compile(rb"const isolationSHA256 = '(?:UNBOUND_NEXO_ISOLATE|[0-9a-f]{64})';")
 MODULES = ("app", "backend", "shared", "resources", "workflows", "windows")
-FILES = ('shared/tests/compact-request.test.cjs','shared/tests/table-compute.test.cjs','docs/FONT_LICENSE_DEJAVU.txt', 'docs/NOTO_FONT_LICENSE.txt', 'docs/ARIMO_FONT_LICENSE.txt', 'docs/THIRD_PARTY_NOTICES.txt', 'docs/RESEARCH_DATA_NOTICES.txt', 'docs/FONT_LICENSE_STIX.txt', 'docs/LEGACY_ENGINE_LICENSE.txt',
+FILES = ('docs/RETRIEVAL-APACHE-LICENSE.txt', 'shared/tests/compact-request.test.cjs','shared/tests/table-compute.test.cjs','docs/FONT_LICENSE_DEJAVU.txt', 'docs/NOTO_FONT_LICENSE.txt', 'docs/ARIMO_FONT_LICENSE.txt', 'docs/THIRD_PARTY_NOTICES.txt', 'docs/RESEARCH_DATA_NOTICES.txt', 'docs/FONT_LICENSE_STIX.txt', 'docs/LEGACY_ENGINE_LICENSE.txt',
          "package.json", "requirements-verified.txt", "scripts/build-official-agents.cjs",
          "scripts/build-official-workflows.cjs", "scripts/build-windows-review.cjs", "scripts/windows-review.html.in",
          "shared/tests/research-progress.test.cjs", "shared/tests/research-space.test.cjs")
@@ -76,6 +76,7 @@ MANDATORY = {
     'resources/materials15/rietveld/refinement/PbSO4-Wyckoff.cif',
     'resources/materials15/rietveld/LICENSE-GSAS-II-tutorials.txt',
     "windows/connector.cjs","windows/extensions.cjs","windows/ui/connector.js","windows/ui/connector.css",
+    "windows/ui/translated-reader.js", "windows/ui/translation-layout.js", "windows/translated-pdf.cjs", "windows/python/translated_pdf.py",
     "windows/ui/workspace.js", "windows/ui/workspace-actions.js", "app/figures/windows-code-plot.cjs", "backend/windows_code_plot.py",
     "windows/ui/research-projects.js","windows/ui/market-details.js","windows/ui/particle.js","windows/ui/particle.css",
     "app/workflows/instance-labels.py",
@@ -100,7 +101,7 @@ MANDATORY = {
     "windows/features.cjs", "windows/ui/comparison.js", "windows/ui/workflow-chat.js", "windows/pdf.cjs", "windows/ui/reader.js", "windows/ui/reader.css", "windows/ui/library-tools.js",
     "windows/acceptance.cjs", "windows/validate-analysis.cjs", "windows/host/smoke.cjs", "windows/isolation/runtime.index",
     "Nexo.Account.exe", "Nexo.Isolate.exe", "README.md", "windows/isolation-smoke.cjs", "windows/smoke.cjs", "windows/README.md", "windows/HANDOFF.md",
-    *FILES, "Nexo.exe", "Nexo.exe.config", "WebView2Loader.dll", "Microsoft.Web.WebView2.Core.dll",
+    *FILES, "zxing.dll", "Nexo.exe", "Nexo.exe.config", "WebView2Loader.dll", "Microsoft.Web.WebView2.Core.dll",
     "Microsoft.Web.WebView2.WinForms.dll", "WebView2-LICENSE.txt", "WebView2-NOTICE.txt",
     "windows/server.cjs", "windows/ui/index.html", "windows/host/NodeSession.cs",
     "windows/host/Program.cs", "windows/host/build.ps1", "windows/package.py",
@@ -180,7 +181,7 @@ def collect(root, build, native=None):
         # Rebuild from a source handoff. An explicit host directory is a fresh
         # compilation. Never include the live settings or the entire parent tree.
         host = native if native is not None else root
-        for name in ("Nexo.exe", "Nexo.Account.exe", "Nexo.Isolate.exe", "Nexo.exe.config",
+        for name in ("zxing.dll", "Nexo.exe", "Nexo.Account.exe", "Nexo.Isolate.exe", "Nexo.exe.config",
                      "WebView2Loader.dll", "Microsoft.Web.WebView2.Core.dll",
                      "Microsoft.Web.WebView2.WinForms.dll", "WebView2-LICENSE.txt", "WebView2-NOTICE.txt"):
             put(host / name, name)
@@ -297,6 +298,8 @@ def integrity(names, read):
             raise ValueError("Inconsistent Windows developer instructions")
     if missing:
         raise ValueError(f"Missing files {sorted(missing)}")
+    if hashlib.sha256(read("zxing.dll")).hexdigest() != "52f00a43f9574a411009899a6236f3efb5b597fbae0f3163dfec9cbb0c1f4d38":
+        raise ValueError("Unexpected Windows sample label decoder")
     methods = set(json.loads(read("windows/methods.json")))
     if not {"researchSpace", "researchCreateChat", "chat", "chatSource", "sessionGet"} <= methods:
         raise ValueError("Incomplete Windows Dots bridge")

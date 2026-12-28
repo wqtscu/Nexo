@@ -11,7 +11,7 @@ const isFilePath=s=>typeof s==='string'&&path.isAbsolute(s)&&!s.includes('\0');
 const changing=new WeakSet(),sending=new WeakMap();
 async function dispatch(h,req,host){
  const save=req.method==='settingsSave';
- const send=['notebookSummarizeCapture','notebookSuggestProjectLinks'].includes(req.method)||(req.method==='marketDiscover'&&req.params?.localOnly===false);
+ const send=(req.method==='literatureReadingPage'&&req.params?.translate===true)||['notebookSummarizeCapture','notebookSuggestProjectLinks'].includes(req.method)||(req.method==='marketDiscover'&&req.params?.localOnly===false);
  if(save && (sending.get(h)||changing.has(h)))throw Error('正在处理实验材料或设置，请稍后再修改模型配置');
  if(send && changing.has(h))throw Error('模型设置正在变更，请稍后重新确认');
  if(save)changing.add(h);
@@ -84,6 +84,7 @@ async function handle(h,req,host){
   return {files:files.map(({path})=>({path})),nextOffset};
  }
  if(method==='projectFolderFilePreview')return require('./project-preview.cjs').preview(h,p);
+ if(method.startsWith('windows.pdfEdition'))return require('./translated-pdf.cjs').handle(h,method,p,host);
  if(method.startsWith('windows.pdf'))return require('./pdf.cjs').handle(h,method,p);
  if(method==='literatureClearQuestionHistory'&&p.confirmed!==true)throw Error('请先确认清除当前文献的问答记录');
  if(method==='notebookDatabaseReparse'){
@@ -175,6 +176,8 @@ async function handle(h,req,host){
   if(p.confirmed!==true)throw Error('发送内容前请确认范围');
   const settings=await h.settingsGet({});
   if(settings.networkMode!=='cloud')throw Error('模型处于本地模式，请先在设置中启用云端模型。');
+  if(method==='literatureReadingPage'&&('expectedModel' in p||'expectedAccount' in p)&&
+     (p.expectedModel!==settings.model||p.expectedAccount!==(settings.chatGPT?.activeID||'')))throw Error('当前模型或账户已改变，请重新确认。');
  }
  if(method==='notebookSuggestProjectLinks')await require('./capture.cjs').writable(h,p,true);
  if(method==='windows.exportAgent')return require('./extensions.cjs').pack(h,p);
@@ -271,5 +274,5 @@ async function handle(h,req,host){
  if(!Object.hasOwn(h,method))throw Error('当前版本不支持这项操作');
  return h[method](p);
 }
-function shutdown(){require('./speech.cjs').shutdown()}
+function shutdown(){require('./speech.cjs').shutdown();require('./translated-pdf.cjs').shutdown()}
 module.exports={dispatch,shutdown};

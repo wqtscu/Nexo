@@ -1,5 +1,6 @@
 // Only local, hash-matched catalog copies. Never open embedded URLs, actions or forms.
 import {t} from './locale.js'
+import {createEdition} from './translated-reader.js'
 import {editPaper,referenceTrail,evidenceRecord} from './library-tools.js'
 const assets=new URL('./pdfjs/',import.meta.url)
 let library
@@ -95,8 +96,8 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
    return b
   }
   function cancel(){task?.cancel();layer?.cancel();task=layer=null}
-  let stopFetch
-  release=()=>{live=false;draw++;resize?.disconnect();clearTimeout(debounce);cancel();root.removeEventListener('keydown',keys);stopFetch?.().catch(()=>{})}
+  let stopFetch,edition
+  release=()=>{live=false;draw++;edition?.dispose();resize?.disconnect();clearTimeout(debounce);cancel();root.removeEventListener('keydown',keys);stopFetch?.().catch(()=>{})}
   const title=text('strong','reader-title',doc.title||doc.doi||'未命名文献')
   title.title=title.textContent
   const head=line(button('返回列表',back),title)
@@ -139,15 +140,14 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
   previous.disabled=physical<=1;next.disabled=physical>=Number(number.max)
   number.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();Promise.resolve(jump(number.valueAsNumber)).catch(fail)}}
   const type=text('select','field reader-view')
-  type.setAttribute('aria-label','阅读模式')
-  for(const [id,label] of [['pdf','PDF 原页'],['split','原页对照'],['text','索引文字'],['dual','双语精读']]){
-   if(hasPDF||id==='text')type.add(new Option(label,id))
+  type.setAttribute('aria-label',t('阅读模式'))
+  for(const [id,label] of [['pdf','PDF 原页'],['parallel','对照阅读'],['chinese','纯中文'],['split','原页对照'],['text','索引文字'],['dual','双语精读']]){
+   if(hasPDF||id==='text')type.add(new Option(t(label),id))
   }
   if(!hasPDF)mode='text'
   type.value=mode
   if(hasPDF)head.append(button('向本文提问',()=>{
-   if(mode==='pdf'){type.value=mode='split';view()}
-   if(mode==='dual'){
+   if(!['split','text'].includes(mode)){
     type.value=mode='split';view()
    }
    const field=pane.querySelector('.reader-ask textarea')
@@ -173,7 +173,7 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
   const align=button('对齐选文',async()=>{
    if(!alignment)return
    const state=alignment,token=++generation
-   const validSelection=()=>valid()&&mode==='dual'&&state===alignment&&token===generation
+   const validSelection=()=>valid()&&['dual','parallel','chinese'].includes(mode)&&state===alignment&&token===generation
    async function lookup(online){
     if(!validSelection())return
     align.disabled=true
@@ -189,11 +189,11 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
      }
      const at=original.indexOf(reply)
      target.replaceChildren(document.createTextNode(original.slice(0,at)),text('mark','reader-aligned',reply),document.createTextNode(original.slice(at+reply.length)))
-     target.scrollIntoView({block:'nearest'})
+     if(target.isConnected)target.scrollIntoView({block:'nearest'})
      if(language==='zh')quote=reply
      match=language==='zh'?selection:reply
      excerpt.disabled=!quote||quote.length>6000
-     footer.textContent='已对齐中英文。保存时将核验原文。'
+     footer.textContent=target.isConnected?'已对齐中英文。保存时将核验原文。':'已对齐原文 · '+reply
     }finally{if(validSelection())align.disabled=false}
    }
    await lookup(false)
@@ -212,21 +212,24 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
    if(!sel||sel.isCollapsed||!stage.contains(sel.anchorNode)||!stage.contains(sel.focusNode))return
    const range=sel.getRangeAt(0)
    const start=range.startContainer
-   const from=(start.nodeType===1?start:start.parentElement)?.closest('[data-unit]')
+   const from=(start.nodeType===1?start:start.parentElement)?.closest('[data-language]')
    const chosen=sel.toString(),selection=chosen.trim()
    if(!selection)return
    const side=from?.dataset.language
-   const target=from?.parentElement.querySelector(side==='zh'?'[data-language="en"]':'[data-language="zh"]')
+   const target=from?.matches('.translated-line')?text('span','',from.title):
+    from?.parentElement.querySelector(side==='zh'?'[data-language="en"]':'[data-language="zh"]')
    const prefix=range.cloneRange()
    if(from){prefix.selectNodeContents(from);prefix.setEnd(range.startContainer,range.startOffset)}
-   const offset=from?prefix.toString().length+chosen.indexOf(selection):0
+   const offset=from?Number(from.dataset.offset||0)+prefix.toString().length+chosen.indexOf(selection):0
    const single=from?.contains(range.endContainer)
    resetSelection()
-   if(target&&single&&selection.length<=700){
+   if(from?.dataset.unit&&target&&single&&selection.length<=700){
     alignment={unit:from.dataset.unit,language:side,selection,offset,target}
     align.hidden=align.disabled=false
    }
-   if(side==='zh'){
+   const translated=mode==='parallel'&&range.intersectsNode(pane)||
+    mode==='chinese'&&!from&&[...paper.querySelectorAll('.translated-line')].some(n=>range.intersectsNode(n))
+   if(side==='zh'||translated){
     footer.textContent=alignment?'先对齐英文原文，再将中英文一并存入素材库。':'请选取同一段内不超过 700 字的译文。'
     return
    }
@@ -314,8 +317,9 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
    const box=text('section','reader-confirm')
    box.append(text('p','',label+' 将使用已配置的云端模型，可能产生费用。'),
     button('确认发送',async()=>{box.remove();if(valid())await action()},'btn primary'),button('取消',()=>box.remove()))
-   pane.querySelector('.reader-confirm')?.remove()
-   pane.prepend(box);pane.scrollTop=0
+   root.querySelector('.reader-confirm')?.remove()
+   if(mode==='chinese'||mode==='parallel')footer.before(box)
+   else{pane.prepend(box);pane.scrollTop=0}
   }
   let inquiry=null
   function questionBox(){
@@ -414,6 +418,7 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
    try{
     const result=await call('literatureReadingPage',{...scope,translate,confirmed:translate})
     if(!valid()||mode!=='dual')return
+    edition?.remember(result)
     pane.replaceChildren(meta)
     if(!result.complete&&result.remainingUnits){
      const run=button('翻译下一批',()=>consent(()=>dual(true),'将本页下一批缺少译文的片段发送给模型。'))
@@ -437,7 +442,10 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
   }
   function mark(advance){
    const q=savedQuery.trim().toLocaleLowerCase()
-   matches=Array.from(paper.querySelectorAll('.pdf-text span:not(.markedContent)'))
+   const selector=mode==='chinese'?'.translated-line':'.pdf-text span:not(.markedContent)'
+   matches=Array.from(paper.querySelectorAll(selector))
+   if(mode==='parallel')matches.push(...pane.querySelectorAll('.translated-line'))
+   matches=matches
     .filter(node=>{const match=Boolean(q)&&node.textContent.toLocaleLowerCase().includes(q)
      node.classList.toggle('reader-match',match);node.classList.remove('reader-current');return match})
    if(!q){found.textContent='查找';return}
@@ -469,6 +477,7 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
     paper.replaceChildren(box)
     layer=new pdf.TextLayer({textContentSource:pageObj.streamTextContent(),container:overlay,viewport:vp})
     await layer.render()
+    if(valid()&&version===draw)await edition?.paint(pageObj,box,canvas,vp.scale,()=>version===draw)
     if(valid()&&version===draw)mark(false)
    }catch(e){
     if(valid()&&version===draw&&e.name!=='RenderingCancelledException'){
@@ -482,17 +491,22 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
    zoomLevel.textContent=zoom===1?'适宽':Math.round(zoom*100)+'%'
    grow.disabled=zoom>=3;shrink.disabled=zoom<=.5;paint().catch(fail)
   }
+  if(hasPDF)edition=createEdition({call,scope,valid,button,paper,pane,stage,openPDF:()=>slot?.pdf,
+   session:()=>slot,
+   redraw:()=>{resetSelection();paint().catch(fail)},fail})
   function view(){
-   paper.hidden=mode==='text';pane.hidden=mode==='pdf'
+   root.querySelector('.reader-confirm')?.remove()
+   edition?.update(mode)
+   paper.hidden=mode==='text';pane.hidden=mode==='pdf'||mode==='chinese'
    stage.classList.toggle('split',!pane.hidden&&!paper.hidden)
    find.hidden=found.hidden=zoomBar.hidden=paper.hidden
    if(mode==='dual')dual().catch(fail)
-   else if(!pane.hidden)details()
+   else if(!pane.hidden&&mode!=='parallel')details()
    if(!paper.hidden)scale(zoom)
   }
   type.onchange=()=>{resetSelection();mode=type.value;view()}
   root.tabIndex=-1
-  root.replaceChildren(head,controls,stage,footer)
+  root.replaceChildren(head,controls,...(edition?[edition.tools]:[]),stage,footer)
   if(!document.querySelector('dialog[open]'))root.focus({preventScroll:true})
   status();view()
   if(!hasPDF)return
@@ -522,29 +536,76 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
 // A black rectangle gives the raster check a stable target without font dependencies.
 export async function testLocalReader(){
  const pdf=await engine()
- const stream='0 g 8 8 16 16 re f\n'
+ const stream='0 g 8 176 16 16 re f\nBT /F1 12 Tf 20 120 Td (Stable material sample.) Tj ET\n'
  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-  '<< /Type /Page /Parent 2 0 R /Resources << >> /MediaBox [0 0 32 32] /Contents 4 0 R >>',
-  '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream']
- let content='%PDF-1.4\n',index='xref\n0 5\n0000000000 65535 f \n'
+  '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R >> >> /MediaBox [0 0 320 200] /Contents 4 0 R >>',
+  '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
+ let content='%PDF-1.4\n',index='xref\n0 6\n0000000000 65535 f \n'
  for(const [i,obj] of objects.entries()){
   index+=String(content.length).padStart(10,'0')+' 00000 n \n'
   content+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'
  }
- content+=index+'trailer\n<< /Root 1 0 R /Size 5 >>\nstartxref\n'+content.length+'\n%%EOF\n'
+ content+=index+'trailer\n<< /Root 1 0 R /Size 6 >>\nstartxref\n'+content.length+'\n%%EOF\n'
  const worker=new pdf.PDFWorker()
  let task
  try{
   await worker.promise
   if(!(worker.port instanceof Worker))throw Error('Local PDF worker unavailable')
-  task=pdf.getDocument({worker,data:new TextEncoder().encode(content),isEvalSupported:false,enableXfa:false,useWasm:false})
+  task=pdf.getDocument({worker,data:new TextEncoder().encode(content),standardFontDataUrl:new URL('standard_fonts/',assets).href,isEvalSupported:false,enableXfa:false,useWasm:false})
   const doc=await task.promise,page=await doc.getPage(1)
   const canvas=document.createElement('canvas')
-  canvas.width=canvas.height=32
+  canvas.width=320;canvas.height=200
   const ctx=canvas.getContext('2d',{alpha:false})
   await page.render({canvasContext:ctx,viewport:page.getViewport({scale:1})}).promise
   if(doc.numPages!==1||ctx.getImageData(16,16,1,1).data[0]>10||ctx.getImageData(2,2,1,1).data[0]<245)throw Error('Invalid PDF raster')
  }finally{try{await task?.destroy()}finally{worker.destroy()}}
+ await testTranslationViews(content)
+}
+
+async function testTranslationViews(content){
+ const host=text('div','lit-page'),root=text('section','lit-reader')
+ host.style.cssText='position:fixed;top:0;left:0;width:960px;height:560px;visibility:hidden;display:flex'
+ root.style.cssText='display:flex;flex-direction:column;width:100%;height:100%'
+ host.append(root);document.body.append(host)
+ const rows=[{id:'sentence',original:'Stable material sample.',translation:'稳定材料 H2O。',role:'body'}]
+ const source={document:{id:'test',projectId:'qa',pageCount:1,sha256:await digest(new TextEncoder().encode(content))},
+  page:1,hasPDF:true,indexRevision:'offline'}
+ let error,requests=0
+ const call=async(method,p)=>{
+  if(method==='windows.pdfOpen')return {transfer:'local',length:content.length}
+  if(method==='windows.pdfChunk')return {offset:0,base64:btoa(content)}
+  if(method==='windows.pdfClose')return {}
+  if(method==='literatureReadingPage'&&!p.translate&&!p.prepare){
+   requests++
+   return {page:1,indexRevision:'offline',rows,complete:true,remainingUnits:0}
+  }
+  throw Error('Unexpected call in offline PDF test')
+ }
+ const reader=createReader({root,call,toast:value=>{error=Error(value)}})
+ async function waitFor(selector){
+  for(let i=0;i<160&&!error;i++){
+   const n=root.querySelector(selector)
+   if(n)return n
+   await new Promise(resolve=>setTimeout(resolve,20))
+  }
+  throw error||Error('Missing reader control '+selector)
+ }
+ try{
+  reader.open(source)
+  const mode=await waitFor('.reader-view')
+  await waitFor('.reader-paper .pdf-text span')
+  mode.value='parallel';mode.onchange()
+  const paired=await waitFor('.translated-pane .translated-line sub')
+  const left=root.querySelector('.reader-paper .pdf-view'),right=root.querySelector('.translated-pane .pdf-view')
+  if(paired.textContent!=='2'||left.clientWidth!==right.clientWidth||left.querySelector('.translated-line'))throw Error('Unexpected paired page')
+  mode.value='chinese';mode.onchange()
+  const chinese=await waitFor('.reader-paper .translated-line')
+  if(chinese.textContent!==rows[0].translation||chinese.title!==rows[0].original||!root.querySelector('.reader-pane').hidden||
+     root.querySelector('.edition-tools select').options.length!==5||requests!==1)throw Error('Wrong Chinese reading view')
+  mode.value='pdf';mode.onchange()
+  if(!root.querySelector('.edition-tools').hidden)throw Error('Reading toolbar stayed open')
+ }finally{reader.dispose();host.remove()}
 }
 
 export {engine,loadPDF}

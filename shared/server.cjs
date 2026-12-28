@@ -71,8 +71,8 @@ lines.on('line',line=>{
  if(!audio&&Buffer.byteLength(line)>(req?.method==='importChatImage'?24:2)*1024*1024){send({id:req?.id,error:'请求超过大小限制'});return;}
  if(req?.method==='host.reply'){const p=pending.get(req.params?.requestId);if(p){pending.delete(req.params.requestId);p.resolve(req.params.result)}return;}
  const execute=async()=>{if(closing)return;return dispatch(req)};
- // Stop an existing job immediately, even when the main mutation queue holds the corresponding recording.
- const task=windowsBridge&&req?.method==='windows.cancelTranscription'?execute():scheduler.submit(req,execute);
+ // Do not queue cancellation behind the recording or PDF job it should stop.
+ const task=windowsBridge&&['windows.cancelTranscription','windows.pdfEditionCancel'].includes(req?.method)?execute():scheduler.submit(req,execute);
  task.then(result=>send({id:req?.id,result}),e=>send({id:req?.id,error:redact(e.message||e).slice(0,2000)}));
 });
 let shutdownPromise,shutdownCode=0;

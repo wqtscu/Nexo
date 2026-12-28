@@ -9,7 +9,7 @@ import {plotGallery,templateAdvice} from './plot-gallery.js'
 import {projectTools} from './projects.js'
 import {desktop} from './desktop.js'
 import {configureTeam,renderTeamRun} from './team.js'
-import {$,esc,icon,ib,button,call,on,safe,receive,toast,modal,ask,menu,closeMenu} from './shell.js'
+import {$,esc,icon,ib,button,call,on,safe,receive,toast,modal,ask,menu,closeMenu,menuVersion} from './shell.js'
 import {renderReply} from './scientific-evidence.js'
 import {bindRefinement} from './refinement.js'
 import {figure} from './figure.js'
@@ -995,14 +995,17 @@ async function choices(){
   show(matches)
   if(active&&!active.marketAgent&&!running.has(active.id)&&!active.workflowArtifactFocus&&active.focusMode!=='chart'&&!state().editing&&
     part===input.value&&matchShortcuts(part,true).some(([key])=>key==='references')){
+   const pending=menuVersion()
    const options=await call('referenceIndex',{id:active.id})
-   if(input===$('#prompt')&&input.value===part&&document.activeElement===input&&input.selectionStart===pos&&
+   if(pending===menuVersion()&&input===$('#prompt')&&input.value===part&&document.activeElement===input&&input.selectionStart===pos&&
     options.some(x=>!state().refs.some(r=>r.id===x.id)))show(matchShortcuts(part,true))
   }
   return
  }
+ closeMenu()
+ const pending=menuVersion()
  const refs=active?await call('referenceIndex',{id:active.id}):[]
- if(input!==$('#prompt')||input.selectionStart!==pos||part!==input.value.slice(0,pos))return
+ if(pending!==menuVersion()||document.activeElement!==input||input!==$('#prompt')||input.selectionStart!==pos||part!==input.value.slice(0,pos))return
  const matches=refs.filter(r=>!state().refs.some(x=>x.id===r.id)&&[r.title,r.filename,r.detail].some(x=>String(x||'').toLowerCase().includes(query)))
  menu(input,[...matches.slice(0,40).map(r=>[r.title||r.filename,()=>{
   if(state().refs.length>=12)throw Error('最多引用 12 个对象')

@@ -2,13 +2,8 @@
 import { $, call, safe, closeMenu, toast } from './shell.js'
 import { notebookExitState } from './notebook.js'
 
-const keys = new Map(Object.entries({
-  n:'new', b:'sidebar', j:'sidebar', k:'reference', o:'open', ',':'preferences',
-  1:'chat', 2:'literature', 3:'notebook', 4:'market'
-}))
-const shifted = new Map(Object.entries({
-  f:'search', t:'plot', e:'export', Digit1:'compact', Digit2:'standard', Digit3:'wide'
-}))
+import { desktopShortcut } from './workspace.js'
+
 const sizes=new Set(['compact','standard','wide'])
 
 export function desktop({ready,commands,running,drafts,filesUI}) {
@@ -31,10 +26,8 @@ export function desktop({ready,commands,running,drafts,filesUI}) {
     if(Object.hasOwn(commands,action))return commands[action]()
   })
   document.addEventListener('keydown',event=>{
-    if(!ready() || event.defaultPrevented || event.isComposing || event.keyCode===229 ||
-       !event.ctrlKey || event.altKey || event.metaKey || document.querySelector('dialog[open]')) return
-    const key=event.key.toLowerCase()
-    const action=event.shiftKey ? shifted.get(event.code)||shifted.get(key) : keys.get(key)
+    if(!ready()||document.querySelector('dialog[open]'))return
+    const action=desktopShortcut(event)
     if(!action)return
     event.preventDefault()
     if(!event.repeat)run(action)

@@ -48,37 +48,68 @@ export function toast(message){
 }
 export const safe=fn=>async e=>{try{await fn(e)}catch(err){toast(err.message||err)}}
 export function on(sel,fn,root=document){const el=typeof sel==='string'?$(sel,root):sel;if(el)el.onclick=safe(fn)}
-export function closeMenu(){$('#pop').hidden=true}
+let menuAnchor,menuGeneration=0
+export const menuVersion=()=>menuGeneration
+export function closeMenu(restore=false){
+ menuGeneration++
+ const box=$('#pop')
+ box.hidden=true
+ if(menuAnchor){
+  for(const attr of ['aria-controls','aria-activedescendant','aria-autocomplete','aria-expanded','aria-haspopup'])menuAnchor.removeAttribute(attr)
+  if(restore===true&&menuAnchor.isConnected)menuAnchor.focus({preventScroll:true})
+  menuAnchor=null
+ }
+}
+function highlight(box,next){
+ const typing=box.dataset.typing==='yes'
+ const previous=$('.chosen',box)
+ previous?.classList.remove('chosen')
+ if(typing)previous?.setAttribute('aria-selected','false')
+ next.classList.add('chosen')
+ if(typing){
+  next.setAttribute('aria-selected','true')
+  menuAnchor.setAttribute('aria-activedescendant',next.id)
+ }else next.focus({preventScroll:true})
+ next.scrollIntoView({block:'nearest'})
+}
 export function menu(anchor,choices,{typing=false,above=false}={}){
+ closeMenu()
  const box=$('#pop');box.replaceChildren()
+ if(!choices.length)return
+ menuAnchor=anchor
+ box.dataset.typing=typing?'yes':'no'
+ box.setAttribute('role',typing?'listbox':'menu')
+ anchor.setAttribute('aria-controls',box.id)
+ if(typing)anchor.setAttribute('aria-autocomplete','list')
+ else{anchor.setAttribute('aria-haspopup','menu');anchor.setAttribute('aria-expanded','true')}
  for(const [title,action,note,ico] of choices){
   const b=document.createElement('button');b.className='option';b.innerHTML=(ico?icon(ico):'')+'<span>'+esc(title)+(note?'<small>'+esc(note)+'</small>':'')+'</span>'
+  b.id='pop-option-'+box.childElementCount;b.tabIndex=-1
+  b.setAttribute('role',typing?'option':'menuitem')
+  if(typing)b.setAttribute('aria-selected','false')
   b.onmousedown=e=>e.preventDefault()
-  on(b,()=>{closeMenu();return action()});box.append(b)
+  on(b,()=>{closeMenu(true);return action()});box.append(b)
  }
- box.hidden=!choices.length
- if(box.hidden)return
+ box.hidden=false
  const r=anchor.getBoundingClientRect(),h=box.offsetHeight
  box.style.left=Math.max(7,Math.min(innerWidth-box.offsetWidth-8,r.left))+'px'
  box.style.top=Math.max(6,Math.min(innerHeight-h-6,above||innerHeight-r.bottom<h+8?r.top-h-6:r.bottom+6))+'px'
- box.dataset.typing=typing?'yes':'no'
- box.firstElementChild?.classList.add('chosen')
  box.scrollTop=0
- if(!typing)box.firstElementChild?.focus({preventScroll:true})
+ highlight(box,box.firstElementChild)
 }
 document.addEventListener('keydown',e=>{
  const box=$('#pop')
- if(box.hidden)return
- if(e.isComposing||e.keyCode===229)return
- if(e.key==='Escape'){closeMenu();e.preventDefault();return}
- if(!['ArrowUp','ArrowDown','Enter'].includes(e.key)||e.isComposing)return
+ if(box.hidden||e.defaultPrevented||e.isComposing||e.keyCode===229)return
+ if(e.key==='Escape'){closeMenu(true);e.preventDefault();return}
+ if(e.key==='Tab'){closeMenu(true);return}
+ if(box.dataset.typing==='yes'&&e.key==='Enter'&&e.shiftKey){closeMenu();return}
+ if(!['ArrowUp','ArrowDown','Enter'].includes(e.key))return
  const current=$('.chosen',box)
  e.preventDefault();e.stopPropagation()
  if(e.key==='Enter'){e.stopImmediatePropagation();current?.click();return}
- current?.classList.remove('chosen')
+ menuGeneration++
  const next=e.key==='ArrowDown'?current?.nextElementSibling||box.firstElementChild:current?.previousElementSibling||box.lastElementChild
- next.classList.add('chosen');next.scrollIntoView({block:'nearest'})
- if(box.dataset.typing!=='yes')next.focus({preventScroll:true})
+ highlight(box,next)
 },true)
 document.addEventListener('pointerdown',e=>{if(!$('#pop').contains(e.target))closeMenu()})
 window.addEventListener('resize',closeMenu)

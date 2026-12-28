@@ -83,6 +83,26 @@ namespace Nexo.Windows
             return response;
         }
 
+        // This dialog is requested by the core, never by a WebView-supplied
+        // destination. Return the path only over the private host reply.
+        internal object TranslatedPDFDestination(Obj args)
+        {
+            string name=args.Get("name");
+            if (!Policy.SafeName(name) || !String.Equals(Path.GetExtension(name),".pdf",StringComparison.OrdinalIgnoreCase))
+                name="文献 中文版.pdf";
+            using (var picker=new SaveFileDialog { Title="导出中文 PDF",FileName=name,Filter="PDF (*.pdf)|*.pdf",
+                RestoreDirectory=true,OverwritePrompt=false,CheckPathExists=true,ValidateNames=true,AddExtension=true,DefaultExt="pdf" }) {
+                while (picker.ShowDialog(owner)==DialogResult.OK) {
+                    string file=Path.GetFullPath(picker.FileName);
+                    if (Policy.NewPDFPath(file) && !File.Exists(file) && !Directory.Exists(file))
+                        return new { destination=file };
+                    MessageBox.Show(owner,"请另存为新的本地 PDF，不能覆盖原件或已有文件。","Nexo",
+                        MessageBoxButtons.OK,MessageBoxIcon.Information);
+                }
+            }
+            return new { canceled=true };
+        }
+
         internal string Save(Obj args)
         {
             string name=args.Get("name"), b64=args.Get("base64");
@@ -145,6 +165,7 @@ namespace Nexo.Windows
             Obj args=message.Child("args");
             switch (message.Get("method")) {
             case "dialog": return Dialog(args);
+            case "translatedPDFDestination": return TranslatedPDFDestination(args);
             case "openExternal":
                 try { return OpenExternal(args.Get("url")); }
                 catch (System.ComponentModel.Win32Exception) { return false; }

@@ -61,9 +61,10 @@ class Checks(unittest.TestCase):
         root = sdk.parent
         pshome = root / "System32/WindowsPowerShell/v1.0"
         env = {"SYSTEMROOT": str(root), "PSMODULEPATH": "unrelated-modules"}
-        with patch.dict(os.environ, NEXO_WEBVIEW2_SDK=str(sdk)), patch.object(flow, "run") as run:
+        with patch.dict(os.environ, NEXO_WEBVIEW2_SDK=str(sdk), NEXO_ZXING_SDK=str(sdk)), patch.object(flow, "run") as run:
             flow.windows_host(root, env, same=False)
         self.assertEqual(run.call_count, 3)
+        self.assertIn("-LabelPackage", run.call_args_list[0].args)
         for call in run.call_args_list:
             _, child, exe, *args = call.args
             self.assertEqual(exe, pshome / "powershell.exe")

@@ -251,10 +251,20 @@ namespace Nexo.Windows
                 get('#attach').click();
                 const options=get('#pop').textContent;
                 if(!options.includes('试用示例数据')||!options.includes('研究交接')||!options.includes('文献集合'))return false;
+                const key=(target,name,props={})=>target.dispatchEvent(new KeyboardEvent('keydown',
+                    {key:name,bubbles:true,cancelable:true,...props}));
+                if(key(document.activeElement,'Escape')||document.activeElement!==get('#attach')||!get('#pop').hidden)return false;
+                input.focus();
+                input.value='/';input.dispatchEvent(new Event('input'));
+                const initial=input.getAttribute('aria-activedescendant');
+                if(!initial||key(input,'ArrowDown')||input.getAttribute('aria-activedescendant')===initial)return false;
+                if(key(input,'ArrowUp')||input.getAttribute('aria-activedescendant')!==initial)return false;
+                if(!key(input,'Enter',{isComposing:true})||input.value!=='/'||get('#pop').hidden)return false;
+                if(!key(input,'Enter',{shiftKey:true})||input.value!=='/'||!get('#pop').hidden)return false;
                 input.value='/compare';input.dispatchEvent(new Event('input'));
                 const choice=get('#pop .option');
                 if(choice?.textContent!=='对比实验')return false;
-                choice.click();
+                if(key(input,'Enter')||document.activeElement!==input||input.hasAttribute('aria-activedescendant'))return false;
                 const placed=input.value.startsWith('对比这些实验');
                 input.value='';input.dispatchEvent(new Event('input'));
                 return placed&&get('#send').disabled;

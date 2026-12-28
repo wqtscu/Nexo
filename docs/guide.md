@@ -106,6 +106,16 @@ python3 -B scripts/restore-studies.py --astronomy /path/to/Pantheon+SH0ES.dat --
 
 不同开发者用各自的 GitHub 和 Codex 登录，通过 [Fork 和 PR 协作](../CONTRIBUTING.md)。每个任务从官方 `develop` 创建独立分支。手机、桌面和共享逻辑在工单中分配负责人，跨端约定有变更时共同确认输入、输出和兼容性。多人不必共享一个 Dot、电脑账户或模型订阅。
 
+### Windows 安装版与 GitHub 同步核对
+
+推送后在干净的同名分支执行以下检查，保留本次 ZIP、同目录的 `.sha256` 文件和离线验收报告。路径替换成本机对应位置。
+
+```powershell
+python -B scripts/verify_windows_sync.py --archive <本轮ZIP> --installed <安装目录> --report <本轮report.json>
+```
+
+脚本对比当前提交、本地上游和 GitHub 同名分支。逐个核对 Git 中应随包交付的程序文件，按打包规则处理 Windows 说明文件和两个绑定原生程序摘要的模块。随后核对 ZIP、安装目录和验收报告中的清单摘要。它不读取应用账户、聊天或研究数据，也不自动提交、拉取或更新安装。打印的 JSON 可在本机留存。加 `--offline` 会跳过远端检查，省略 `--report` 会跳过验收记录核对，对应字段显示 `unchecked`。安装包验证不能替代 Mac 原生交互验收。
+
 ### Dot 协调云端开发与本地实测
 
 每项任务只设一名开发负责人，日常 PR 选择 `develop` 作为目标分支。下方三端回执由 Codex 核对，Dot 负责安排会话和转交结果。
@@ -150,7 +160,7 @@ $env:NEXO_WINDOWS_BASE = '<本地完整开发 ZIP 路径>'
 py -3 -B scripts/dot_flow.py windows --commit $rev
 ~~~
 
-脚本核对 ZIP，在临时目录取出三份未随仓库分发的示例 CSV，再按当前提交中的配方和摘要离线重建示例工具。应用和测试取自同一提交。只有版本、宿主和隔离源码与基准一致时才复用原生程序。若它们发生变化，请将 `NEXO_WEBVIEW2_SDK` 指向 `windows/host/build.ps1` 锁定版本的本机 NuGet 包，再执行上述命令。宿主脚本会验证 SDK 摘要并编译。更换运行时版本需单独复核依赖与基准。桌面端运行 27 阶段验收，并核对本次报告的版本、清单和跳过项。原始诊断只留在目标机 `%LOCALAPPDATA%\Nexo\qa`。另按 [33 项工作流程](../windows/端侧功能对照.md) 进行人工验收。
+脚本核对 ZIP，在临时目录取出三份未随仓库分发的示例 CSV，再按当前提交中的配方和摘要离线重建示例工具。应用和测试取自同一提交。只有版本、宿主和隔离源码与基准一致时才复用原生程序。若它们发生变化，请分别将 `NEXO_WEBVIEW2_SDK` 和 `NEXO_ZXING_SDK` 指向 `windows/host/build.ps1` 锁定的本机 WebView2 与 ZXing.Net 0.16.11 NuGet 包，再执行上述命令。宿主脚本会验证 SDK 摘要并编译。更换运行时版本需单独复核依赖与基准。桌面端运行 27 阶段验收，并核对本次报告的版本、清单和跳过项。原始诊断只留在目标机 `%LOCALAPPDATA%\Nexo\qa`。另按 [33 项工作流程](../windows/端侧功能对照.md) 进行人工验收。
 
 **Codex 核查，Dot 汇总**　只交接 `build/dot/<提交号>/cloud.json`、`mac.json` 和 `windows.json`。将同次结果收齐到协调机该提交的工作树下。缺项、重复、提交不符、未完成和错误字段都会阻止全部通过。若要求本机数据验收，在汇总时追加 `--real-data`。回执用于核对进度，未提供设备签名，需核查来源。报告能证明的范围限于所运行的测试。Mac 上的 cloud 预演、Windows 交叉编译和人工体验分开记录。
 

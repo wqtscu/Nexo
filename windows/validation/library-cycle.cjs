@@ -102,6 +102,8 @@ async function verifyLibrary(){
  })
  const next=(type,file)=>choices.push({type,path:file})
  fixtures(qa)
+ await require('./translated-pdf-cycle.cjs').verifyEdition(qa)
+ pass('Chinese edition export, new-file policy, offline text, page order, cancellation and source revision')
  const file=path.join(qa,'Zotero','zotero.sqlite'),folder=path.join(qa,'Papers'),manual=path.join(qa,'manual.pdf')
  const before=await hash(file)
  let projectId,documentId

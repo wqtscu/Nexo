@@ -24,7 +24,8 @@ LANES = {
 BASE = "fa669b3a0948520a23b0e116fd7f87d4d408f9e823b8534d3cd964fa1bb53c7d"
 SUITES = ("shared/tests/research-progress.test.cjs", "shared/tests/compact-request.test.cjs",
           "shared/tests/table-compute.test.cjs", "tests/dot-model-check.test.cjs",
-          "tests/security-boundaries.test.cjs")
+          "tests/security-boundaries.test.cjs", "tests/desktop-parity.test.cjs",
+          "shared/tests/windows-translation.test.cjs")
 SYSTEMS = {"cloud": ("Linux", "Darwin", "Windows"), "mac": ("Darwin",), "windows": ("Windows",)}
 
 
@@ -120,10 +121,14 @@ def windows_host(work, env, same):
     sdk = os.environ.get("NEXO_WEBVIEW2_SDK")
     if not sdk or not Path(sdk).is_file():
         raise Blocked("Native code changed. Supply the pinned SDK package via NEXO_WEBVIEW2_SDK")
+    labels = os.environ.get("NEXO_ZXING_SDK")
+    if not labels or not Path(labels).is_file():
+        raise Blocked("Supply the pinned label reader package via NEXO_ZXING_SDK")
     # PowerShell 7's module path can shadow the inbox Windows PowerShell modules.
     pshome = Path(env["SYSTEMROOT"]) / "System32/WindowsPowerShell/v1.0"
     build_env = {**env, "PSMODULEPATH": str(pshome / "Modules")}
-    for script, opts in (("host/build", ["-SdkPackage", str(Path(sdk).resolve()), "-Test"]),
+    for script, opts in (("host/build", ["-SdkPackage", str(Path(sdk).resolve()),
+                                         "-LabelPackage", str(Path(labels).resolve()), "-Test"]),
                          ("host/build-account", ["-Test"]), ("isolation/build", [])):
         run(work, build_env, pshome / "powershell.exe", "-NoProfile", "-NonInteractive", "-File",
             "windows/" + script + ".ps1", *opts)

@@ -124,6 +124,9 @@ namespace Nexo.Windows
             Check(Policy.PurgeCount(new object[]{"a","a"})==0,"duplicate records");
             Check(Policy.PurgeCount(new object[]{null})==0,"invalid records");
             Check(Policy.PurgeCount(new object[1001])==0,"too many records");
+            Check(Policy.NewPDFPath(@"C:\文献\研究 1 中文版.PDF"),"new local PDF");
+            foreach (string unsafePdf in new[]{null, @"\\host\file.pdf", @"C:\file.pdf:alt.pdf", @"C:\file.pdf.exe", @"..\file.pdf", @"C:\NUL.pdf"})
+                Check(!Policy.NewPDFPath(unsafePdf),"invalid edition destination");
             Check(Policy.SafeName("研究记录 1（导出）.csv"),"UTF-8 name");
             foreach (var name in new[]{"NUL.doc","CON","COM2.ini","file.js","fake.pdf.exe","filename.txt ","..","..\\a.txt","a.txt:foo","file\u202ecod.scr"})
                 Check(!Policy.SafeName(name),name);

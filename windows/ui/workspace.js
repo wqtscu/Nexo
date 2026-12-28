@@ -1,5 +1,28 @@
 import {t} from './locale.js'
 
+const shortcutsByKey=new Map(Object.entries({
+ n:'new',b:'sidebar',j:'sidebar',k:'reference',o:'open',',':'preferences',
+ 1:'chat',2:'literature',3:'notebook',4:'market'
+}))
+const shiftedKeys=new Map(Object.entries({
+ f:'search',t:'plot',e:'export',Digit1:'compact',Digit2:'standard',Digit3:'wide'
+}))
+
+export function desktopShortcut(event){
+ if(event.defaultPrevented||event.isComposing||event.keyCode===229||
+    !event.ctrlKey||event.altKey||event.metaKey)return
+ const key=event.key.toLowerCase()
+ if(!event.shiftKey)return shortcutsByKey.get(key)
+ // Some Windows input services send a shifted symbol and an empty code.
+ // Only use the virtual key when no physical key was supplied.
+ let code=event.code
+ if(!code||code==='Unidentified'){
+  if(event.keyCode>=49&&event.keyCode<=51)code='Digit'+(event.keyCode-48)
+  else if(/^[123]$/.test(key))code='Digit'+key
+ }
+ return shiftedKeys.get(code)||shiftedKeys.get(key)
+}
+
 // EmptyConversationView.swift and ResearchHandoffEditor.swift share these localized templates.
 export const shortcuts=[
  ['attach','添加文件…',null,'clip'],['references','引用工作区对象',null,'file'],

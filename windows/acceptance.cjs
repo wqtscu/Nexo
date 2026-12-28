@@ -15,7 +15,7 @@ function verify(folder=root){
   if(!fs.lstatSync(file).isFile()||crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==m[1])throw Error('Release file changed: '+m[2])
   names.add(m[2])
  }
- for(const name of ['Nexo.exe','Nexo.Isolate.exe','Nexo.Account.exe','runtime/node/node.exe','runtime/python/python.exe','windows/ui/index.html','windows/server.cjs','windows/ui/desktop.js','windows/ui/comparison.js','windows/ui/workflow-chat.js','windows/features.cjs','windows/ui/attachments.js','windows/ui/methods.js','windows/ui/projects.js','windows/ui/katex/distribution.json','windows/ui/locale.js','windows/ui/plot-memory.js','windows/ui/records-library.js','windows/ui/figure-reference.js','windows/ui/workflow-preview.js','windows/ui/plot-gallery.js','windows/validation/figure-cycle.cjs','windows/validation/evidence-cycle.cjs',
+ for(const name of ['Nexo.exe','zxing.dll','docs/RETRIEVAL-APACHE-LICENSE.txt','Nexo.Isolate.exe','Nexo.Account.exe','runtime/node/node.exe','runtime/python/python.exe','windows/ui/index.html','windows/server.cjs','windows/ui/desktop.js','windows/ui/comparison.js','windows/ui/workflow-chat.js','windows/features.cjs','windows/ui/attachments.js','windows/ui/methods.js','windows/ui/projects.js','windows/ui/katex/distribution.json','windows/ui/locale.js','windows/ui/plot-memory.js','windows/ui/records-library.js','windows/ui/figure-reference.js','windows/ui/workflow-preview.js','windows/ui/plot-gallery.js','windows/validation/figure-cycle.cjs','windows/validation/evidence-cycle.cjs',
   'windows/capture.cjs','windows/ocr/recognize.cjs','windows/ocr/distribution.json','windows/ocr/tesseract-core-lstm.wasm',
   'windows/ocr/tesseract-core-lstm.js','windows/ocr/chi_sim.traineddata.gz','windows/ocr/eng.traineddata.gz',
   'windows/ui/notebook-capture.js','windows/ui/notebook-folders.js','windows/validation/ocr-sample.png',
@@ -67,6 +67,7 @@ function verify(folder=root){
     'resources/materials15/rietveld/refinement/PbSO4-Wyckoff.cif',
     'resources/materials15/rietveld/LICENSE-GSAS-II-tutorials.txt',
   'windows/connector.cjs','windows/extensions.cjs','windows/ui/connector.js','windows/ui/connector.css','windows/ui/research-projects.js',
+  'windows/ui/translated-reader.js','windows/ui/translation-layout.js','windows/translated-pdf.cjs','windows/python/translated_pdf.py',
   'windows/ui/workspace.js','windows/ui/workspace-actions.js','app/figures/windows-code-plot.cjs','backend/windows_code_plot.py',
   'windows/ui/market-details.js','windows/ui/particle.js','windows/ui/particle.css','app/workflows/instance-labels.py',
   'windows/validation/dots-cycle.cjs','windows/ui/research-space.js','app/research/research-progress.cjs','app/research/progress-service.cjs',

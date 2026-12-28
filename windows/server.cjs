@@ -12,6 +12,10 @@ Object.assign(process.env,{
  PYTHONUTF8:'1',PYTHONDONTWRITEBYTECODE:'1'
 });
 if(process.platform==='win32'){
+ // Keep the worker bound to this app, regardless of inherited host settings.
+ const labelHost=path.join(root,'Nexo.exe');
+ if(fs.existsSync(labelHost))process.env.NEXO_SAMPLE_LABEL_HOST=labelHost;
+ else delete process.env.NEXO_SAMPLE_LABEL_HOST;
  process.env.VOLTF_PYTHON ||= path.join(root,'runtime','python','python.exe');
  process.env.NEXO_WORKFLOW_PYTHON=process.env.VOLTF_PYTHON;
 }

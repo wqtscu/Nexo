@@ -1,5 +1,9 @@
 Nexo — Third-party notices
 
+Windows sample label decoding uses ZXing.Net 0.16.11 by Michael Jahn and contributors.
+https://github.com/micjahn/ZXing.Net/ · https://www.nuget.org/packages/ZXing.Net/0.16.11
+The unmodified .NET Framework 4.8 assembly is distributed under Apache-2.0. The full license is in RETRIEVAL-APACHE-LICENSE.txt.
+
 Primary native UI and brand are independently written. The ASCII ocean uses the third-party project credited below.
 See PYTHON_NOTICES.txt, PYTHON_INTERPRETER_LICENSE.txt, font licenses, materials-licenses and the data attribution files for actual runtime and sample obligations.
 The portable macOS application includes Node and Python under runtime/darwin-arm64. Node's combined dependency notice is in node/LICENSE under that directory. The Python runtime carries LICENSE.txt, its licenses directory and the installed packages' notices.

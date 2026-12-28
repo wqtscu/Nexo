@@ -58,7 +58,7 @@ export function accounts(panel,initial,{busy,changed}){
   get('modelConnection').disabled=get('chatGPTEntry').disabled=true
   get('apiFields').inert=section.inert=save.inert=true
   notice.innerHTML='<strong>'+esc(t('允许向第三方模型发送内容？'))+'</strong>'+
-   note('云端任务可发送指令、聊天上下文和相关的实验记录、数据片段、图片或论文原文。打开或恢复对照阅读时，允许联网的论文会自动发送本页待译正文。')+
+   note('云端任务可发送指令、聊天上下文和相关的实验记录、数据片段、图片或论文原文。选择连续翻译后，阅读同一篇论文时会自动发送当前页待译正文。')+
    note('当前接收方：%@。切换模型后，请求会发送给新选择的服务商。',settings.commercial?.channel==='managed'?'Nexo → '+recipient:recipient)+
    note('在这里切回严格离线或仅文献联网，即可停止后续模型请求。')+
    '<div class="actions">'+button('allowCloud',t('同意并启用'),null,'primary')+button('cancelCloud',t('取消'))+'</div>'

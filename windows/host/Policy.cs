@@ -188,6 +188,12 @@ namespace Nexo.Windows
             return Regex.IsMatch(ext ?? "", @"\A[A-Za-z0-9][A-Za-z0-9_-]{0,20}\z");
         }
 
+        internal static bool NewPDFPath(string file)
+        {
+            return !String.IsNullOrEmpty(file) && Regex.IsMatch(file, @"\A[A-Za-z]:\\[^:]+\z") &&
+                file.EndsWith(".pdf",StringComparison.OrdinalIgnoreCase) && SafeName(System.IO.Path.GetFileName(file));
+        }
+
         internal static bool SafeName(string name)
         {
             return !String.IsNullOrWhiteSpace(name) && name.Length <= 180 &&

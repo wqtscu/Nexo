@@ -23,6 +23,7 @@ namespace Nexo.Windows
         [STAThread]
         static int Main(string[] args)
         {
+            if(args.Length==1 && args[0]=="--local-sample-labels")return SampleLabels.Run();
             bool study=args.Length==1 && args[0]=="--study-smoke";
             bool smoke=study || (args.Length==1 && args[0]=="--ui-smoke");
             if(args.Length>0 && !smoke)return 2;
