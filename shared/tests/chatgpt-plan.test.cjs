@@ -18,6 +18,7 @@ const baseTime = 1795305600000;
 
 test('ChatGPT plan authorization binds the account, invokes local chat tools, and respects quota and logout', async t => {
     const dataRoot = await fs.mkdtemp(path.join(build, 'chatgpt-plan-'));
+    const windows = process.platform === 'win32' && require('./windows-account-fixture.cjs')(t);
     const {publicKey, privateKey} = crypto.generateKeyPairSync('rsa', {modulusLength: 2048});
     const publicJWK = {...publicKey.export({format: 'jwk'}), kid: 'fixture', use: 'sig', alg: 'RS256'};
     let opened, now = baseTime, grantPlan = false, subject = 'fake-signed-account', authExchanges = 0, refreshes = 0, revoked = '';
@@ -160,7 +161,15 @@ test('ChatGPT plan authorization binds the account, invokes local chat tools, an
     assert(!JSON.stringify(ready).includes('fixture-initial-access'));
     const saved = await h.settingsSave({model});
     assert.equal(saved.hasApiKey,true);
-    assert.equal((await fs.stat(path.join(dataRoot,'credentials-chatgpt.json'))).mode & 0o777,0o600);
+    const credentials = path.join(dataRoot,'credentials-chatgpt.json');
+    if (windows) {
+        await assert.rejects(fs.stat(credentials), {code:'ENOENT'});
+        const stored = await fs.readFile(credentials + '.dpapi');
+        assert(!stored.includes('fixture-initial-access') && !stored.includes('fixture-initial-refresh'));
+        assert.equal(windows.create(credentials).get().activeID, id);
+    } else {
+        assert.equal((await fs.stat(credentials)).mode & 0o777,0o600);
+    }
 
     now += 3590000;
     assert.deepEqual(await h.settingsTest(),{connected:true});

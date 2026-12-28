@@ -121,9 +121,12 @@ function topbar(){
  const follow=isDots?'<button class="btn" id="dotFollow" aria-controls="dotInspector" aria-expanded="'+!!$('#dotInspector')+'">'+icon('layers')+esc(t('跟进'))+dotBadge+'</button>':''
  const title=(isDots?'Nexo Dots':screens[page]?t(screens[page][0]):null)||active?.marketAgent?.title||(active?.messages?.length||active?.artifact?describe(active):'')
  bar.className=title?'':'empty'
- bar.innerHTML=(folded?ib('unfold','panel','显示侧栏 · Ctrl+B'):'')+(folded?ib('fresh','new','新聊天 · Ctrl+N'):'')+
-  (title?'<span class="title">'+esc(title)+'</span><span class="spacer"></span>'+follow+(active&&page==='chat'&&!isDots?ib('chatOptions','dots',t('聊天选项')):''):'')
+ bar.innerHTML=(folded?ib('unfold','panel','显示侧栏 · Ctrl+B')+ib('quickSearch','search',t('搜索聊天')+' · Ctrl+Shift+F')+ib('fresh','new','新聊天 · Ctrl+N'):'')+
+  (title?'<span class="title">'+esc(title)+'</span>':'')+'<span class="spacer"></span>'+follow+
+  (title&&active&&page==='chat'&&!isDots?ib('chatOptions','dots',t('聊天选项')):'')+
+  (folded?'<button class="avatar" id="quickSettings" aria-label="'+esc(t('账户与设置'))+'">'+accountInitials()+'</button>':'')
  on('#unfold',()=>fold(false));on('#fresh',()=>newChat())
+ on('#quickSearch',search);on('#quickSettings',accountMenu)
  on('#chatOptions',e=>sessionMenu(active,e.currentTarget))
  on('#dotFollow',toggleFollow)
  showUnread(unread)
@@ -135,11 +138,24 @@ async function refresh(){
  document.documentElement.style.setProperty('--reply-size',((settings.preferences?.textSize||13)+2)+'px')
  sidebar()
 }
+function accountInitials(){
+ const state=settings?.chatGPT
+ const name=state?.accounts?.find(a=>a.id===state.activeID&&a.connected)?.email||'N'
+ return esc(name.split(/[\s.@]+/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase())
+}
+function accountMenu(e){
+ const provider=modelInfo()?.provider==='chatgpt'?t('ChatGPT 套餐'):modelInfo()?.title
+ menu(e.currentTarget,[
+  [t('设置'),()=>preferences('network'),provider,'settings'],
+  [t('语言与外观'),()=>preferences('appearance'),null,'panel'],
+  [t('关于 Nexo'),()=>preferences('about'),null,'book']
+ ],{above:!folded})
+}
 function sidebar(){
  const y=$('.railList',rail)?.scrollTop||0
- const nav=(k,n,text,shortcut)=>{
+ const nav=(k,n,text)=>{
   const chosen=page===k||k==='knowledge'&&page==='chat'&&active?.dotThread
-  return '<button class="nav '+(chosen?'chosen':'')+'" '+(chosen?'aria-current="page" ':'')+'id="go-'+k+'">'+icon(n)+esc(t(text))+(k==='knowledge'?dotBadge:shortcut?'<small>'+shortcut+'</small>':'')+'</button>'
+  return '<button class="nav '+(chosen?'chosen':'')+'" '+(chosen?'aria-current="page" ':'')+'id="go-'+k+'">'+icon(n)+esc(t(text))+(k==='knowledge'?dotBadge:'')+'</button>'
  }
  const group=(id,title,content,actions='')=>{
   const expanded=localStorage.getItem('rail-'+id)!=='closed'
@@ -152,12 +168,12 @@ function sidebar(){
  const projects=(boot.folderProjects||[]).filter(p=>!p.archived).sort((x,y)=>Number(y.pinned)-Number(x.pinned))
  const archived=(boot.folderProjects||[]).some(p=>p.archived)
  const projectRows=projects.map(p=>'<div class="trail"><button data-project="'+esc(p.id)+'" title="'+esc(p.name)+'">'+icon(p.pinned?'pin':'folder')+'<span>'+esc(p.name)+'</span></button><button class="square" aria-label="在项目中新建聊天" data-project-chat="'+esc(p.id)+'">'+icon('new')+'</button></div>').join('')
- rail.innerHTML='<div class="brand"><img src="mark.png" alt="">Nexo<span class="spacer"></span>'+ib('hide','panel','收起侧栏 · Ctrl+B')+'</div>'+
-  nav('new','new','新聊天','Ctrl N')+nav('search','search','搜索聊天')+Object.entries(screens).map(([k,[t,n]])=>nav(k,n,t)).join('')+
+ rail.innerHTML='<div class="brand"><img src="mark.png" alt="">Nexo<span class="spacer"></span>'+ib('hide','panel','收起侧栏 · Ctrl+B')+ib('go-search','search',t('搜索聊天')+' · Ctrl+Shift+F')+'</div>'+
+  nav('new','new','新聊天')+Object.entries(screens).map(([k,[t,n]])=>nav(k,n,t)).join('')+
   '<div class="railList">'+(pinned.length?group('pins','置顶聊天',chats(pinned)):'')+
   group('projects','项目文件夹',projectRows,(archived?ib('archivedProjects','archive','已归档的项目'):'')+ib('folderAdd','plus',t('关联项目文件夹')))+
   '<div class="sectionHead">'+esc(t('最近聊天'))+'</div>'+(recent.length?chats(recent):'<p class="subtle" style="padding:6px 11px">'+esc(t('开始研究后，对话会保存在这里。'))+'</p>')+
-  '</div><button class="foot" id="settings"><span class="avatar">N</span><span>Nexo<span class="meta" style="display:block">'+(settings.networkMode==='offline'?t('本地模式'):esc(modelInfo()?.title||t('模型设置')))+'</span></span><span class="spacer"></span>'+icon('dots')+'</button>'
+  '</div><button class="foot" id="settings"><span class="avatar" aria-hidden="true">'+accountInitials()+'</span>'+esc(t('账户与设置'))+'<span class="spacer"></span>'+icon('settings')+'</button>'
  connectionIndicator()
  showUnread(unread)
  $('.railList',rail).scrollTop=y
@@ -165,7 +181,7 @@ function sidebar(){
   const id=btn.getAttribute('aria-controls'),target=document.getElementById(id)
   target.hidden=!target.hidden;btn.setAttribute('aria-expanded',String(!target.hidden));localStorage.setItem(id,target.hidden?'closed':'open')
  })
- on('#hide',()=>fold(true));on('#go-new',()=>newChat());on('#go-search',search);on('#settings',preferences)
+ on('#hide',()=>fold(true));on('#go-new',()=>newChat());on('#go-search',search);on('#settings',accountMenu)
  for(const name of Object.keys(screens))on('#go-'+name,()=>screen(name))
  for(const el of rail.querySelectorAll('[data-chat]'))on(el,()=>openChat(el.dataset.chat))
  for(const el of rail.querySelectorAll('[data-opt]'))on(el,()=>sessionMenu(boot.sessions.find(s=>s.id===el.dataset.opt),el))
@@ -303,11 +319,11 @@ async function memories(){
   accept:async s=>{if(current(s.id))active=s;await refresh()}})
 }
 function preferences(openAt){
- const models=settings.modelOptions.models.filter(x=>['qwen','kimi','anthropic','openai','deepseek','chatgpt'].includes(x.provider))
- for(let i=0;i<models.length;i++){
-  const m=models[i]
-  if(['openai','chatgpt'].includes(m.provider))models[i]={...m,title:m.title+' · '+(m.provider==='openai'?'OpenAI API':'ChatGPT')}
- }
+ const models=settings.modelOptions.models.filter(x=>x.provider!=='chatgpt')
+ const providers=settings.modelOptions.providers.filter(x=>x.id==='chatgpt'||models.some(m=>m.provider===x.id))
+ const connections=providers.map(x=>({id:x.id,title:x.id==='chatgpt'?t('ChatGPT 套餐'):t('%@ · 自有 Key').replace('%@',x.title)}))
+ const provider=settings.chatGPT?.waiting?'chatgpt':modelInfo()?.provider
+ const modes=[{id:'offline',title:t('严格离线')},{id:'literature',title:t('仅文献联网')},{id:'cloud',title:t('云端模型与文献联网')}]
  const select=(list,id)=>list.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===id?'selected':'')+'>'+esc(x.title)+'</option>').join('')
  const p=modal(t('设置'),'<label class="group">'+esc(t('界面语言'))+'<select class="field" id="language">'+select(languages,settings.preferences.language)+'</select></label><label class="group">'+esc(t('外观'))+'<select class="field" id="theme">'+select([{id:'system',title:t('跟随系统')},{id:'light',title:t('浅色')},{id:'dark',title:t('深色')}],localStorage.getItem('theme')||'system')+'</select></label>'+
   '<details class="display-settings"><summary>'+esc(t('聊天与显示选项'))+'</summary>'+
@@ -316,17 +332,17 @@ function preferences(openAt){
   '<label><input type="checkbox" id="sharks">'+esc(t('在空白聊天中显示服务商网络鲨鱼'))+'</label><div id="oceanLegend"></div>'+
   '<p class="meta">'+esc(t('本地模式下不探测。启用模型联网后，每分钟检查五家服务商的网络连接，不携带对话或密钥。连接状态不能说明模型权限或余额。'))+'</p>'+
   '<label><input type="checkbox" id="reduceMotion">'+esc(t('减少动态效果'))+'</label></details>'+
-  '<label class="group">'+esc(t('对话模型'))+'<select id="model" class="field">'+select(models,settings.model)+'</select></label>'+
+  '<label class="group">'+esc(t('联网策略'))+'<select id="networkPolicy" class="field">'+select(modes)+'</select></label><div id="policyNotice"></div>'+
+  '<label class="group">'+esc(t('模型连接方式'))+'<select id="modelConnection" class="field">'+select(connections,provider)+'</select></label>'+
+  button('chatGPTEntry',t('使用 ChatGPT 登录'),null,'pref-link')+
+  '<label class="group">'+esc(t('对话模型'))+'<select id="model" class="field"></select></label>'+
   '<label class="group">'+esc(t('推理强度'))+'<select id="effort" class="field"></select></label>'+
   '<label class="group" id="keyArea">'+esc('API Key')+'<input type="password" class="field" id="key" autocomplete="off" spellcheck="false"></label>'+
   '<div id="keyOptions"></div><label class="group" id="regionRow">'+esc(t('千问地域'))+'<select class="field" id="region">'+select([{id:'cn',title:t('中国内地')},{id:'intl',title:t('国际')}],settings.qwenRegion||'cn')+'</select></label>'+
-  '<label><input type="checkbox" id="cloud">'+esc(t('允许向所选模型发送对话与所引用的数据'))+'</label>'+
-  '<p id="cloudHint" class="meta" style="margin:5px 0 14px">'+esc(t('启用后可使用在线模型及联网文献服务。模型调用使用自己的账户额度。'))+'</p>'+
-  '<label><input type="checkbox" id="literatureOnline">'+esc(t('本地模式下单独允许文献联网'))+'</label>'+
   '<div class="actions" id="pref-save">'+button('apply',t('保存设置'),null,'primary')+button('test',t('保存并测试连接'))+button('forget',t('移除密钥'),null,'danger')+'</div>'+
   '<div class="group">'+button('plotMemorySettings',t('绘图记忆与 Skills'),'chart')+'</div>'+
   '<details class="display-settings" id="mc-panel"><summary>连接 Codex</summary><section></section></details>'+
-  '<div class="group" id="accountArea"></div>')
+  '<div id="accountArea"></div>')
  const ui=settingsPanel({p,openAt,boot,settings,session:page==='chat'?active:null,
    reload:async()=>{await refresh();return boot},
    setMode:async(id,mode)=>{
@@ -355,21 +371,30 @@ function preferences(openAt){
  $('#sharks').checked=!!settings.preferences.providerSharksEnabled
  $('#reduceMotion').checked=!!settings.preferences.reduceMotion
  $('#theme').onchange=e=>{localStorage.setItem('theme',e.target.value);theme()}
- $('#cloud').checked=settings.networkMode!=='offline';$('#literatureOnline').checked=settings.networkMode==='offline'&&!!settings.literatureOnline
- $('#cloud').onchange=()=>{$('#literatureOnline').disabled=$('#cloud').checked};$('#cloud').onchange()
  pick.onchange=()=>{
   const m=selected(),exists=settings.configuredProviders.includes(m.provider)
   ui.provider(m.provider,settings)
-  $('#keyArea').hidden=m.provider==='chatgpt';$('#key').value='';$('#key').placeholder=exists?t('已保存，留空保留当前密钥'):t('请输入密钥')
-  $('#forget').hidden=!exists||m.provider==='chatgpt'||settings.credentialSources?.[m.provider]==='file';$('#regionRow').hidden=m.provider!=='qwen'
+  $('#key').value='';$('#key').placeholder=exists?t('已保存，留空保留当前密钥'):t('请输入密钥')
+  $('#forget').hidden=!exists||settings.credentialSources?.[m.provider]==='file';$('#regionRow').hidden=m.provider!=='qwen'
   $('#effort').innerHTML=select(m.efforts.map(id=>({id,title:({none:'默认',low:'低',medium:'中',high:'高',max:'最高'})[id]||id})),settings.reasoningEffort)
- };pick.onchange()
+ }
+ const connection=$('#modelConnection',p)
+ connection.onchange=()=>{
+  const plan=connection.value==='chatgpt'
+  ui.connection(plan)
+  $('#key',p).value=''
+  pick.innerHTML=select(models.filter(m=>m.provider===connection.value),settings.model)
+  if(!plan)pick.onchange()
+ }
+ on('#chatGPTEntry',()=>{connection.value='chatgpt';connection.onchange();connection.focus()},p)
+ connection.onchange()
  let saving=false
  const save=async test=>{
   if(saving)return
   const appearance=!$('#prefs-appearance',p).hidden,m=selected()
-  const key=$('#key').value.trim(),cloud=$('#cloud').checked
-  const effort=$('#effort').value,region=$('#region').value,online=$('#literatureOnline').checked
+  if(!appearance&&(!m||connection.value==='chatgpt'))return
+  const key=$('#key').value.trim(),cloud=settings.networkMode==='cloud'
+  const effort=$('#effort').value,region=$('#region').disabled?null:$('#region').value
   const keep=[...p.querySelectorAll('input:not(:disabled),select:not(:disabled),button:not(:disabled)')]
   saving=true;keep.forEach(c=>c.disabled=true)
   let savedKey=false
@@ -378,15 +403,14 @@ function preferences(openAt){
     const patch={language:$('#language').value,theme:$('#theme').value,sendMode:$('#sendMode').value,textSize:Number($('#fontSize').value),providerSharksEnabled:$('#sharks').checked,reduceMotion:$('#reduceMotion').checked}
     await call('preferencesSave',{patch})
    }else{
-    if(test&&!cloud)throw Error('请先勾选允许向所选模型发送对话与所引用的数据。')
-    if(cloud&&m.unavailable)throw Error('请先登录或选择可用的模型。')
-    if(key&&m.provider!=='chatgpt'){
+    if(test&&!cloud)throw Error(t('请先启用云端模型联网'))
+    if(key){
      await call('host.apiKey',{provider:m.provider,key,mode:$('#keyMode').value})
      savedKey=true
      if(pick.isConnected)$('#key').value=''
     }
-    await call('settingsSave',{...(!m.unavailable?{model:m.id,reasoningEffort:effort}:{}),networkMode:cloud?'cloud':'offline',
-     ...(!(settings.keyFile?.configuredProviders?.includes('qwen')&&settings.keyFile.qwenRegion)?{qwenRegion:region}:{}),literatureOnline:!cloud&&online,cloudConsentVersion:1})
+    await call('settingsSave',{model:m.id,reasoningEffort:effort,
+     ...(m.provider==='qwen'&&region?{qwenRegion:region}:{})})
    }
    await refresh();topbar();localizeChat();ocean()
    if(page==='literature')window.dispatchEvent(new Event('nexo:paper-settings'))
@@ -414,7 +438,17 @@ function preferences(openAt){
   await refresh();ocean();if(p.open&&pick.isConnected)pick.onchange()
  })
  connector($('#mc-panel',p))
- accounts(p,settings,async()=>{await refresh();ocean();preferences()})
+ accounts(p,settings,{
+  busy:()=>saving||running.size>0,
+  changed:next=>{
+   const modeChanged=settings.networkMode!==next.networkMode||settings.literatureOnline!==next.literatureOnline
+   settings=boot.settings=next
+   sidebar();topbar()
+   if(modeChanged)ocean()
+   if(page==='literature'&&modeChanged)window.dispatchEvent(new Event('nexo:paper-settings'))
+   if(page==='chat')updateModel()
+  }
+ })
 }
 function localizeChat(){
  if(page!=='chat'||!$('#prompt'))return

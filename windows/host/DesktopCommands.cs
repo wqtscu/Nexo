@@ -9,7 +9,7 @@ namespace Nexo.Windows
     internal sealed partial class NexoWindow
     {
         readonly MenuStrip menu = new MenuStrip { Dock = DockStyle.Top, AccessibleName="主菜单" };
-        ToolStripMenuItem searchItem;
+        ToolStripMenuItem searchItem, settingsItem;
         bool checkingExit, approvedExit;
 
         ToolStripMenuItem Group(string title)
@@ -41,7 +41,7 @@ namespace Nexo.Windows
             Item(file,"导入数据…(&O)","Ctrl+O","open");
             Item(file,"绘图示例…(&T)","Ctrl+Shift+T","plot");
             file.DropDownItems.Add(new ToolStripSeparator());
-            Item(file,"设置…(&S)","Ctrl+,","preferences");
+            settingsItem=Item(file,"设置…(&S)","Ctrl+,","preferences");
             Item(file,"退出(&X)","Alt+F4","quit");
             var go=Group("前往(&G)");
             Item(go,"聊天(&1)","Ctrl+1","chat");
@@ -166,18 +166,50 @@ namespace Nexo.Windows
             return 0;
         }
 
+        async Task<bool> CheckConnectionSurface()
+        {
+            // Inspect the offline settings without approving a connection or opening a browser.
+            settingsItem.PerformClick();
+            const string probe=@"(() => {
+                const p=document.querySelector('#panel[open] #prefs-network');
+                if(!p)return false;
+                const get=id=>p.querySelector('#'+id),entry=get('chatGPTEntry');
+                const policy=get('networkPolicy');
+                if(!entry?.getClientRects().length || policy?.value!=='offline')return false;
+                entry.click();
+                const login=get('chatGPTLogin');
+                policy.value='cloud';
+                policy.dispatchEvent(new Event('change'));
+                if(!get('allowCloud') || !get('cancelCloud') || !login?.disabled)return false;
+                get('cancelCloud').click();
+                return policy.value==='offline' && get('modelConnection')?.value==='chatgpt' && login.disabled &&
+                    login.getClientRects().length>0 && !get('key').getClientRects().length &&
+                    get('chatGPTOffline')?.getClientRects().length>0;
+            })()";
+            for(int i=0;i<50&&!closing&&!stopped;i++){
+                await Task.Delay(100);
+                if(!Policy.Local(core.Source,true))return false;
+                if(await core.ExecuteScriptAsync(probe)=="true")return true;
+            }
+            return false;
+        }
+
         // This check runs in a fresh, local-only profile. Exercise a real menu binding and
         // verify PDF worker rendering in the embedded browser rather than Chromium alone.
         async Task<bool> CheckNativeSurface()
         {
             if(!menu.Visible || menu.Items.Count!=4 || !searchItem.Enabled)return false;
+            foreach(string preset in new[]{"wide","compact","standard","wide"}){
+                SizeWorkspace(preset);
+                if(browser.Top<menu.Bottom || browser.Bottom!=ClientRectangle.Bottom)return false;
+            }
             searchItem.PerformClick();
             for(int i=0;i<55&&!closing&&!stopped;i++){
                 if(await core.ExecuteScriptAsync("Boolean(document.querySelector('#panel[open] #query'))")=="true"){
                     await core.ExecuteScriptAsync("document.getElementById('dismiss').click();window.nexoDesktop.testLocalReader();void 0");
                     for(int n=0;n<120&&!closing&&!stopped;n++){
                         string result=await core.ExecuteScriptAsync("window.nexoDesktop.testStatus()");
-                        if(result=="\"ready\"")return true;
+                        if(result=="\"ready\"")return await CheckConnectionSurface();
                         if(result=="\"failed\"")return false;
                         await Task.Delay(100);
                     }

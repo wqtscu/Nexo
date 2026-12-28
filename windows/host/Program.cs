@@ -158,6 +158,9 @@ namespace Nexo.Windows
                 CoreWebView2Environment.SetLoaderDllFolderPath(root);
                 browser=new WebView2 { Dock=DockStyle.Fill };
                 Controls.Add(browser);
+                // WinForms docks in reverse z-order. Reserve the menu's actual DPI-scaled
+                // height before either fill control takes the remaining client area.
+                menu.SendToBack();
                 cover.BringToFront();
                 var environment=await CoreWebView2Environment.CreateAsync(null, Path.Combine(profile,"WebView2"));
                 if (closing) return;

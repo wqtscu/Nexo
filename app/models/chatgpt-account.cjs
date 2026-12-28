@@ -19,6 +19,7 @@ const opaque = () => crypto.randomBytes(32).toString('base64url');
 const validToken = value => typeof value === 'string' && value.length > 0 && value.length <= 65536 && /^[A-Za-z0-9._~+/=-]+$/.test(value);
 
 function protectedFile(file) {
+    if (process.platform === 'win32') return require('../runtime/windows-accounts.cjs').create(file);
     const empty = {schema: 1, hostID: '', activeID: '', accounts: []};
     let document = empty, issue = '';
     try {

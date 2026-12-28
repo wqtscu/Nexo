@@ -117,7 +117,10 @@ namespace Nexo.Windows
         {
             Uri url=Policy.External(raw);
             string target=url.AbsoluteUri;
-            if (MessageBox.Show(owner,"要在默认浏览器中打开这个外部链接吗？\r\n\r\n"+target,
+            // A reauthorization URL may contain an identity hint. Keep it out of the prompt.
+            string display=url.GetLeftPart(UriPartial.Path)=="https://auth.openai.com/api/accounts/authorize"
+                ? url.GetLeftPart(UriPartial.Path) : target;
+            if (MessageBox.Show(owner,"要在默认浏览器中打开这个外部链接吗？\r\n\r\n"+display,
                 "Nexo · "+url.IdnHost,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return false;
             Process.Start(new ProcessStartInfo(target) {UseShellExecute=true});
             return true;
@@ -142,7 +145,10 @@ namespace Nexo.Windows
             Obj args=message.Child("args");
             switch (message.Get("method")) {
             case "dialog": return Dialog(args);
-            case "openExternal": return OpenExternal(args.Get("url"));
+            case "openExternal":
+                try { return OpenExternal(args.Get("url")); }
+                catch (System.ComponentModel.Win32Exception) { return false; }
+                catch (ArgumentException) { return false; }
             case "openPath": return Reveal(args.Get("path"));
             case "commitExport":
                 if (args.Get("path").Length==0) return true;

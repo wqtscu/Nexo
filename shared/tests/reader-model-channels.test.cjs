@@ -24,7 +24,9 @@ test('reader translation and cited answers follow the selected billing channel f
     identity.accounts.push({...identity.accounts[0],id:otherID,clientID:'oaiapp_reader_alternate',subject:'alternate',
         models:[{id:'chatgpt:stale',slug:'stale',provider:'chatgpt',title:'Stale model'}],
         tokens:{...identity.accounts[0].tokens,accessToken:'synthetic-alternate-access'}});
-    await fs.writeFile(path.join(dir,'credentials-chatgpt.json'),JSON.stringify(identity),{mode:0o600});
+    const credentials=path.join(dir,'credentials-chatgpt.json');
+    if(process.platform==='win32')require('./windows-account-fixture.cjs')(t).create(credentials).save(identity);
+    else await fs.writeFile(credentials,JSON.stringify(identity),{mode:0o600});
     function reply(messages,channel){
         const message=messages.find(m=>m.role==='user'&&typeof m.content==='string'&&m.content.startsWith('{'));
         const parsed=JSON.parse(message.content);
@@ -74,7 +76,7 @@ test('reader translation and cited answers follow the selected billing channel f
         const h=studio.handlers;
         const localPDF=path.resolve(process.env.NEXO_READER_QA_PDF||path.join(dir,'reading.pdf'));
         if(!process.env.NEXO_READER_QA_PDF){
-            const python=path.join(root,'work/.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
+            const python=process.env.VOLTF_PYTHON||path.join(root,'work/.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
             execFileSync(python,['-B','-c',"import sys,runpy; make=runpy.run_path(sys.argv[1])['make_pdf']; make(sys.argv[2],['Capacity increased during the first cycle.','Voltage was recorded for the second run.','Temperature was measured during the third run.','The fourth page was read offline.'])",path.join(__dirname,'literature-fixtures.py'),localPDF]);
         }
         const {project}=await h.literatureProjectCreate({name:'Reader route test'});

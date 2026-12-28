@@ -87,10 +87,17 @@ export function settingsPanel({p,openAt,boot,settings,session,reload,setMode,too
  const appearance=area('appearance'),network=area('network')
  const fields=(where,...ids)=>ids.forEach(id=>where.append(get(id).closest('label')))
  fields(appearance,'language','theme');appearance.append($('.display-settings',p))
- fields(network,'model','effort','region','key')
+ fields(network,'networkPolicy')
+ network.append(get('policyNotice'))
+ fields(network,'modelConnection')
+ network.append(get('chatGPTEntry'),get('accountArea'))
+ const api=document.createElement('div')
+ api.id='apiFields'
+ network.append(api)
+ fields(api,'model','effort','region','key')
  const options=get('keyOptions')
  options.innerHTML='<label class="pref-line">'+esc(t('密钥存储'))+'<select class="field" id="keyMode"><option value="save">'+esc(t('本机加密保存'))+'</option><option value="temporary">'+esc(t('仅本次运行'))+'</option></select></label><p class="meta"></p>'
- network.append(options,get('forget'),get('cloud').closest('label'),get('cloudHint'),get('literatureOnline').closest('label'),get('accountArea'))
+ api.append(options,get('forget'))
  const meter=document.createElement('div');meter.className='pref-block';network.append(meter)
  const refreshUsage=usage(meter,settings.usage)
  const save=get('pref-save')
@@ -141,15 +148,21 @@ export function settingsPanel({p,openAt,boot,settings,session,reload,setMode,too
  about.insertAdjacentHTML('beforeend','<div class="pref-brand"><img src="mark.png" alt="" width="56" height="56"><div><strong>Nexo</strong>'+note(boot.version+' · Windows x64')+'</div></div>'+note('科研智能体 · 连接文献、实验与分析。')+button('pref-licenses','第三方软件声明','book')+'<pre hidden></pre>')
  on(get('pref-licenses'),async()=>{const pre=$('pre',about);if(!pre.textContent)pre.textContent=await call('host.notices');pre.hidden=!pre.hidden})
  const tabs=[...layout.querySelectorAll('[role=tab]')]
+ function footer(){
+  const byKey=!network.hidden&&!api.hidden
+  save.hidden=appearance.hidden&&!byKey
+  get('test').hidden=!byKey
+ }
  function select(index,focus){
   const key=sections[index][0]
+  if(key!=='network'&&!network.inert)get('cancelCloud')?.click()
   tabs.forEach((tab,i)=>{
    const active=i===index
    tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1
    area(sections[i][0]).hidden=!active
   })
   get('apply').textContent=t('保存本页')
-  save.hidden=!['network','appearance'].includes(key);get('test').hidden=key!=='network'
+  footer()
   if(focus)tabs[index].focus()
   if(key==='library')safe(collections)()
  }
@@ -165,7 +178,12 @@ export function settingsPanel({p,openAt,boot,settings,session,reload,setMode,too
   }
  })
  select(Math.max(0,sections.findIndex(([key])=>openAt===key)),true)
- return {refreshUsage,provider(id,state){
+ return {refreshUsage,connection(plan){
+  api.hidden=plan
+  get('chatGPTEntry').hidden=plan
+  get('accountArea').hidden=!plan
+  footer()
+ },provider(id,state){
   const source=state.credentialSources?.[id]
   options.hidden=id==='chatgpt'
   const file=state.keyFile?.configuredProviders?.includes(id)

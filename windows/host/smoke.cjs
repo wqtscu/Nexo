@@ -19,9 +19,9 @@ account('unprotect',sample,false);
 console.log('PASS: protected, restored and rejected synthetic account data.');
 const window=spawnSync(path.join(root,'Nexo.exe'),['--ui-smoke'],{cwd:root,timeout:70000,stdio:'ignore'});
 if(window.error) throw window.error;
-if(window.status===8) throw Error('WebView2 could not complete native menu and PDF worker checks. Verify Evergreen and packaged UI assets.');
+if(window.status===8) throw Error('Check menu layout, WebView2 search, the PDF worker and offline ChatGPT settings.');
 if(window.status!==0) throw Error('Nexo --ui-smoke failed with exit code '+window.status);
-console.log('PASS: WebView2 startup, offline empty workspace, prompt, menus and local PDF worker.');
+console.log('PASS: WebView2 startup, menu bounds at three sizes, search, local PDF worker and offline ChatGPT entry.');
 
 const study=spawnSync(path.join(root,'Nexo.exe'),['--study-smoke'],{cwd:root,timeout:175000,stdio:'ignore'});
 if(study.error)throw study.error;
