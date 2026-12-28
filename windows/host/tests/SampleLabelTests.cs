@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Text;
 using ZXing;
 using ZXing.Common;
 
@@ -33,6 +34,20 @@ class SampleLabelTests
     }
 
     static int Main(string[] args)
+    {
+        // .NET Framework flushes the stdin writer's preamble when starting
+        // a child. A UTF-8 console can otherwise prepend a BOM to the PNG.
+        var original=Console.InputEncoding;
+        if(original.GetPreamble().Length==0)return Run(args);
+        try {
+            Console.InputEncoding=new UTF8Encoding(false);
+            return Run(args);
+        } finally {
+            Console.InputEncoding=original;
+        }
+    }
+
+    static int Run(string[] args)
     {
         Check(args[0],ImageBytes(BarcodeFormat.QR_CODE,"sample_id=C-007",3000),"[\"sample_id=C-007\"]");
         Check(args[0],ImageBytes(BarcodeFormat.DATA_MATRIX,"cell_id=AB-104",480),"[\"cell_id=AB-104\"]");
