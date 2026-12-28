@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 // Project-scoped battery tools. Only the native picker grants input access.
 // Stored results are opened by record membership, never via a filesystem path.
 const el=(type,cls='',text='')=>{
@@ -69,7 +70,7 @@ export function batteryPanel({page,call,toast,project,records=[],assets=[],recor
     if(busy||!alive())return
     if([...drafts.values()].some(values=>Object.values(values).some(v=>v.trim()))){
       const discard=button('放弃填写',()=>{drafts.clear();return leave(id)})
-      const back=button('继续编辑',()=>notice.replaceChildren())
+      const back=button(uiText('继续编辑'),()=>notice.replaceChildren())
       notice.replaceChildren(row('卡片还有未保存的内容。',spacer(),back,discard))
       back.focus()
       return
@@ -77,7 +78,7 @@ export function batteryPanel({page,call,toast,project,records=[],assets=[],recor
     dispose()
     try{await onClose(id)}catch(e){toast(errorText(e))}
   }
-  const done=button('完成',()=>leave())
+  const done=button(uiText('完成'),()=>leave())
   const enabled=el('input')
   enabled.type='checkbox'
   enabled.onchange=()=>saveProfile({...profile,enabled:enabled.checked}).catch(fail)
@@ -265,7 +266,7 @@ export function batteryPanel({page,call,toast,project,records=[],assets=[],recor
       }else{
         control=el('input','field')
         control.inputMode='decimal'
-        control.placeholder='可选'
+        control.placeholder=uiText('可选')
         control.maxLength=100
         control.value=options[f.id]
         control.setAttribute('aria-label',f.label)
@@ -402,7 +403,7 @@ export function batteryPanel({page,call,toast,project,records=[],assets=[],recor
   function drawHistory(){
     if(!history.length){
       side.append(hint('此项目暂无分析记录'))
-      content.append(el('h2','','分析记录'),hint('运行工具后，可在这里查看结果、核对来源和导出文件。'),row(button('选择工具',()=>{tab='tools';render()})))
+      content.append(el('h2','',uiText('分析记录')),hint('运行工具后，可在这里查看结果、核对来源和导出文件。'),row(button('选择工具',()=>{tab='tools';render()})))
       return
     }
     selected=selected||history[0]
@@ -448,7 +449,7 @@ export function batteryPanel({page,call,toast,project,records=[],assets=[],recor
     for(const s of Array.isArray(report.cautions)?report.cautions:[])summary.append(hint(s))
     const exports=el('div','bk-exports')
     for(const asset of files){
-      const save=button('导出',async b=>{
+      const save=button(uiText('导出'),async b=>{
         b.disabled=true
         try{
           const data=await read(asset)

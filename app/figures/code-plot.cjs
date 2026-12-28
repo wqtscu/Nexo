@@ -18,7 +18,8 @@ async function checkedFiles(dir,base=dir,result={},transient=false){
  return result;
 }
 async function executeJob({paths,job:jobPath,out,inputs,code,sourceReference,style={},referenceStyle,chartKind,baseArtifact,interactionOnly=false,signal,timeoutMs=120000}){
- if(process.platform!=='darwin')throw Error('当前平台尚未配置通用绘图隔离环境；内置绘图仍可使用');
+ const windows=process.platform==='win32';
+ if(!windows&&process.platform!=='darwin')throw Error('当前平台尚未配置通用绘图隔离环境；内置绘图仍可使用');
  if(typeof code!=='string'||!code.trim()||code.length>60000)throw Error('绘图脚本需为1–60000字符');
  const python=await resolvePython({paths}),realPython=await fs.realpath(python),base=path.dirname(path.dirname(realPython));
  await require('../runtime/local-dependencies.cjs').prepare(paths,python,['matplotlib','pandas'],signal);
@@ -50,21 +51,25 @@ async function executeJob({paths,job:jobPath,out,inputs,code,sourceReference,sty
  for(const file of await fs.readdir(path.join(paths.assetsDir,'fonts')))if(/NotoSansSC-Regular.ttf|OFL|LICENSE/i.test(file))await fs.copyFile(path.join(paths.assetsDir,'fonts',file),path.join(job,'code/fonts',file),clone);
  for(const file of ['NOTO_FONT_LICENSE.txt','FONT_LICENSE_DEJAVU.txt'])await fs.copyFile(path.join(paths.docsDir,file),path.join(job,'code/fonts',file));
  await fs.copyFile(path.join(paths.backendDir,'code_plot_LICENSE.txt'),path.join(job,'code/LICENSE.txt'));
- const reads=[path.dirname(path.dirname(python)),base,job,'/System','/usr/lib','/usr/share','/Library/Fonts','/private/etc','/dev'];
- const profile=['(version 1)','(deny default)','(import "dyld-support.sb")',
-  `(allow process-exec (literal ${quote(realPython)}) (literal ${quote(python)}))`,
-  '(allow sysctl-read)','(allow file-read-metadata)','(allow syscall*)','(allow mach-bootstrap)',
-  '(allow mach-lookup (global-name "com.apple.system.notification_center"))',
-  ...reads.map(p=>`(allow file-read* (subpath ${quote(p)}))`),
-  ...[base,path.dirname(path.dirname(python)),'/System','/usr/lib'].map(p=>`(allow file-map-executable (subpath ${quote(p)}))`),
-  ...['output','cache'].map(d=>`(allow file-write* (subpath ${quote(path.join(job,d))}))`)].join('\n');
- await fs.writeFile(path.join(job,'sandbox.sb'),profile);
- const env={PATH:path.dirname(python)+':/usr/bin:/bin',LANG:'en_US.UTF-8',MPLBACKEND:'Agg',
-  MPLCONFIGDIR:path.join(job,'cache'),TMPDIR:path.join(job,'cache'),OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1'};
+ const run=async scopedSignal=>{
+  if(windows)return require('./windows-code-plot.cjs').render({job,paths,interactionOnly,signal:scopedSignal,timeoutMs});
+  const reads=[path.dirname(path.dirname(python)),base,job,'/System','/usr/lib','/usr/share','/Library/Fonts','/private/etc','/dev'];
+  const profile=['(version 1)','(deny default)','(import "dyld-support.sb")',
+   `(allow process-exec (literal ${quote(realPython)}) (literal ${quote(python)}))`,
+   '(allow sysctl-read)','(allow file-read-metadata)','(allow syscall*)','(allow mach-bootstrap)',
+   '(allow mach-lookup (global-name "com.apple.system.notification_center"))',
+   ...reads.map(p=>`(allow file-read* (subpath ${quote(p)}))`),
+   ...[base,path.dirname(path.dirname(python)),'/System','/usr/lib'].map(p=>`(allow file-map-executable (subpath ${quote(p)}))`),
+   ...['output','cache'].map(d=>`(allow file-write* (subpath ${quote(path.join(job,d))}))`)].join('\n');
+  await fs.writeFile(path.join(job,'sandbox.sb'),profile);
+  const env={PATH:path.dirname(python)+':/usr/bin:/bin',LANG:'en_US.UTF-8',MPLBACKEND:'Agg',
+   MPLCONFIGDIR:path.join(job,'cache'),TMPDIR:path.join(job,'cache'),OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1'};
+  return runWorker({command:'/usr/bin/sandbox-exec',args:['-f',path.join(job,'sandbox.sb'),python,'-I','-B','-X','pycache_prefix='+path.join(job,'cache'),path.join(job,'code/code_plot_runner.py'),job],options:{cwd:job,env,stdio:['pipe','pipe','pipe'],shell:false}}, {},scopedSignal,{timeoutMs,maxOutputBytes:20000,maxRssBytes:1536*1024**2});
+ };
  let watchdogError;const budget=new AbortController();let busy=false;
  const watcher=setInterval(async()=>{if(busy)return;busy=true;try{await checkedFiles(path.join(job,'output'),undefined,{},true);await checkedFiles(path.join(job,'cache'),undefined,{},true)}catch(e){watchdogError=e;budget.abort()}finally{busy=false}},500);watcher.unref();
  try{
-  const result=await runWorker({command:'/usr/bin/sandbox-exec',args:['-f',path.join(job,'sandbox.sb'),python,'-I','-B','-X','pycache_prefix='+path.join(job,'cache'),path.join(job,'code/code_plot_runner.py'),job],options:{cwd:job,env,stdio:['pipe','pipe','pipe'],shell:false}}, {},signal?AbortSignal.any([signal,budget.signal]):budget.signal,{timeoutMs,maxOutputBytes:20000,maxRssBytes:1536*1024**2});
+  const result=await run(signal?AbortSignal.any([signal,budget.signal]):budget.signal);
   const outputDir=path.join(job,'output');
   const produced=await checkedFiles(outputDir);
   if(interactionOnly)return JSON.parse(await fs.readFile(path.join(job,'output/interaction.json'),'utf8'));
@@ -87,7 +92,12 @@ async function executeJob({paths,job:jobPath,out,inputs,code,sourceReference,sty
   await fs.writeFile(path.join(out,'metadata.json'),JSON.stringify({inputs:sources,provenance}));
   await fs.writeFile(path.join(out,'caption.txt'),'Custom Python figure; see plot.py, inputs, and request.json for data provenance and method.');
   await fs.copyFile(path.join(job,'output/interaction.json'),path.join(out,'interaction.json'));
-  const files={};for(const name of Object.keys(await checkedFiles(out)))files[name]=await sha256File(path.join(out,name),signal);
+  // Project archives use portable relative keys, even on Windows. Keep
+  // filesystem paths native when reading the actual files for hashing.
+  const files={};
+  for(const name of Object.keys(await checkedFiles(out))){
+   files[name.split(path.sep).join('/')]=await sha256File(path.join(out,name),signal);
+  }
   if(files['figure.pdf']!==expected.pdf)throw Error('PDF 注册校验失败');
   project.reproducibility={files,expected_figures:expected};
   await fs.writeFile(path.join(out,'project.json'),JSON.stringify(project));

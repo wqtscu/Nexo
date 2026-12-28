@@ -368,7 +368,7 @@ export function recordsLibrary({project,records,datasets,resources,issue,element
         notes.setAttribute('aria-label','建议实验计划')
         notes.maxLength=100000
         notes.value=p.notes
-        const adopt=button('采纳为实验草稿',()=>work(async()=>{
+        const adopt=button(t('采纳为实验草稿'),()=>work(async()=>{
           if (!alive(token)) return
           if (!name.value.trim() || !notes.value.trim()) throw Error('请填写实验名称和计划。')
           const r=await call('notebookAdoptProposal',{project_id:project,resourceId:item.id,proposalId:p.id,

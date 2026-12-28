@@ -55,7 +55,9 @@ async function interruptedInWorker(directory) {
     await configureKeys(h);
     const project=(await h.literatureProjectCreate({name:'合成续接文献'})).project;
     const original=path.join(directory,'reference.pdf');
-    execFileSync(path.join(root,'work/.venv/bin/python'),['-B','-c',
+    const {resolvePython,resolveRuntimePaths}=require('../../app/runtime/platform.cjs');
+    const python=await resolvePython({paths:resolveRuntimePaths({projectRoot:root})});
+    execFileSync(python,['-B','-c',
         "from pathlib import Path; import runpy,sys; runpy.run_path(sys.argv[1])['make_pdf'](Path(sys.argv[2]),['Methods overview','The synthetic powder was heated to 825 degrees Celsius.'],page_markers=False)",
         path.join(__dirname,'literature-fixtures.py'),original],
         {env:{...process.env,PYTHONPYCACHEPREFIX:path.join(directory,'python-cache')}});

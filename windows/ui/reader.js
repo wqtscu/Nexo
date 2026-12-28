@@ -1,4 +1,5 @@
 // Only local, hash-matched catalog copies. Never open embedded URLs, actions or forms.
+import {t} from './locale.js'
 import {editPaper,referenceTrail,evidenceRecord} from './library-tools.js'
 const assets=new URL('./pdfjs/',import.meta.url)
 let library
@@ -41,12 +42,36 @@ async function loadPDF(call,scope,slot){
  }finally{await call('windows.pdfClose',{transfer}).catch(()=>{})}
  if(await digest(bytes)!==scope.sha256)throw Error('原件与文献索引的校验值不一致')
  if(slot.closed)throw Error('已退出阅读器')
+ return documentTask(pdf,bytes,slot)
+}
+function documentTask(pdf,bytes,slot){
  const sub=name=>new URL(name+'/',assets).href
  slot.task=pdf.getDocument({data:bytes,cMapUrl:sub('cmaps'),standardFontDataUrl:sub('standard_fonts'),
   wasmUrl:sub('wasm'),iccUrl:sub('iccs'),cMapPacked:true,enableXfa:false,isEvalSupported:false,
   useWorkerFetch:true,useWasm:false,maxImageSize:50*1024*1024,stopAtErrors:false})
  slot.task.onPassword=()=>{slot.task.destroy().catch(()=>{})}
  return slot.task.promise
+}
+
+// Reuse the restricted PDF.js runtime for an input pinned to a workflow result.
+export async function paperEvidence(container,bytes,page,sha256){
+ const valid=()=>container.isConnected&&container.closest('dialog')?.open
+ if(await digest(bytes)!==sha256)throw Error('原件与运行指纹不符')
+ const pdf=await engine(),slot={}
+ if(!valid())return
+ try{
+  const doc=await documentTask(pdf,bytes,slot)
+  if(!valid())return
+  const source=await doc.getPage(page)
+  const size=source.getViewport({scale:1})
+  const scale=Math.min(2,1400/size.width,2100/size.height)
+  const viewport=source.getViewport({scale})
+  const canvas=document.createElement('canvas')
+  canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height)
+  canvas.setAttribute('aria-label','PDF · '+page)
+  await source.render({canvasContext:canvas.getContext('2d'),viewport}).promise
+  if(valid())container.replaceChildren(text('small','meta','PDF · '+page),canvas)
+ }finally{await slot.task?.destroy().catch(()=>{})}
 }
 
 export function createReader({root,call,toast,go,back,openPublisher,attach,track,metric,openNotebook}){
@@ -65,7 +90,7 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
   const valid=()=>live&&root.isConnected
   const fail=e=>{if(valid())toast(e?.message||String(e))}
   const button=(label,fn,cls='btn')=>{
-   const b=text('button',cls,label);b.type='button'
+   const b=text('button',cls,t(label));b.type='button'
    b.addEventListener('click',async()=>{try{if(valid())await fn()}catch(e){fail(e)}})
    return b
   }
@@ -80,6 +105,18 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
    refresh:()=>go(doc.id,scope.page,scope.indexRevision),
    reindex:hasPDF?async jobId=>{track(jobId);await back()}:null})))
   if(!doc.parentDocumentId)head.append(button('参考文献',()=>referenceTrail(paperInfo)))
+  const enrich=button('补全题录',async()=>{
+   const settings=await call('settingsGet')
+   if(!valid())return
+   if(!settings.literatureOnline&&settings.networkMode!=='cloud')return toast('请先在设置中允许文献联网。')
+   if(!confirm('向 Crossref 查询本文 DOI 并更新匹配的题录？不会发送 PDF 原件。'))return
+   enrich.disabled=true
+   try{
+    await call('literatureEnrichMetadata',{projectId:scope.projectId,documentId:scope.documentId})
+    if(valid())await go(doc.id,scope.page,scope.indexRevision)
+   }finally{enrich.disabled=false}
+  })
+  if(doc.doi||hasPDF)head.append(enrich)
   const hasDOI=/^10\.\d{4,9}\/[^\s<>]{1,240}$/i.test(doc.doi||'')
   if(hasDOI)head.append(button('出版页',()=>openPublisher(doc.doi)))
   const stage=text('div','reader-stage')
@@ -108,6 +145,14 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
   }
   if(!hasPDF)mode='text'
   type.value=mode
+  if(hasPDF)head.append(button('向本文提问',()=>{
+   if(mode==='pdf'){type.value=mode='split';view()}
+   if(mode==='dual'){
+    type.value=mode='split';view()
+   }
+   const field=pane.querySelector('.reader-ask textarea')
+   field?.scrollIntoView({block:'nearest'});field?.focus()
+  }))
   const zoomLevel=button('适宽',()=>scale(1));zoomLevel.title='恢复适宽'
   const shrink=button('−',()=>scale(zoom-.25)),grow=button('+',()=>scale(zoom+.25))
   grow.setAttribute('aria-label','放大原文');shrink.setAttribute('aria-label','缩小原文')
@@ -272,21 +317,53 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
    pane.querySelector('.reader-confirm')?.remove()
    pane.prepend(box);pane.scrollTop=0
   }
+  let inquiry=null
   function questionBox(){
+   if(inquiry)return inquiry
    const section=text('div','reader-ask'),question=text('textarea','field')
    question.placeholder='提问并核对原文依据';question.maxLength=1200;question.rows=2
    const response=text('div','reader-answer')
+   const log=text('select','field'),history=text('div','lit-row'),status=text('small','reader-meta')
+   log.setAttribute('aria-label','问答历史')
+   let version=0,turns=[]
+   function show(reply){
+    response.replaceChildren()
+    if(reply.question)response.append(text('strong','',reply.question))
+    response.append(text('p','',reply.answer||'证据不足，未找到可核实的答案。'))
+    for(const c of reply.citations||[])response.append(button('第 '+c.page+' 页 · '+(c.quote||c.text||'查看出处'),()=>jump(c.page),'lit-result'))
+   }
+   function restore(list){
+    turns=list||[];log.replaceChildren()
+    turns.forEach((turn,i)=>log.add(new Option('第 '+turn.page+' 页 · '+turn.question.slice(0,48),String(i))))
+    log.selectedIndex=turns.length-1;history.hidden=!turns.length
+   }
+   log.onchange=()=>{const turn=turns[log.selectedIndex];if(turn)show(turn)}
+   const clear=button('清除历史',async()=>{
+    if(ask.disabled||!confirm('清除当前论文版本的本机问答历史？'))return
+    ++version;ask.disabled=clear.disabled=true
+    try{
+     await call('literatureClearQuestionHistory',{...scope,confirmed:true})
+     if(valid()){restore([]);response.replaceChildren();status.textContent=''}
+    }finally{ask.disabled=clear.disabled=false}
+   })
+   history.hidden=true;history.append(log,clear)
+   const snapshot=version
+   call('literatureQuestionHistory',scope).then(result=>{
+    if(!valid()||snapshot!==version)return
+    restore(result.turns);if(turns.length)show(turns.at(-1))
+   }).catch(()=>{if(valid()&&snapshot===version)status.textContent='未读取到本版本问答历史，请稍后重试。'})
    const ask=button('向本文提问',()=>{
     const prompt=question.value.trim(),selected=quote.slice(0,1000)
     if(!prompt){question.focus();return}
     consent(async()=>{
-     ask.disabled=true
+     if(!valid()||ask.disabled||prompt!==question.value.trim()||selected!==quote.slice(0,1000))return
+     ++version;ask.disabled=clear.disabled=true;status.textContent=''
      try{
       const reply=await call('literatureAskReader',{...scope,question:prompt,selected,confirmed:true})
       if(!valid())return
-      response.replaceChildren(text('p','',reply.answer||'证据不足，未找到可核实的答案。'))
-      for(const c of reply.citations||[])response.append(button('第 '+c.page+' 页 · '+(c.quote||c.text||'查看出处'),()=>jump(c.page),'lit-result'))
-     }finally{ask.disabled=false}
+      if(reply.turns)restore(reply.turns)
+      show({...reply,question:prompt})
+     }finally{ask.disabled=clear.disabled=false}
     },'将发送问题、所选文字和本文检索到的相关片段。')
    })
    const extract=button('提取研究方法',async()=>{
@@ -328,7 +405,7 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
      }
     },'将发送输入框中的关注点（可留空）和本文检索到的最多 12 段原文，每段最多 1,150 个字符。提取结果和原文依据会自动存入本机素材库。')
    })
-   section.append(question,line(ask,extract),response);return section
+   section.append(history,question,line(ask,extract),status,response);inquiry=section;return section
   }
   async function dual(translate=false){
    if(busy)return

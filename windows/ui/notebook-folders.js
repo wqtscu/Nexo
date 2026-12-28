@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 // This panel never accepts a filesystem path. The native picker grants the
 // scope and every import is resolved by the host using that folder's ID.
 import {previewProjectFile} from './projects.js'
@@ -184,7 +185,7 @@ export function notebookFolders({project,projectName,categories,records,datasets
       const count=hint('')
       const update=()=>{count.textContent='已选 '+selected.size+' 个';approve.disabled=!selected.size}
       for(const f of candidates) {
-        const preview=button('预览',()=>previewProjectFile({projectId:project,folderId:root.id,relative:f.path,
+        const preview=button(uiText('预览'),()=>previewProjectFile({projectId:project,folderId:root.id,relative:f.path,
           dataFolderId:root.dataFolderId,paths,valid:live,request:call}),'nb-inline')
         preview.setAttribute('aria-label','预览 '+f.path)
         if(!/\.(csv|xlsx|tsv|txt|dat)$/iu.test(f.name)){
@@ -208,8 +209,8 @@ export function notebookFolders({project,projectName,categories,records,datasets
       })
       all.disabled=!picks.length
       if(!candidates.length) list.append(hint('本页没有可预览的文件。'))
-      if(offset) footer.append(button('上一页',()=>load(Math.max(0,offset-120))))
-      if(Number.isInteger(data.nextOffset)) footer.append(button('下一页',()=>load(data.nextOffset)))
+      if(offset) footer.append(button(uiText('上一页'),()=>load(Math.max(0,offset-120))))
+      if(Number.isInteger(data.nextOffset)) footer.append(button(uiText('下一页'),()=>load(data.nextOffset)))
       footer.append(gap(),count,approve)
       update()
       part.replaceChildren(line(all,hint(join([data.files.length+' 项',data.scanLimited&&'仅扫描到部分结果',...array(data.warnings)]))),
@@ -292,7 +293,7 @@ export function notebookFolders({project,projectName,categories,records,datasets
       }
       const confirm=button('确认发送并查找',()=>work(()=>area.contains(confirm)&&review(true)))
       area.replaceChildren(hint('向当前模型发送本项目的记录名称、日期、样品及实验单元编号、正文前 500 个字符，以及数据文件名称、来源和前 18 个字段名。建议不会直接写入关联。'),
-        line(button('取消',()=>area.replaceChildren()),confirm))
+        line(button(uiText('取消'),()=>area.replaceChildren()),confirm))
     }))
     body.append(hint('本地查找核对正文中的完整文件名和文件名中的样品编号，最多列出 100 项。'),
       line(localButton,agent),area)
@@ -309,7 +310,7 @@ export function notebookFolders({project,projectName,categories,records,datasets
     tabs.append(b)
     buttons.push(b)
   }
-  const back=button('返回数据库',close)
+  const back=button(uiText('返回数据库'),close)
   header.append(element('h2','',projectName),gap(),back)
   sheet.append(header,tabs,body)
   on(sheet,'keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}})

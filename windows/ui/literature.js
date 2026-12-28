@@ -43,7 +43,7 @@ export async function literature({root, call, toast, openChat, openNotebook, ini
     return node
   }
   const page = el('section', 'lit-page')
-  page.setAttribute('aria-label', '文献库')
+  page.setAttribute('aria-label', t('文献库'))
   const side = el('aside', 'lit-side')
   const list = el('nav', 'lit-collections')
   list.setAttribute('aria-label', t('文献集合'))
@@ -74,7 +74,7 @@ export async function literature({root, call, toast, openChat, openNotebook, ini
   const add = () => { newForm.hidden = false; newName.focus() }
   on(newName, 'keydown', e => { if (e.key === 'Escape') newForm.hidden = true })
   const sideHead = el('div', 'lit-row')
-  const restore=button('已归档',()=>archivedCollections({
+  const restore=button(t('已归档'),()=>archivedCollections({
     call,toast,archived,valid:()=>alive,refresh:target=>loadCollections(target)
   }),'btn lit-archived')
   restore.hidden=true
@@ -137,7 +137,7 @@ export async function literature({root, call, toast, openChat, openNotebook, ini
   const details = el('div', 'lit-details')
   downloads.append(controls, progress, details)
   const rows = el('div', 'lit-results')
-  rows.setAttribute('aria-label', '文献列表')
+  rows.setAttribute('aria-label', t('文献列表'))
   const reader = el('section', 'lit-reader')
   reader.setAttribute('aria-label', '文献正文')
   reader.hidden = true
@@ -479,6 +479,14 @@ export async function literature({root, call, toast, openChat, openNotebook, ini
   window.addEventListener('nexo:paper-settings',settingsChanged)
   try {
     await loadCollections(initialFilter?.projectId, false, !!initialFilter?.projectId)
+    if(alive&&projectId&&initialFilter?.citation){
+      const source=await call('literatureCitation',initialFilter.citation)
+      if(alive&&source.document.projectId===projectId){
+        selected=source.document.id
+        browser.hidden=true;reader.hidden=false;page.classList.add('reading')
+        fullReader.open(source,source.citation?.excerpt||'')
+      }
+    }
     if(alive&&projectId&&initialFilter?.openMaterials)await materials(libOptions())
   } catch (error) { report(error); empty.hidden = false }
   return () => {

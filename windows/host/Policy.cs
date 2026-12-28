@@ -132,7 +132,12 @@ namespace Nexo.Windows
         {
             switch(method){
                 // The market first attaches the bundled tool to an empty, isolated chat.
+                case "marketStartComparisonExample":
                 case "createSession": return args!=null && args.Count==0;
+                case "marketInputEvidence":
+                    object port;
+                    return args!=null && args.Count==3 && args.ContainsKey("id") && args.ContainsKey("messageId")
+                        && args.TryGetValue("port",out port) && (Equals(port,"file") || Equals(port,"paper"));
                 case "marketList": case "windows.studies": case "marketInstall": case "marketStart":
                 case "sessionGet": case "windows.runStudy": case "marketResultPreview":
                 case "marketResultDestinations": case "marketSaveResultToRecord":

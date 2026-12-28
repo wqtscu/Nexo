@@ -1,5 +1,5 @@
 """Run only inside the host's OS sandbox. This file is not itself a sandbox."""
-import json, sys, os, traceback, contextlib, io, resource
+import json, sys, os, traceback, contextlib, io
 from pathlib import Path
 
 def check_column_labels(script, pages, used_columns, data):
@@ -98,11 +98,7 @@ def presentation_review(fig):
         if any(x['outside_view'] for x in a['series']): warnings.append('Axes '+str(a['index'])+': plotted points lie outside the displayed limits; preserve source data and disclose any intentional cropping.')
     return axes,warnings
 
-def main():
-    job = Path(sys.argv[1]).resolve()
-    resource.setrlimit(resource.RLIMIT_CPU, (90, 90))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (48 * 1024**2, 48 * 1024**2))
-    resource.setrlimit(resource.RLIMIT_NOFILE, (128, 128))
+def render(job):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -228,8 +224,7 @@ def main():
         interaction=geometry(fig)
         (out/'interaction.json').write_text(json.dumps(interaction,allow_nan=False))
         if spec.get('interaction_only'):
-            print(json.dumps({'ok':True,'result':{'interactionOnly':True}}),file=sys.__stdout__)
-            return
+            return {'interactionOnly':True}
         fig.canvas.draw()
         dpi=min(300,(32000000/(w*h))**.5)
         trace = spec.get('provenance', {}).get('token')
@@ -260,11 +255,19 @@ def main():
         warnings.extend(review_warnings)
         from appearance_artists import observed_appearance
         appearance=observed_appearance(fig)
-    print(json.dumps({'ok':True,'result':{'axes':axes,'warnings':warnings,'pdfPages':len(pages),'stdout':log.getvalue().replace(str(job/'output'),'[图卡]').replace(str(job),'[临时环境]'),'reference_appearance':reference_appearance,
+    return {'axes':axes,'warnings':warnings,'pdfPages':len(pages),'stdout':log.getvalue().replace(str(job/'output'),'[图卡]').replace(str(job),'[临时环境]'),'reference_appearance':reference_appearance,
           'appearance':appearance,
-          'environment':{'python':sys.version.split()[0],'matplotlib':matplotlib.__version__,'numpy':np.__version__,'pandas':pd.__version__}}}))
+          'environment':{'python':sys.version.split()[0],'matplotlib':matplotlib.__version__,'numpy':np.__version__,'pandas':pd.__version__}}
+
 
 if __name__ == '__main__':
-    try: main()
+    try:
+        # The macOS launcher constrains files via sandbox-exec. Windows invokes
+        # render() only in the existing, resource-limited AppContainer job.
+        import resource
+        resource.setrlimit(resource.RLIMIT_CPU, (90, 90))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (48 * 1024**2, 48 * 1024**2))
+        resource.setrlimit(resource.RLIMIT_NOFILE, (128, 128))
+        print(json.dumps({'ok':True,'result':render(Path(sys.argv[1]).resolve())}))
     except BaseException:
         print(json.dumps({'ok':False,'error':traceback.format_exc()[-6000:]}));sys.exit(1)

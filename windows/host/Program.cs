@@ -378,6 +378,7 @@ namespace Nexo.Windows
         async Task<object> InvokeNative(string method,Obj args)
         {
             if (method=="host.size") return SizeWorkspace(args.Get("preset"));
+            if (method=="host.language") return LocalizeMenu(args.Get("language"));
             if (method=="host.apiKey") return await vault.UpdateAsync(args);
             await modal.WaitAsync();
             try {

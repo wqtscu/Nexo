@@ -70,13 +70,30 @@ async function handle(h,req,host){
  }
  if(method==='bootstrap'){
   const boot=await h.bootstrap(p);
-  return {...boot,windowsMcpActive:(await connector.handle(h,'windows.mcpStatus',{})).active};
+  const language=boot.settings?.preferences?.language;
+  const locale=language&&language!=='zh-Hans'&&language!==p.currentLanguage?require('../shared/locales/ui.json')[language]:undefined;
+  return {...boot,locale,windowsMcpActive:(await connector.handle(h,'windows.mcpStatus',{})).active};
  }
  if(method.startsWith('notebookBattery'))return require('./battery.cjs').handle(h,method,p);
+ if(method==='projectVisibility'&&p.action==='delete'&&p.confirmed!==true)throw Error('请先确认将项目聊天移入回收站');
+ if(method==='projectDetach'&&p.confirmed!==true)throw Error('请先确认解除当前聊天的文件夹关联');
+ if(method==='projectFiles'){
+  const {id,query='',offset=0}=p
+  if(!id||typeof query!=='string'||query.length>120||!Number.isSafeInteger(offset)||offset<0)throw Error('请重新选择聊天和文件');
+  const {files,nextOffset}=await h.projectFiles({id,query,offset});
+  return {files:files.map(({path})=>({path})),nextOffset};
+ }
  if(method==='projectFolderFilePreview')return require('./project-preview.cjs').preview(h,p);
  if(method.startsWith('windows.pdf'))return require('./pdf.cjs').handle(h,method,p);
- if(method==='literatureSource'){
-  const {path:original,...source}=await h.literatureSource(p);
+ if(method==='literatureClearQuestionHistory'&&p.confirmed!==true)throw Error('请先确认清除当前文献的问答记录');
+ if(method==='notebookDatabaseReparse'){
+  const {project_id,dataset_id,revision,sha256,header_mode}=p;
+  if(!project_id||!dataset_id||!Number.isSafeInteger(revision)||!(/^[a-f0-9]{64}$/i.test(sha256))||
+     !['none','labels'].includes(header_mode))throw Error('请核对表格版本和首行设置');
+  return h.notebookDatabaseReparse({project_id,dataset_id,revision,sha256,header_mode});
+ }
+ if(method==='literatureSource'||method==='literatureCitation'){
+  const {path:original,...source}=await h[method](p);
   return {...source,hasPDF:!!original};
  }
  if(['librarySourcePreview','librarySourceItems','librarySourceClose','librarySourceImport','literatureAttachPDF','windows.libraryReview'].includes(method))return require('./library-source.cjs').handle(h,method,p);

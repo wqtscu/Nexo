@@ -1,13 +1,14 @@
 // UI labels selected from Nexo's Mac ui-locales.json, plus Windows-specific copy.
 // Only trusted interface keys are looked up. Never scan research content or the live DOM.
 export const languages=[['zh-Hans','简体中文'],['zh-Hant','繁體中文'],['en','English'],['ja','日本語'],['ko','한국어']].map(([id,title])=>({id,title}))
-let index=-1
-export function setLanguage(code){
+let index=-1,shared={}
+export function setLanguage(code,dictionary){
+ if(dictionary||document.documentElement.lang!==code)shared=dictionary||{}
  const language=languages.find(x=>x.id===code)||languages[0]
  index=languages.indexOf(language)-1
  document.documentElement.lang=language.id
 }
-export const t=key=>labels[key]?.[index]??key
+export const t=key=>Object.hasOwn(shared,key)?shared[key]:labels[key]?.[index]??key
 const labels={
  "账户与设置": ["帳號與設定", "Account and settings", "アカウントと設定", "계정 및 설정"],
  "关于 Nexo": ["關於 Nexo", "About Nexo", "Nexo について", "Nexo 정보"],
@@ -36,6 +37,7 @@ const labels={
  "连接另一个账户": ["連接其他帳號", "Connect another account", "別のアカウントを接続", "다른 계정 연결"],
  "退出此账户": ["登出此帳號", "Sign out of this account", "このアカウントからサインアウト", "이 계정에서 로그아웃"],
  "确认退出": ["確認登出", "Confirm sign out", "ログアウトを確認", "로그아웃 확인"],
+ "请选择模型以使用 ChatGPT 额度。选择后自动保存。": ["請選擇模型以使用 ChatGPT 額度。選擇後自動儲存。", "Choose a model to use your ChatGPT plan. Your selection is saved automatically.", "ChatGPT の利用枠を使うモデルを選択してください。選択内容は自動保存されます。", "ChatGPT 한도를 사용할 모델을 선택하세요. 선택한 모델은 자동으로 저장됩니다."],
  "选择 ChatGPT 模型": ["選擇 ChatGPT 模型", "Choose a ChatGPT model", "ChatGPT モデルを選択", "ChatGPT 모델 선택"],
  "重新检查连接": ["重新檢查連線", "Check connection again", "接続を再確認", "연결 다시 확인"],
  "读取可用模型": ["讀取可用模型", "Load available models", "利用可能なモデルを読み込む", "사용 가능한 모델 불러오기"],

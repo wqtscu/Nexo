@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 // Project links describe ownership. Only the native directory picker grants read access.
 export const syntheticTable=d=>d.source?.source==='synthetic_demonstration'
 const links=d=>[...(d.linkedRecords||[]),...(d.folderRecords||[])]
@@ -9,7 +10,7 @@ const sourceSignature=d=>JSON.stringify([d.revision,d.sha256,d.linksFingerprint,
 export function researchProjects({page,project,record,datasetId,datasets,records,plot,call,work,toast,
     openChat,openLiterature,refreshWorkspace,refresh,element:el,field,labeled,alive}){
   const dialog=el('dialog','nb-research')
-  dialog.setAttribute('aria-label','研究项目')
+  dialog.setAttribute('aria-label',uiText('研究项目'))
   const header=el('div','nb-row'),body=el('section','rp-body'),notice=el('div','rp-notice'),footer=el('div','nb-row rp-bottom')
   notice.setAttribute('role','alert')
   let pending=false,dirty=false,closed=false,owner,scope,mode=plot?'canvas':'scope'
@@ -36,12 +37,12 @@ export function researchProjects({page,project,record,datasetId,datasets,records
   function close(){
     if(pending)return
     if(!dirty)return dispose()
-    const back=action('继续编辑',()=>notice.replaceChildren())
-    notice.replaceChildren(row('项目资料尚未保存。',space(),back,action('放弃修改',dispose)))
+    const back=action(uiText('继续编辑'),()=>notice.replaceChildren())
+    notice.replaceChildren(row('项目资料尚未保存。',space(),back,action(uiText('放弃修改'),dispose)))
     back.focus()
   }
   dialog.oncancel=e=>{e.preventDefault();close()}
-  const exit=action('关闭',close)
+  const exit=action(uiText('关闭'),close)
   dialog.append(header,body,notice,footer)
   page.append(dialog)
   dialog.showModal()
@@ -55,7 +56,7 @@ export function researchProjects({page,project,record,datasetId,datasets,records
     tab.dataset.mode=key
     return tab
   })
-  header.append(el('h2','','研究项目'),...tabs,space(),exit)
+  header.append(el('h2','',uiText('研究项目')),...tabs,space(),exit)
   body.append(hint('正在核对项目资料…'))
   exit.focus()
   async function task(fn){
@@ -81,7 +82,7 @@ export function researchProjects({page,project,record,datasetId,datasets,records
   }
   function confirm(title,description,run){
     const ok=action(title,()=>task(run),'btn primary')
-    const cancel=action('取消',()=>notice.replaceChildren())
+    const cancel=action(uiText('取消'),()=>notice.replaceChildren())
     notice.replaceChildren(hint(description),row(space(),cancel,ok))
     cancel.focus()
   }
@@ -99,7 +100,7 @@ export function researchProjects({page,project,record,datasetId,datasets,records
     body.scrollTop=0
   }
   function configure(){
-    const title=field('项目名称')
+    const title=field(uiText('项目名称'))
     title.value=owner.name
     title.maxLength=100
     const picked=new Set(owner.literatureProjectIds)
@@ -139,11 +140,11 @@ export function researchProjects({page,project,record,datasetId,datasets,records
       if(extra)item.append(extra)
       list.append(item)
     }
-    const projectChat=protect(action('项目对话',()=>task(async()=>{
+    const projectChat=protect(action(uiText('项目对话'),()=>task(async()=>{
       const session=await call('researchCreateChat',{project_id:project})
       if(valid())await openChat(session.id)
     })))
-    const start=row(labeled('项目名称',title),projectChat)
+    const start=row(labeled(uiText('项目名称'),title),projectChat)
     body.append(start)
     if(record){
       const linked=datasets.filter(matches)
@@ -155,8 +156,8 @@ export function researchProjects({page,project,record,datasetId,datasets,records
     const granted=scope.workspaceProjects?.find(w=>w.id===project)?.folders||[]
     const available=new Map(scope.folders.map(f=>[f.id,f]))
     const canGrant=!available.has(project)&&!owner.archived
-    const folderTop=row(el('h3','','项目文件夹'),space())
-    if(canGrant)folderTop.append(protect(action('选择文件夹…',()=>confirm('授权并关联',
+    const folderTop=row(el('h3','',uiText('项目文件夹')),space())
+    if(canGrant)folderTop.append(protect(action(uiText('选择文件夹…'),()=>confirm('授权并关联',
       '原文件保留在本机。新授权将立即生效，允许此项目的 Agent 读取所选目录。请仅选择需要的研究目录。',async()=>{
         const selected=await call('projectOpen',{projectId:project,activate:false})
         if(!valid()||selected.canceled)return
@@ -175,9 +176,9 @@ export function researchProjects({page,project,record,datasetId,datasets,records
     if(!folderList.children.length)folderList.append(hint('尚未关联本机目录。'))
     folders.append(hint('授权目录与已导入的数据分开管理。请从侧栏项目中撤销目录权限。'))
     const litList=el('div','rp-list')
-    collections.append(el('h3','','文献集合'),litList)
+    collections.append(el('h3','',uiText('文献集合')),litList)
     for(const item of scope.literatureProjects){
-      const open=openLiterature&&protect(action('查看',()=>openLiterature(item.id),'rp-link'))
+      const open=openLiterature&&protect(action(uiText('查看'),()=>openLiterature(item.id),'rp-link'))
       if(open)open.setAttribute('aria-label','查看文献集合 '+textOf(item))
       addItem(litList,textOf(item),picked,item.id,false,'',open)
     }
@@ -207,7 +208,7 @@ export function researchProjects({page,project,record,datasetId,datasets,records
       const result=await call('labOpenCanvas',{project_id:project,dataset_ids:[...chosen],confirmed:true})
       if(valid())await openChat(result.id)
     }),'btn primary')
-    const clear=action('清除选择',()=>{chosen.clear();show()},'rp-link')
+    const clear=action(uiText('清除选择'),()=>{chosen.clear();show()},'rp-link')
     const update=()=>{
       const demo=datasets.some(d=>chosen.has(d.id)&&syntheticTable(d))
       count.textContent='已选 '+chosen.size+' / '+datasets.length+' 份'+(demo?' · 包含合成演示':'')+(chosen.size>100?' · 每次最多 100 份':'')

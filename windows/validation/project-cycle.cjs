@@ -59,6 +59,11 @@ async function main(){
   const standalone=await call('createSession',{excludeId:id})
   const moved=await call('moveSession',{id:standalone.id,projectId})
   assert(moved.agentFolders.some(g=>g.id===folderId))
+  assert((await call('projectFiles',{id:standalone.id})).files.some(f=>f.path===csv))
+  await assert.rejects(call('projectDetach',{id:standalone.id}))
+  assert(!(await call('projectDetach',{id:standalone.id,confirmed:true})).projectRootId)
+  await assert.rejects(call('projectFiles',{id:standalone.id}))
+  await assert.rejects(call('projectVisibility',{projectId,action:'delete'}))
   const detached=await call('moveSession',{id:standalone.id,projectId:null})
   assert(!detached.agentFolders.some(g=>g.id===folderId))
   choice=extra

@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 import {raster} from './workflow-preview.js'
 import {typeLabel} from './workflow-graph.js'
 
@@ -24,7 +25,7 @@ function review(page, title, submit, fields, action, singleUse=false) {
   const body = el('section')
   body.append(...fields)
   const footer = el('footer','mk-row')
-  const cancel = button('取消',()=>modal.close())
+  const cancel = button(uiText('取消'),()=>modal.close())
   cancel.autofocus = true
   const ok = button(submit,async()=>{
     if (ok.disabled) return
@@ -37,7 +38,7 @@ function review(page, title, submit, fields, action, singleUse=false) {
       cancel.disabled = false
       if (singleUse) {
         status.textContent += ' 请关闭后重新选择工具文件。'
-        cancel.textContent = '关闭'
+        cancel.textContent = uiText('关闭')
       } else ok.disabled = false
     }
   },'btn primary')
@@ -119,12 +120,12 @@ export async function convertWorkflow(page,call,toast) {
   fields.push(preview)
   const id = field('新工具标识',el('input','field'))
   id.placeholder = 'lab/region-analysis'
-  const version = field('版本',el('input','field'))
+  const version = field(uiText('版本'),el('input','field'))
   version.value = '1.0.0'
   const title = field('工具名称',el('input','field'))
-  const category = field('分类',el('input','field'))
+  const category = field(uiText('分类'),el('input','field'))
   category.value = '我的工具'
-  const description = field('用途',el('textarea','field'))
+  const description = field(uiText('用途'),el('textarea','field'))
   function choose() {
     const wf = items[select.selectedIndex]
     title.value = wf.title

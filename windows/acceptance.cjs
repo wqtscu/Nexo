@@ -67,6 +67,7 @@ function verify(folder=root){
     'resources/materials15/rietveld/refinement/PbSO4-Wyckoff.cif',
     'resources/materials15/rietveld/LICENSE-GSAS-II-tutorials.txt',
   'windows/connector.cjs','windows/extensions.cjs','windows/ui/connector.js','windows/ui/connector.css','windows/ui/research-projects.js',
+  'windows/ui/workspace.js','windows/ui/workspace-actions.js','app/figures/windows-code-plot.cjs','backend/windows_code_plot.py',
   'windows/ui/market-details.js','windows/ui/particle.js','windows/ui/particle.css','app/workflows/instance-labels.py',
   'windows/validation/dots-cycle.cjs','windows/ui/research-space.js','app/research/research-progress.cjs','app/research/progress-service.cjs',
   'windows/validation/scientific-evidence.cjs','windows/ui/scientific-evidence.js',

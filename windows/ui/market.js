@@ -86,7 +86,7 @@ export async function market({root, call, toast, openChat,ensure,composeTool,ini
   online.title='查看发送范围并确认后，使用当前模型推荐'
   search.maxLength=2000
   finder.append(search,discover,online)
-  const preferences=button('工具偏好',trigger(preferencesPanel),'mk-link wa-preferences')
+  const preferences=button(t('工具偏好'),trigger(preferencesPanel),'mk-link wa-preferences')
   const response=el('div','mk-response')
   response.setAttribute('role','status')
   let sequence=0,recommendation=null,history=[]
@@ -223,7 +223,7 @@ export async function market({root, call, toast, openChat,ensure,composeTool,ini
       const more=el('div','mk-source')
       more.append(button(t('在聊天中修改'),trigger(()=>composeTool('修改工具「'+item.title+'」，'))),button(t('展开底层结构'),trigger(()=>author({edit:item,openChat,ensure}))),button('导出工具',trigger(()=>share(item))))
       if(Object.values(item.capability.inputs).some(port=>['model/choice','model/weights'].includes(port.semantic))){
-        more.append(button('配置模型',trigger(()=>configureExtension(item))))
+        more.append(button(t('配置模型'),trigger(()=>configureExtension(item))))
       }
       info.append(more)
     }
@@ -412,7 +412,7 @@ export async function form({root,call,toast,session,openChat}) {
   let collect
   if (study?.cases?.length) {
     const row = el('div','mk-row mk-study')
-    const source = select('数据来源',[['paper','论文配套数据'],['manual','我的 CSV']])
+    const source = select(t('数据来源'),[['paper','论文配套数据'],['manual','我的 CSV']])
     const question = select('分析问题',study.cases.map(c=>[c.metric,c.metric]))
     const hint = el('div','mk-question')
     const csv = port({key:'file',spec:agent.inputs.file,call,toast})

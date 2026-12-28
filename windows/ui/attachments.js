@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 import {bindRefinement} from './refinement.js'
 // Attachment access goes through the current conversation. Never use the
 // path-like thumbnail fields returned by older sessions as image sources.
@@ -85,8 +86,8 @@ function previewTable(box,{id,ref,call,live,refresh}) {
   const caption=node('span','att-count')
   const previous=button('btn att-prev','上一页',()=>load(page-50))
   const next=button('btn att-next','下一页',()=>load(page+50))
-  previous.textContent='上一页'
-  next.textContent='下一页'
+  previous.textContent=uiText('上一页')
+  next.textContent=uiText('下一页')
   const warning=node('p','att-warning')
   warning.setAttribute('role','alert')
   nav.append(previous,caption,next)
@@ -99,7 +100,7 @@ function previewTable(box,{id,ref,call,live,refresh}) {
     const table=node('table')
     const head=node('thead'),body=node('tbody'),top=node('tr')
     const profile=new Map((data.profile?.columns||[]).map(f=>[f.name,f]))
-    const index=node('th','','行')
+    const index=node('th','',uiText('行'))
     index.scope='col'
     top.append(index)
     for (const field of fields) {
@@ -155,7 +156,7 @@ function previewTable(box,{id,ref,call,live,refresh}) {
       if (!data) viewport.replaceChildren()
       warning.textContent=error.message
       const retry=button('btn','重新读取',()=>load(offset))
-      retry.textContent='重新读取'
+      retry.textContent=uiText('重新读取')
       warning.append(retry)
     } finally {
       loading=false
@@ -445,6 +446,7 @@ export function createAttachments({call,toast,modal,icon,state,ensure,current,ge
       status.setAttribute('role','status')
       root.append(status)
     }
+    root.dispatchEvent(new Event('referenceschanged'))
   }
   function history(bubble,attachments,id) {
     if (!Array.isArray(attachments) || !attachments.length) return

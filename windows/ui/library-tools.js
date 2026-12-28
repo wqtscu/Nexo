@@ -1,4 +1,8 @@
 // Shared library and paper relations from the local citation index.
+import {write} from './reply.js'
+import {openTask} from './connector.js'
+import {codexTask} from './workspace.js'
+import {t} from './locale.js'
 function el(tag,cls,body){
  const node=document.createElement(tag)
  if(cls)node.className=cls
@@ -24,7 +28,7 @@ function modal(title,report){
   }
   return button
  }
- controls.append(el('h2','',title),el('span','spacer'),act('关闭',close))
+ controls.append(el('h2','',title),el('span','spacer'),act(t('关闭'),close))
  document.body.append(root)
  root.onclose=()=>root.remove()
  root.showModal()
@@ -81,7 +85,7 @@ export async function selectLibrarySource({call,toast,owner,projectId,projectNam
    body.replaceChildren(el('p','lit-hint','导入到「'+projectName+'」。'+(zotero?'自动识别库内存储的 PDF。':'')+
     '关联文件仅在所选文件夹内按题录路径匹配。更换文件夹会刷新快照，请重新勾选文献。'),
     permissions,permissionButtons,source,children.field,summary,list,next)
-   foot.replaceChildren(el('span','spacer'),act('取消',close),confirm)
+   foot.replaceChildren(el('span','spacer'),act(t('取消'),close),confirm)
    update()
   }
   function update(){
@@ -157,8 +161,8 @@ export async function selectLibrarySource({call,toast,owner,projectId,projectNam
      input.onchange=()=>{if(input.checked)selection.add(item.id);else selection.delete(item.id);update()}
     }
     if(checks.length)next.append(act('全选本页',()=>{for(const c of checks){c.checked=true;c.onchange()}}),act('清空选择',()=>{selection.clear();checks.forEach(c=>c.checked=false);update()}))
-    if(offset)next.append(act('上一页',()=>show(offset-50)))
-    if(offset+50<result.total)next.append(act('下一页',()=>show(offset+50)))
+    if(offset)next.append(act(t('上一页'),()=>show(offset-50)))
+    if(offset+50<result.total)next.append(act(t('下一页'),()=>show(offset+50)))
     update()
    }catch(e){if(live()&&tag===ticket){summary.textContent='';error.textContent=e.message}}
   }
@@ -213,7 +217,15 @@ export async function materials({call,toast,projectId,readPage,valid}){
     }finally{remove.disabled=false}
    },'btn danger')
    const bar=el('div','lit-row')
-   bar.append(open,remove)
+   const copySource=act(t('复制素材与引文'),async()=>{
+    const item=await call('literatureWritingExcerpt',{id:row.id,projectId})
+    if(!root.open||!valid())return
+    const reference=[row.materialTitle,'第 '+row.page+' 页',item.doi].filter(Boolean).join(' · ')
+    const value=[item.excerpt,item.translation,reference,...(item.references||[]).map(c=>c.entry||c.marker)].filter(Boolean).join('\n\n')
+    if(!await write(value))throw Error('无法复制素材。')
+    copySource.textContent=t('已复制')
+   })
+   bar.append(open,copySource,remove)
    block.append(title,copy,bar)
    block.ontoggle=async()=>{
     if(!block.open||block.dataset.loaded)return
@@ -263,7 +275,17 @@ export async function relationshipMap({call,toast,projectId,readPage,valid}){
    input.onchange=()=>{if(input.checked)enabled.add(k);else enabled.delete(k);render()}
    filters.append(field)
   }
-  body.append(filters,canvas,chooser,context)
+  const viewport=el('div','mapViewport')
+  viewport.style.overflow='auto';viewport.style.maxHeight='48vh'
+  viewport.append(canvas)
+  let zoom=1
+  const resizeMap=value=>{
+   zoom=Math.min(3,Math.max(1,value))
+   canvas.style.width=zoom*100+'%';canvas.style.height=zoom*290+'px'
+   if(zoom===1){viewport.scrollTop=0;viewport.scrollLeft=0}
+  }
+  filters.append(act('放大关系图',()=>resizeMap(zoom+.25)),act('缩小关系图',()=>resizeMap(zoom-.25)),act('显示整个集合',()=>resizeMap(1)))
+  body.append(filters,viewport,chooser,context)
   const xy=n=>[18+n.x*(canvas.clientWidth-36),18+n.y*(canvas.clientHeight-36)]
   function paint(){
    const width=canvas.clientWidth,height=canvas.clientHeight,scale=Math.min(devicePixelRatio||1,2)
@@ -301,6 +323,8 @@ export async function relationshipMap({call,toast,projectId,readPage,valid}){
     const b=act('',()=>jump(other),'lit-result')
     b.append(el('small','',label),el('strong','',nodes.get(other)?.title||'未命名文献'))
     context.append(b)
+    const task=codexTask(projectId,{from:nodes.get(e.from),to:nodes.get(e.to),relationship:e.kind})
+    if(task)context.append(act(t('交给 Codex…'),()=>openTask(task)))
     if(proof?.fromPage)context.append(act('查看引用 · 第 '+proof.fromPage+' 页',()=>jump(e.from,proof.fromPage,proof.fromRevision)))
     if(proof?.toPage)context.append(act('对照引用 · 第 '+proof.toPage+' 页',()=>jump(e.to,proof.toPage,proof.toRevision)))
    }
@@ -454,7 +478,7 @@ export function archivedCollections({call,toast,archived,valid,refresh}){
   const row=el('div','lit-row lib-archive-row')
   const desc=el('div','spacer')
   desc.append(el('strong','',project.name),el('small','',project.documentCount+' 条题录 · '+project.indexedCount+' 篇可检索'))
-  const recover=act('恢复',()=>commit(dlg,async()=>{
+  const recover=act(t('恢复'),()=>commit(dlg,async()=>{
    if(!valid()||!confirm('恢复集合「'+project.name+'」并打开文献列表？'))return
    await call('literatureProjectArchive',{projectId:project.id,archived:false,confirmed:true})
    root.close()
@@ -468,12 +492,12 @@ export function archivedCollections({call,toast,archived,valid,refresh}){
 }
 
 export function organize({call,toast,projectId,valid,documents,projectName,refresh,archive}){
- const dlg=modal('整理文献',toast)
+ const dlg=modal(t('整理文献'),toast)
  const {root,body,foot,act}=dlg
  const nameRow=el('div','lit-row lib-rename')
  const field=inputField(nameRow,'集合名称',projectName)
  field.maxLength=200
- const rename=act('重命名',()=>commit(dlg,async()=>{
+ const rename=act(t('重命名'),()=>commit(dlg,async()=>{
   if(!valid()||!field.value.trim())return
   await call('literatureProjectUpdate',{projectId,name:field.value.trim()})
   root.close()
@@ -582,7 +606,7 @@ export async function evidenceRecord({call,toast,valid,doc,scope,quote,openNoteb
   return input
  }
  const project=select('研究数据库',[...projects.map(p=>[p.id,p.payload.name]),['','＋ 新建数据库']])
- const record=select('实验记录',[])
+ const record=select(t('实验记录'),[])
  const projectName=inputField(grid,'新数据库名称','',true)
  const name=inputField(grid,'新记录名称',(doc.title||doc.doi||'文献证据').slice(0,300),true)
  const now=new Date()
@@ -643,12 +667,12 @@ export async function evidenceRecord({call,toast,valid,doc,scope,quote,openNoteb
   if(!valid()||!root.open)return
   body.replaceChildren(cite,el('p','','已关联到「'+result.payload.name+'」。'))
   foot.replaceChildren(act('继续阅读',dlg.close))
-  if(openNotebook)foot.append(el('span','spacer'),act('查看实验记录',async()=>{
+  if(openNotebook)foot.append(el('span','spacer'),act(t('查看实验记录'),async()=>{
    root.close()
    await openNotebook({projectId:result.project_id||project.value,recordId:result.id})
   },'btn primary'))
  }),'btn primary')
- foot.append(act('取消',dlg.close),el('span','spacer'),save)
+ foot.append(act(t('取消'),dlg.close),el('span','spacer'),save)
  project.onchange=load
  record.onchange=include.input.onchange=update
  await load()

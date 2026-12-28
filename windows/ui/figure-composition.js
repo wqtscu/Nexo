@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 import {alignPanel,grid,inside,labelHeight,resizePage,transform} from './figure-geometry.js'
 
 // The shared compositor expects a millimetre page with immutable panel versions.
@@ -36,8 +37,8 @@ export async function mountComposition({modal,header,close,feedback,session,call
   },'btn primary')
   const discard=el('div','fg-row fg-discard')
   discard.hidden=true
-  const stay=button('继续编辑',()=>{discard.hidden=true;close.focus()})
-  discard.append(el('span','','排版尚未保存。'),stay,button('放弃修改',()=>modal.close()))
+  const stay=button(uiText('继续编辑'),()=>{discard.hidden=true;close.focus()})
+  discard.append(el('span','','排版尚未保存。'),stay,button(uiText('放弃修改'),()=>modal.close()))
   function tryClose(e){
     if(initial===JSON.stringify(draft)&&!modal.inert&&!drag)return
     e.stopImmediatePropagation()
@@ -48,7 +49,7 @@ export async function mountComposition({modal,header,close,feedback,session,call
   }
   close.addEventListener('click',tryClose,true)
   modal.addEventListener('cancel',tryClose)
-  const focus=button('专注画布',()=>{
+  const focus=button(uiText('专注画布'),()=>{
     const focused=modal.classList.toggle('fg-arrange-focus')
     focus.setAttribute('aria-pressed',String(focused))
     focus.textContent=focused?'退出专注':'专注画布'
@@ -67,9 +68,9 @@ export async function mountComposition({modal,header,close,feedback,session,call
   const help=el('div','fg-hint fg-arrange-help','拖动右下角缩放，按 Alt 临时关闭吸附。单击空白处可同时调整全部面板。')
   for(const node of [discard,toolbar,area,fontNote,help])modal.insertBefore(node,feedback)
   feedback.textContent=''
-  const labels=check('面板标签',layout.labels),snap=check('智能吸附',true)
+  const labels=check('面板标签',layout.labels),snap=check(uiText('智能吸附'),true)
   const reset=()=>mutate(()=>layout.frames=grid(layout,panels.length))
-  const un=button('撤销',()=>travel(undo,redo)),re=button('重做',()=>travel(redo,undo))
+  const un=button(uiText('撤销'),()=>travel(undo,redo)),re=button(uiText('重做'),()=>travel(redo,undo))
   un.title='撤销排版 · Ctrl+Z'
   re.title='重做排版 · Ctrl+Shift+Z'
   const pan=button('平移',()=>{
@@ -78,10 +79,10 @@ export async function mountComposition({modal,header,close,feedback,session,call
     workspace.classList.toggle('fg-panning',panning)
   },'fg-tab')
   const less=button('−',()=>rescale(1/1.1)),more=button('＋',()=>rescale(1.1))
-  less.setAttribute('aria-label','缩小图片')
-  more.setAttribute('aria-label','放大图片')
+  less.setAttribute('aria-label',uiText('缩小图片'))
+  more.setAttribute('aria-label',uiText('放大图片'))
   const target=el('span','fg-hint')
-  const centre=button('居中',()=>{
+  const centre=button(uiText('居中'),()=>{
     panTo(0,0)
     if(!locked)rescale()
   },'fg-tab')
@@ -183,7 +184,7 @@ export async function mountComposition({modal,header,close,feedback,session,call
   }))
   controls.append(labels.label,button('网格排列',reset))
   const gallery=el('details','fg-gallery'),cards=el('div')
-  gallery.append(el('summary','','添加面板'),cards)
+  gallery.append(el('summary','',uiText('添加面板')),cards)
   sidebar.append(controls,gallery,rows)
   function preview(item){
     const image=el('img')

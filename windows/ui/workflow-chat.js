@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 import {bindParticlePreview} from './particle.js'
 import {$,call,modal,on,toast} from './shell.js'
 
@@ -53,13 +54,13 @@ export function bindResultFocus(box,params,marketResult,openChat){
   for(const p of ports)select.add(new Option(name(p),p.port))
   host.append(select)
  }
- host.append(action('继续编辑',el=>focus(params.id,focusId(params.messageId,select?.value||ports[0].port),openChat,el),'btn wa-edit'))
+ host.append(action(uiText('继续编辑'),el=>focus(params.id,focusId(params.messageId,select?.value||ports[0].port),openChat,el),'btn wa-edit'))
  if(marketResult.edit){
   const badge=element('small','wa-change','手动编辑的副本 · 原始运行结果已保留')
   host.before(badge)
  }
 }
-export function bindWorkflowComposer({input,session,job,openChat,send,state,filesUI,settings}){
+export function bindWorkflowComposer({input,session,job,openChat}){
  if(!session||job)return
  const bar=element('div','wa-banner')
  const reference=session.workflowArtifactFocus
@@ -71,22 +72,12 @@ export function bindWorkflowComposer({input,session,job,openChat,send,state,file
   bar.append(element('strong','', '编辑结果 · '+caption),action('退出编辑',el=>focus(session.id,'',openChat,el),'wa-link wa-exit'))
   const hint=/\.(?:png|jpe?g|bmp|tiff?|webp)$/i.test(caption)?'例如，把背景改成透明':/\.(?:csv|tsv)$/i.test(caption)||entry?.type==='array'?'例如，保留前 10 行':'描述要修改的字段和新值'
   input.placeholder=hint+'。编辑会生成新副本。'
- }else{
-  if(!session.agentRun?.canResume||session.pendingApproval||session.marketAgent||session.teamConfig?.enabled||(session.focusMode&&session.focusMode!=='chat'))return
-  const available=()=>input.isConnected&&!input.value&&!state().text&&!state().refs.length&&!filesUI.busy(state())
-  bar.append(element('span','','上次任务未完成'),action('继续执行',async()=>{
-   if(!available())throw Error('请先处理当前草稿或附件。')
-   if(settings.networkMode==='offline')throw Error('请先连接模型，再继续任务。')
-   // Same endpoint as typing “继续”. Never dispatch a continuation on page load.
-   input.value='继续';state().text='继续'
-   await send()
-  },'wa-link wa-resume'))
- }
+ }else return
  input.closest('.composer').before(bar)
 }
 
 export async function preferencesPanel(){
- const panel=modal('对话与工具偏好','<div class="wa-prefs">正在读取…</div>')
+ const panel=modal(uiText('对话与工具偏好'),'<div class="wa-prefs">正在读取…</div>')
  const list=$('.wa-prefs',panel)
  async function load(){
   const {items}=await call('marketToolPreferences')
@@ -98,7 +89,7 @@ export async function preferencesPanel(){
    const title=entry.scope==='workspace'?'对话偏好':entry.title+' · v'+entry.ref.version
    block.append(element('strong','',title),element('p','',entry.text),
     element('small','',entry.origin==='repeated'?'来自多次设置':'用户指定'),
-    action('忘记',async()=>{
+    action(uiText('忘记'),async()=>{
      if(!window.confirm('忘记这条偏好？\n'+entry.text))return
      const {ref,key,scope,updatedAt}=entry
      await call('marketForgetToolPreference',{ref,key,scope,updatedAt})
@@ -148,7 +139,7 @@ export async function configureExtension(item){
   }finally{root.inert=false;root.removeAttribute('aria-busy')}
  }
  const controls=element('div','mk-row')
- controls.append(action('清除配置',()=>submit(true),'btn danger'),action('保存配置',()=>submit(false),'btn primary'))
+ controls.append(action(uiText('清除配置'),()=>submit(true),'btn danger'),action(uiText('保存配置'),()=>submit(false),'btn primary'))
  root.append(controls)
 }
 

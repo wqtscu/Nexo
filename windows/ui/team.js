@@ -25,7 +25,7 @@ export async function configureTeam(session,settings,commit){
   '<label class="team-manager">总指挥模型<select class="field" id="leader">'+modelList(config.commanderModel||fallback)+'</select></label>'+
   '<details id="team-ai"><summary>用自然语言调整分工</summary><textarea id="brief" rows="2" maxlength="6000" class="field" placeholder="例如，让文献检索和数据分析并行，交给独立复核汇总"></textarea>'+
   '<p class="subtle">发送分工描述、当前配置、可用模型与已安装工具信息。仅生成草稿，保存后生效。</p>'+button('suggestTeam','发送并生成草稿')+'</details>'+
-  '<div id="members"></div><div class="actions">'+button('moreRole','添加角色','plus')+'<span class="spacer"></span>'+button('disable','关闭团队')+button('enable','保存并启用',null,'primary')+'</div>')
+  '<div id="members"></div><details id="teamPreview"><summary>预览分工</summary><ol></ol></details><div class="actions">'+button('moreRole','添加角色','plus')+'<span class="spacer"></span>'+button('disable','关闭团队')+button('enable','保存并启用',null,'primary')+'</div>')
  const wrap=$('#members'),lead=$('#leader')
  let nodes=structuredClone(config.nodes?.length?config.nodes:template)
  function arrange(){
@@ -52,7 +52,7 @@ export async function configureTeam(session,settings,commit){
    on('button',()=>{nodes=nodes.filter(x=>x!==node);for(const item of nodes)item.dependsOn=item.dependsOn.filter(x=>x!==node.id);arrange()},field)
    wrap.append(field)
   }
-  dependencies();$('#moreRole').disabled=nodes.length>=16;$('#enable').disabled=!nodes.length
+  dependencies();previewRoles();$('#moreRole').disabled=nodes.length>=16;$('#enable').disabled=!nodes.length
  }
  function dependencies(){
   nodes.forEach((node,index)=>{
@@ -74,6 +74,22 @@ export async function configureTeam(session,settings,commit){
    }
   })
  }
+ const preview=$('#teamPreview',editor)
+ function previewRoles(){
+  if(!preview.open)return
+  const plan=$('ol',preview),done=new Set()
+  plan.replaceChildren()
+  while(done.size<nodes.length){
+   const batch=nodes.filter(node=>!done.has(node.id)&&node.dependsOn.every(id=>done.has(id)))
+   if(!batch.length){plan.textContent='请核对缺失或循环的依赖。';return}
+   const line=document.createElement('li')
+   line.textContent=batch.map(node=>node.name+' · '+(models.find(m=>m.id===node.model)?.title||node.model)).join('  /  ')
+   plan.append(line);batch.forEach(node=>done.add(node.id))
+  }
+ }
+ preview.ontoggle=previewRoles
+ wrap.addEventListener('input',previewRoles)
+ wrap.addEventListener('change',previewRoles)
  const value=enabled=>({enabled,commanderModel:lead.value,nodes})
  on('#moreRole',()=>{if(nodes.length<16){nodes.push({id:'a'+crypto.randomUUID(),name:'研究员',instructions:'',model:lead.value,dependsOn:[]});arrange();wrap.lastElementChild.querySelector('input').select()}})
  async function save(enabled){

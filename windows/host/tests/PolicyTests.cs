@@ -77,6 +77,10 @@ namespace Nexo.Windows
                 Check(Policy.StudyMethod(allowed),"study:"+allowed);
             Check(Policy.StudyMethod("createSession",new Dictionary<string,object>()),"study blank chat");
             Check(!Policy.StudyMethod("createSession"),"study missing chat parameters");
+            Check(Policy.StudyMethod("marketStartComparisonExample",new Dictionary<string,object>()),"comparison sample");
+            Check(!Policy.StudyMethod("marketStartComparisonExample",new Dictionary<string,object>{{"path","example"}}),"sample rejects paths");
+            Check(!Policy.StudyMethod("marketInputEvidence",new Dictionary<string,object>{{"id","a"},{"messageId","b"},{"port","other"}}),"sample evidence port");
+            Check(Policy.StudyMethod("marketInputEvidence",new Dictionary<string,object>{{"id","a"},{"messageId","b"},{"port","paper"}}),"sample paper");
             Check(!Policy.StudyMethod("createSession",new Dictionary<string,object>{{"projectId","example"}}),"study project chat rejected");
             Check(!Policy.StudyMethod("createSession",new Dictionary<string,object>{{"excludeId","example"}}),"study exclude chat rejected");
             foreach(var forbidden in new[]{"host.save","host.apiKey","host.pickFiles","settingsSave","chat","marketRun",

@@ -18,7 +18,9 @@ async function isolatedStudio(label,dialog=async()=>({canceled:true})){
  // profile short enough for the Framework runtime cache, separate from QA evidence.
  const folders={}
  if(windows){
-  const profile=await fs.mkdtemp(path.join(path.resolve(base),'u-'))
+  // A nested acceptance directory can exceed MAX_PATH once .NET appends the
+  // pinned Python package tree. Keep evidence in qa and the profile in TEMP.
+  const profile=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'nexo-qa-'))
   folders.USERPROFILE=profile
   folders.LOCALAPPDATA=path.join(profile,'AppData','Local')
   folders.APPDATA=path.join(profile,'AppData','Roaming')

@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 import {$,esc,icon,button,call,on,safe,modal} from './shell.js'
 import {graph,canvas,rewire,removeStep,typeLabel} from './workflow-graph.js'
 import {previewWorkflow,raster} from './workflow-preview.js'
@@ -48,7 +49,7 @@ function trialOutput(t,presentation={}){
 }
 
 export async function author({edit,openChat,draftId,ensure}){
- const p=modal('创建分析工具','<div id="studio">正在加载草稿…</div>')
+ const p=modal(uiText('创建分析工具'),'<div id="studio">正在加载草稿…</div>')
  const root=$('#studio',p), error=$('.error',p)
  const valid=()=>p.open&&root.isConnected
  const find=sel=>$(sel,root)

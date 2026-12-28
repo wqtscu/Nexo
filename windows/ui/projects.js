@@ -1,8 +1,9 @@
+import {t} from './locale.js'
 import {$,call,esc,button,on,modal,ask,toast,icon} from './shell.js'
 
 // Folder operations use IDs from the studio and relative names from the selected folder.
 // Only the host's folder picker may grant access to a directory.
-export function projectTools({getBoot,refresh,openChat,newChat,current,screen,ensure}){
+export function projectTools({getBoot,refresh,openChat,newChat,current,screen,ensure,canRemove,removed}){
  const projectByID=id=>(getBoot().folderProjects||[]).find(p=>p.id===id)
  const chatsFor=p=>getBoot().sessions.filter(s=>s.researchProjectId===p.id||(!s.researchProjectId&&p.folders?.some(f=>f.id===s.projectRootId)))
  const chatRow=s=>'<button class="option" data-session="'+esc(s.id)+'">'+icon('new')+'<span>'+esc(s.title||'新聊天')+'</span></button>'
@@ -30,14 +31,32 @@ export function projectTools({getBoot,refresh,openChat,newChat,current,screen,en
    (folders.length?'<div class="row"><select id="projRoot" aria-label="项目文件夹" class="field">'+folders.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join('')+'</select>'+button('projRemove','取消关联')+'</div><input class="field" type="search" maxlength="120" aria-label="搜索项目文件" id="projQuery" placeholder="按文件名或相对路径查找"><div id="projFiles" class="project-list"></div><div class="row" id="projPages"></div>':
     button('projGrant','选择项目文件夹…','folder')+'<p class="meta">授权后，该项目的 Agent 可以读取所选目录中的研究数据。请选择需要分析的目录。</p>')+
    '</div><div class="group"><strong>项目聊天</strong><div class="project-list">'+(chatsFor(project).map(chatRow).join('')||'<p class="meta">还没有项目聊天。</p>')+'</div></div>'+
-   button('projArchive','从侧栏归档')+'</div>')
+   '<div class="actions">'+button('projArchive','从侧栏归档')+button('projDelete',t('删除项目'),'trash','danger')+'</div></div>')
   const root=$('#projectOverview',p),active=()=>root.isConnected&&p.open
   const goDB=datasetId=>{p.close();return screen('notebook',{projectId:id,datasetId})}
   const update=async()=>{await refresh();if(active())projectPanel(id)}
   on('#projChat',()=>{p.close();return newChat(id)})
   on('#projDB',()=>goDB())
-  on('#projName',()=>ask('重命名项目','项目名称',name=>edit(project,{name}),project.name,'保存'))
+  on('#projName',()=>ask(t('重命名项目'),'项目名称',name=>edit(project,{name}),project.name,'保存'))
   on('#projPin',async()=>{await edit(project,{pinned:!project.pinned});if(active())projectPanel(id)})
+  on('#projDelete',()=>{
+   const sessions=chatsFor(project)
+   if(!canRemove(sessions))throw Error('项目中有未发送的内容或运行中的任务，请先处理。')
+   const confirm=modal(t('删除项目？'),'<p>'+esc(project.name)+'</p><p class="meta">'+
+    esc(t('项目聊天将移入回收站。文件夹原件和数据库资料保留。'))+'</p><div class="actions">'+
+    button('cancelDelete',t('取消'))+button('confirmDelete',t('删除项目'),'trash','danger')+'</div>')
+   on('#cancelDelete',()=>confirm.close(),confirm)
+   on('#confirmDelete',async e=>{
+    if(!canRemove(chatsFor(project)))throw Error('请先处理未发送的内容或运行中的任务。')
+    const btn=e.currentTarget;btn.disabled=true
+    try{
+     const result=await call('projectVisibility',{projectId:id,action:'delete',confirmed:true})
+     if(btn.isConnected&&confirm.open)confirm.close()
+     await removed(result.deletedChatIds||[])
+    }finally{btn.disabled=false}
+   },confirm)
+   confirm.querySelector('#cancelDelete').focus()
+  })
   on('#projArchive',async()=>{
    await call('projectVisibility',{projectId:id,action:'archive'})
    await refresh();if(active())p.close();toast('已归档，点击项目旁的归档按钮可以恢复')
@@ -73,7 +92,7 @@ export function projectTools({getBoot,refresh,openChat,newChat,current,screen,en
      const preview=action('',()=>previewProjectFile({projectId:id,folderId,relative:item.path,valid,paths,dataFolderId:folder.dataFolderId}))
      preview.className='project-file-open';preview.title=item.path
      preview.setAttribute('aria-label','预览 '+item.path)
-     preview.append(element('span','cut',item.path),element('small','','预览'))
+     preview.append(element('span','cut',item.path),element('small','',t('预览')))
      row.append(preview)
      if(/\.(csv|tsv|xlsx|txt)$/i.test(item.name)){
       const b=document.createElement('button')
@@ -144,7 +163,44 @@ export function projectTools({getBoot,refresh,openChat,newChat,current,screen,en
   }
   draw(s);on('#grantRoot',()=>change('agentGrantFolder'))
  }
- return {showArchived,projectPanel,move,grants}
+ async function files(insert){
+  const s=await ensure()
+  if(!current(s.id)||!s.projectRootId)return
+  const p=modal(t('引用项目文件'),'<input type="search" class="field" id="fileQuery" maxlength="120" placeholder="'+esc(t('搜索项目文件'))+'"><div class="group" id="projectPaths"></div><div class="actions" id="filePages"></div>')
+  const input=$('#fileQuery',p),list=$('#projectPaths',p),pages=$('#filePages',p)
+  let version=0
+  async function load(offset=0){
+   const request=++version
+   const result=await call('projectFiles',{id:s.id,query:input.value.trim(),offset})
+   if(request!==version||!p.open||!list.isConnected||!current(s.id))return
+   list.replaceChildren();pages.replaceChildren()
+   if(!result.files.length)list.textContent=t('没有匹配的文件')
+   for(const {path} of result.files){
+    const b=document.createElement('button');b.className='option';b.textContent=path
+    on(b,()=>{if(current(s.id)){p.close();insert(path)}})
+    list.append(b)
+   }
+   const page=(title,offset)=>{
+    const b=document.createElement('button');b.className='btn';b.textContent=t(title);on(b,()=>load(offset));pages.append(b)
+   }
+   if(Number.isInteger(result.nextOffset)&&result.nextOffset>offset)page('下一页',result.nextOffset)
+   if(offset)page('刷新并返回首页',0)
+  }
+  input.oninput=()=>load().catch(e=>{if(p.open&&list.isConnected)toast(e.message)})
+  input.focus();await load()
+ }
+ async function detach(){
+  const s=await ensure()
+  if(!s.projectRootId||!current(s.id))return
+  const p=modal(t('解除当前文件夹关联'),'<p>'+esc(s.projectName)+'</p><p class="meta">只移除当前聊天的文件夹读取权限，保留项目资料和原件。</p><div class="actions">'+button('stopDetach',t('取消'))+button('detachRoot',t('取消关联'))+'</div>')
+  on('#stopDetach',()=>p.close(),p)
+  on('#detachRoot',async()=>{
+   if(!current(s.id))return
+   await call('projectDetach',{id:s.id,confirmed:true})
+   if(current(s.id)){p.close();await openChat(s.id)}
+  },p)
+ }
+ return {showArchived,projectPanel,move,grants,files,detach}
 }
 
 function element(tag,css='',label){
@@ -192,7 +248,7 @@ function delimited(text,separator,truncated){
 function grid(rows){
  const table=element('table'),head=table.createTHead().insertRow()
  const columns=Math.max(0,...rows.map(r=>r.length))
- head.append(element('th','','行'))
+ head.append(element('th','',t('行')))
  for(let i=0;i<columns;i++){
   const label=(i>=26?'A':'')+String.fromCharCode(65+i%26)
   const th=element('th','',label);th.scope='col'
@@ -266,7 +322,7 @@ export function previewProjectFile({projectId,folderId,relative,dataFolderId,val
  const live=()=>dlg.open&&valid()
  const close=()=>dlg.close()
  const previous=action('上一个',()=>load(index-1)),next=action('下一个',()=>load(index+1))
- const dismiss=action('关闭',close)
+ const dismiss=action(t('关闭'),close)
  dismiss.title='关闭预览 (Esc)'
  previous.title='上一个文件 (Alt + ←)';next.title='下一个文件 (Alt + →)'
  heading.append(title,caption);top.append(heading,dismiss)
@@ -324,7 +380,7 @@ export function previewProjectFile({projectId,folderId,relative,dataFolderId,val
   }catch(e){
    if(!live()||ticket!==turn)return
    body.replaceChildren(element('p','project-file-empty',e.message||'当前文件不可用。'))
-   tools.replaceChildren(action('重试',()=>load(i)))
+   tools.replaceChildren(action(t('重试'),()=>load(i)))
   }finally{if(ticket===turn)body.removeAttribute('aria-busy')}
  }
  dlg.showModal()

@@ -176,7 +176,8 @@ export async function write(text) {
   input.className='rp-plain-copy'
   input.value=text
   input.readOnly=true
-  document.body.append(input)
+  const owner=active?.closest?.('dialog[open]')||document.body
+  owner.append(input)
   try {
     input.focus({preventScroll:true})
     input.select()

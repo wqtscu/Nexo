@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 // A plain textarea handles input methods, text selection and paste. Only verified
 // RTF text spans are rendered, never RTF destinations, HTML, or embedded objects.
 const limit=350000
@@ -347,7 +348,7 @@ export function noteEditor({note,data,protectedEntry,change,toast}){
   }
   action('清除','清除所选文字格式',()=>format('clear'))
   bar.append(node('span','nb-space'))
-  const reveal=action('预览','显示格式预览',()=>{showing=!showing;draw()})
+  const reveal=action(uiText('预览'),'显示格式预览',()=>{showing=!showing;draw()})
   note.addEventListener('compositionstart',()=>{composing=true})
   note.addEventListener('compositionend',()=>{composing=false})
   note.addEventListener('pointerdown',()=>{pending.clear();lastEdit=0;updateButtons()})

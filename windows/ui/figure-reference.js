@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 // Local catalogue and preview are independent of vision. Only an explicit,
 // confirmed extraction may send the selected reference image to a provider.
 const join = (...items) => items.filter(Boolean).join(' · ')
@@ -36,7 +37,7 @@ export async function mountReference({modal,header,close,feedback,session,image,
   let item=null,reference=null,draft=null,targetKind=currentKind,preview='',selected='',busy=false,cancellable=false
   let savedSkill='',savedKind='',refreshOnClose=false
   const body=el('div','fr-body'),footer=el('div','fr-footer')
-  const stop=button('停止',async()=>{
+  const stop=button(uiText('停止'),async()=>{
     if(!cancellable)return
     stop.disabled=true
     try {await rpc('cancelChat')} catch(e) {message(e.message,true)}

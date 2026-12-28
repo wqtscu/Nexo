@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 import {call} from './shell.js'
 
 function node(tag,cls='',text){
@@ -76,12 +77,12 @@ function render(root,{points,counts,step,start,w,h,scale,d50,img}){
  const plot=node('div','pt-histogram')
  const range=node('span','pt-range')
  const title=node('div','pt-title')
- title.append(node('strong','','粒径分布'),range)
+ title.append(node('strong','',uiText('粒径分布')),range)
  const chart=node('div','pt-bars')
  const axis=node('div','pt-axis')
  for(const n of [0,3,6])axis.append(node('span','',format(start+n*step)))
  const footer=node('div','pt-footer')
- const clear=button('清除选择',reset)
+ const clear=button(uiText('清除选择'),reset)
  footer.append(node('span','','标定 '+format(scale)+' nm/px'),clear)
  const grid=node('div','pt-grid')
  grid.append(stage,plot)
@@ -198,8 +199,8 @@ function render(root,{points,counts,step,start,w,h,scale,d50,img}){
  table.createTHead().append(row)
  const body=table.createTBody()
  const pager=node('div','pt-footer')
- const back=button('上一页',()=>{page--;updateTable()})
- const next=button('下一页',()=>{page++;updateTable()})
+ const back=button(uiText('上一页'),()=>{page--;updateTable()})
+ const next=button(uiText('下一页'),()=>{page++;updateTable()})
  const number=node('span')
  pager.append(back,number,next)
  details.append(summary,table,pager,node('small','','原图 '+w+' × '+h+' px · 按颗数计算等效圆直径中位数。圆圈表示等效面积。'))
@@ -233,7 +234,7 @@ export function bindParticlePreview(box,params){
  if(box.querySelector('.pt-view'))return
  const previous=box.querySelector('details')
  const root=node('section','pt-view')
- root.setAttribute('aria-label','颗粒尺寸预览')
+ root.setAttribute('aria-label',uiText('颗粒尺寸预览'))
  box.prepend(root)
  async function load(){
   root.setAttribute('aria-busy','true')
@@ -248,7 +249,7 @@ export function bindParticlePreview(box,params){
    }
   }catch(error){
    const info=node('small','','无法载入颗粒预览 · '+error.message)
-   root.replaceChildren(info,button('重试',load))
+   root.replaceChildren(info,button(uiText('重试'),load))
   }finally{root.removeAttribute('aria-busy')}
  }
  load()

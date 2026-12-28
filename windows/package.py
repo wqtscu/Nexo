@@ -76,6 +76,7 @@ MANDATORY = {
     'resources/materials15/rietveld/refinement/PbSO4-Wyckoff.cif',
     'resources/materials15/rietveld/LICENSE-GSAS-II-tutorials.txt',
     "windows/connector.cjs","windows/extensions.cjs","windows/ui/connector.js","windows/ui/connector.css",
+    "windows/ui/workspace.js", "windows/ui/workspace-actions.js", "app/figures/windows-code-plot.cjs", "backend/windows_code_plot.py",
     "windows/ui/research-projects.js","windows/ui/market-details.js","windows/ui/particle.js","windows/ui/particle.css",
     "app/workflows/instance-labels.py",
     "windows/battery.cjs", "windows/ui/battery.js", "windows/ui/battery.css", "backend/battery_pack.py",

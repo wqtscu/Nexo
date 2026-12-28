@@ -137,8 +137,9 @@ export function accounts(panel,initial,{busy,changed}){
     if(!selected)picker.add(new Option(t('选择 ChatGPT 模型'),''))
     for(const m of models)picker.add(new Option(m.title,m.id))
     picker.value=selected?settings.model:''
-    picker.onchange=safe(()=>perform('settingsSave',{model:picker.value}))
+    picker.onchange=safe(()=>picker.value&&perform('settingsSave',{model:picker.value}))
     label.append(picker);section.append(label)
+    if(!selected&&!offline)section.insertAdjacentHTML('beforeend',note('请选择模型以使用 ChatGPT 额度。选择后自动保存。'))
    }
    if(!models.length||state.limited){
     actions.append(action('readModels',models.length?'重新检查连接':'读取可用模型',()=>perform('chatGPTModels'),offline))

@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 import { inspection,compareVersions } from './figure-inspection.js'
 import { mountCanvas } from './figure-canvas.js'
 import { mountComposition } from './figure-composition.js'
@@ -411,6 +412,7 @@ export async function figure({root,call,toast,session,openChat,fillPrompt,focusC
       change('selectFigure',{figureId})
     })
     navigation.append(picker)
+    navigation.append(button('批量导出',()=>show('export').catch(failure)))
   }
   if (versions.length>1) {
     const picker=select('图形版本',[...versions].reverse().map(v=>[v.id,'版本 '+v.versionNumber]),artifact.id)
@@ -449,7 +451,7 @@ export async function figure({root,call,toast,session,openChat,fillPrompt,focusC
     if(!value)return
     const caption=el('span','',value.label||'已选定图形对象')
     caption.title='在聊天中描述要对所选内容做的修改'
-    selection.append(caption,button('清除选择',()=>work('正在清除…',async()=>{
+    selection.append(caption,button(uiText('清除选择'),()=>work('正在清除…',async()=>{
       await call('selectObject',{id,artifactId:artifact.id,selectionOnly:true,objectId:null})
       if(alive)reflectSelection(null)
     }),'fg-tab'))
@@ -465,7 +467,7 @@ export async function figure({root,call,toast,session,openChat,fillPrompt,focusC
     modal.setAttribute('aria-label',title)
     const feedback=el('div','fg-feedback fg-hint')
     feedback.setAttribute('role','status')
-    const close=button('关闭',()=>modal.close())
+    const close=button(uiText('关闭'),()=>modal.close())
     const header=el('div','fg-row fg-dialog-head')
     header.append(el('strong','',title),close)
     modal.append(header,feedback)
@@ -560,7 +562,16 @@ export async function figure({root,call,toast,session,openChat,fillPrompt,focusC
     if(result)warn('图形已保存')
   }))
   save.disabled=true
-  bar.append(save)
+  const copy=button('复制图片',async()=>{
+    if(!image||!alive)return
+    try{
+      const bytes=Uint8Array.from(atob(image),c=>c.charCodeAt(0))
+      await navigator.clipboard.write([new ClipboardItem({'image/png':new Blob([bytes],{type:'image/png'})})])
+      warn('已复制图片')
+    }catch{warn('无法复制图片，请使用导出 PNG。')}
+  })
+  copy.disabled=true
+  bar.append(copy,save)
   body.hidden=true
   page.append(summary,navigation,preview)
   for(const warning of artifact.warnings || [])page.append(el('p','fg-warning',warning))
@@ -576,7 +587,7 @@ export async function figure({root,call,toast,session,openChat,fillPrompt,focusC
       chart.alt=name
       chart.src='data:image/png;base64,'+image
       preview.replaceChildren(chart,el('span','fg-zoom','放大'))
-      reference.disabled=canvas.disabled=preview.disabled=save.disabled=false
+      reference.disabled=canvas.disabled=preview.disabled=save.disabled=copy.disabled=false
     }
   }catch(e){if(alive)placeholder.textContent=e.message}
   return ()=>{

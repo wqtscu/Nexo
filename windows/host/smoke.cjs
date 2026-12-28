@@ -19,15 +19,17 @@ account('unprotect',sample,false);
 console.log('PASS: protected, restored and rejected synthetic account data.');
 const window=spawnSync(path.join(root,'Nexo.exe'),['--ui-smoke'],{cwd:root,timeout:70000,stdio:'ignore'});
 if(window.error) throw window.error;
-if(window.status===8) throw Error('Check menu layout, WebView2 search, the PDF worker and offline ChatGPT settings.');
+if(window.status===8) throw Error('Check menu layout, language, composer shortcuts, WebView2 search, the PDF worker and offline ChatGPT settings.');
 if(window.status!==0) throw Error('Nexo --ui-smoke failed with exit code '+window.status);
-console.log('PASS: WebView2 startup, menu bounds at three sizes, search, local PDF worker and offline ChatGPT entry.');
+console.log('PASS: WebView2 startup, menu bounds at three sizes, language, attachment menu, slash templates, search, local PDF worker and offline ChatGPT entry.');
 
 const study=spawnSync(path.join(root,'Nexo.exe'),['--study-smoke'],{cwd:root,timeout:175000,stdio:'ignore'});
 if(study.error)throw study.error;
 if(study.status!==0){
   const steps=['start','find astronomy tool','select study','check result and open save dialog',
-    'save record','open archived result','verify archived value and follow source','verify original message'];
+    'save record','open archived result','verify archived value and follow source','verify original message',
+    'open attachments','start comparison','verify rates and voltage','render cited page','inspect raw data','verify flagged rows',
+    'new chat','handoff menu','handoff entry','select hypothesis','place draft','verify unsent draft'];
   throw Error('Nexo --study-smoke failed, code '+study.status+' at '+(steps[study.status-10]||'native startup or deadline'));
 }
-console.log('PASS: native WebView2 study, 17 observations, saved record and exact source message.');
+console.log('PASS: native WebView2 study, 17 observations, saved record, exact message, 80% vs 90%, cited PDF, four source rows and unsent hypothesis draft.');

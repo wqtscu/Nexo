@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 import {unitNote} from './speech-review.js'
 // The recorder and decoder are local. Imported files remain immutable, and a
 // decoded copy is a separate attachment, never silently substituted as evidence.
@@ -45,7 +46,7 @@ export function recordAudioTools({node,row,hint,button,gap,call,work,ready,valid
   const dialog=node('dialog','nc-sound-modal')
   const title=node('h3','',copy?'保留原件并添加 WAV 副本？':'将录音添加到当前记录？')
   const view=player(blob,'试听待保存的录音')
-  const back=node('button','btn','取消'),save=node('button','btn primary','保存录音')
+  const back=node('button','btn',uiText('取消')),save=node('button','btn primary','保存录音')
   dialog.setAttribute('aria-label',title.textContent)
   dialog.append(title,hint(record.payload.name),view.value,hint('仅保存为本机附件。转写需要在附件中另行启动。'),row(gap(),back,save))
   document.body.append(dialog)

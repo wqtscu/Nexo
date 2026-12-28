@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 import {audioName,recordAudioTools} from './notebook-audio.js'
 // Keep original observations in the editor's versioned draft. A recognition result
 // is local, transient review text until explicitly copied or approved for analysis.
@@ -253,7 +254,7 @@ export function captureRecord({call,toast,projectId,record,data,assets=[],alive,
       analysis.append(hint('原始材料已修改，历史摘要请在原版本中核对。'))
       return
     }
-    analysis.append(row(node('strong','','AI 摘要'),gap(),hint(result.model+(result.usedOCR?' · 文字识别':''))),
+    analysis.append(row(node('strong','',uiText('AI 摘要')),gap(),hint(result.model+(result.usedOCR?' · 文字识别':''))),
       node('p','',result.summary),hint('请对照原始记录复核。'))
     if(!result.quantities?.length)return
     const quantities=fold('关键量 · '+result.quantities.length)
@@ -333,7 +334,7 @@ export function captureRecord({call,toast,projectId,record,data,assets=[],alive,
     notice.textContent=''
     consent.replaceChildren(node('strong','','发送给 '+(model.title||model.id)),
       node('p','',scope+'只发送下列材料，可能使用模型额度。整理结果将存入当前记录。'),view,
-      row(button('取消',invalidate),send))
+      row(button(uiText('取消'),invalidate),send))
     consent.scrollIntoView({block:'nearest'})
   }
   const sound=recordAudioTools({node,row,hint,button,gap,call,work,ready,valid,locked,readAsset,
@@ -352,7 +353,7 @@ export function captureRecord({call,toast,projectId,record,data,assets=[],alive,
   body.append(analysis,original)
   if(!locked){
     body.append(hint(id?'TXT 与 Markdown 会追加到原文。PNG、JPEG 单张不超过 12 MiB，最多选 6 张。PDF、PCM WAV 和 M4A 附件上限 40 MiB。录音仅在你启动后转写。':'请先保存记录，再添加附件或使用 AI 整理。'))
-    if(id)body.append(row(button('添加附件',addFiles),button('录音',sound.add),gap(),button('AI 整理',prepare)))
+    if(id)body.append(row(button(uiText('添加附件'),addFiles),button('录音',sound.add),gap(),button(uiText('AI 整理'),prepare)))
   }
   body.append(files,consent,notice)
   details.append(body)

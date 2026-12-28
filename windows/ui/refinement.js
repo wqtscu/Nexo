@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 // XRD context and the table preview deliberately share the same inspector.
 // File selection is owned by the native dialogs, never by the renderer.
 import {call,toast} from './shell.js'
@@ -89,7 +90,7 @@ export function bindRefinement({session,anchor,current,refresh,datasetId}){
     reviewed=true
     note.textContent='确认后将重新选择两组文件，并替换所有引用此谱图的对话中的精修资料。取消任一步会保留原资料。'
     choose.textContent='确认并选择…'
-    controls.append(action('返回',()=>{message('');draw(result)}))
+    controls.append(action(uiText('返回'),()=>{message('');draw(result)}))
     return
    }
    busy=true
@@ -120,7 +121,7 @@ export function bindRefinement({session,anchor,current,refresh,datasetId}){
    const result=await call('windows.refinementContext',{id})
    if(live()){message('');draw(result)}
   }catch(e){
-   if(live()){message(e.message||'读取失败',true);body.append(action('重新读取',load))}
+   if(live()){message(e.message||'读取失败',true);body.append(action(uiText('重新读取'),load))}
   }finally{busy=false}
  }
  root.ontoggle=load

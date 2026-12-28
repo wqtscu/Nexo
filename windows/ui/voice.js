@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 import {unitNote} from './speech-review.js'
 import {$,esc,call,button,icon} from './shell.js'
 const rate=16000,max=rate*600
@@ -80,7 +81,7 @@ export async function recordAudio({title='录音',alternative}={}){
    if(alternative)$('#voice-system',d).hidden=false
    d.removeAttribute('data-unsaved')
    action.hidden=true;d.removeAttribute('data-live');level.value=0
-   $('#voice-back',d).textContent='关闭'
+   $('#voice-back',d).textContent=uiText('关闭')
   }
   function complete(){
    if(done)return
@@ -169,7 +170,7 @@ export async function recordAudio({title='录音',alternative}={}){
     d.dataset.recorder=recorder?'media':'pcm'
     await ctx.resume()
     if(done)return
-    d.dataset.live='true';action.textContent='停止录音';action.disabled=false;action.onclick=stop
+    d.dataset.live='true';action.textContent=uiText('停止录音');action.disabled=false;action.onclick=stop
     status.textContent='正在录音。按 Esc 放弃并关闭麦克风。'
     timer=setTimeout(stop,recorder?599000:600000)
    }catch(e){fail(e.name==='NotAllowedError'?'未获得麦克风权限。请检查 Windows 隐私设置。':'无法使用当前录音设备，请检查麦克风和 WebView2。')}
@@ -222,7 +223,7 @@ export async function chatVoice({input,valid,system}){
    run.onclick=async()=>{
     audio.pause()
     lang.disabled=run.disabled=true;bar.hidden=false;bar.setAttribute('aria-busy','true')
-    cancel.textContent='取消转写';hint.textContent='正在本机识别录音…'
+    cancel.textContent=uiText('取消转写');hint.textContent='正在本机识别录音…'
     try{
      const wav=await asBase64(blob)
      if(stopped)return

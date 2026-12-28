@@ -17,7 +17,8 @@ async function imageCycle(call,qa) {
   workflow.nodes[0].python.source = 'def run(inputs):\n    return {"chart": inputs["values"]}'
   workflow.examples = [{id:'sample',inputs:{values:{name:'series.png',base64}},checks:[{port:'chart',path:['name'],equals:'series.png'}]}]
   const saved = await call('marketSaveDraft',{id,revision,workflow})
-  assert.equal((await call('marketTestDraft',{id})).successRate,1,'Saved image example failed validation')
+  const report=await call('marketTestDraft',{id})
+  assert.equal(report.successRate,1,report.cases[0]?.error||'Saved image example failed validation')
   const {installedAgent:{ref}} = await call('marketPublishDraft',{id,revision:saved.revision,agentCategory:'本地验证'})
   const session = await call('marketStart',{ref})
   const run = async options => {

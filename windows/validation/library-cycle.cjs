@@ -188,6 +188,14 @@ async function verifyLibrary(){
   const source=await call('literatureSource',{projectId,documentId,page:1})
   assert.equal(source.hasPDF,true)
   assert.equal(source.document.pageCount,1)
+  const paperScope={projectId,documentId,page:1,indexRevision:source.indexRevision,sha256:source.document.sha256}
+  const session=await call('createSession')
+  assert.equal((await call('literatureBind',{id:session.id,projectId})).literatureProjectId,projectId)
+  assert(!(await call('literatureBind',{id:session.id,projectId:''})).literatureProjectId)
+  assert.deepEqual((await call('literatureQuestionHistory',paperScope)).turns,[])
+  await assert.rejects(call('literatureClearQuestionHistory',paperScope))
+  await assert.rejects(call('literatureEnrichMetadata',paperScope),/离线/)
+  pass('bind, detach, version-specific reader history, unconfirmed clearing and offline metadata')
   await assert.rejects(attach(),/已变化/)
   pass('manual PDF requires native selection, cancel safe, attachment persisted without overwrite')
   const ris={kind:'endnote_ris'}

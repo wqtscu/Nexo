@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 // Input geometry always refers to the rendered image, with its origin at the top left.
 // Only persisted annotations have a bottom-left origin. Selection never alters render data.
 const clamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(lo,v))
@@ -242,7 +243,7 @@ export async function mountCanvas(context){
     }
     field('color','标注颜色','color',/^#[0-9a-f]{6}$/i.test(value.color)?value.color:'#333333')
     if(!isText||value.arrow_to)field('number','线宽 (pt)','line_pt',value.line_pt??1.3,.1,8)
-    actions.append(button('取消',()=>changeMode('select')))
+    actions.append(button(uiText('取消'),()=>changeMode('select')))
     if(!isNew)actions.append(button('删除标注',()=>apply(true)))
     actions.append(button('保存标注',()=>apply(false),'btn primary'))
   }
@@ -285,7 +286,7 @@ export async function mountCanvas(context){
         },'btn primary'))
       }
     }
-    actions.append(button('清除选择',()=>choose({objectId:null}),'fg-tab'))
+    actions.append(button(uiText('清除选择'),()=>choose({objectId:null}),'fg-tab'))
   }
   function toolsForScene(){
     tools.replaceChildren()

@@ -14,7 +14,7 @@ namespace Nexo.Windows
 
         ToolStripMenuItem Group(string title)
         {
-            var item = new ToolStripMenuItem(title);
+            var item = new ToolStripMenuItem(title) { Tag=title };
             menu.Items.Add(item);
             return item;
         }
@@ -22,7 +22,7 @@ namespace Nexo.Windows
         ToolStripMenuItem Item(ToolStripMenuItem parent, string title, string key, string action)
         {
             // Shortcuts are processed once, by the focused document, including IME and modal checks.
-            var item = new ToolStripMenuItem(title) { ShortcutKeyDisplayString = key };
+            var item = new ToolStripMenuItem(title) { ShortcutKeyDisplayString = key, Tag=title };
             item.Click += delegate {
                 if(action=="quit"){Close();return;}
                 if (!opened || stopped || closing) return;
@@ -34,12 +34,41 @@ namespace Nexo.Windows
             return item;
         }
 
+        bool LocalizeMenu(string language)
+        {
+            int index=Array.IndexOf(new[]{"zh-Hans","zh-Hant","en","ja","ko"},language);
+            if(index<0)return false;
+            var labels=Wire.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root,"shared","locales","ui.json"))).Child(language);
+            // Only local packaged labels can change native menu text. Preserve all access keys.
+            var extra=new System.Collections.Generic.Dictionary<string,string[]> {
+                {"窗口",new[]{"窗口","視窗","Window","ウインドウ","창"}},
+                {"退出",new[]{"退出","結束","Quit","終了","종료"}},
+                {"搜索聊天…",new[]{"搜索聊天…","搜尋聊天…","Search chats…","チャットを検索…","채팅 검색…"}},
+                {"本地语音输入…",new[]{"本地语音输入…","本機語音輸入…","Local voice input…","ローカル音声入力…","로컬 음성 입력…"}},
+                {"使用系统语音键入…",new[]{"使用系统语音键入…","使用系統語音輸入…","System dictation…","システム音声入力…","시스템 받아쓰기…"}}
+            };
+            Action<ToolStripItem> translate=item=>{
+                string original=item.Tag as string;
+                if(original==null)return;
+                int offset=original.LastIndexOf("(&",StringComparison.Ordinal);
+                if(offset<0)return;
+                string key=original.Substring(0,offset);
+                string value=extra.ContainsKey(key)?extra[key][index]:labels.Get(key);
+                item.Text=String.IsNullOrEmpty(value)?original:value.Replace("&","&&")+original.Substring(offset);
+            };
+            foreach(ToolStripMenuItem group in menu.Items) {
+                translate(group);
+                foreach(ToolStripItem item in group.DropDownItems)translate(item);
+            }
+            return true;
+        }
+
         void SetupMenus()
         {
             var file=Group("文件(&F)");
-            Item(file,"新聊天(&N)","Ctrl+N","new");
+            Item(file,"新建…(&N)","Ctrl+N","new");
             Item(file,"导入数据…(&O)","Ctrl+O","open");
-            Item(file,"绘图示例…(&T)","Ctrl+Shift+T","plot");
+            Item(file,"图形样例…(&T)","Ctrl+Shift+T","plot");
             file.DropDownItems.Add(new ToolStripSeparator());
             settingsItem=Item(file,"设置…(&S)","Ctrl+,","preferences");
             Item(file,"退出(&X)","Alt+F4","quit");
@@ -47,20 +76,20 @@ namespace Nexo.Windows
             Item(go,"聊天(&1)","Ctrl+1","chat");
             Item(go,"文献库(&2)","Ctrl+2","literature");
             Item(go,"数据库(&3)","Ctrl+3","notebook");
-            Item(go,"扩展(&4)","Ctrl+4","market");
+            Item(go,"Tools(&4)","Ctrl+4","market");
             go.DropDownItems.Add(new ToolStripSeparator());
             searchItem=Item(go,"搜索聊天…(&F)","Ctrl+Shift+F","search");
             var chat=Group("聊天(&C)");
             Item(chat,"引用图表、数据或图片(&K)","Ctrl+K","reference");
-            Item(chat,"显示或隐藏聊天记录(&J)","Ctrl+J","sidebar");
-            Item(chat,"导出当前图…(&E)","Ctrl+Shift+E","export");
+            Item(chat,"显示聊天记录(&J)","Ctrl+J","sidebar");
+            Item(chat,"导出当前图(&E)","Ctrl+Shift+E","export");
             chat.DropDownItems.Add(new ToolStripSeparator());
             Item(chat,"本地语音输入…(&L)","","localVoice");
             Item(chat,"使用系统语音键入…(&V)","","dictate");
             var view=Group("窗口(&W)");
-            Item(view,"紧凑(&1)","Ctrl+Shift+1","compact");
-            Item(view,"标准(&2)","Ctrl+Shift+2","standard");
-            Item(view,"宽屏(&3)","Ctrl+Shift+3","wide");
+            Item(view,"紧凑窗口(&1)","Ctrl+Shift+1","compact");
+            Item(view,"标准窗口(&2)","Ctrl+Shift+2","standard");
+            Item(view,"宽屏窗口(&3)","Ctrl+Shift+3","wide");
             MainMenuStrip=menu;
             Controls.Add(menu);
             menu.SendToBack();
@@ -142,18 +171,30 @@ namespace Nexo.Windows
         {
             if(!studySmoke || !freshBootstrap)return 9;
             string[] steps={
-                "document.querySelector('#samples')",
+                "document.querySelector('#go-market')",
                 "document.querySelector('.mk-item[data-study=astronomy] > button')",
                 "document.querySelector('.mk-study') && document.querySelector('.mk-actions .primary')",
                 "document.querySelector('.message .result .value')?.textContent.trim()==='17 条' && document.querySelector('.result .archive')",
                 "document.querySelector('#panel[open] #store:not(:disabled)')",
                 "document.querySelector('.result .archiveLink:not([hidden])')",
                 "document.querySelector('.nb-result')?.textContent.trim()==='17 条' && document.querySelector('.nb-panel .nb-row .primary')",
-                "document.querySelector('.linkedResult .result .value')?.textContent.trim()==='17 条' && document.querySelector('.linkedResult .archiveLink:not([hidden])')"
+                "document.querySelector('.linkedResult .result .value')?.textContent.trim()==='17 条' && document.querySelector('.linkedResult .archiveLink:not([hidden])') && document.querySelector('#go-new')",
+                "document.querySelector('.fresh #attach')",
+                "Array.from(document.querySelectorAll('#pop .option')).find(b=>b.textContent.includes('试用示例数据'))",
+                "document.querySelector('.comparisonRates')?.textContent.includes('80%') && document.querySelector('.comparisonRates')?.textContent.includes('90%') && document.querySelector('.conditionAlert')?.textContent.includes('4.3 / 4.5') && document.querySelector('.resultSources [data-source=paper]')",
+                "document.querySelector('#panel[open] .sourceData canvas')?.width>20 && document.querySelector('#dismiss')",
+                "!document.querySelector('#panel[open]') && document.querySelector('.resultSources [data-source=file]')",
+                "document.querySelectorAll('#panel[open] .sourceData mark').length===4 && document.querySelector('#dismiss')",
+                "!document.querySelector('#panel[open]') && document.querySelector('#go-new')",
+                "document.querySelector('.fresh #attach')",
+                "Array.from(document.querySelectorAll('#pop .option')).find(b=>b.textContent.includes('研究交接'))",
+                "document.querySelector('#handoff .modeRow button:nth-child(2)')",
+                "(()=>{const field=document.querySelector('#handoff textarea');if(!field)return false;field.value='QA observation';field.dispatchEvent(new Event('input',{bubbles:true}));return document.querySelector('#handoff [type=submit]')})()",
+                "document.querySelector('#prompt')?.value.includes('请复核假设') && document.querySelector('#prompt')?.value.includes('QA observation') && document.querySelector('#send:not(:disabled)')"
             };
             for(int n=0;n<steps.Length;n++){
                 bool ok=false;
-                int limit=(n==3 || n==6)?500:200;
+                int limit=(n==3 || n==6 || n==10)?500:200;
                 for(int i=0;i<limit&&!closing&&!stopped;i++){
                     if(!Policy.Local(core.Source,true))return 9;
                     string script="(()=>{const node="+steps[n]+";if(!node||node.disabled||node.closest('[inert]'))return false;"+
@@ -203,6 +244,22 @@ namespace Nexo.Windows
                 SizeWorkspace(preset);
                 if(browser.Top<menu.Bottom || browser.Bottom!=ClientRectangle.Bottom)return false;
             }
+            if(!LocalizeMenu("en")||!menu.Items[1].Text.StartsWith("Go")||!LocalizeMenu("zh-Hans"))return false;
+            const string workspace=@"(() => {
+                const get=s=>document.querySelector(s),input=get('#prompt');
+                if(!input||!get('#configureModel')||!get('#attach'))return false;
+                get('#attach').click();
+                const options=get('#pop').textContent;
+                if(!options.includes('试用示例数据')||!options.includes('研究交接')||!options.includes('文献集合'))return false;
+                input.value='/compare';input.dispatchEvent(new Event('input'));
+                const choice=get('#pop .option');
+                if(choice?.textContent!=='对比实验')return false;
+                choice.click();
+                const placed=input.value.startsWith('对比这些实验');
+                input.value='';input.dispatchEvent(new Event('input'));
+                return placed&&get('#send').disabled;
+            })()";
+            if(await core.ExecuteScriptAsync(workspace)!="true")return false;
             searchItem.PerformClick();
             for(int i=0;i<55&&!closing&&!stopped;i++){
                 if(await core.ExecuteScriptAsync("Boolean(document.querySelector('#panel[open] #query'))")=="true"){

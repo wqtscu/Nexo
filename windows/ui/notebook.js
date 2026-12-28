@@ -1,4 +1,7 @@
 import {t} from './locale.js'
+import {write} from './reply.js'
+import {openTask} from './connector.js'
+import {codexTask} from './workspace.js'
 // Local research workspace. Data cells, names and notes are always text.
 import {notebookFolders} from './notebook-folders.js'
 import {batteryPanel} from './battery.js'
@@ -145,7 +148,7 @@ function renderReport(stats,report,verifiedRows) {
       element('small','nb-hint',join(['标准化后计算','完整 '+pca.completeRows+' 行','排除 '+pca.excludedRows+' 行'])),
       table([['name','原始字段'],['one','PC1 载荷'],['two','PC2 载荷']],loadings,true))
   } else {
-    stats.append(element('h3','','描述统计'),table([
+    stats.append(element('h3','',t('描述统计')),table([
       ['field','字段'],['unit','单位'],['n','有效值'],['missing','缺失'],['nonNumeric','非数值'],['mean','平均值'],
       ['median','中位数'],['sd','标准差'],['min','最小值'],['max','最大值']
     ],report.summary,true))
@@ -179,7 +182,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
     return label
   }
   const page = element('section', 'nb-page')
-  page.setAttribute('aria-label', '科研工作区')
+  page.setAttribute('aria-label', t('科研工作区'))
   const top = element('div', 'nb-top nb-row')
   const form = element('form', 'nb-new nb-row')
   const projectName = field('研究项目名称')
@@ -219,7 +222,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
   const sideActions=element('div','nb-folder-actions')
   const categoryPanel=element('div','nb-category')
   let closeBattery
-  const tools=button('电池工具',()=>{
+  const tools=button(t('电池工具'),()=>{
     if(!active||busy||closeBattery)return
     const recordId=mode==='entry'&&current!=='new'?current:''
     if(recordId&&drafts.has(key(recordId)))throw Error('请先保存当前记录，再打开电池工具。')
@@ -279,7 +282,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
     const sheet=element('section','nb-trash')
     const title=element('div','nb-row'), list=element('div','nb-trash-list')
     const close=()=>{sheet.remove(); trash.focus()}
-    const back=button('返回数据库',close)
+    const back=button(t('返回数据库'),close)
     await work(async()=>{
       const result=await call('notebookTrash',{project_id:scope})
       if (!alive(token) || scope!==project) return
@@ -297,7 +300,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
           item.state==='draft'&&'待审核',states[p.status],sample(item)])))
         if (data) details.append(element('p','nb-hint',join([p.rows+' 行',...(p.fields||[])])))
         else details.append(element('div','nb-evidence-text',p.notes||'无正文'))
-        const restore=button('恢复',()=>work(async()=>{
+        const restore=button(t('恢复'),()=>work(async()=>{
           if (!alive(token) || project!==scope) return
           const outcome=await call('notebookRestoreDeleted',{project_id:scope,id:item.id})
           if (!alive(token)) return
@@ -333,7 +336,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
     top.replaceChildren()
     top.hidden = !project
     if (!project) return
-    const menu = choice('研究项目', projects.map(p => [p.id, nameOf(p)]))
+    const menu = choice(t('研究项目'), projects.map(p => [p.id, nameOf(p)]))
     menu.value = project
     menu.disabled = !projects.length
     on(menu, 'change', () => work(async()=>{
@@ -527,6 +530,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
       drafts.delete(draftKey)
       display('entry',record?.id || records[0]?.id || '')
     })
+    const handoff=button(t('交给 Codex…'),()=>{if(record&&!drafts.has(draftKey)&&alive(token))openTask(codexTask(project,{record}))})
     const chat=button(t('在聊天中分析'),()=>conversation(record.id))
     chat.title='使用当前已保存的版本和关联信息打开新对话'
     const plot=button('关联数据绘图',()=>projectPanel(true))
@@ -535,7 +539,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
     // The confirmation targets this exact saved record revision, never a
     // dataset, an unsaved editor buffer or whichever row happens to be active.
     const removal=element('div','nb-row nb-remove')
-    const remove=button('移入回收站',()=>{
+    const remove=button(t('移入回收站'),()=>{
       if (!record || !alive(token) || drafts.has(draftKey)) return
       const scope=project
       const cancel=button(t('取消'),()=>{removal.replaceChildren(remove);remove.focus()})
@@ -672,6 +676,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
       remove.disabled=dirty
       remove.title=dirty?'有未保存的更改，请先保存或放弃更改。':'移入回收站'
       chat.disabled=dirty||protectedEntry||!record||!canLink(record)||record.payload.status==='archived'
+      handoff.disabled=dirty||!record||!record.revision
       plot.disabled=chat.disabled
       extract.disabled=dirty
       extract.title=dirty?'先保存记录，再核对原文。':''
@@ -809,7 +814,15 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
                 s.steps.splice(i,1);change();drawSteps()
               }))
             })
-            row.append(remove)
+            function move(delta) {
+              const target=i+delta
+              if(target<0||target>=s.steps.length||s.steps[i]!==step)return
+              s.steps.splice(i,1);s.steps.splice(target,0,step);change();drawSteps()
+              steps.querySelectorAll('.nb-observation')[target]?.focus()
+            }
+            const up=button('上移步骤',()=>move(-1)),down=button('下移步骤',()=>move(1))
+            up.disabled=i===0;down.disabled=i===s.steps.length-1
+            row.append(up,down,remove)
           }
           const note=element('textarea','field nb-observation')
           note.setAttribute('aria-label','步骤 '+(i+1)+' 观察')
@@ -851,7 +864,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
     }
     tools.append(element('div','nb-space'))
     if (record) {
-      tools.append(versions,chat)
+      tools.append(versions,chat,handoff)
       if(datasets.some(d=>related(d).some(r=>r.id===record.id)))tools.append(plot)
     }
     tools.append(discard)
@@ -882,7 +895,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
       }
       if (record.state==='draft' && !saved) {
         plan.append(element('p','nb-hint','AI 草稿尚未执行。核对内容及来源后可将它确认为计划。'))
-        const approve=button('确认为计划',()=>work(async()=>{
+        const approve=button(t('确认为计划'),()=>work(async()=>{
           if (!alive(token) || drafts.has(draftKey)) return
           const approved=await call('notebookConfirmDraft',{project_id:project,id:record.id,expected_revision:record.revision})
           if (!alive(token)) return
@@ -1005,10 +1018,10 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
           return
         }
         if (!alive(token) || request!==row.serial) return
-        const picker=choice('工作表',result.sheets.map(s=>[s.name,s.name]))
+        const picker=choice(t('工作表'),result.sheets.map(s=>[s.name,s.name]))
         picker.value=result.sheet
         on(picker,'change',()=>previewWorkbook(row,box,picker.value))
-        const range=field('Excel 数据范围')
+        const range=field(t('Excel 数据范围'))
         range.placeholder='如 B3:E120'
         range.maxLength=24
         const headers=choice('列名来源',[['labels','首行作为列名'],['column_letters','按列字母命名']])
@@ -1029,7 +1042,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
         on(range,'input',validate)
         on(headers,'change',validate)
         const grid=element('div','nb-grid')
-        grid.append(labeled('工作表',picker),labeled('数据范围',range),labeled('列名来源',headers))
+        grid.append(labeled(t('工作表'),picker),labeled(t('数据范围'),range),labeled('列名来源',headers))
         const columns=(result.cells[0]||[]).map((_,i)=>[i,(i>=26?'A':'')+String.fromCharCode(65+i%26)])
         box.replaceChildren(grid,info,table([['row','行'],...columns],result.cells.map((r,i)=>({...r,row:i+1}))))
         validate()
@@ -1055,8 +1068,16 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
         link.value=row.link
         on(link,'change',()=>{row.link=link.value})
         const box=element('div','nb-sheet')
-        bar.append(checkbox(label,true,v=>{row.include=v;link.disabled=!v;box.hidden=!v;update()}),
-          element('div','nb-space'),link)
+        const applyAll=button(t('应用到全部未完成文件'),()=>{
+          for(const target of importRows){
+            if(!target.include||!target.menu||target.done)continue
+            target.link=link.value;target.menu.value=link.value
+          }
+          update()
+        })
+        applyAll.hidden=importRows.length<2
+        bar.append(checkbox(label,true,v=>{row.include=v;link.disabled=applyAll.disabled=!v;box.hidden=!v;update()}),
+          element('div','nb-space'),link,applyAll)
         item.append(bar,box)
         list.append(item)
         if (row.excel) {
@@ -1077,7 +1098,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
     const row=element('div','nb-row')
     const editor=element('div','nb-assignment')
     editor.hidden=true
-    row.append(element('h3','','关联实验'))
+    row.append(element('h3','',t('关联实验')))
     if (notice) row.append(element('small','nb-hint',notice))
     block.append(row)
     for (const link of related(data)) {
@@ -1156,7 +1177,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
       trigger.focus()
     }
     const summary=element('h3')
-    title.append(summary,element('div','nb-space'),button('取消',close))
+    title.append(summary,element('div','nb-space'),button(t('取消'),close))
     status.setAttribute('role','status')
     host.replaceChildren(title,body,status,controls)
     const fold=(label,node)=>{
@@ -1287,7 +1308,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
     y.value=data.fields[1]||data.fields[0]
     const featureList=element('div','nb-checks')
     const featureCount=element('small','nb-hint')
-    const analyze=button('计算描述统计',()=>work(async()=>{
+    const analyze=button(t('计算描述统计'),()=>work(async()=>{
       const mode=methods.value
       const params=mode==='pearson'?{x:x.value,y:y.value}:mode==='pca'?{features:[...features]}:{}
       stats.replaceChildren()
@@ -1329,7 +1350,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
       } else if (methods.value==='pca') {
         settings.append(featureCount,featureList)
         analyze.textContent='计算 PCA'
-      } else analyze.textContent='计算描述统计'
+      } else analyze.textContent=t('计算描述统计')
       update()
     })
     const joint=element('section','nb-joint')
@@ -1348,14 +1369,43 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
       verifiedRows=offset===0 && result.preview.length===data.rows && result.sha256===data.sha256 &&
         result.revision===data.revision ? result.preview : undefined
       const nav = element('div','nb-row nb-pages')
-      const prev = button('上一页',()=>load(Math.max(0,offset-20)))
-      const next = button('下一页',()=>load(result.nextOffset))
+      const prev = button(t('上一页'),()=>load(Math.max(0,offset-20)))
+      const next = button(t('下一页'),()=>load(result.nextOffset))
       prev.disabled = !offset
       next.disabled = !Number.isInteger(result.nextOffset)
       nav.append(prev, element('span','nb-hint',result.rows ? (offset + 1) + ' – ' + (offset + result.preview.length) + ' / ' + result.rows : '暂无数据'),next)
       const columns = result.fields.map(field=>[field,field+(result.units?.[field] ? ' ('+result.units[field]+')' : '')])
-      preview.replaceChildren(table(columns,result.preview))
+      preview.replaceChildren()
+      if(['legacy','none','labels'].includes(result.headerMode)){
+        const mode=result.headerMode
+        const first=element('div','nb-row nb-pages')
+        first.append(element('span','nb-hint',mode==='none'?'首行计入数据':mode==='labels'?'首行作为列名':'旧解析 · 首行用作列名，请核对'))
+        const reparse=header_mode=>work(async()=>{
+          if(!alive(token)||request!==position)return
+          const saved=await call('notebookDatabaseReparse',{project_id:project,dataset_id:data.id,
+            revision:result.revision,sha256:result.sha256,header_mode})
+          if(!alive(token)||request!==position)return
+          if(!saved.dataset?.id)throw Error('未读取到新的解析版本，请刷新数据文件。')
+          search.value=''
+          await refresh(project,'data',saved.dataset.id)
+        })
+        if(mode!=='none')first.append(button('另按无表头解析',()=>reparse('none')))
+        if(mode!=='labels')first.append(button(mode==='legacy'?'确认首行为列名':'另按有表头解析',()=>reparse('labels')))
+        preview.append(first)
+      }
+      preview.append(table(columns,result.preview))
       if (offset || !next.disabled) preview.append(nav)
+      const copy=button(t('复制此页'),async()=>{
+        const cells=row=>row.map(v=>String(v??'').replace(/[\t\n\r]/g,' ')).join('\t')
+        const tsv=[cells(columns.map(c=>c[1])),...result.preview.map(row=>cells(result.fields.map(k=>row[k])))].join('\n')
+        if(!await write(tsv))throw Error('无法复制表格，请重试。')
+        copy.textContent=t('已复制')
+      })
+      const task=codexTask(project,{dataset:data,offset,count:result.preview.length})
+      const toolbar=element('div','nb-row')
+      toolbar.append(copy)
+      if(task)toolbar.append(button(t('交给 Codex…'),()=>{if(alive(token)&&request===position)openTask(task)}))
+      preview.append(toolbar)
       for (const warning of result.warnings || []) preview.append(element('p','nb-hint',warning))
     }
     await load(0)

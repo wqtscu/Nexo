@@ -63,16 +63,18 @@ export function menu(anchor,choices,{typing=false,above=false}={}){
  box.style.top=Math.max(6,Math.min(innerHeight-h-6,above||innerHeight-r.bottom<h+8?r.top-h-6:r.bottom+6))+'px'
  box.dataset.typing=typing?'yes':'no'
  box.firstElementChild?.classList.add('chosen')
+ box.scrollTop=0
  if(!typing)box.firstElementChild?.focus({preventScroll:true})
 }
 document.addEventListener('keydown',e=>{
  const box=$('#pop')
  if(box.hidden)return
+ if(e.isComposing||e.keyCode===229)return
  if(e.key==='Escape'){closeMenu();e.preventDefault();return}
  if(!['ArrowUp','ArrowDown','Enter'].includes(e.key)||e.isComposing)return
  const current=$('.chosen',box)
  e.preventDefault();e.stopPropagation()
- if(e.key==='Enter'){current?.click();return}
+ if(e.key==='Enter'){e.stopImmediatePropagation();current?.click();return}
  current?.classList.remove('chosen')
  const next=e.key==='ArrowDown'?current?.nextElementSibling||box.firstElementChild:current?.previousElementSibling||box.lastElementChild
  next.classList.add('chosen');next.scrollIntoView({block:'nearest'})
