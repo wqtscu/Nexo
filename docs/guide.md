@@ -289,3 +289,23 @@ PDF 入库时准备各页的待译句。开启对照阅读或纯中文模式会�
 本轮改动、测试证据与尚未完成的商店验收见 [产品检查记录](product-audit.md)。
 
 后续功能优先级、竞品做法和上游资源见 [竞品与 GitHub 资源调研](product-research-20261118.md)。
+
+### 离线路演演示
+
+打开导出目录里的 `Nexo.html`。按空格播放或暂停，F 全屏，M 静音，数字键 1–8 切换章节。点「动手验证」可调整放电容量和截止电压、查原始行和教学 PDF，或在「跨届跟进」中切换材料批次。计算和匹配都在浏览器本地完成。
+
+影片前段用内置合成案例重绘核对过程，数值来自 `scripts/build-official-workflows.cjs` 的 `different_upper_voltage` 和 `resources/samples/cycling-comparison-paper.pdf`。第 24 秒起是[愿景](nexo-lab-vision.md)中的跨届跟进设想。人物、日期和 85% 与 86% 的对照均属虚构。演示不连接工作台、模型或真实实验。
+
+在支持 OpenGL 3.3 的 Windows 上使用 Python 3.12、Chrome 和独立环境复现。默认输出无声母版、海报、离线页面和教学 PDF 到 `build/Nexo-Vision`，同名文件会被替换。只需转发视频时，选用 `--share` 生成的 `Nexo-1080p.mp4`。
+
+~~~powershell
+py -3.12 -m venv build/film/venv
+$python = "build/film/venv/Scripts/python.exe"
+& $python -m pip install moderngl==5.13.0 skia-python==144.1 imageio-ffmpeg==0.8.2 playwright==1.66.1
+& $python -B scripts/vision-film/render.py --share
+& $python -B scripts/vision-film/check.py
+~~~
+
+支持 NVIDIA 编码的设备可加 `--nvenc`。本地有配乐时加 `--music build/film/score.wav`，时间线按 64 秒设计。路演版使用 Sound 生成的无歌词器乐，增益 2 dB 并在结尾淡出。音频、影片和演示包只保留在本机。
+
+**素材与工具来源**　电池和粒子由 GLSL 绘制，界面由 Skia 和仓库字体 [Arimo](ARIMO_FONT_LICENSE.txt)、[Noto Sans SC](NOTO_FONT_LICENSE.txt) 绘制。海报取自第 6 秒。构建工具来自 PyPI，包括 ModernGL 和 glcontext（MIT）、skia-python（BSD）、imageio-ffmpeg（BSD-2-Clause）及验收用的 Playwright（Apache-2.0）。本机使用的 FFmpeg 由 imageio-ffmpeg 提供，自报 GPL-3.0-or-later。导出目录不包含这些工具。
