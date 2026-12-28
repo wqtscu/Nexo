@@ -25,7 +25,8 @@ BASE = "fa669b3a0948520a23b0e116fd7f87d4d408f9e823b8534d3cd964fa1bb53c7d"
 SUITES = ("shared/tests/research-progress.test.cjs", "shared/tests/compact-request.test.cjs",
           "shared/tests/table-compute.test.cjs", "tests/dot-model-check.test.cjs",
           "tests/security-boundaries.test.cjs", "tests/desktop-parity.test.cjs",
-          "shared/tests/windows-translation.test.cjs")
+          "shared/tests/windows-translation.test.cjs", "shared/tests/windows-gradio.test.cjs",
+          "shared/tests/windows-notes.test.cjs", "shared/tests/windows-connections.test.cjs")
 SYSTEMS = {"cloud": ("Linux", "Darwin", "Windows"), "mac": ("Darwin",), "windows": ("Windows",)}
 
 

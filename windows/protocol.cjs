@@ -6,11 +6,13 @@ const methods=new Set(require('./methods.json'));
 const tableRoot=path.join(__dirname,'..','resources','studies');
 const studies=()=>JSON.parse(require('node:fs').readFileSync(path.join(tableRoot,'index.json'),'utf8'));
 const isFilePath=s=>typeof s==='string'&&path.isAbsolute(s)&&!s.includes('\0');
+const allowedGateway=service=>service?.managedAvailable&&/^nexo-managed-[a-f0-9]{64}$/.test(service.credentialID)
+ ?service.credentialID:'';
 // The common dispatcher lets notebook jobs run while settings are edited.
 // Keep the consented model and image mode stable for the whole request.
 const changing=new WeakSet(),sending=new WeakMap();
 async function dispatch(h,req,host){
- const save=req.method==='settingsSave';
+ const save=['settingsSave','commercialSetChannel','commercialCredentialLoad','credentialsFileSave','credentialsFileReload'].includes(req.method);
  const send=(req.method==='literatureReadingPage'&&req.params?.translate===true)||['notebookSummarizeCapture','notebookSuggestProjectLinks'].includes(req.method)||(req.method==='marketDiscover'&&req.params?.localOnly===false);
  if(save && (sending.get(h)||changing.has(h)))throw Error('正在处理实验材料或设置，请稍后再修改模型配置');
  if(send && changing.has(h))throw Error('模型设置正在变更，请稍后重新确认');
@@ -31,9 +33,53 @@ async function handle(h,req,host){
  if(method==='credentialsKeychainLoad'&&/^__host_key__:[a-f0-9]{32}$/i.test(id)){
   await h.credentialsKeychainLoad(p);return true;
  }
+ if(/^__host_key__:[a-f0-9]{32}$/i.test(id)){
+  if(method==='credentialsFileOpen'||method==='credentialsFileReload'){
+   await h[method]({});return true;
+  }
+  if(method==='credentialsFileSave'){
+   if(!require('../app/models/model-key-file.cjs').providers.includes(p.provider)||
+      typeof p.apiKey!=='string'||(p.apiKey&&!/^[^\s\p{Cc}\p{Cf}]{12,300}$/u.test(p.apiKey))||
+      (p.qwenRegion&&!['cn','intl'].includes(p.qwenRegion)))throw Error('无效的兼容密钥设置');
+   await h.credentialsFileSave({provider:p.provider,apiKey:p.apiKey,qwenRegion:p.qwenRegion});return true;
+  }
+  if(method==='windows.managedID'||method==='commercialCredentialLoad'){
+   const {commercial,networkMode}=await h.settingsGet({});
+   const key=allowedGateway(commercial);
+   if(method==='windows.managedID')return key;
+   if(!key||key!==p.credentialID||typeof p.verify!=='boolean'||typeof p.token!=='string'||
+      (p.token&&!/^nexo_[A-Za-z0-9_-]{32,240}$/.test(p.token))||
+      (p.verify&&(!p.token||networkMode!=='cloud')))throw Error('请检查平台连接和联网权限');
+   if(!p.token&&commercial.channel==='managed')await h.commercialSetChannel({channel:'byok'});
+   await h.commercialCredentialLoad({token:p.token||null,verify:p.verify});return true;
+  }
+ }
  const connector=require('./connector.cjs');
  if(method==='windows.mcpCopy'&&/^__host_mcp__:[a-f0-9]{32}$/i.test(id))return connector.configuration(h,p);
  if(!methods.has(method)||id.startsWith('__host_')||Object.hasOwn(p,'apiKey'))throw Error('该操作未开放给桌面窗口');
+ if(method==='commercialStatus'){
+  const {commercial,networkMode}=await h.settingsGet({});
+  if(p.confirmed!==true||networkMode!=='cloud'||!allowedGateway(commercial)||!commercial.connected)
+   throw Error('请先启用云端模型联网并连接 Nexo 账户');
+  try {
+   const {account}=await h.commercialStatus({});
+   if(!account)throw Error();
+   const amount=n=>Number.isSafeInteger(n)&&n>=0?n:null;
+   const models=Array.isArray(account.models)?account.models.filter(m=>commercial.modelIDs.includes(m?.model))
+    .slice(0,commercial.modelIDs.length).map(m=>({model:m.model,inputTokens:amount(m.inputTokens),
+     cachedTokens:amount(m.cachedTokens),outputTokens:amount(m.outputTokens),chargedMilliCredits:amount(m.chargedMilliCredits)})):[];
+   return {remainingMilliCredits:amount(account.remainingMilliCredits),spentMilliCredits:amount(account.spentMilliCredits),
+    heldMilliCredits:amount(account.heldMilliCredits),models};
+  }catch{throw Error('无法读取平台用量，请稍后重试')}
+ }
+ if(method==='commercialSetChannel'){
+  const {commercial,modelOptions}=await h.settingsGet({});
+  if(p.confirmed!==true||!['byok','managed'].includes(p.channel)||
+     (p.channel==='managed'&&(!allowedGateway(commercial)||!commercial.connected||!commercial.modelIDs.includes(p.model)))||
+     !modelOptions.models.some(m=>m.provider!=='chatgpt'&&m.id===p.model&&!m.unavailable))throw Error('请确认要使用的连接和模型');
+  await h.commercialSetChannel({channel:p.channel,model:p.model});return true;
+ }
+ if(method==='windows.workflowApp')return require('./workflow-app.cjs').preview(h,p,host);
  if(method==='chatSource'){
   // Resolve the stored citation at click time. Never accept or send a file path from/to the webview.
   const {id,messageId,sessionId,artifactId}=p;

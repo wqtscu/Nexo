@@ -221,6 +221,23 @@ export async function market({root, call, toast, openChat,ensure,composeTool,ini
     info.append(el('small','',join(['版本 '+item.version,item.id,study?.doi])))
     if(item.installed){
       const more=el('div','mk-source')
+      if(item.capability.interface==='gradio'){
+        const run=button(t('在应用内运行'),trigger(async()=>{
+          if(busy||!active)return
+          busy=true
+          run.disabled=true
+          page.setAttribute('aria-busy','true')
+          run.textContent=t('正在启动本机应用…')
+          try{await call('windows.workflowApp',{workflow:item.workflow})}
+          finally{
+            page.removeAttribute('aria-busy')
+            busy=run.disabled=false
+            run.textContent=t('在应用内运行')
+            if(active)run.focus()
+          }
+        }))
+        more.append(run)
+      }
       more.append(button(t('在聊天中修改'),trigger(()=>composeTool('修改工具「'+item.title+'」，'))),button(t('展开底层结构'),trigger(()=>author({edit:item,openChat,ensure}))),button('导出工具',trigger(()=>share(item))))
       if(Object.values(item.capability.inputs).some(port=>['model/choice','model/weights'].includes(port.semantic))){
         more.append(button(t('配置模型'),trigger(()=>configureExtension(item))))

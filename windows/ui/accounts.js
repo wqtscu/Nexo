@@ -161,4 +161,5 @@ export function accounts(panel,initial,{busy,changed}){
  }
  panel.addEventListener('close',()=>clearTimeout(timer),{once:true})
  render()
+ return apply
 }

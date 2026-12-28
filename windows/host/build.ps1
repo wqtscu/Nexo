@@ -74,7 +74,7 @@ $Options += @('/target:winexe','/reference:System.Web.Extensions.dll','/referenc
     '/reference:System.Xaml.dll',"/reference:$Wpf\WindowsBase.dll","/reference:$Wpf\PresentationCore.dll","/reference:$Labels",
     '/reference:System.Security.dll','/reference:System.Drawing.dll',"/reference:$Core","/reference:$Forms",
     "/win32manifest:$PSScriptRoot\Nexo.manifest","/win32icon:$PSScriptRoot\Nexo.ico","/out:$OutputDirectory\Nexo.exe")
-$Sources = @('Program.cs','SampleLabels.cs','DesktopCommands.cs','NodeSession.cs','Policy.cs','NativeDialogs.cs','CredentialVault.cs') |
+$Sources = @('Program.cs','SampleLabels.cs','WorkflowView.cs','DesktopCommands.cs','NodeSession.cs','Policy.cs','NativeDialogs.cs','CredentialVault.cs') |
     ForEach-Object { Join-Path $PSScriptRoot $_ }
 & $Compiler @Options @Sources
 if ($LASTEXITCODE) { throw 'Failed to compile Nexo.exe.' }

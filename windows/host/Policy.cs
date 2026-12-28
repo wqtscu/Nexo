@@ -64,6 +64,23 @@ namespace Nexo.Windows
     internal static class Policy
     {
         internal const string Host = "nexo.local";
+        internal static bool WorkflowLogin(string origin, string password)
+        {
+            Uri url;
+            return !String.IsNullOrEmpty(origin) && !String.IsNullOrEmpty(password) &&
+                Regex.IsMatch(origin,@"\Ahttp://127\.0\.0\.1:[1-9][0-9]{0,4}\z") &&
+                Uri.TryCreate(origin,UriKind.Absolute,out url) && !url.IsDefaultPort &&
+                Regex.IsMatch(password,@"\A[0-9a-f]{64}\z");
+        }
+        internal static bool WorkflowResource(string origin,string url)
+        {
+            return !String.IsNullOrEmpty(url) && url.StartsWith(origin+"/",StringComparison.Ordinal) &&
+                url.IndexOf('\\')<0 && !Regex.IsMatch(url,@"[\p{Cc}\p{Cf}]");
+        }
+        internal static bool WorkflowDownload(string origin,string url)
+        {
+            return WorkflowResource(origin,url) && url.StartsWith(origin+"/gradio_api/file=",StringComparison.Ordinal);
+        }
         internal const string Home = "https://nexo.local/index.html";
         internal const string KeyPrefix = "__host_key__:";
         internal const string McpPrefix = "__host_mcp__:";
@@ -121,7 +138,8 @@ namespace Nexo.Windows
         {
             if (!methods.Contains(method) || method.StartsWith("host.",StringComparison.Ordinal) ||
                 method.StartsWith("_",StringComparison.Ordinal) ||
-                method == "windows.mcpCopy" || method == "credentialsKeychainLoad" || method == "commercialCredentialLoad" ||
+                method == "windows.mcpCopy" || method == "windows.managedID" ||
+                method == "credentialsKeychainLoad" || method == "commercialCredentialLoad" ||
                 method == "credentialsSave" || method.StartsWith("credentialsFile",StringComparison.Ordinal)) return false;
             return !args.ContainsKey("apiKey");
         }
@@ -181,6 +199,14 @@ namespace Nexo.Windows
         {
             return text != null && (text.Length == 0 || (text.Length >= 12 && text.Length <= 300 &&
                 !Regex.IsMatch(text, @"[\s\p{Cc}\p{Cf}]")));
+        }
+        internal static bool ManagedID(string id)
+        {
+            return id!=null && Regex.IsMatch(id,@"\Anexo-managed-[a-f0-9]{64}\z");
+        }
+        internal static bool ManagedToken(string value)
+        {
+            return value!=null && Regex.IsMatch(value,@"\Anexo_[A-Za-z0-9_-]{32,240}\z");
         }
 
         internal static bool ValidExtension(string ext)

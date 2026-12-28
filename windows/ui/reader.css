@@ -38,6 +38,8 @@
 .reader-answer:not(:empty){padding:10px 0}
 .pdf-view{position:relative;background:#fff;box-shadow:0 1px 9px #1112;margin:auto;direction:ltr;overflow:hidden}
 .pdf-view canvas{position:absolute;inset:0;width:100%;height:100%}
+.pdf-view .pdf-jump{position:absolute;cursor:pointer;padding:0;border:0;min-width:0;min-height:0;background:transparent;border-radius:2px}
+.pdf-view .pdf-jump:is(:hover,:focus-visible){background:#287ab629;outline:1px solid #287ab6;outline-offset:-1px}
 .pdf-text{color-scheme:only light;position:absolute;inset:0;overflow:clip;line-height:1;letter-spacing:normal;word-spacing:normal;text-size-adjust:none;transform-origin:0 0;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size))}
 .pdf-text :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0;user-select:text}
 .pdf-text span:not(.markedContent){--font-height:0;--scale-x:1;--rotate:0deg;font-size:calc(var(--text-scale-factor) * var(--font-height));transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(calc(1 / var(--min-font-size)))}

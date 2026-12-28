@@ -94,8 +94,9 @@ namespace Nexo.Windows
         readonly Button runtime = new Button { Text="获取 WebView2", Width=160, Height=36, Visible=false };
         readonly NativeDialogs dialogs;
         readonly HashSet<string> requests = new HashSet<string>(StringComparer.Ordinal);
-        readonly Dictionary<string,TaskCompletionSource<bool>> privateCalls =
-            new Dictionary<string,TaskCompletionSource<bool>>(StringComparer.Ordinal);
+        readonly Dictionary<string,TaskCompletionSource<string>> privateCalls =
+            new Dictionary<string,TaskCompletionSource<string>>(StringComparer.Ordinal);
+        string managedID="";
         readonly SemaphoreSlim modal = new SemaphoreSlim(1,1);
         HashSet<string> methods;
         WebView2 browser;
@@ -178,6 +179,12 @@ namespace Nexo.Windows
                     (msg,line)=>Dispatch(()=>Receive(msg,line)),
                     ()=>Dispatch(()=>Fail("本地计算核心意外退出或响应异常。请确认安装包完整，关闭其他 Nexo 窗口后重新启动。")));
                 var failed=smoke ? new List<string>() : await vault.RestoreAsync();
+                if(!smoke && !String.IsNullOrEmpty(Environment.GetEnvironmentVariable("NEXO_MANAGED_GATEWAY_URL"))){
+                    try {
+                        managedID=await PrivateRequest("windows.managedID",new {});
+                        if(Policy.ManagedID(managedID))await vault.ManagedAsync(managedID,"restore","",ApplyManaged);
+                    } catch {failed.Add("Nexo");}
+                }
                 if (closing || stopped) return;
                 if (failed.Count>0) {
                     MessageBox.Show(this,"以下服务的密钥无法载入，请在设置中重新配置。\r\n\r\n"+String.Join(", ",failed),
@@ -297,15 +304,26 @@ namespace Nexo.Windows
 
         async Task LoadSecret(string provider,string apiKey,bool temporary)
         {
+            await PrivateRequest(temporary?"credentialsSave":"credentialsKeychainLoad",
+                new { provider=provider,apiKey=apiKey,supersedesTemporary=true });
+        }
+
+        async Task ApplyManaged(string token,bool verify)
+        {
+            await PrivateRequest("commercialCredentialLoad",new {credentialID=managedID,token=token,verify=verify});
+        }
+
+        async Task<string> PrivateRequest(string method,object args)
+        {
             if (stopped || closing) throw new IOException();
             string id=Policy.KeyPrefix+Guid.NewGuid().ToString("N");
-            var response=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var response=new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
             privateCalls.Add(id,response);
             try {
-                await node.SendAsync(new { id=id, method=temporary?"credentialsSave":"credentialsKeychainLoad",
-                    @params=new { provider=provider,apiKey=apiKey,supersedesTemporary=true } });
-                if (await Task.WhenAny(response.Task,Task.Delay(30000))!=response.Task || !await response.Task)
+                await node.SendAsync(new { id=id, method=method, @params=args });
+                if (await Task.WhenAny(response.Task,Task.Delay(30000))!=response.Task || await response.Task==null)
                     throw new IOException("密钥载入失败。");
+                return await response.Task;
             } finally {privateCalls.Remove(id);}
         }
 
@@ -342,10 +360,10 @@ namespace Nexo.Windows
                 return;
             }
             if (id.StartsWith(Policy.KeyPrefix,StringComparison.Ordinal)) {
-                TaskCompletionSource<bool> waiter;
+                TaskCompletionSource<string> waiter;
                 if (privateCalls.TryGetValue(id,out waiter)) {
                     object error;
-                    waiter.TrySetResult(!message.TryGetValue("error",out error) || error==null);
+                    waiter.TrySetResult(message.TryGetValue("error",out error) && error!=null ? null : message.Get("result"));
                 }
                 return;
             }
@@ -357,7 +375,9 @@ namespace Nexo.Windows
                 await modal.WaitAsync();
                 try {
                     if (stopped || closing) return;
-                    result=dialogs.HandleCore(message);
+                    if(message.Get("method")=="workflowApp")
+                        result=await ShowWorkflow(message.Child("args"));
+                    else result=dialogs.HandleCore(message);
                 } catch {result=new { canceled=true,filePaths=new string[0],error="原生操作失败，请重新选择文件或路径。" };}
                 finally {modal.Release();}
                 try {await node.SendAsync(new {method="host.reply",@params=new {requestId=requestId,result=result}});}
@@ -381,6 +401,27 @@ namespace Nexo.Windows
             if (method=="host.size") return SizeWorkspace(args.Get("preset"));
             if (method=="host.language") return LocalizeMenu(args.Get("language"));
             if (method=="host.apiKey") return await vault.UpdateAsync(args);
+            if (method=="host.managed") {
+                string op=args.Get("operation");
+                if(op!="connect" && op!="disconnect")throw new ArgumentException();
+                await vault.ManagedAsync(managedID,op,args.Get("key"),ApplyManaged);
+                return true;
+            }
+            if (method=="host.modelKeyFile") {
+                string op=args.Get("operation"),provider=args.Get("provider"),key=args.Get("key");
+                if(op=="open" || op=="reload"){
+                    await PrivateRequest(op=="open"?"credentialsFileOpen":"credentialsFileReload",new {});
+                    return true;
+                }
+                if(op!="save" || !Policy.IsProvider(provider) || !args.ContainsKey("key") ||
+                    !(args["key"] is string) || !Policy.ValidKey(key))throw new ArgumentException();
+                string warning=key.Length>0 ? "将新输入的 "+provider+" 密钥以明文写入本机兼容文件？请勿共享该文件。" :
+                    "从本机兼容文件移除 "+provider+" 的密钥？本机加密保存的密钥将保留。";
+                if(MessageBox.Show(this,warning,"Nexo",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return false;
+                await PrivateRequest("credentialsFileSave",new {provider=provider,apiKey=key,qwenRegion=args.Get("qwenRegion")});
+                return true;
+            }
             await modal.WaitAsync();
             try {
                 if (stopped || closing) throw new IOException();
@@ -458,7 +499,8 @@ namespace Nexo.Windows
                 await node.SendAsync(new Obj {{"id",id},{"method",method},{"params",args}});
             } catch {
                 if (!requests.Remove(id)) return;
-                string error=method=="host.apiKey" ? "密钥操作失败，请检查服务名称、密钥格式和本机存储权限。" :
+                string error=method=="host.apiKey" || method=="host.modelKeyFile" ? "密钥操作失败，请检查服务名称、密钥格式和本机存储权限。" :
+                    method=="host.managed" ? "平台操作失败，请检查联网权限、凭证和本机存储。" :
                     method=="notebookBatteryPreview" || method=="notebookBatteryRun" ? "请从电池工具面板重新选择本次分析文件。" :
                     method=="host.copyMcp" ? "配置复制失败，请检查连接状态和剪贴板权限。" :
                     method=="host.save" ? "导出失败，请检查文件名、格式和目标文件夹权限。" :
@@ -481,7 +523,7 @@ namespace Nexo.Windows
         void StopCore()
         {
             foreach (var waiter in copies.Values) waiter.TrySetResult("");
-            foreach (var waiter in privateCalls.Values) waiter.TrySetResult(false);
+            foreach (var waiter in privateCalls.Values) waiter.TrySetResult(null);
             if (node!=null) {node.Dispose(); node=null;}
         }
 

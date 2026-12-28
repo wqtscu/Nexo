@@ -1,6 +1,7 @@
 // Only local, hash-matched catalog copies. Never open embedded URLs, actions or forms.
 import {t} from './locale.js'
 import {createEdition} from './translated-reader.js'
+import {citationButtons} from './pdf-citations.js'
 import {editPaper,referenceTrail,evidenceRecord} from './library-tools.js'
 const assets=new URL('./pdfjs/',import.meta.url)
 let library
@@ -137,6 +138,17 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
    number.value=physical
   }
   const previous=button('上一页',()=>jump(physical-1)),next=button('下一页',()=>jump(physical+1))
+  const returnLink=button('返回引用处',async()=>{
+   if(!slot?.trail?.length)return
+   const saved=slot.trail.pop()
+   slot.destination=saved
+   try{await jump(saved.page)}
+   catch(error){
+    if(valid()){slot.trail.push(saved);slot.destination=null}
+    throw error
+   }
+  })
+  returnLink.hidden=!slot?.trail?.length
   previous.disabled=physical<=1;next.disabled=physical>=Number(number.max)
   number.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();Promise.resolve(jump(number.valueAsNumber)).catch(fail)}}
   const type=text('select','field reader-view')
@@ -250,7 +262,7 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
   excerpt.disabled=true
   excerpt.title='从原页或索引文字选中一段连续原文'
   if(hasPDF){
-   controls.append(previous,number,total,next,type,zoomBar,find,found,align,excerpt)
+   controls.append(returnLink,previous,number,total,next,type,zoomBar,find,found,align,excerpt)
    if(scope.indexRevision)controls.append(button('关联实验记录',()=>evidenceRecord({...paperInfo,scope,quote,openNotebook})))
   }else{
    const local=button('补挂 PDF',()=>attach(doc.id))
@@ -478,7 +490,29 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
     layer=new pdf.TextLayer({textContentSource:pageObj.streamTextContent(),container:overlay,viewport:vp})
     await layer.render()
     if(valid()&&version===draw)await edition?.paint(pageObj,box,canvas,vp.scale,()=>version===draw)
-    if(valid()&&version===draw)mark(false)
+    if(!valid()||version!==draw)return
+    mark(false)
+    const current=slot
+    const destination=current.destination
+    if(destination?.page===physical){
+     current.destination=null
+     const [x,y]=vp.convertToViewportPoint(destination.x??pageObj.view[0],destination.y??pageObj.view[3])
+     paper.scrollTop=destination.scrollTop??Math.max(0,y-40)
+     paper.scrollLeft=destination.scrollLeft??Math.max(0,x-40)
+    }
+    if(mode!=='chinese')citationButtons({
+     page:pageObj,vp,box,doc:await current.pdf,label:t('跳转到本文引用'),
+     live:()=>valid()&&current===slot&&version===draw&&box.isConnected,
+     failed:()=>toast(t('无法定位本文引用。')),
+     navigate:async target=>{
+      const from={page:physical,scrollTop:paper.scrollTop,scrollLeft:paper.scrollLeft}
+      current.trail.push(from)
+      if(current.trail.length>50)current.trail.shift()
+      current.destination=target
+      try{await jump(target.page)}
+      catch(error){current.trail.pop();current.destination=null;throw error}
+     }
+    }).catch(()=>{}) // A malformed annotation must not prevent reading the page.
    }catch(e){
     if(valid()&&version===draw&&e.name!=='RenderingCancelledException'){
      if(!box.isConnected)paper.replaceChildren(text('p','lit-hint','原版渲染失败，请切换至索引文字。'))
@@ -510,7 +544,7 @@ export function createReader({root,call,toast,go,back,openPublisher,attach,track
   if(!document.querySelector('dialog[open]'))root.focus({preventScroll:true})
   status();view()
   if(!hasPDF)return
-  if(!slot){slot={key:key(scope)};slot.pdf=loadPDF(call,scope,slot)}
+  if(!slot){slot={key:key(scope),trail:[]};slot.pdf=loadPDF(call,scope,slot)}
   const opened=slot
   opened.pdf.then(async pdf=>{
    if(!valid())return
@@ -538,7 +572,9 @@ export async function testLocalReader(){
  const pdf=await engine()
  const stream='0 g 8 176 16 16 re f\nBT /F1 12 Tf 20 120 Td (Stable material sample.) Tj ET\n'
  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-  '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R >> >> /MediaBox [0 0 320 200] /Contents 4 0 R >>',
+  '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R >> >> /MediaBox [0 0 320 200] /Contents 4 0 R '+
+  '/Annots [<< /Type /Annot /Subtype /Link /Rect [34 110 55 125] /Dest [3 0 R /Fit] /Border [0 0 0] >> '+
+  '<< /Type /Annot /Subtype /Link /Rect [88 100 132 120] /A << /S /URI /URI (https://example.org) >> >>] >>',
   '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream',
   '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
  let content='%PDF-1.4\n',index='xref\n0 6\n0000000000 65535 f \n'
@@ -582,7 +618,8 @@ async function testTranslationViews(content){
   }
   throw Error('Unexpected call in offline PDF test')
  }
- const reader=createReader({root,call,toast:value=>{error=Error(value)}})
+ let cited
+ const reader=createReader({root,call,toast:value=>{error=Error(value)},go:(id,page)=>{cited=[id,page]}})
  async function waitFor(selector){
   for(let i=0;i<160&&!error;i++){
    const n=root.querySelector(selector)
@@ -595,6 +632,10 @@ async function testTranslationViews(content){
   reader.open(source)
   const mode=await waitFor('.reader-view')
   await waitFor('.reader-paper .pdf-text span')
+  const link=await waitFor('.reader-paper .pdf-jump')
+  if(root.querySelectorAll('.pdf-jump').length!==1)throw Error('Unexpected PDF action')
+  await link.onclick()
+  if(cited?.[0]!=='test'||cited[1]!==1)throw Error('Local citation did not resolve')
   mode.value='parallel';mode.onchange()
   const paired=await waitFor('.translated-pane .translated-line sub')
   const left=root.querySelector('.reader-paper .pdf-view'),right=root.querySelector('.translated-pane .pdf-view')

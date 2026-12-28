@@ -362,7 +362,9 @@ function preferences(openAt){
  const models=settings.modelOptions.models.filter(x=>x.provider!=='chatgpt')
  const providers=settings.modelOptions.providers.filter(x=>x.id==='chatgpt'||models.some(m=>m.provider===x.id))
  const connections=providers.map(x=>({id:x.id,title:x.id==='chatgpt'?t('ChatGPT 套餐'):t('%@ · 自有 Key').replace('%@',x.title)}))
- const provider=settings.chatGPT?.waiting?'chatgpt':modelInfo()?.provider
+ const service=settings.commercial
+ if(service?.managedAvailable||service?.channel==='managed')connections.splice(1,0,{id:'managed',title:t('Nexo 平台 API')})
+ const provider=settings.chatGPT?.waiting?'chatgpt':service?.channel==='managed'?'managed':modelInfo()?.provider
  const modes=[{id:'offline',title:t('严格离线')},{id:'literature',title:t('仅文献联网')},{id:'cloud',title:t('云端模型与文献联网')}]
  const select=(list,id)=>list.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===id?'selected':'')+'>'+esc(x.title)+'</option>').join('')
  const p=modal(t('设置'),'<label class="group">'+esc(t('界面语言'))+'<select class="field" id="language">'+select(languages,settings.preferences.language)+'</select></label><label class="group">'+esc(t('外观'))+'<select class="field" id="theme">'+select([{id:'system',title:t('跟随系统')},{id:'light',title:t('浅色')},{id:'dark',title:t('深色')}],localStorage.getItem('theme')||'system')+'</select></label>'+
@@ -412,18 +414,20 @@ function preferences(openAt){
  $('#reduceMotion').checked=!!settings.preferences.reduceMotion
  $('#theme').onchange=e=>{localStorage.setItem('theme',e.target.value);theme()}
  pick.onchange=()=>{
-  const m=selected(),exists=settings.configuredProviders.includes(m.provider)
-  ui.provider(m.provider,settings)
+  const m=selected(),managed=connection.value==='managed'
+  if(!m)return
+  const exists=settings.configuredProviders.includes(m.provider)
+  ui.provider(m.provider,settings,managed)
   $('#key').value='';$('#key').placeholder=exists?t('已保存，留空保留当前密钥'):t('请输入密钥')
-  $('#forget').hidden=!exists||settings.credentialSources?.[m.provider]==='file';$('#regionRow').hidden=m.provider!=='qwen'
+  $('#forget').hidden=managed||!exists||settings.credentialSources?.[m.provider]==='file';$('#regionRow').hidden=managed||m.provider!=='qwen'
   $('#effort').innerHTML=select(m.efforts.map(id=>({id,title:({none:'默认',low:'低',medium:'中',high:'高',max:'最高'})[id]||id})),settings.reasoningEffort)
  }
  const connection=$('#modelConnection',p)
  connection.onchange=()=>{
-  const plan=connection.value==='chatgpt'
-  ui.connection(plan)
+  const plan=connection.value==='chatgpt',managed=connection.value==='managed'
+  ui.connection(plan,managed,settings)
   $('#key',p).value=''
-  pick.innerHTML=select(models.filter(m=>m.provider===connection.value),settings.model)
+  pick.innerHTML=select(models.filter(m=>managed?service.modelIDs.includes(m.id)&&!m.unavailable:m.provider===connection.value),settings.model)
   if(!plan)pick.onchange()
  }
  on('#chatGPTEntry',()=>{connection.value='chatgpt';connection.onchange();connection.focus()},p)
@@ -433,7 +437,8 @@ function preferences(openAt){
   if(saving)return
   const appearance=!$('#prefs-appearance',p).hidden,m=selected()
   if(!appearance&&(!m||connection.value==='chatgpt'))return
-  const key=$('#key').value.trim(),cloud=settings.networkMode==='cloud'
+  const managed=connection.value==='managed',cloud=settings.networkMode==='cloud'
+  const key=managed?'':$('#key').value.trim()
   const effort=$('#effort').value,region=$('#region').disabled?null:$('#region').value
   const keep=[...p.querySelectorAll('input:not(:disabled),select:not(:disabled),button:not(:disabled)')]
   saving=true;keep.forEach(c=>c.disabled=true)
@@ -444,13 +449,19 @@ function preferences(openAt){
     await call('preferencesSave',{patch})
    }else{
     if(test&&!cloud)throw Error(t('请先启用云端模型联网'))
+    const channel=managed?'managed':'byok'
+    if(managed&&!settings.commercial.connected)throw Error(t('请先连接 Nexo 账户'))
+    if(channel!==(settings.commercial?.channel||'byok')&&!confirm(t(managed?
+      '后续模型请求将通过 Nexo 平台发送。继续？':'后续模型请求将使用自有 API Key。继续？')))return
     if(key){
      await call('host.apiKey',{provider:m.provider,key,mode:$('#keyMode').value})
      savedKey=true
      if(pick.isConnected)$('#key').value=''
     }
+    if(channel!==(settings.commercial?.channel||'byok'))
+     await call('commercialSetChannel',{channel,model:m.id,confirmed:true})
     await call('settingsSave',{model:m.id,reasoningEffort:effort,
-     ...(m.provider==='qwen'&&region?{qwenRegion:region}:{})})
+     ...(!managed&&m.provider==='qwen'&&region?{qwenRegion:region}:{})})
    }
    await refresh();topbar();localizeChat();ocean()
    if(page==='literature')window.dispatchEvent(new Event('nexo:paper-settings'))
@@ -478,17 +489,51 @@ function preferences(openAt){
   await refresh();ocean();if(p.open&&pick.isConnected)pick.onchange()
  })
  connector($('#mc-panel',p))
- accounts(p,settings,{
+ const acceptSettings=accounts(p,settings,{
   busy:()=>saving||running.size>0,
   changed:next=>{
    const modeChanged=settings.networkMode!==next.networkMode||settings.literatureOnline!==next.literatureOnline
    settings=boot.settings=next
+   if(p.open)ui.platform.update(next,connection.value==='managed')
    sidebar();topbar()
    if(modeChanged)ocean()
    if(page==='literature'&&modeChanged)window.dispatchEvent(new Event('nexo:paper-settings'))
    if(page==='chat')updateModel()
   }
  })
+ async function credentialAction(id){
+  if(saving||running.size)throw Error(t('任务进行中。可浏览设置，完成或停止任务后再修改。'))
+  const managed=connection.value==='managed'
+  if(managed!==id.startsWith('platform')||connection.value==='chatgpt')return
+  saving=true
+  const network=$('#prefs-network',p),footer=$('#pref-save',p)
+  network.inert=footer.inert=true
+  try{
+   if(id==='platformRefresh'){
+    const report=await call('commercialStatus',{confirmed:true})
+    if(p.open)ui.platform.report(settings,report)
+    return
+   }
+   if(managed){
+    const remove=id==='platformDisconnect',key=$('#platformToken',p).value.trim()
+    if(remove&&!confirm(t('断开平台账户并移除本机平台凭证？')))return
+    if(!remove&&!key)throw Error(t('请填写平台凭证'))
+    await call('host.managed',{operation:remove?'disconnect':'connect',key:remove?'':key})
+    if(p.open){$('#platformToken',p).value='';$('#platformUsage',p).replaceChildren()}
+   }else{
+    const operation={keyOpen:'open',keyReload:'reload',keyWrite:'save',keyRemove:'save'}[id]
+    const key=id==='keyWrite'?$('#key',p).value.trim():''
+    if(id==='keyWrite'&&!key)throw Error(t('请输入密钥'))
+    const args=operation==='save'?{provider:selected().provider,key,qwenRegion:$('#region',p).value}:{}
+    if(!await call('host.modelKeyFile',{operation,...args}))return
+   }
+   acceptSettings(await call('settingsGet'))
+   if(p.open&&pick.isConnected)pick.onchange()
+  }finally{network.inert=footer.inert=false;saving=false}
+ }
+ for(const id of ['platformConnect','platformRefresh','platformDisconnect','keyOpen','keyReload','keyWrite','keyRemove'])
+  on('#'+id,()=>credentialAction(id),p)
+ p.addEventListener('close',()=>{for(const field of p.querySelectorAll('input[type=password]'))field.value=''},{once:true})
 }
 function composerStatus(){
  const input=$('#prompt'),notices=$('#composerStatus')
@@ -500,7 +545,8 @@ function composerStatus(){
  input.placeholder=t(job?'补充本轮任务…':active?.workflowArtifactFocus?'描述对结果的修改…':active?.dotThread?'想跟进什么？':
   active?.marketAgent?'描述任务…':draft.refs.some(r=>r.kind==='table'||r.kind==='dataset'||r.kind==='data')?'想用这份数据验证什么？':'描述任务，输入 / 选择操作，@ 引用数据')
  const model=modelInfo(),offline=settings.networkMode!=='cloud'
- const connected=!offline&&model&&!model.unavailable&&(settings.configuredProviders?.includes(model.provider)||settings.commercial?.channel==='managed'&&settings.commercial?.connected)
+ const connected=!offline&&model&&!model.unavailable&&(settings.commercial?.channel==='managed'?
+  settings.commercial.connected&&settings.commercial.modelIDs.includes(model.id):settings.configuredProviders?.includes(model.provider))
  const canResume=active?.agentRun?.canResume&&!job&&!active.pendingApproval&&!active.marketAgent&&!active.workflowArtifactFocus&&
   !active.teamConfig?.enabled&&active.focusMode!=='chart'
  const resumeOK=connected&&!draft.text&&!draft.refs.length&&!draft.editing&&!filesUI.busy(draft)&&!sampleRunning

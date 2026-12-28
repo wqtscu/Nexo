@@ -118,6 +118,14 @@ def main():
     configured_files = set(spec.get('configuredFiles', ()))
     cache = Path.cwd().resolve()
     adapter = Path(__file__).with_name('application-run.cjs').resolve()
+    worker_env = None
+    if os.name == 'nt':
+        # The native isolation helper resolves LocalApplicationData via USERPROFILE.
+        # Keep the UI in its temporary home and restore the launcher profile only for the worker.
+        worker_env = {k: os.environ[k] for k in ('SYSTEMROOT','WINDIR','TEMP','TMP') if k in os.environ}
+        for key in ('USERPROFILE', 'LOCALAPPDATA'):
+            worker_env[key] = spec['windowsProfile'][key]
+        worker_env['PATH'] = str(Path(worker_env['SYSTEMROOT']) / 'System32')
 
     def execute(*values):
         parameters, files = {}, {}
@@ -144,7 +152,9 @@ def main():
                    'parameters': parameters, 'files': files,
                    'validationError': '\n'.join(validation_errors) or None}
         result = subprocess.run([spec['node'], '--no-warnings', str(adapter)],
-                                input=json.dumps(request), capture_output=True, text=True, timeout=110)
+                                input=json.dumps(request), capture_output=True, encoding='utf-8', env=worker_env,
+                                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0,
+                                timeout=900 if os.name == 'nt' else 110)
         reply = json.loads(result.stdout)
         if result.returncode or reply.get('error'):
             raise gr.Error(reply.get('error', '工作流运行失败'))

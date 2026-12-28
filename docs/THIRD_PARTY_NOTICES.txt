@@ -1,5 +1,11 @@
 Nexo — Third-party notices
 
+Optional Windows workflow previews use a separately installed CPython 3.11.8
+(Python Software Foundation License) and Gradio 6.8.0 (Apache-2.0).
+https://www.nuget.org/packages/python/3.11.8 · https://pypi.org/project/gradio/6.8.0/
+The Windows lock in windows/gradio-runtime.json lists the NuGet archive and PyPI wheels.
+These packages are installed separately with their original notices and license files.
+
 Windows sample label decoding uses ZXing.Net 0.16.11 by Michael Jahn and contributors.
 https://github.com/micjahn/ZXing.Net/ · https://www.nuget.org/packages/ZXing.Net/0.16.11
 The unmodified .NET Framework 4.8 assembly is distributed under Apache-2.0. The full license is in RETRIEVAL-APACHE-LICENSE.txt.

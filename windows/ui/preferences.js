@@ -35,6 +35,57 @@ function usage(box,data){
  draw(data||{requests:0,reported:0});refresh();return refresh
 }
 
+function managedPanel(panel){
+ const get=id=>$('#'+id,panel)
+ const area=document.createElement('div')
+ area.hidden=true
+ area.innerHTML='<label class="group">'+esc(t('Nexo 平台凭证'))+
+  '<input id="platformToken" type="password" class="field" autocomplete="off" spellcheck="false"></label>'+
+  '<p class="meta" id="platformState"></p><div class="actions">'+button('platformConnect',t('连接账户'))+
+  button('platformRefresh',t('刷新用量'))+button('platformDisconnect',t('断开'),null,'danger')+'</div>'+
+  '<div class="pref-table" id="platformUsage" role="status"></div><details><summary>'+esc(t('每 1,000 模型 Token'))+'</summary><div class="pref-table" id="platformRates"></div></details>'
+ const credits=n=>Number.isSafeInteger(n)?(n/1000).toLocaleString(document.documentElement.lang,{maximumFractionDigits:3}):'—'
+ const rows=(labels,lines)=>'<table><thead><tr>'+labels.map(s=>'<th>'+esc(t(s))+'</th>').join('')+
+  '</tr></thead><tbody>'+lines.map(values=>'<tr>'+values.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ const title=(state,id)=>state.modelOptions.models.find(m=>m.id===id)?.title||id
+ return {area,update(state,show){
+  area.hidden=!show
+  if(!show){get('platformToken').value='';get('platformUsage').replaceChildren();return}
+  const s=state.commercial,online=state.networkMode==='cloud'
+  get('platformConnect').disabled=!online||!s.managedAvailable
+  get('platformRefresh').disabled=!online||!s.connected
+  get('platformDisconnect').hidden=!s.connected
+  get('platformState').textContent=t(!s.managedAvailable?'此安装尚未连接平台服务':!online?'请先启用云端模型联网':
+    s.connected?'已连接。保存本页后使用所选平台模型。':'连接凭证将由 Windows 加密保存。')
+  if(!s.connected)get('platformUsage').replaceChildren()
+  get('platformRates').innerHTML=rows(['模型','未命中输入','缓存命中','输出'],s.modelIDs.map(id=>{
+   const r=s.rates[id]
+   return [title(state,id)+(r.peakMultiplier>1?' (×'+r.peakMultiplier+' '+t('高峰')+')':''),number(r.input),number(r.cached),number(r.output)]
+  }))
+ },report(state,data){
+  get('platformUsage').innerHTML=note(['可用','已用','预留待结算'].map((key,i)=>
+   t(key)+' '+credits([data.remainingMilliCredits,data.spentMilliCredits,data.heldMilliCredits][i])).join(' · ')+' Nexo Token')+
+   (data.models.length?rows(['模型','总输入','其中命中','输出','Nexo Token'],data.models.map(m=>
+    [title(state,m.model),number(m.inputTokens),number(m.cachedTokens),number(m.outputTokens),credits(m.chargedMilliCredits)])):'')
+ }}
+}
+
+export function testManagedPanel(){
+ const p=document.createElement('div'),view=managedPanel(p)
+ p.append(view.area)
+ const state={networkMode:'offline',commercial:{managedAvailable:true,connected:false,
+  modelIDs:['example'],rates:{example:{input:120,cached:10,output:200}}},modelOptions:{models:[{id:'example',title:'A < B'}]}}
+ view.update(state,true)
+ if(!$('#platformConnect',p).disabled||!$('#platformRefresh',p).disabled)throw Error('Offline connection')
+ state.networkMode='cloud';state.commercial.connected=true
+ view.update(state,true)
+ view.report(state,{remainingMilliCredits:4500,models:[{model:'example',inputTokens:15,outputTokens:3}]})
+ if($('#platformRefresh',p).disabled||!$('#platformUsage',p).textContent.includes('A < B'))throw Error('Usage missing')
+ $('#platformToken',p).value='example'
+ view.update(state,false)
+ if($('#platformToken',p).value||$('#platformUsage',p).textContent||!view.area.hidden)throw Error('Stale account')
+}
+
 function trash(box,initial,reload){
  const render=(rows=[],status='')=>{
   box.innerHTML='<div class="pref-line"><strong>'+esc(t('回收站'))+' · '+rows.length+'</strong><span class="spacer"></span>'+button('trash-reload',t('刷新'))+'</div>'+
@@ -95,9 +146,16 @@ export function settingsPanel({p,openAt,boot,settings,session,reload,setMode,too
  api.id='apiFields'
  network.append(api)
  fields(api,'model','effort','region','key')
+ const platform=managedPanel(p)
+ api.append(platform.area)
  const options=get('keyOptions')
  options.innerHTML='<label class="pref-line">'+esc(t('密钥存储'))+'<select class="field" id="keyMode"><option value="save">'+esc(t('本机加密保存'))+'</option><option value="temporary">'+esc(t('仅本次运行'))+'</option></select></label><p class="meta"></p>'
- api.append(options,get('forget'))
+ const fileTools=document.createElement('details')
+ fileTools.className='display-settings'
+ fileTools.innerHTML='<summary>'+esc(t('高级 · 兼容密钥文件'))+'</summary>'+note(t('文件含明文密钥。请勿共享。仅写入本次输入的密钥。'))+
+  '<p class="meta" id="fileState"></p><div class="actions">'+button('keyOpen',t('显示文件'))+button('keyReload',t('重新读取'))+
+  button('keyWrite',t('写入文件'))+button('keyRemove',t('从文件移除'),null,'danger')+'</div>'
+ api.append(options,get('forget'),fileTools)
  const meter=document.createElement('div');meter.className='pref-block';network.append(meter)
  const refreshUsage=usage(meter,settings.usage)
  const save=get('pref-save')
@@ -178,15 +236,21 @@ export function settingsPanel({p,openAt,boot,settings,session,reload,setMode,too
   }
  })
  select(Math.max(0,sections.findIndex(([key])=>openAt===key)),true)
- return {refreshUsage,connection(plan){
+ return {refreshUsage,platform,connection(plan,managed,state){
   api.hidden=plan
+  platform.update(state,managed)
+  fileTools.hidden=managed
+  fileTools.open=false
+  get('keyArea').hidden=managed
   get('chatGPTEntry').hidden=plan
   get('accountArea').hidden=!plan
   footer()
- },provider(id,state){
+ },provider(id,state,managed){
   const source=state.credentialSources?.[id]
-  options.hidden=id==='chatgpt'
+  options.hidden=managed||id==='chatgpt'
   const file=state.keyFile?.configuredProviders?.includes(id)
+  get('keyRemove').hidden=!file
+  get('fileState').textContent=state.keyFile?.error||state.keyFile?.path||''
   get('keyMode').disabled=!!file
   get('keyMode').value=file||source==='temporary'?'temporary':'save'
   get('region').disabled=!!(state.keyFile?.configuredProviders?.includes('qwen')&&state.keyFile.qwenRegion)

@@ -382,7 +382,7 @@ export async function mountReference({modal,header,close,feedback,session,image,
     const providers=new Set(settings.configuredProviders)
     network=settings.networkMode==='cloud'
     models=(settings.modelOptions?.models||[]).filter(m=>m.vision&&!m.unavailable&&
-      (providers.has(m.provider)||settings.commercial?.channel==='managed'&&settings.commercial.connected))
+      (settings.commercial?.channel==='managed'?settings.commercial.connected&&settings.commercial.modelIDs.includes(m.id):providers.has(m.provider)))
     for(const entry of models){
       const option=el('option','',entry.title)
       option.value=entry.id

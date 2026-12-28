@@ -422,6 +422,26 @@ html:not(:lang(zh)) .nb-page .nb-tab {
 .nf-preview { padding:12px 16px; border-top:1px solid var(--line); overflow:auto; max-height:28vh }
 .nf-caption { color:var(--muted); font-size:12px }
 .nf-display { margin-top:6px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.9; user-select:text }
+.nb-format .nf-insert { width:85px }
+.nf-insertion:not([hidden]) { display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line) }
+.nf-insertion input.field { width:65px;margin-left:6px }
+.nf-insertion select { max-width:min(300px,80%) }
+.nf-insertion p { max-width:100%;overflow-wrap:anywhere }
+.nf-provenance { padding:6px 12px;font-size:12px;color:var(--muted);overflow-wrap:anywhere }
+.nf-table { width:100%;border-collapse:collapse;white-space:pre-wrap;table-layout:fixed }
+.nf-table td { padding:5px 8px;border:1px solid var(--line);height:28px;vertical-align:top;overflow-wrap:anywhere }
+.nf-table tr:first-child { background:var(--side);font-weight:600 }
+.nf-table td[tabindex]:is(:hover,:focus) { cursor:text;outline:2px solid var(--blue);outline-offset:-2px }
+#nf-print { display:none }
+@media print {
+  @page { margin:14mm }
+  html:has(#nf-print),body:has(> #nf-print) { display:block!important;overflow:visible!important;height:auto!important;min-width:0!important;margin:0;background:white }
+  body:has(> #nf-print)>:not(#nf-print) { display:none!important }
+  #nf-print { display:block;color:#000;--line:#aaa;--side:#eee;line-height:1.55;font-size:11pt }
+  #nf-print h1 { font-size:22pt }
+  #nf-print tr { break-inside:avoid }
+  #nf-print :is(.nf-super,.nf-sub) { font-size:.77em;line-height:0 }
+}
 .nb-page .nb-format > .nb-hint { padding:6px 14px 10px }
 @container note (min-width:660px){
   .nf-editor:has(.nf-preview:not([hidden])) { grid-template-columns:repeat(2,minmax(0,1fr)) }

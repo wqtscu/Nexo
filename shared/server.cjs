@@ -28,7 +28,15 @@ const automation=require('../app/automation/mcp.cjs').createMcp({
  call:(method,params)=>studio.handlers[method](params),
  changed:(projectId,recordId)=>send({event:'studio:notebook-updated',data:{projectId,recordId}}),
 });
-const host=(method,args)=>new Promise((resolve,reject)=>{const requestId=crypto.randomUUID();const timer=setTimeout(()=>{pending.delete(requestId);reject(Error('原生窗口操作已超时'))},300000);pending.set(requestId,{resolve:x=>{clearTimeout(timer);resolve(x)},reject});send({event:'host',requestId,method,args});});
+const host=(method,args)=>new Promise((resolve,reject)=>{
+ const requestId=crypto.randomUUID();
+ // A companion remains active until the user closes its native view or the host exits.
+ const timer=windowsBridge&&method==='workflowApp'?null:setTimeout(()=>{
+  pending.delete(requestId);reject(Error('原生窗口操作已超时'));
+ },300000);
+ pending.set(requestId,{resolve:x=>{clearTimeout(timer);resolve(x)},reject});
+ send({event:'host',requestId,method,args});
+});
 let studio,lockFile,ownsLock=false;
 async function acquireLock(dataRoot){
  send({event:'studio:startup',data:{phase:'workspace_lock'}});

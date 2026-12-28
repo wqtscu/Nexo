@@ -523,8 +523,23 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
     note.setAttribute('aria-label','实验记录正文')
     note.maxLength=100000
     note.value=data.notes || ''
-    const format=noteEditor({note,data,protectedEntry,change,toast})
+    const kind=choice(t('记录类型'),[['entry',t('实验记录')],['protocol',t('实验方案')]])
+    kind.value=data.entryType||'entry'
+    const protocols=records.filter(r=>r.id!==record?.id&&r.state==='confirmed'&&
+      r.payload.entryType==='protocol'&&r.payload.status!=='archived')
+    const format=noteEditor({note,data,protectedEntry,change,toast,protocols})
     const tools=element('div','nb-row nb-editor-tools')
+    const exportMenu=choice(t('导出记录'),[['',t('导出')],['rtf',t('导出富文本文档…')],['print',t('打印 / 导出 PDF…')]])
+    on(exportMenu,'change',async()=>{
+      const action=exportMenu.value
+      exportMenu.value=''
+      if(!action||!alive(token)||format.invalid())return
+      if(format.plainOnly&&!window.confirm(t('此记录含不支持的格式。仅导出可见文字？')))return
+      const title=name.value.trim()||t('未命名记录')
+      if(action==='print')return format.print(title)
+      const file=title.replace(/[\\/:*?"<>|\p{Cc}\p{Cf}]/gu,'-').slice(0,150)
+      await call('host.save',{name:file+'.rtf',base64:format.export(title,date.value)})
+    })
     const save=button(t('保存'),saveChanges,'btn primary')
     const discard=button('放弃更改',()=> {
       drafts.delete(draftKey)
@@ -658,6 +673,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
       const previous=drafts.get(draftKey)
       const next={revision:saved?.revision ?? record?.revision,name:name.value,notes:note.value,
         experimentDate:date.value,status:status.value,...(categories.length?{folder:folder.value}:{}),...capturePatch}
+      if(!record)next.entryType=kind.value
       if (structured) next.structuredExperiment=structured
       Object.assign(next,format.patch())
       drafts.set(draftKey,next)
@@ -668,6 +684,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
     function controls() {
       const dirty=drafts.has(draftKey)
       const invalid=format.invalid()
+      exportMenu.disabled=!!invalid
       validation.textContent=invalid?'本次修改无法完整保留富文本或超出容量，请撤销修改。原件未变。':''
       validation.hidden=!invalid
       save.disabled=protectedEntry || !name.value.trim() || !dirty || !!invalid
@@ -708,7 +725,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
           }
         }
         payload.name=payload.name.trim()
-        if (!record) Object.assign(payload,{entryType:'entry',researchLinks:[]})
+        if (!record) payload.researchLinks=[]
         if (old.notesRTF && payload.notesRTF===old.notesRTF) {
           // Metadata-only changes leave the exact original bytes and line endings on the server.
           delete payload.notesRTF
@@ -735,7 +752,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
     }
     function renderStructured() {
       block.replaceChildren()
-      if (old.entryType==='protocol' || (!structured && protectedEntry)) return
+      if (kind.value==='protocol' || (!structured && protectedEntry)) return
       if (!catalog?.domains?.length) {
         block.append(element('small','nb-hint','实验字段目录不可用，已有条件会原样保留。'))
         return
@@ -856,7 +873,20 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
       }
     })
     controls()
-    tools.append(date,status)
+    if(!record){
+      tools.append(kind)
+      on(kind,'change',()=>{
+        if(structured&&kind.value==='protocol'){
+          kind.value='entry'
+          toast(t('请先保存含实验条件的记录，再新建方案。'))
+          return
+        }
+        capture.hidden=kind.value==='protocol'
+        renderStructured()
+        change()
+      })
+    }
+    tools.append(date,status,exportMenu)
     if (categories.length) {
       folder.disabled=protectedEntry
       on(folder,'change',change)
@@ -880,6 +910,7 @@ export async function notebook({root, call, toast, openChat, initialFilter, proj
       },work,
       dirty:()=>drafts.has(draftKey),readonly:protectedEntry,change:patch=>{Object.assign(capturePatch,patch);change()},save:saveChanges})
     captureView=capture
+    capture.hidden=kind.value==='protocol'
     panel.append(format.view,validation,capture,block)
     renderStructured()
     if (!record) { name.focus(); return }

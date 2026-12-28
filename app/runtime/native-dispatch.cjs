@@ -12,6 +12,7 @@ for(const method of ['marketList','marketVisual','marketInspectFile','marketWork
 // Capture tokens own their work. Cancellation must run while a transcription is in progress.
 READ.add('marketToolPreferences');
 READ.add('marketImageLocation');
+READ.add('windows.workflowApp');
 READ.add('marketModelConfiguration');
 READ.add('marketMethodPreview');
 READ.add('researchOutputLibrary');

@@ -13,6 +13,20 @@ namespace Nexo.Windows
         static int Main()
         {
             const string document="https://nexo.local/index.html";
+            const string local="http://127.0.0.1:8067";
+            string secret=new String('a',64);
+            Check(Policy.WorkflowLogin(local,secret),"workflow login");
+            Check(!Policy.WorkflowLogin(local,secret+"x"),"invalid workflow password");
+            foreach(string other in new[]{"http://localhost:8067","https://127.0.0.1:8067",
+                "http://127.0.0.1:0","http://127.0.0.1:65536",
+                local+"/next",local+"@other.local",local+"?next"})
+                Check(!Policy.WorkflowLogin(other,secret),"reject other workflow origins");
+            Check(Policy.WorkflowResource(local,local+"/assets/app.js"),"workflow resource");
+            Check(Policy.WorkflowDownload(local,local+"/gradio_api/file=table.csv"),"workflow output");
+            foreach(string other in new[]{local+"0/file",local+"@other/file","http://127.0.0.1:8068/",document,
+                "file:///C:/file",local+@"/\other"})
+                Check(!Policy.WorkflowResource(local,other),"workflow view isolation");
+            Check(!Policy.WorkflowDownload(local,local+"/api/file"),"only file API downloads");
             Check(Policy.MayRequestMicrophone(document,"https://nexo.local/",true,true,false),"foreground recording");
             Check(!Policy.MayRequestMicrophone(document,document,false,true,false),"microphone requires gesture");
             Check(!Policy.MayRequestMicrophone(document,document,true,true,true),"no microphone in smoke");
@@ -21,6 +35,11 @@ namespace Nexo.Windows
             Check(!Policy.MayRequestMicrophone("file:///demo.html",document,true,true,false),"no file URL");
             Check(!Policy.MayRequestMicrophone(document,"https://nexo.local/child.html",true,true,false),"no child document");
             Check(Policy.SafeName("实验一.wav") && Policy.SafeName("录音.m4a"),"audio export names");
+            string gateway="nexo-managed-"+new String('a',64);
+            Check(Policy.ManagedID(gateway) && !Policy.IsProvider(gateway),"separate platform vault");
+            Check(!Policy.ManagedID(gateway+"/..") && !Policy.ManagedID("chatgpt"),"reject other vaults");
+            Check(Policy.ManagedToken("nexo_"+new String('x',32)),"platform format");
+            Check(!Policy.ManagedToken("nexo_short") && !Policy.ManagedToken("nexo_"+new String('x',241)),"platform length");
             var agent=new AgentSelection();
             const string bundle=@"C:\测试\工具.nexoagent";
             agent.Replace("notebookAttach",new[]{bundle});

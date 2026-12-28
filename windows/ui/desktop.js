@@ -49,7 +49,9 @@ export function desktop({ready,commands,running,drafts,filesUI}) {
     testLocalReader(){
       if(smoke!=='idle')return
       smoke='running'
-      import('./reader.js').then(m=>m.testLocalReader()).then(()=>smoke='ready',()=>smoke='failed')
+      Promise.all([import('./reader.js').then(m=>m.testLocalReader()),
+        import('./preferences.js').then(m=>m.testManagedPanel()),
+        import('./note-format.js').then(m=>m.testNoteEditor())]).then(()=>smoke='ready',()=>smoke='failed')
     }
   })})
   return run

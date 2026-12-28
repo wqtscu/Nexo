@@ -22,7 +22,9 @@ test('desktop notebook persists revisions, attachments and linked chat context w
   r=await h.notebookSave({project_id,id,expected_revision:r.revision,payload:{...r.payload,researchLinks:[{kind:'chat',chatId:chat.id}]}});
   const opened=await h.notebookOpenChat({project_id,id});assert.equal(opened.experimentContext.revision,r.revision);assert.equal(opened.experimentContext.notes,'Updated observation');assert.equal(opened.messages.length,0);
   await assert.rejects(h.notebookSave({project_id,id,expected_revision:r.revision,payload:{...r.payload,researchLinks:[{kind:'data',chatId:chat.id,id:'invalid'}]}}),/失效/);
-  const fixtureDir=path.join(dir,'pdf-fixtures');require('node:child_process').execFileSync(path.join(root,'work/.venv/bin/python'),['-B',path.join(__dirname,'literature-fixtures.py'),fixtureDir]);
+  const fixtureDir=path.join(dir,'pdf-fixtures');
+  const python=process.env.VOLTF_PYTHON||path.join(root,'work/.venv/bin/python');
+  require('node:child_process').execFileSync(python,['-B',path.join(__dirname,'literature-fixtures.py'),fixtureDir],{windowsHide:true});
   const lp=(await h.literatureProjectCreate({name:'Synthetic linked evidence'})).project;
   const job=await h.literatureImport({projectId:lp.id,paths:[path.join(fixtureDir,'battery.pdf')]});let result;
   for(let i=0;i<100;i++){result=await h.literatureJob({jobId:job.jobId});if(!['queued','running'].includes(result.status))break;await new Promise(r=>setTimeout(r,30));}

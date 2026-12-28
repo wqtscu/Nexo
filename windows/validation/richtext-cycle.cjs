@@ -6,7 +6,7 @@ const {execFileSync}=require('node:child_process')
 const {isolatedStudio}=require('./isolated-studio.cjs')
 async function main(){
  const {run}=await isolatedStudio('richtext')
- const {richMap,fromPlain,editRich,formatRange}=await import(pathToFileURL(path.resolve(__dirname,'../ui/note-format.js')))
+ const {richMap,fromPlain,editRich,formatRange,insertBlock,tableSection,protocolSection,exportNote}=await import(pathToFileURL(path.resolve(__dirname,'../ui/note-format.js')))
  const text='A01 · 合成验证\n浓度 2 mg L-1，H2O 25 °C\n🧪 符号 {a}\t\\super 与 β'
  const encoded=s=>Buffer.from(s,'ascii').toString('base64')
  const start=fromPlain(text)
@@ -88,7 +88,16 @@ async function main(){
   const title=await call('notebookSave',{project_id,id:opaque.id,expected_revision:opaque.revision,payload:{name:'仅修改标题'}})
   assert.equal(title.payload.notesRTF,complex)
   assert.equal(title.payload.notes,plain)
-  return {project_id,id,opaque:opaque.id}
+  const protocol=await call('notebookSave',{project_id,payload:{name:'方案甲',entryType:'protocol',status:'planned',
+    notes:revised,notesRTF:next.encoded,researchLinks:[]}})
+  const table=insertBlock(fromPlain('').map,'',0,0,tableSection(4,3))
+  const doc=insertBlock(table.map,table.text,table.caret,table.caret,protocolSection(protocol.payload))
+  const linked=await call('notebookSave',{project_id,payload:{name:'试验记录',entryType:'entry',status:'planned',
+    notes:doc.text,notesRTF:doc.encoded,researchLinks:[],protocolLinks:[{id:protocol.id,revision:protocol.revision,name:'错误名称'}]}})
+  const link={id:protocol.id,revision:protocol.revision,name:'方案甲'}
+  assert.deepEqual(linked.payload.protocolLinks,[link])
+  await call('notebookSave',{project_id,id:protocol.id,expected_revision:protocol.revision,payload:{name:'修订方案乙'}})
+  return {project_id,id,opaque:opaque.id,linked:linked.id,link,original:doc.encoded}
  })
  await run(async call=>{
   const state=await call('notebookState',{project_id:info.project_id})
@@ -97,6 +106,15 @@ async function main(){
   assert.equal(find(info.id).notes,text)
   assert.equal(find(info.opaque).notesRTF,complex)
   assert.equal(find(info.opaque).notes,plain)
+  const saved=find(info.linked)
+  assert.deepEqual(saved.protocolLinks,[info.link])
+  assert.equal(saved.notesRTF,info.original)
+  const map=richMap(saved.notesRTF,saved.notes)
+  assert.equal(map.rows.length,4)
+  assert.equal(map.runs[saved.notes.indexOf('H2O')+1].mask,32)
+  const printed=exportNote(saved.name,'',saved.notes,map)
+  assert.equal(richMap(printed,saved.name+'\n\n\n'+saved.notes).rows[3].cells.length,3)
+  console.log('PASS persisted table, pinned protocol revision, original style and standalone RTF after restart')
   console.log('PASS restart retained restored body, archival fields and opaque RTF bytes')
  })
 }

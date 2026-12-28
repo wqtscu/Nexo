@@ -24,7 +24,7 @@ namespace Nexo.Windows
         }
         string FilePath(string provider)
         {
-            if (!Policy.IsProvider(provider)) throw new ArgumentException("不支持此密钥提供商。");
+            if (!Policy.IsProvider(provider) && !Policy.ManagedID(provider)) throw new ArgumentException("不支持此密钥提供商。");
             return Path.Combine(folder,provider+".dpapi");
         }
         static byte[] Entropy(string provider) { return Encoding.UTF8.GetBytes("Nexo.windows.v1."+provider); }
@@ -60,6 +60,7 @@ namespace Nexo.Windows
         internal async Task<object> UpdateAsync(Obj args)
         {
             string provider=args.Get("provider");
+            if (!Policy.IsProvider(provider)) throw new ArgumentException();
             string path=FilePath(provider);
             await sequence.WaitAsync();
             try {
@@ -97,6 +98,34 @@ namespace Nexo.Windows
                     throw new IOException("无法保存密钥，已还原本地状态。");
                 }
                 return new {provider=provider,configured=key.Length>0};
+            } finally {sequence.Release();}
+        }
+
+        // The core derives this ID from the configured gateway. Never take a
+        // storage name, gateway address or verification flag from the WebView.
+        internal async Task ManagedAsync(string id,string operation,string token,Func<string,bool,Task> apply)
+        {
+            if(!Policy.ManagedID(id))throw new ArgumentException();
+            await sequence.WaitAsync();
+            try {
+                string previous=Read(id);
+                if(operation=="restore"){
+                    if(previous.Length>0)await apply(previous,false);
+                    return;
+                }
+                if(operation=="disconnect")token="";
+                else if(operation!="connect" || !Policy.ManagedToken(token))throw new ArgumentException();
+                var encrypted=token.Length==0 ? null : Protect(id,token);
+                await apply(token,encrypted!=null);
+                Exception failed=null;
+                try {
+                    if(encrypted==null)File.Delete(FilePath(id));
+                    else NativeDialogs.WriteAtomically(FilePath(id),encrypted);
+                } catch(Exception error){failed=error;}
+                if(failed!=null){
+                    await apply(previous,false);
+                    throw new IOException("平台凭证未能保存。",failed);
+                }
             } finally {sequence.Release();}
         }
     }

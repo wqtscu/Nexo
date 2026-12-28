@@ -1,3 +1,4 @@
+import {t as uiText} from './locale.js'
 // The backend's contract.cjs remains authoritative when saving. Mirror its compatibility
 // checks here to avoid offering impossible links or introducing cycles in the canvas.
 const entries=Object.entries, keys=Object.keys
@@ -5,8 +6,8 @@ const required=s=>s.required||keys(s.properties||{})
 const outputs=wf=>Object.fromEntries(entries(wf.outputs).map(([name,s])=>[name,s.schema]))
 const labels={integer:'整数',number:'数值',boolean:'布尔',array:'列表',object:'对象',file:'文件',string:'文本'}
 export function typeLabel(s){
- if(!s)return '未解析'
- return (s.items?typeLabel(s.items)+'列表':s.extensions?.join(' / ')||labels[s.type]||s.type)+(s.unit?' · '+s.unit:'')
+ if(!s)return uiText('未解析')
+ return (s.items?uiText('列表')+' · '+typeLabel(s.items):s.extensions?.join(' / ')||(Object.hasOwn(labels,s.type)?uiText(labels[s.type]):s.type))+(s.unit?' · '+s.unit:'')
 }
 export function compatible(s,t){
  if(!s||!t||(s.type!==t.type&&!(s.type==='integer'&&t.type==='number'))||s.nullable&&!t.nullable)return false
@@ -27,13 +28,13 @@ export function graph(wf,references=new Map()){
    edges.push({parent,port,id,key})
   }
  }
- add('inputs','流程输入',{},wf.inputs,{})
+ add('inputs',uiText('流程输入'),{},wf.inputs,{})
  for(const n of wf.nodes){
   const ref=n.use&&references.get(n.use.digest)
-  if(n.use&&!ref)throw Error('无法解析引用 '+n.use.id)
+  if(n.use&&!ref)throw Error(uiText('无法解析引用')+' '+n.use.id)
   add(n.id,n.title,ref?ref.inputs:n.inputs,ref?outputs(ref):n.outputs,n.bind,n)
  }
- add('outputs','流程输出',outputs(wf),{},Object.fromEntries(entries(wf.outputs).map(([k,v])=>[k,v.bind])))
+ add('outputs',uiText('流程输出'),outputs(wf),{},Object.fromEntries(entries(wf.outputs).map(([k,v])=>[k,v.bind])))
  const rows=[...items.values()]
  for(const edge of edges)items.get(edge.parent).after.add(edge.id)
  const levels=[]
@@ -43,7 +44,7 @@ export function graph(wf,references=new Map()){
  inputs.depth=0;levels.push([inputs])
  while(pending.size){
   const ready=[...pending].filter(it=>Object.values(it.bind).every(b=>!b.from||items.get(b.from.split('.')[0]).depth!=null))
-  if(!ready.length)throw Error('流程包含循环或找不到来源，无法排列。')
+  if(!ready.length)throw Error(uiText('流程包含循环或找不到来源，无法排列。'))
   for(const it of ready){it.depth=levels.length;pending.delete(it)}
   levels.push(ready)
  }
@@ -63,8 +64,8 @@ export function graph(wf,references=new Map()){
  return {rows,items,levels,edges,canConnect,sources}
 }
 export function rewire(workflow,g,id,key,binding){
- if(binding.from&&!g.canConnect(binding.from,id,key))throw Error('无法建立此连接，请检查类型、单位和上下游关系。')
- if(!g.items.get(id)?.ins[key])throw Error('输入端口不存在，请重新载入草稿。')
+ if(binding.from&&!g.canConnect(binding.from,id,key))throw Error(uiText('无法建立此连接，请检查类型、单位和上下游关系。'))
+ if(!g.items.get(id)?.ins[key])throw Error(uiText('输入端口不存在，请重新载入草稿。'))
  const next=structuredClone(workflow)
  if(id==='outputs')next.outputs[key].bind=binding
  else next.nodes.find(n=>n.id===id).bind[key]=binding
@@ -72,8 +73,8 @@ export function rewire(workflow,g,id,key,binding){
 }
 export function removeStep(workflow,g,id){
  const it=g.items.get(id)
- if(!it?.node||workflow.nodes.length<=1)throw Error('至少需要保留一个步骤。')
- if([...it.after].some(k=>k!=='outputs'))throw Error('其他步骤仍使用此输出，请先更换它们的输入来源。')
+ if(!it?.node||workflow.nodes.length<=1)throw Error(uiText('至少需要保留一个步骤。'))
+ if([...it.after].some(k=>k!=='outputs'))throw Error(uiText('其他步骤仍使用此输出，请先更换它们的输入来源。'))
  const next=structuredClone(workflow)
  next.nodes=next.nodes.filter(n=>n.id!==id)
  for(const [name,v] of entries(next.outputs)){
@@ -81,7 +82,7 @@ export function removeStep(workflow,g,id){
   delete next.outputs[name]
   for(const sample of next.examples||[])sample.checks=sample.checks.filter(c=>c.port!==name)
  }
- if(!keys(next.outputs).length)throw Error('请先把至少一个流程输出连接到其他步骤。')
+ if(!keys(next.outputs).length)throw Error(uiText('请先把至少一个流程输出连接到其他步骤。'))
  return next
 }
 
@@ -110,12 +111,12 @@ export function canvas(g,active,group,zoom,esc){
  }
  const body=g.rows.map(it=>{
   const node=it.node
-  const role=!node?(it.id==='inputs'?'输入':'输出'):node.draftRole?'待定义':node.use?'引用':'Python'
+  const role=!node?(it.id==='inputs'?uiText('输入'):uiText('输出')):node.draftRole?uiText('待定义'):node.use?uiText('引用'):'Python'
   function ports(names,side){
    return `<div class="wf-ports ${side}">`+names.map(name=>{
     const key=it.id+'.'+name
     const isIn=side==='in', spec=(isIn?it.ins:it.outs)[name]
-    const hint=(isIn?'输入':'输出')+' '+key+' · '+typeLabel(spec)
+    const hint=(isIn?uiText('输入'):uiText('输出'))+' '+key+' · '+typeLabel(spec)
     return `<button data-${side}="${esc(key)}" ${isIn?'':'draggable="true"'} aria-label="${esc(hint)}" title="${esc(hint)}"><span>${esc(name)}</span></button>`
    }).join('')+'</div>'
   }

@@ -106,6 +106,22 @@ python3 -B scripts/restore-studies.py --astronomy /path/to/Pantheon+SH0ES.dat --
 
 不同开发者用各自的 GitHub 和 Codex 登录，通过 [Fork 和 PR 协作](../CONTRIBUTING.md)。每个任务从官方 `develop` 创建独立分支。手机、桌面和共享逻辑在工单中分配负责人，跨端约定有变更时共同确认输入、输出和兼容性。多人不必共享一个 Dot、电脑账户或模型订阅。
 
+### Windows 配套应用和离线试跑
+
+「预览 Gradio 应用」和支持此界面的已安装工具使用单独的本地服务。计算仍在 Windows 科学运行时的 AppContainer 内进行。草稿按修订号回读，已发布版本按摘要匹配。关闭私密 WebView2 窗口时停止服务。其他电脑需单独准备界面依赖，普通聊天和「表单预览」无需该环境。
+
+在 Windows x64 上用 Python 3.11 下载依赖后，即可离线安装。安装脚本核对 [锁定清单](../windows/gradio-runtime.json) 中的 CPython 包和每个 wheel 的 SHA-256，只写入新目录。默认使用启动 Nexo 的账户下的 `%LOCALAPPDATA%\Nexo\runtimes\gradio-6.8.0`。测试配置使用独立目录时，可通过 `--output` 指定新目录，并在启动前把 `NEXO_GRADIO_PYTHON` 设为其中 `python.exe` 的绝对路径。
+
+```powershell
+$source = 'build\gradio-source'
+New-Item -ItemType Directory -Path "$source\wheels" -Force | Out-Null
+Invoke-WebRequest -Uri 'https://api.nuget.org/v3-flatcontainer/python/3.11.8/python.3.11.8.nupkg' -OutFile "$source\python.3.11.8.nupkg"
+py -3.11 -I -B -m pip --isolated download --only-binary=:all: --no-deps --dest "$source\wheels" -r requirements-gradio.txt colorama==0.4.6
+py -3.11 -I -B -X utf8 windows/provision-gradio.py $source
+```
+
+在解压后的 Windows 程序目录中执行 `& .\runtime\node\node.exe --no-warnings .\windows\validation\workflow-app.cjs`。该项独立于常规离线验收，使用临时草稿和扩展检查匿名访问被拒、滑块、试跑历史、中文文件名上传、隐藏输出、CSV 下载和服务清理。原生窗口另测打开、计算、另存和返回。
+
 ### Windows 安装版与 GitHub 同步核对
 
 推送后在干净的同名分支执行以下检查，保留本次 ZIP、同目录的 `.sha256` 文件和离线验收报告。路径替换成本机对应位置。

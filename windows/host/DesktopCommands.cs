@@ -9,6 +9,7 @@ namespace Nexo.Windows
     internal sealed partial class NexoWindow
     {
         readonly MenuStrip menu = new MenuStrip { Dock = DockStyle.Top, AccessibleName="主菜单" };
+        string interfaceLanguage="zh-Hans";
         ToolStripMenuItem searchItem, settingsItem;
         bool checkingExit, approvedExit;
 
@@ -38,6 +39,7 @@ namespace Nexo.Windows
         {
             int index=Array.IndexOf(new[]{"zh-Hans","zh-Hant","en","ja","ko"},language);
             if(index<0)return false;
+            interfaceLanguage=language;
             var labels=Wire.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root,"shared","locales","ui.json"))).Child(language);
             // Only local packaged labels can change native menu text. Preserve all access keys.
             var extra=new System.Collections.Generic.Dictionary<string,string[]> {
@@ -217,6 +219,8 @@ namespace Nexo.Windows
                 const get=id=>p.querySelector('#'+id),entry=get('chatGPTEntry');
                 const policy=get('networkPolicy');
                 if(!entry?.getClientRects().length || policy?.value!=='offline')return false;
+                if(get('modelConnection').querySelector('option[value=managed]') || get('platformToken').getClientRects().length ||
+                   get('keyWrite')?.closest('details')?.open!==false || get('keyMode').value!=='save')return false;
                 entry.click();
                 const login=get('chatGPTLogin');
                 policy.value='cloud';
