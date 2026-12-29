@@ -28,6 +28,14 @@ fun main() {
     check(emptyNext.proposed.next == body)
 
     val fastEdit = record.copy(updatedAt = record.nextUpdate(1_800L))
+    check(!record.hasEdits(record))
+    val padded = record.copy(title = "  夹具复核\n", project = " A ")
+    check(!padded.hasEdits(record) && !record.hasEdits(padded))
+    check(padded.forEditorSave() == record)
+    check(padded.copy(next = record.next + " ").hasEdits(record))
+    check(record.copy(project = "a").hasEdits(record))
+    check(record.hasEdits(null))
+    check((parse(reply, padded) as DesktopPaste.Suggestion).proposed == padded.copy(next = record.next + "\n" + body))
     check(fastEdit.updatedUtc == "1970-01-01T00:00:02Z")
     check(record.nextUpdate(1L) == 2_000L && record.nextUpdate(5_002L) == 5_002L)
     check(parse(reply, fastEdit) is DesktopPaste.Rejected)
@@ -54,14 +62,19 @@ fun main() {
     check(record.copy(title = record.title + padding + "🧪").asPlainText().length == 6000)
     check(record.copy(title = record.title + padding + "🧪x").asPlainText().length == 6001)
 
-    val grouped = listOf(
+    val records = listOf(
         record, minimal.copy(id = "blank", project = " \n"), record.copy(id = "same", project = " A ", reviewed = false),
         record.copy(id = "case", project = "a"), record.copy(id = "named", project = "未归档"),
-    ).projects()
+    )
+    val grouped = records.projects()
     check(grouped.keys.toList() == listOf("A", "", "a", "未归档"))
     check(grouped.getValue("A").filterNot { it.reviewed }.single().id == "same")
     check(grouped.getValue("").single().id == "blank")
     check(grouped.getValue("未归档").single().id == "named")
+    check(records.projects("  a ").keys.toList() == listOf("A", "a"))
+    check(records.projects("归档").keys.toList() == listOf("", "未归档"))
+    check(records.projects("夹具").isEmpty())
+    check(records.projects("A").getValue("A") == grouped.getValue("A"))
 
     val firstLine = "组".repeat(47) + "🧪"
     val transcript = " \r\n  " + firstLine + "讨论\r\n下一步：核查\n状态：已复核"
@@ -70,6 +83,13 @@ fun main() {
     check(!imported.reviewed && imported.next.isEmpty() && imported.project == "A")
     check(imported.createdAt == 0L && imported.updatedAt == 0L)
     check(createDraft("", "A").project == "A" && createDraft("", "").title.isEmpty())
+    val joined = "A".repeat(47) + "👩‍💻"
+    check(createDraft(joined + "B", "").title == joined)
+    for (separator in "\r\n\u000B\u000C\u0085\u2028\u2029") {
+        val raw = "$separator  第一行$separator 第二行"
+        val noteDraft = createDraft(raw, "")
+        check(noteDraft.title == "第一行" && noteDraft.observation == raw)
+    }
     check(Capture.entries.map { it.title } == listOf("实验观察", "异常排查", "组会猜想", "学术会议"))
     check(minimal.missingField == MissingField.Observation)
     check(imported.missingField == MissingField.Reason)

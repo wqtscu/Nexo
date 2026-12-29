@@ -1,11 +1,9 @@
 package org.nexo.field
 
 import android.content.ClipData
-import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.os.PersistableBundle
 import android.widget.Toast
@@ -89,17 +87,19 @@ internal fun pasteFromDesktop(context: Context, notebook: Notebook) {
     }
 }
 
-internal fun copyRecord(context: Context, notebook: Notebook, plain: String) {
-    try {
+internal fun copyRecord(context: Context, notebook: Notebook, plain: String): Boolean {
+    return try {
         val clipboard = checkNotNull(context.getSystemService(ClipboardManager::class.java))
         val clip = ClipData.newPlainText("Nexo · 现场记录", plain)
         clip.description.extras = PersistableBundle().apply {
-            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+            // ClipDescription.EXTRA_IS_SENSITIVE is only declared from API 33.
+            putBoolean("android.content.extra.IS_SENSITIVE", true)
         }
         clipboard.setPrimaryClip(clip)
-        if (Build.VERSION.SDK_INT < 33) notebook.message = "已复制整条记录。"
+        true
     } catch (_: RuntimeException) {
         notebook.message = "无法复制记录。请使用下方分享按钮。"
+        false
     }
 }
 
@@ -116,7 +116,7 @@ internal fun shareText(context: Context, notebook: Notebook, plain: String) {
 }
 
 @Composable
-private fun Workspace(notebook: Notebook) {
+internal fun Workspace(notebook: Notebook) {
     val context = LocalContext.current
     val selected = notebook.selected
     val imported = notebook.importText

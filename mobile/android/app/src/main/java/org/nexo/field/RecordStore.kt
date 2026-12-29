@@ -4,8 +4,10 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import java.io.Closeable
 
-internal class RecordStore(context: Context) : SQLiteOpenHelper(context, "field.db", null, 1) {
+// On Android 8.0 SQLiteOpenHelper has close() but does not implement AutoCloseable.
+internal class RecordStore(context: Context, name: String) : SQLiteOpenHelper(context, name, null, 1), Closeable {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """CREATE TABLE records (

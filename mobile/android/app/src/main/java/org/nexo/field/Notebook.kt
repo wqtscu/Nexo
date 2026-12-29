@@ -13,7 +13,9 @@ import kotlinx.coroutines.withContext
 
 internal enum class Tab(val label: String) { Field("现场"), Follow("跟进"), Projects("项目") }
 
-class Notebook(app: Application) : AndroidViewModel(app) {
+class Notebook internal constructor(app: Application, private val databaseName: String) : AndroidViewModel(app) {
+    constructor(app: Application) : this(app, "field.db")
+
     var records by mutableStateOf(emptyList<FieldRecord>())
         private set
     var busy by mutableStateOf(false)
@@ -44,6 +46,11 @@ class Notebook(app: Application) : AndroidViewModel(app) {
     var confirmDiscard by mutableStateOf(false)
 
     val selected: FieldRecord? get() = records.firstOrNull { it.id == selectedId }
+    internal val pendingOnly: Boolean get() = (tab == Tab.Follow && !showReviewed) || projectPending
+
+    internal fun chooseTemplate(template: Capture?) {
+        if (draft != null && !busy) capture = template
+    }
 
     init { load() }
 
@@ -54,7 +61,7 @@ class Notebook(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 records = withContext(Dispatchers.IO) {
-                    RecordStore(getApplication()).use { it.all() }
+                    RecordStore(getApplication(), databaseName).use { it.all() }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -147,7 +154,7 @@ class Notebook(app: Application) : AndroidViewModel(app) {
             preview -> preview = false
             suggestion != null -> confirmDiscard = true
             editing != null -> {
-                if (editing == (selected ?: FieldRecord(id = editing.id, project = project.orEmpty()))) draft = null
+                if (!editing.hasEdits(selected ?: FieldRecord(id = editing.id, project = project.orEmpty()))) draft = null
                 else confirmDiscard = true
             }
             selectedId != null -> selectedId = null
@@ -157,7 +164,16 @@ class Notebook(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun save(record: FieldRecord) {
+    fun saveDraft() {
+        val editing = draft ?: return
+        if (editing.hasEdits(selected)) save(editing.forEditorSave())
+    }
+
+    internal fun toggleReview(record: FieldRecord) {
+        save(record.copy(reviewed = !record.reviewed), closeDetail = tab == Tab.Follow || projectPending)
+    }
+
+    private fun save(record: FieldRecord, closeDetail: Boolean = false) {
         if (busy || loadFailed || record.title.isBlank()) return
         if (!record.fitsByteLimit()) {
             message = SIZE_WARNING
@@ -166,7 +182,6 @@ class Notebook(app: Application) : AndroidViewModel(app) {
         val now = record.nextUpdate(System.currentTimeMillis())
         val new = record.createdAt == 0L
         val saved = record.copy(
-            title = if (suggestion != null) record.title else record.title.trim(),
             createdAt = if (new) now else record.createdAt,
             updatedAt = now,
         )
@@ -174,7 +189,7 @@ class Notebook(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 val refreshedRecords = withContext(Dispatchers.IO) {
-                    RecordStore(getApplication()).use { store ->
+                    RecordStore(getApplication(), databaseName).use { store ->
                         if (store.save(saved, if (new) null else record.updatedAt)) null else store.all()
                     }
                 }
@@ -193,7 +208,7 @@ class Notebook(app: Application) : AndroidViewModel(app) {
                 if (suggestion != null) message = "已追加到原记录的「下一步」。"
                 draft = null
                 suggestion = null
-                selectedId = saved.id
+                selectedId = if (closeDetail) null else saved.id
                 if (new) stopSearch()
             } catch (e: CancellationException) {
                 throw e

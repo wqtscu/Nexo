@@ -61,6 +61,12 @@ data class FieldRecord(
     val updatedUtc: String get() = Instant.ofEpochMilli(updatedAt).truncatedTo(ChronoUnit.SECONDS).toString()
     val projectKey: String get() = project.trim()
 
+    internal fun forEditorSave(): FieldRecord = copy(title = title.trim(), project = projectKey)
+
+    // Changes to writing prompts and trimmed margins must not expire a desktop reply.
+    internal fun hasEdits(original: FieldRecord?): Boolean =
+        original == null || forEditorSave() != original.forEditorSave()
+
     internal val missingField: MissingField? get() = when {
         observation.isBlank() -> MissingField.Observation
         reason.isBlank() -> MissingField.Reason
@@ -127,10 +133,20 @@ data class FieldRecord(
 }
 
 /** Records arrive newest first. Blank is its own key, distinct from a project named 未归档. */
-internal fun List<FieldRecord>.projects(): Map<String, List<FieldRecord>> = groupBy { it.projectKey }
+internal fun List<FieldRecord>.projects(query: String = ""): Map<String, List<FieldRecord>> {
+    val groups = groupBy { it.projectKey }
+    val term = query.trim()
+    return if (term.isEmpty()) groups else groups.filterKeys {
+        it.ifEmpty { "未归档" }.contains(term, ignoreCase = true)
+    }
+}
+
+// Older Android regex engines can split a joined emoji at the zero-width joiner.
+private val titleCharacter = Regex("""\X(?:\u200D\X)*""")
 
 internal fun createDraft(text: String, project: String): FieldRecord {
-    val first = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
-    val titleEnd = first.offsetByCodePoints(0, minOf(48, first.codePointCount(0, first.length)))
-    return FieldRecord(title = first.substring(0, titleEnd), observation = text, project = project)
+    val first = text.trimStart { it.isWhitespace() || it == '\u0085' }
+        .takeWhile { it !in "\r\n\u000B\u000C\u0085\u2028\u2029" }.trimEnd()
+    val title = titleCharacter.findAll(first).take(48).joinToString("") { it.value }
+    return FieldRecord(title = title, observation = text, project = project)
 }

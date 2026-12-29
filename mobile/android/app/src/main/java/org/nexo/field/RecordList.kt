@@ -34,7 +34,7 @@ internal fun formatTime(value: Long): String = Instant.ofEpochMilli(value)
     .atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("yyyy.MM.dd  HH:mm"))
 
 @Composable
-private fun ListHeader(book: Notebook) {
+private fun ListHeader(book: Notebook, projectIndex: Boolean) {
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp).heightIn(min = 62.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -55,7 +55,7 @@ private fun ListHeader(book: Notebook) {
         if (book.records.isNotEmpty()) {
             IconButton(onClick = { if (book.searching) book.stopSearch() else book.searching = true }) {
                 if (book.searching) Icon(painterResource(R.drawable.ic_close), "结束查找")
-                else Icon(painterResource(R.drawable.ic_search), "查找记录")
+                else Icon(painterResource(R.drawable.ic_search), if (projectIndex) "查找项目" else "查找记录")
             }
         }
         IconButton(onClick = { book.guide = true }, enabled = !book.busy) {
@@ -66,7 +66,7 @@ private fun ListHeader(book: Notebook) {
         val focus = remember { FocusRequester() }
         OutlinedTextField(
             value = book.query, onValueChange = { book.query = it },
-            placeholder = { Text("查找标题、批次或内容") },
+            placeholder = { Text(if (projectIndex) "搜索项目或批次" else "查找标题、批次或内容") },
             singleLine = true, shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
                 .focusRequester(focus),
@@ -143,7 +143,7 @@ private fun Welcome(book: Notebook) {
 }
 
 @Composable
-private fun ActionRow(title: String, subtitle: String, icon: Int, onOpen: () -> Unit) {
+private fun ActionRow(title: String, subtitle: String, icon: Int, latest: String? = null, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 14.dp),
@@ -160,6 +160,11 @@ private fun ActionRow(title: String, subtitle: String, icon: Int, onOpen: () -> 
             Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(3.dp))
             Caption(subtitle)
+            if (latest != null) {
+                Spacer(Modifier.height(4.dp))
+                Text("最近 · $latest", style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, color = colors.onSurfaceVariant)
+            }
         }
         Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(18.dp), tint = colors.outline)
     }
@@ -264,20 +269,20 @@ internal fun RecordList(book: Notebook, modifier: Modifier, wide: Boolean) {
     val projectIndex = tab == Tab.Projects && project == null
     val records = book.records
     val visible = remember(records, tab, project, book.projectPending, book.showReviewed, query) {
-        records.filter { record ->
+        if (projectIndex) emptyList() else records.filter { record ->
             val inScope = when (tab) {
                 Tab.Field -> true
                 Tab.Follow -> book.showReviewed == record.reviewed
-                Tab.Projects -> project == null || (record.projectKey == project && (!book.projectPending || !record.reviewed))
+                Tab.Projects -> record.projectKey == project && (!book.projectPending || !record.reviewed)
             }
             inScope && record.matches(query)
         }
     }
-    val groups = remember(visible, projectIndex) {
-        if (projectIndex) visible.projects().entries.toList() else emptyList()
+    val groups = remember(records, projectIndex, query) {
+        if (projectIndex) records.projects(query).entries.toList() else emptyList()
     }
     Column(modifier) {
-        ListHeader(book)
+        ListHeader(book, projectIndex)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             when {
                 book.loadFailed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -298,14 +303,15 @@ internal fun RecordList(book: Notebook, modifier: Modifier, wide: Boolean) {
                                         Tab.Follow -> FollowActions(book, records.count { !it.reviewed })
                                         Tab.Projects -> ProjectActions(book)
                                     }
-                                } else Caption("找到 ${visible.size} 条记录")
+                                } else Caption(if (projectIndex) "找到 ${groups.size} 个项目" else "找到 ${visible.size} 条记录")
                                 if (tab == Tab.Follow || project != null) StatusFilter(book)
                             }
                         }
-                        if (visible.isEmpty() && (book.searching || tab == Tab.Follow || project != null)) {
+                        if (visible.isEmpty() && groups.isEmpty() && (book.searching || tab == Tab.Follow || project != null)) {
                             item {
                                 Column(Modifier.padding(vertical = 30.dp)) {
                                     Caption(when {
+                                        projectIndex -> "没有匹配的项目，试试其他项目名或批次。"
                                         book.searching -> "没有匹配的记录，试试其他关键词或筛选条件。"
                                         tab == Tab.Follow && book.showReviewed -> "已复核的记录会保留在这里，随时可以重新跟进。"
                                         else -> "暂无待跟进的记录。新建记录后就能在这里继续核对。"
@@ -318,8 +324,8 @@ internal fun RecordList(book: Notebook, modifier: Modifier, wide: Boolean) {
                                 val pending = grouped.count { !it.reviewed }
                                 ActionRow(
                                     title = name.ifEmpty { "未归档" },
-                                    subtitle = if (query.isEmpty()) "${grouped.size} 条记录  ·  $pending 条待跟进"
-                                        else "匹配 ${grouped.size} 条  ·  打开全部记录",
+                                    subtitle = "${grouped.size} 条记录  ·  $pending 条待跟进",
+                                    latest = grouped.first().title,
                                     icon = if (name.isEmpty()) R.drawable.ic_field else R.drawable.ic_folder,
                                 ) { if (!book.busy) book.openProject(name) }
                             }
@@ -327,7 +333,7 @@ internal fun RecordList(book: Notebook, modifier: Modifier, wide: Boolean) {
                             items(visible, key = { it.id }) { record ->
                                 Entry(
                                     record, wide && book.selectedId == record.id, query,
-                                    pending = tab == Tab.Follow || book.projectPending,
+                                    pending = book.pendingOnly,
                                 ) { if (!book.busy) book.selectedId = record.id }
                             }
                         }
