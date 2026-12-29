@@ -28,6 +28,14 @@ struct FieldRecord: Codable, Identifiable, Equatable {
     var hasTitle: Bool { !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     static let desktopTextLimit = 6_000
 
+    // Compare exactly what the editor would save. Whitespace in the body is evidence.
+    fileprivate var editorValue: FieldRecord {
+        var result = self
+        result.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        result.project = projectKey
+        return result
+    }
+
     // This limit applies to a single record's original fields, before export formatting.
     // Existing archives remain readable even when an older entry exceeds the limit.
     private struct TextTooLarge: LocalizedError {
@@ -99,9 +107,9 @@ struct RecordDraft: Identifiable {
     var id: UUID { entry.id }
     var changed: Bool {
         if let suggestion { return !suggestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        if let original { return entry != original }
-        return entry.project != inheritedProject ||
-            [entry.title, entry.observation, entry.reason, entry.next].contains { !$0.isEmpty }
+        if let original { return entry.editorValue != original.editorValue }
+        return entry.projectKey != inheritedProject || entry.hasTitle ||
+            [entry.observation, entry.reason, entry.next].contains { !$0.isEmpty }
     }
 
     init(existing: FieldRecord? = nil, pastedText: String = "", template: CaptureTemplate? = nil,
@@ -114,8 +122,8 @@ struct RecordDraft: Identifiable {
 
     init(continuing project: String) {
         self.init()
-        inheritedProject = project
         entry.project = project
+        inheritedProject = entry.projectKey
     }
 
     var suggestionProblem: String? {
@@ -130,10 +138,7 @@ struct RecordDraft: Identifiable {
     func entryForSave() throws -> FieldRecord {
         guard let suggestion else {
             try entry.validateTextSize()
-            var updated = entry
-            updated.title = updated.title.trimmingCharacters(in: .whitespacesAndNewlines)
-            updated.project = updated.project.trimmingCharacters(in: .whitespacesAndNewlines)
-            return updated
+            return entry.editorValue
         }
         guard var updated = original else { throw DesktopSuggestion.Issue.unknown }
         let body = try DesktopSuggestion.validatedBody(suggestion)

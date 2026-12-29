@@ -150,8 +150,13 @@ final class FieldJournalTests: XCTestCase {
         tap(app.buttons["关闭"])
     }
 
+    // Floating iPad tabs are buttons outside the TabBar accessibility hierarchy.
+    private func selectTab(_ label: String) {
+        tap(app.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch)
+    }
+
     private func checkProject() {
-        tap(app.tabBars.buttons["项目"])
+        selectTab("项目")
         let group = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", project)).firstMatch
         tap(group)
@@ -193,7 +198,7 @@ final class FieldJournalTests: XCTestCase {
         checkResearchQuestion()
         checkProject()
 
-        tap(app.tabBars.buttons["跟进"])
+        selectTab("跟进")
         checkExcerpt(next)
         tap(row)
         XCTAssertTrue(app.buttons["标记已复核"].waitForExistence(timeout: 10))
@@ -218,7 +223,7 @@ final class FieldJournalTests: XCTestCase {
                                 "-NexoDarkPreview"]
         XCUIDevice.shared.appearance = .dark
         app.launch()
-        tap(app.tabBars.buttons["跟进"])
+        selectTab("跟进")
         checkExcerpt(next)
         XCTAssertEqual(XCUIDevice.shared.appearance, .dark)
         capture("05-dark", dark: true)
@@ -238,14 +243,68 @@ final class FieldJournalTests: XCTestCase {
             XCTAssertTrue(app.buttons["移回待跟进"].waitForExistence(timeout: 10))
             let latest = try checkPreview(status: "已复核")
             XCTAssertEqual(latest.id, original.id)
+            checkTrimmedEdit()
             try checkReviewedHandoff(id: latest.id, time: latest.time)
         }
         #endif
     }
 
+    func testSavingUnderAnotherProjectOpensTheRecordAndItsProject() throws {
+        continueAfterFailure = false
+        let source = "Batch \(Int.random(in: 100000...999999))"
+        let imported = title + "\nRepeat control"
+        let newTitle = "Study \(Int.random(in: 100000...999999))"
+        app.launch()
+        tap(app.buttons["field.import"])
+        let text = app.descendants(matching: .any)["import.text"].firstMatch
+        tap(text)
+        text.typeText(imported)
+        tap(app.buttons["import.prepare"])
+        let save = app.buttons["field.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10))
+        enter(source, in: "项目或批次")
+        tap(save)
+        tap(row)
+        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts[imported].exists)
+
+        selectTab("项目")
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", source)).firstMatch)
+        tap(app.buttons["project.create"])
+        let project = app.textFields["field.project"]
+        XCTAssertTrue(project.waitForExistence(timeout: 10))
+        XCTAssertEqual(project.value as? String, source)
+        enter(newTitle, in: "标题")
+        project.tap()
+        project.typeText("B")
+        let destination = try XCTUnwrap(project.value as? String)
+        XCTAssertNotEqual(destination, source)
+        tap(save)
+        XCTAssertTrue(app.buttons["分享预览"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts[newTitle].exists)
+        XCTAssertTrue(app.staticTexts[destination].exists)
+        tap(app.navigationBars.buttons.firstMatch)
+        XCTAssertTrue(app.buttons["project.create"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts[destination].exists)
+        checkExcerpt(newTitle)
+        XCTAssertFalse(row.exists)
+    }
+
     #if targetEnvironment(simulator)
+    private func checkTrimmedEdit() {
+        tap(app.buttons["编辑"])
+        let field = app.textFields["field.project"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        field.typeText(" ")
+        XCTAssertEqual(field.value as? String, project + " ")
+        XCTAssertFalse(app.buttons["field.save"].isEnabled)
+        tap(app.buttons["取消"])
+        XCTAssertTrue(app.buttons["field.save"].waitForNonExistence(timeout: 5))
+    }
+
     private func checkReviewedHandoff(id: UUID, time: Date) throws {
-        tap(app.tabBars.buttons["跟进"])
+        selectTab("跟进")
         let paste = app.descendants(matching: .any)["followup.paste"]
         XCTAssertTrue(paste.waitForExistence(timeout: 10))
         XCTAssertFalse(row.exists)

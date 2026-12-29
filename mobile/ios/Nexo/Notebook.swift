@@ -72,6 +72,8 @@ final class Notebook: ObservableObject {
         guard !unavailable else { throw Issue.invalid }
         let current = entries.first { $0.id == draft.id }
         guard draft.original == current else { throw Issue.conflict }
+        // A no-op editor save must keep the version used by pending desktop replies.
+        if current != nil && draft.suggestion == nil && !draft.changed { return }
         var updated = try draft.entryForSave()
         guard updated.hasTitle else { throw Issue.missingTitle }
         // The handoff exposes whole UTC seconds. Never reuse an exported version.

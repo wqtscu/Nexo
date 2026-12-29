@@ -190,6 +190,35 @@ final class HandoffTests: XCTestCase {
         }
     }
 
+    func testTrimmedTitleAndProjectDoNotExpireDesktopSuggestions() throws {
+        try withNotebook { notebook, folder, record in
+            let pending = reply(record)
+            var edit = RecordDraft(existing: record)
+            edit.entry.title = "  " + record.title + "\n"
+            XCTAssertFalse(edit.changed)
+            edit.entry.project = "\t" + record.project + " "
+            XCTAssertFalse(edit.changed)
+            var legacy = RecordDraft(existing: edit.entry)
+            legacy.entry = record
+            XCTAssertFalse(legacy.changed)
+            try notebook.save(edit, now: instant.addingTimeInterval(60))
+            XCTAssertEqual(Notebook(folder: folder).entries, [record])
+            XCTAssertEqual(try notebook.draftForPaste(pending).original, record)
+
+            edit.entry.observation += " "
+            XCTAssertTrue(edit.changed)
+            try notebook.save(edit, now: instant)
+            let updated = try XCTUnwrap(Notebook(folder: folder).entries.first)
+            XCTAssertEqual(updated.title, record.title)
+            XCTAssertEqual(updated.project, record.project)
+            XCTAssertEqual(updated.observation, edit.entry.observation)
+            XCTAssertGreaterThan(updated.updatedAt, record.updatedAt)
+            XCTAssertThrowsError(try notebook.draftForPaste(pending)) { error in
+                XCTAssertEqual(error as? DesktopSuggestion.Issue, .stale)
+            }
+        }
+    }
+
     func testSameSecondEditsClockRollbackAndStaleDraftConflict() throws {
         try withNotebook { notebook, folder, record in
             let oldDraft = try notebook.draftForPaste(reply(record))

@@ -4,9 +4,10 @@ struct Projects: View {
     @EnvironmentObject private var notebook: Notebook
     @State private var query = ""
     @State private var draft: RecordDraft?
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if notebook.unavailable {
                     NotebookUnavailable()
@@ -29,9 +30,23 @@ struct Projects: View {
                 ToolbarItem(placement: .topBarTrailing) { GuideButton() }
             }
             .navigationDestination(for: String.self) { name in
-                ProjectRecords(name: name)
+                ProjectRecords(name: name) { draft = RecordDraft(continuing: name) }
             }
-            .sheet(item: $draft) { RecordEditor(initial: $0) }
+            .navigationDestination(for: UUID.self) { id in
+                RecordPreview(id: id, pendingOnly: false)
+            }
+        }
+        .sheet(item: $draft) { item in
+            RecordEditor(initial: item) {
+                // The writer can change the prefilled project. Back should open
+                // the project that actually contains the saved record.
+                guard let saved = notebook.entries.first(where: { $0.id == item.id }) else { return }
+                query = ""
+                var destination = NavigationPath()
+                destination.append(saved.projectKey)
+                destination.append(saved.id)
+                path = destination
+            }
         }
     }
 
@@ -68,8 +83,8 @@ struct Projects: View {
 
 private struct ProjectRecords: View {
     let name: String
+    let create: () -> Void
     @EnvironmentObject private var notebook: Notebook
-    @State private var draft: RecordDraft?
     @State private var pendingOnly = false
 
     var body: some View {
@@ -88,9 +103,7 @@ private struct ProjectRecords: View {
                             Text("编辑记录并补上项目或批次，即可归档。")
                                 .font(.callout).foregroundStyle(.secondary)
                         }
-                        Button {
-                            draft = RecordDraft(continuing: name)
-                        } label: {
+                        Button(action: create) {
                             Label(name.isEmpty ? "新建记录" : "继续记录此项目", systemImage: "square.and.pencil")
                         }
                         .buttonStyle(FieldAction()).accessibilityIdentifier("project.create")
@@ -121,8 +134,5 @@ private struct ProjectRecords: View {
         }
         .navigationTitle("项目记录").navigationBarTitleDisplayMode(.inline)
         .background(Color.paper.ignoresSafeArea())
-        .sheet(item: $draft) { item in
-            RecordEditor(initial: item) { pendingOnly = false }
-        }
     }
 }
