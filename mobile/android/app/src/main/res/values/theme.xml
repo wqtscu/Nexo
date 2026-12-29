@@ -1,13 +1,13 @@
 <resources>
     <string name="app_name">Nexo</string>
-    <color name="canvas">#FBFAF5</color>
+    <color name="canvas">#FAFAF6</color>
     <color name="brand_ink">#101938</color>
     <bool name="light_icons_background">true</bool>
     <style name="Theme.NexoBase" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/canvas</item>
         <item name="android:statusBarColor">@color/canvas</item>
         <item name="android:windowLightStatusBar">@bool/light_icons_background</item>
-        <item name="android:colorAccent">#146558</item>
+        <item name="android:colorAccent">#04635C</item>
     </style>
     <style name="Theme.Nexo" parent="Theme.NexoBase">
         <item name="android:navigationBarColor">@color/brand_ink</item>

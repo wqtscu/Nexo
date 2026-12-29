@@ -6,6 +6,14 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Package the same artwork as the iOS icon without keeping another copy in source control.
+val brandResources = layout.buildDirectory.dir("generated/res/nexoBrand")
+val prepareBrandIcon by tasks.registering(Sync::class) {
+    from(rootProject.file("../../resources/brand/Nexo.png"))
+    into(brandResources.map { it.dir("drawable-nodpi") })
+    rename { "nexo_owl.png" }
+}
+
 android {
     namespace = "org.nexo.field"
     compileSdk = 35
@@ -20,11 +28,14 @@ android {
     }
 
     buildFeatures { compose = true }
+    sourceSets.getByName("main").res.srcDir(brandResources)
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+tasks.named("preBuild") { dependsOn(prepareBrandIcon) }
 
 kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }

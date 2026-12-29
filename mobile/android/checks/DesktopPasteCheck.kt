@@ -24,6 +24,10 @@ fun main() {
     check(parse(note) == DesktopPaste.PlainText)
     check((parse(heading + note) as DesktopPaste.Suggestion).text == note.replace("\r\n", "\n"))
     check(parse(heading + "复核\n  " + reply.substringAfter('\n')) is DesktopPaste.Rejected)
+    val malformed = parse(heading) as DesktopPaste.Rejected
+    check(parse(reply.replace(record.updatedUtc, "2023-02-31T12:00:00Z")) == malformed)
+    check(parse(reply.replace(record.updatedUtc, "2024-01-01T24:00:00Z")) == malformed)
+    check(parse(" \n ") is DesktopPaste.Rejected)
     val emptyNext = parse(reply, record.copy(next = "")) as DesktopPaste.Suggestion
     check(emptyNext.proposed.next == body)
 
@@ -52,7 +56,8 @@ fun main() {
     val atLimit = parse(heading + boundary, minimal) as DesktopPaste.Suggestion
     check(atLimit.problem == null && atLimit.proposed.fitsByteLimit())
     val over = parse(heading + boundary + "x", minimal) as DesktopPaste.Suggestion
-    check(over.problem == SIZE_WARNING && over.proposed.next == boundary + "x")
+    check(over.problem?.contains("至少减少 1 字节") == true && over.proposed.next == boundary + "x")
+    check(atLimit.proposed.copy(next = boundary + "🧪").sizeProblem()?.contains("至少减少 4 字节") == true)
     check(over.copy(text = "缩短").problem == null)
 
     val exported = record.asPlainText()
@@ -105,6 +110,13 @@ fun main() {
     val preview = detailed.excerpt("a17", pending = false)
     check("A17" in preview && preview.startsWith("…🧪"))
     check(detailed.excerpt("", pending = true) == detailed.next && detailed.reason == longReason)
+    val timeline = record.copy(reason = "复测🧪\n".repeat(100) + "Check fixture")
+    check(timeline.matches(" FIXTURE ") && timeline.excerpt(" FIXTURE ", pending = true).endsWith("Check fixture"))
+    check(timeline.copy(observation = "  夹具复核  ", reason = " ").excerpt("", false) == timeline.next)
+    check(timeline.copy(observation = "a".repeat(159) + "👩‍💻b").excerpt("", false).endsWith("👩‍💻"))
+    check(timeline.copy(reason = "Café").matches("cafe"))
+    check(timeline.copy(reason = "Cafe\u0301").excerpt("CAFÉ", false) == "Cafe\u0301")
+    check(listOf(timeline.copy(project = "Résumé")).projects("resume").isNotEmpty())
 
     check(record.handoff(null) == exported)
     val history = DesktopQuestion.ProjectHistory
