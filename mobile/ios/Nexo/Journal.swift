@@ -20,17 +20,26 @@ struct Journal: View {
             .navigationTitle(pendingOnly ? "待跟进" : "全部记录")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { LibraryCloseButton() }
-                ToolbarItem(placement: .topBarTrailing) {
-                    if !notebook.unavailable {
-                        if pendingOnly {
-                            paste
-                        } else {
-                            Button { draft = RecordDraft() } label: {
-                                Label("新建记录", systemImage: "square.and.pencil")
-                            }
-                            .accessibilityIdentifier("field.create")
+                if !notebook.unavailable && !pendingOnly {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { draft = RecordDraft() } label: {
+                            Label("新建记录", systemImage: "square.and.pencil")
                         }
+                        .accessibilityIdentifier("field.create")
                     }
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if pendingOnly && !notebook.unavailable {
+                    HStack(spacing: 12) {
+                        Label("桌面回复", systemImage: "desktopcomputer")
+                            .font(.subheadline.weight(.medium))
+                        Spacer(minLength: 0)
+                        paste
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .background(.bar)
                 }
             }
             .libraryDestinations()

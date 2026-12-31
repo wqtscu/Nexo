@@ -302,15 +302,15 @@ final class FieldJournalTests: XCTestCase {
     #if targetEnvironment(simulator)
     private func checkReviewedHandoff(id: UUID, time: Date) throws {
         goBack()
-        library("library.pending")
-        let paste = app.descendants(matching: .any)["followup.paste"]
-        XCTAssertTrue(paste.waitForExistence(timeout: 10))
-        XCTAssertFalse(row.exists)
         let advice = "Repeat with a second fixture"
         let reply = ["PalmProf · 桌面建议", "编号：\(id.uuidString.lowercased())",
                      "记录时间：\(time.ISO8601Format())", "", advice].joined(separator: "\r\n")
         UIPasteboard.general.setItems([["public.utf8-plain-text": reply]],
                                       options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+        library("library.pending")
+        let paste = app.descendants(matching: .any)["followup.paste"]
+        XCTAssertTrue(paste.waitForExistence(timeout: 10))
+        XCTAssertFalse(row.exists)
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: paste)
         wait(for: [enabled], timeout: 10)
         tap(paste)
