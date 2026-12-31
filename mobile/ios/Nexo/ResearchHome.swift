@@ -37,7 +37,7 @@ struct ResearchHome: View {
                             typing = false
                             sidebar = true
                         } label: {
-                            Label("历史与项目", systemImage: "line.2.horizontal.decrease")
+                            Label("历史与项目", systemImage: "line.3.horizontal")
                         }.accessibilityIdentifier("home.library")
                     }
                     ToolbarItem(placement: .topBarTrailing) {

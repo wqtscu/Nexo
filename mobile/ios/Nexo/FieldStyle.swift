@@ -24,8 +24,13 @@ struct ReaderMark: View {
     @Environment(\.colorScheme) private var scheme
     var size: CGFloat = 86
 
+    // The app icon's artwork is also bundled as a standalone PNG, not an image set.
+    private static let artwork = Bundle.main.path(forResource: "Nexo", ofType: "png")
+        .flatMap { UIImage(contentsOfFile: $0) }
+        .map { Image(uiImage: $0) } ?? Image(systemName: "book.fill")
+
     var body: some View {
-        Image("nexo_reader")
+        Self.artwork
             .resizable().scaledToFit().frame(width: size, height: size)
             .background(scheme == .dark ? Color.white : Color.clear, in: Circle())
             .accessibilityHidden(true)

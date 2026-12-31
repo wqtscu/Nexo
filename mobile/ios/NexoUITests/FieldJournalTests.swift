@@ -55,6 +55,23 @@ final class FieldJournalTests: XCTestCase {
         }
     }
 
+    // The start screen is otherwise monochrome. Catch a missing or blank reader mark.
+    private func checkReaderMark(_ image: CGImage) {
+        let width = 64, height = 128
+        var rgba = [UInt8](repeating: 0, count: width * height * 4)
+        let rendered = rgba.withUnsafeMutableBytes { bytes in
+            guard let context = CGContext(data: bytes.baseAddress, width: width, height: height,
+                                          bitsPerComponent: 8, bytesPerRow: width * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        let blue = stride(from: 0, to: rgba.count, by: 4).filter { Int(rgba[$0 + 2]) - Int(rgba[$0]) > 30 }
+        XCTAssertTrue(rendered && blue.count > 6, "Reader artwork missing on the start screen")
+    }
+
     private func capture(_ name: String, dark: Bool = false) {
         #if targetEnvironment(simulator)
         // Appearance changes can reach the window after the control tree.
@@ -75,6 +92,7 @@ final class FieldJournalTests: XCTestCase {
             return
         }
         print("Journal brightness \(name) = \(value)")
+        if name == "01-start" { checkReaderMark(image) }
         if dark { XCTAssertLessThan(value, 0.4, "Expected dark content in \(name)") }
         else { XCTAssertGreaterThan(value, 0.6, "Expected light content in \(name)") }
         #endif
