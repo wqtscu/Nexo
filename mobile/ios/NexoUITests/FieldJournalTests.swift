@@ -14,6 +14,26 @@ final class FieldJournalTests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
     }
 
+    // A sheet can leave the navigation bar underneath it in the XCTest tree.
+    // The leading button on the visible bar is the native back control.
+    private func goBack(file: StaticString = #filePath, line: UInt = #line) {
+        let buttons = app.navigationBars.buttons.allElementsBoundByIndex.filter(\.isHittable)
+        guard let back = buttons.min(by: { $0.frame.minX < $1.frame.minX }),
+              !["home.library", "library.close"].contains(back.identifier) else {
+            return XCTFail("No visible back button", file: file, line: line)
+        }
+        back.tap()
+    }
+
+    private func openRecord(file: StaticString = #filePath, line: UInt = #line) {
+        let matches = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", title))
+        XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: 10), file: file, line: line)
+        guard let visible = matches.allElementsBoundByIndex.first(where: \.isHittable) else {
+            return XCTFail("No visible record", file: file, line: line)
+        }
+        visible.tap()
+    }
+
     private func tap(_ control: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(control.waitForExistence(timeout: 10), "Missing control", file: file, line: line)
         control.tap()
@@ -159,7 +179,7 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertTrue(app.staticTexts[reason].exists)
         app.terminate()
         app.launch()
-        tap(row)
+        openRecord()
         XCTAssertTrue(app.staticTexts[reason].waitForExistence(timeout: 10))
     }
 
@@ -217,20 +237,20 @@ final class FieldJournalTests: XCTestCase {
         checkExcerpt(observation)
         XCTAssertTrue(app.buttons["分享预览"].waitForExistence(timeout: 10))
         capture("03-detail")
-        tap(app.navigationBars.buttons.element(boundBy: 0))
+        goBack()
         XCTAssertTrue(app.buttons["home.library"].waitForExistence(timeout: 10))
         capture("02-journal")
-        tap(row)
+        openRecord()
         let original = try checkPreview(status: "待跟进")
         checkResearchQuestion()
-        tap(app.navigationBars.buttons.element(boundBy: 0))
+        goBack()
         checkProject()
-        tap(app.navigationBars.buttons.element(boundBy: 0))
+        goBack()
         tap(app.buttons["library.close"])
 
         library("library.pending")
         checkExcerpt(next)
-        tap(row)
+        openRecord()
         XCTAssertTrue(app.buttons["标记已复核"].waitForExistence(timeout: 10))
         capture("04-followup")
         tap(app.buttons["标记已复核"])
@@ -241,7 +261,7 @@ final class FieldJournalTests: XCTestCase {
         XCUIDevice.shared.appearance = .dark
         app.launch()
         library("library.history")
-        tap(row)
+        openRecord()
         let reviewed = try checkPreview(status: "已复核")
         XCTAssertEqual(reviewed.id, original.id)
         XCTAssertGreaterThan(reviewed.time, original.time)
@@ -258,7 +278,7 @@ final class FieldJournalTests: XCTestCase {
         checkExcerpt(next)
         XCTAssertEqual(XCUIDevice.shared.appearance, .dark)
         capture("05-dark", dark: true)
-        tap(row)
+        openRecord()
         let restored = try checkPreview(status: "待跟进")
         XCTAssertEqual(restored.id, original.id)
         XCTAssertGreaterThan(restored.time, reviewed.time)
@@ -269,7 +289,7 @@ final class FieldJournalTests: XCTestCase {
             app.terminate()
             app.launchArguments = normalArguments
             app.launch()
-            tap(row)
+            openRecord()
             tap(app.buttons["标记已复核"])
             XCTAssertTrue(app.buttons["移回待跟进"].waitForExistence(timeout: 10))
             let latest = try checkPreview(status: "已复核")
@@ -281,7 +301,7 @@ final class FieldJournalTests: XCTestCase {
 
     #if targetEnvironment(simulator)
     private func checkReviewedHandoff(id: UUID, time: Date) throws {
-        tap(app.navigationBars.buttons.element(boundBy: 0))
+        goBack()
         library("library.pending")
         let paste = app.descendants(matching: .any)["followup.paste"]
         XCTAssertTrue(paste.waitForExistence(timeout: 10))
@@ -309,7 +329,7 @@ final class FieldJournalTests: XCTestCase {
         app.terminate()
         app.launch()
         library("library.history")
-        tap(row)
+        openRecord()
         XCTAssertTrue(app.staticTexts[next + "\n" + advice].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["移回待跟进"].exists)
         print("Reviewed handoff confirmed and reloaded")
