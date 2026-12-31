@@ -1,7 +1,6 @@
 <resources>
-    <string name="app_name">Nexo</string>
-    <color name="canvas">#FBFAF5</color>
-    <color name="brand_ink">#101938</color>
+    <string name="app_name">PalmProf</string>
+    <color name="canvas">#FFFFFF</color>
     <bool name="light_icons_background">true</bool>
     <style name="Theme.Nexo" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/canvas</item>
@@ -9,6 +8,6 @@
         <item name="android:statusBarColor">@color/canvas</item>
         <item name="android:windowLightStatusBar">@bool/light_icons_background</item>
         <item name="android:windowLightNavigationBar">@bool/light_icons_background</item>
-        <item name="android:colorAccent">#146558</item>
+        <item name="android:colorAccent">#0966CF</item>
     </style>
 </resources>

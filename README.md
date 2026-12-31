@@ -18,7 +18,7 @@
 
 ## 开发入口
 
-仓库包含 macOS、Windows、[iOS 和 Android 配套应用](mobile/README.md)及共享核心。桌面运行时和签名材料需另行配置。使用 Node.js 24 即可运行基础离线检查。
+仓库包含 macOS、Windows、[PalmProf 移动端（iOS 和 Android）](mobile/README.md)及共享核心。桌面运行时和签名材料需另行配置。使用 Node.js 24 即可运行基础离线检查。
 
 ```sh
 node --test shared/tests/provider-stream.test.cjs shared/tests/static-contract.test.cjs

@@ -27,7 +27,7 @@ struct RecordEditor: View {
                     }
                 }
                 .textFieldStyle(.plain).autocorrectionDisabled()
-                .frame(maxWidth: 620, alignment: .leading).padding(24)
+                .frame(maxWidth: 620, alignment: .leading).padding(.horizontal, 22).padding(.vertical, 16)
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
@@ -57,7 +57,7 @@ struct RecordEditor: View {
                 }
             }
             .reportIssue($issue)
-            .onAppear { focus = draft.entry.hasTitle ? draft.focusField : .title }
+            .onAppear { if !draft.entry.hasTitle { focus = .title } }
         }
         .interactiveDismissDisabled(draft.changed)
     }
@@ -71,7 +71,8 @@ struct RecordEditor: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(original.title).font(.title2.weight(.semibold))
             if !original.project.isEmpty { Text(original.project).foregroundStyle(.secondary) }
-            Text(original.status).font(.subheadline).foregroundStyle(.tint)
+            Label(original.status, systemImage: original.reviewed ? "checkmark.circle" : "circle.dashed")
+                .font(.subheadline).foregroundStyle(.secondary)
         }
         if !original.observation.isEmpty || !original.reason.isEmpty || !original.next.isEmpty {
             DisclosureGroup("核对原记录", isExpanded: $showContext) {
@@ -85,14 +86,17 @@ struct RecordEditor: View {
                 .textSelection(.enabled)
             }
             .padding(16)
-            .background(Color.lagoon.opacity(0.07),
+            .background(Color(uiColor: .secondarySystemFill),
                         in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityIdentifier("field.context")
         }
         VStack(alignment: .leading, spacing: 10) {
-            Text("追加到「下一步」").font(.subheadline.weight(.semibold))
+            Text("追加到「下一步」").font(.headline).accessibilityAddTraits(.isHeader)
             TextField("填写建议", text: text, axis: .vertical)
-                .lineLimit(2...10).accessibilityLabel("桌面建议").accessibilityIdentifier("field.suggestion")
+                .lineLimit(2...10)
+                .padding(14)
+                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 16))
+                .accessibilityLabel("桌面建议").accessibilityIdentifier("field.suggestion")
         }
         Text(problem ?? "请先核对建议来源。追加后保留原文和复核状态。")
             .font(.footnote).foregroundStyle(problem == nil ? Color.secondary : Color.red)
@@ -100,7 +104,7 @@ struct RecordEditor: View {
 
     @ViewBuilder private var recordEditor: some View {
         let hints = draft.template?.prompts
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             Menu {
                 Button("自由记录") { draft.template = nil }
                 ForEach(CaptureTemplate.allCases, id: \.self) { template in
@@ -113,18 +117,20 @@ struct RecordEditor: View {
                     Label(draft.template?.rawValue ?? "自由记录", systemImage: draft.template?.symbol ?? "pencil.line")
                     Image(systemName: "chevron.down").font(.caption)
                 }
-                .font(.subheadline.weight(.medium)).frame(minHeight: 38)
+                .font(.subheadline.weight(.medium)).frame(minHeight: 44)
             }
             .accessibilityIdentifier("field.template")
             TextField(hints?.title ?? "标题", text: $draft.entry.title, axis: .vertical)
-                .font(.title2.bold()).foregroundStyle(Color.ink).lineLimit(1...4)
+                .font(.title2.bold()).lineLimit(1...4).frame(minHeight: 44)
                 .focused($focus, equals: .title).accessibilityLabel("标题，必填")
-            Text("只需填写标题，其他内容可以稍后补。").font(.footnote).foregroundStyle(.secondary)
+            Label("仅标题必填，内容只保存在本机。", systemImage: "lock")
+                .font(.footnote).foregroundStyle(.secondary)
             HStack {
-                Image(systemName: "folder").foregroundStyle(Color.lagoon)
+                Image(systemName: "folder").foregroundStyle(.secondary).accessibilityHidden(true)
                 TextField("项目或批次", text: $draft.entry.project)
-                    .font(.subheadline).textInputAutocapitalization(.never)
-                    .focused($focus, equals: .project).accessibilityIdentifier("field.project")
+                    .textInputAutocapitalization(.never).frame(minHeight: 44)
+                    .focused($focus, equals: .project)
+                    .accessibilityLabel("项目或批次").accessibilityIdentifier("field.project")
                     .submitLabel(.next).onSubmit { focus = .observation }
                 let projects = FieldProject.groups(in: notebook.entries).filter { !$0.id.isEmpty }
                 if !projects.isEmpty {
@@ -144,16 +150,14 @@ struct RecordEditor: View {
         field(.observation, prompt: hints?.observation, text: $draft.entry.observation)
         field(.reason, prompt: hints?.reason, text: $draft.entry.reason)
         field(.next, prompt: hints?.next, text: $draft.entry.next)
-        Divider()
-        Label("仅保存在本机，不自动备份或同步。", systemImage: "lock")
-            .font(.footnote).foregroundStyle(.secondary)
     }
 
     private func field(_ field: RecordField, prompt: String?, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text(field.rawValue).font(.headline).foregroundStyle(Color.lagoon).accessibilityAddTraits(.isHeader)
+            Text(field.rawValue).font(.headline).accessibilityAddTraits(.isHeader)
             TextField(prompt ?? field.question, text: text, axis: .vertical)
-                .lineLimit(2...10).focused($focus, equals: field).accessibilityLabel(field.rawValue)
+                .lineLimit(1...10).frame(minHeight: 44, alignment: .topLeading)
+                .focused($focus, equals: field).accessibilityLabel(field.rawValue)
         }
     }
 }

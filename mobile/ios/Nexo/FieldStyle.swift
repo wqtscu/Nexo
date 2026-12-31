@@ -1,21 +1,8 @@
 import SwiftUI
 
 extension Color {
-    static let paper = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.055, green: 0.078, blue: 0.078, alpha: 1)
-            : UIColor(red: 0.982, green: 0.979, blue: 0.963, alpha: 1)
-    })
-    static let ink = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.92, green: 0.95, blue: 0.93, alpha: 1)
-            : UIColor(red: 0.08, green: 0.16, blue: 0.16, alpha: 1)
-    })
-    static let lagoon = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.44, green: 0.84, blue: 0.76, alpha: 1)
-            : UIColor(red: 0.015, green: 0.39, blue: 0.36, alpha: 1)
-    })
+    static let paper = Color(uiColor: .systemBackground)
+    static let ink = Color(uiColor: .label)
 }
 
 struct FieldAction: ButtonStyle {
@@ -28,47 +15,78 @@ struct FieldAction: ButtonStyle {
             .foregroundStyle(Color.paper)
             .frame(maxWidth: .infinity, minHeight: 24)
             .padding(.horizontal, 14).padding(.vertical, 13)
-            .background(Color.lagoon, in: Capsule())
-            .opacity(enabled ? (configuration.isPressed ? 0.75 : 1) : 0.5)
+            .background(Color.ink, in: Capsule())
+            .opacity(enabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
     }
 }
 
-struct SignalDrawing: View {
+struct ReaderMark: View {
+    @Environment(\.colorScheme) private var scheme
+    var size: CGFloat = 86
+
     var body: some View {
-        Canvas { context, size in
-            let w = size.width, h = size.height
-            let point = CGPoint(x: 0.68 * w, y: 0.28 * h)
-            var grid = Path()
-            for x in stride(from: point.x.truncatingRemainder(dividingBy: 16), to: w, by: 16) {
-                for y in stride(from: 10.0 as CGFloat, to: h, by: 16) {
-                    grid.addEllipse(in: CGRect(x: x, y: y, width: 1.5, height: 1.5))
-                }
+        Image("nexo_reader")
+            .resizable().scaledToFit().frame(width: size, height: size)
+            .background(scheme == .dark ? Color.white : Color.clear, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+// Keep unsent notes per window and per record across back navigation.
+// Never store them in scene restoration data or the shared notebook.
+@Observable final class ReplyDrafts {
+    struct Reply {
+        var text = ""
+        var field: RecordField
+    }
+    var values: [UUID: Reply] = [:]
+}
+
+struct Composer<Options: View>: View {
+    @Binding var text: String
+    let placeholder: String
+    let submit: () -> Void
+    @ViewBuilder let options: () -> Options
+    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.verticalSizeClass) private var height
+    @Environment(\.accessibilityReduceTransparency) private var solid
+
+    private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 4) {
+            Menu(content: options) {
+                Image(systemName: "plus")
+                    .font(.title3.weight(.medium))
+                    .frame(width: 44, height: 44).contentShape(Circle())
             }
-            context.fill(grid, with: .color(.lagoon.opacity(0.22)))
-            for i in (0...8).reversed() {
-                let depth = CGFloat(i) / 8
-                var trace = Path()
-                trace.move(to: CGPoint(x: 0, y: h * (0.80 - 0.33 * depth)))
-                trace.addCurve(to: CGPoint(x: 0.37 * w, y: h * (0.6 + 0.16 * depth)),
-                               control1: CGPoint(x: w * 0.16, y: h * (0.80 - depth * 0.50)),
-                               control2: CGPoint(x: w * 0.18, y: h * (0.12 + depth * 0.72)))
-                trace.addCurve(to: CGPoint(x: point.x, y: point.y + depth * h * 0.55),
-                               control1: CGPoint(x: 0.52 * w, y: h * (1.02 - depth * 0.7)),
-                               control2: CGPoint(x: 0.56 * w, y: h * (0.28 + depth * 0.55)))
-                trace.addCurve(to: CGPoint(x: w, y: h * (0.63 - depth * 0.33)),
-                               control1: CGPoint(x: 0.8 * w, y: h * (0.28 + depth * 0.55)),
-                               control2: CGPoint(x: 0.82 * w, y: h * (0.87 - depth * 0.3)))
-                context.stroke(trace, with: .color(.lagoon.opacity(i == 0 ? 1 : 0.34)), lineWidth: i == 0 ? 2.2 : 1)
+            .accessibilityLabel("更多选项").accessibilityIdentifier("composer.options")
+            TextField(placeholder, text: $text, axis: .vertical)
+                .textFieldStyle(.plain).autocorrectionDisabled()
+                .lineLimit(1...(height == .compact || type.isAccessibilitySize ? 2 : 5))
+                .frame(minHeight: 44)
+                .accessibilityLabel(placeholder).accessibilityIdentifier("composer.input")
+            Button(action: submit) {
+                Image(systemName: "arrow.up")
+                    .font(.body.weight(.semibold)).foregroundStyle(Color.paper)
+                    .frame(width: 34, height: 34)
+                    .background(Color.ink.opacity(empty ? 0.3 : 1), in: Circle())
+                    .frame(width: 44, height: 44).contentShape(Circle())
             }
-            var cursor = Path()
-            cursor.move(to: CGPoint(x: point.x, y: 4))
-            cursor.addLine(to: CGPoint(x: point.x, y: h))
-            context.stroke(cursor, with: .color(.lagoon.opacity(0.5)), style: .init(dash: [3, 4]))
-            for (radius, color) in [(17.0 as CGFloat, Color.orange.opacity(0.17)), (8, .paper), (5.5, .orange)] {
-                let rect = CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2)
-                context.fill(Path(ellipseIn: rect), with: .color(color))
+            .buttonStyle(.plain).disabled(empty)
+            .accessibilityLabel("保存到本机").accessibilityIdentifier("composer.send")
+        }
+        .padding(6)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+            if #available(iOS 26, *), !solid {
+                Color.clear.glassEffect(.regular, in: shape)
+            } else {
+                shape.fill(Color(uiColor: .secondarySystemBackground))
+                    .overlay(shape.stroke(.quaternary, lineWidth: 1))
             }
         }
-        .accessibilityHidden(true)
+        .frame(maxWidth: 660).padding(.horizontal, 16).padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
     }
 }

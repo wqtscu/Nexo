@@ -14,7 +14,8 @@ struct FieldRecord: Codable, Identifiable, Equatable {
     init(pastedText: String = "", now: Date = .now) {
         id = UUID()
         let input = pastedText.trimmingCharacters(in: .whitespacesAndNewlines)
-        title = String(input.prefix(48).prefix { !$0.isNewline })
+        title = String(input.unicodeScalars.prefix(48)).prefix { !$0.isNewline }
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         project = ""
         observation = pastedText
         reason = ""
@@ -70,13 +71,15 @@ struct FieldRecord: Codable, Identifiable, Equatable {
     }
 
     // Keep the complete multiline fields in storage. Only the explicit export is flattened.
-    var plainText: String {
+    var plainText: String { export(legacy: false) }
+
+    func export(legacy: Bool) -> String {
         func oneLine(_ value: String) -> String {
             value.split(whereSeparator: \.isNewline).joined(separator: " ")
                 .trimmingCharacters(in: .whitespacesAndNewlines)
         }
         return [
-            "Nexo · 现场记录",
+            legacy ? "Nexo · 现场记录" : "PalmProf · 现场记录",
             "编号：\(id.uuidString.lowercased())",
             "更新时间：\(updatedAt.ISO8601Format())",
             "标题：\(oneLine(title))",
@@ -94,7 +97,6 @@ struct RecordDraft: Identifiable {
     var entry: FieldRecord
     var suggestion: String?
     var template: CaptureTemplate?
-    var focusField: RecordField?
     private var inheritedProject = ""
     var id: UUID { entry.id }
     var changed: Bool {
@@ -104,12 +106,10 @@ struct RecordDraft: Identifiable {
             [entry.title, entry.observation, entry.reason, entry.next].contains { !$0.isEmpty }
     }
 
-    init(existing: FieldRecord? = nil, pastedText: String = "", template: CaptureTemplate? = nil,
-         focusField: RecordField? = nil) {
+    init(existing: FieldRecord? = nil, pastedText: String = "", template: CaptureTemplate? = nil) {
         original = existing
         entry = existing ?? FieldRecord(pastedText: pastedText)
         self.template = template
-        self.focusField = focusField
     }
 
     init(continuing project: String) {

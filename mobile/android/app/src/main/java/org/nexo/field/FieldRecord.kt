@@ -10,32 +10,32 @@ internal const val SIZE_WARNING = "单条记录的五个文本字段合计不能
 
 /** Writing prompts are hints only. They never enter a record or its export by default. */
 internal enum class Capture(
-    val title: String, val subtitle: String, val titleHint: String,
+    val title: String, val titleHint: String,
     val observation: String, val reason: String, val next: String,
 ) {
     Observation(
-        "实验观察", "记下操作与变化", "这次做了什么？",
-        "哪一步做了调整？看到了什么变化？", "为什么这样做？什么情况下会保留原来的做法？", "下次怎样复现？提醒新人留意什么？",
+        "实验观察", "这次做了什么？",
+        "改了哪一步？样品有什么变化？", "当时为什么这样做？有什么例外？", "下次怎样复现？提醒新人留意什么？",
     ),
     Incident(
-        "异常排查", "对比异常和正常样品", "哪里不对劲？",
-        "异常从哪一步开始？哪些样品表现正常？", "当时换了什么？还有哪些可能的解释？", "补哪个对照可以排除一种解释？",
+        "异常排查", "哪里不对劲？",
+        "异常从哪一步开始？与平时相差多少？", "怀疑哪个条件？哪些样品没出现异常？", "怎样只改一个条件来排查？",
     ),
     Meeting(
-        "组会猜想", "留下分歧与验证办法", "会上提出了什么猜想？",
-        "哪条结果引起了讨论？", "谁提出了什么猜想？大家的分歧在哪里？", "如果猜想成立，会看到什么？什么结果会推翻它？",
+        "组会猜想", "会上提出了什么猜想？",
+        "谁看到了什么现象？", "谁提出了不同解释？各有什么依据？", "什么结果能区分这两种解释？",
     ),
     Conference(
-        "学术会议", "把报告线索带回项目", "会议与场次",
-        "报告人提出了什么观点？展示了什么证据？", "这和手头的项目有什么关联？条件有何不同？", "会后联系谁、查哪篇论文，或补做什么验证？",
+        "学术会议", "会议与场次",
+        "报告人提出了什么观点？展示了什么证据？", "这和手头的项目有什么关联？条件有何不同？", "下一步查什么，或联系哪位报告人？",
     ),
 }
 
 internal enum class MissingField(val label: String, val prompt: String) {
-    Observation("观察", "现场做了什么，实际看到了什么？"),
-    Reason("判断依据", "哪些细节让你作出这个判断？"),
-    Next("下一步", "哪一个对照最能检验你的判断？"),
-    Project("项目或批次", "这次记录属于哪个项目或样品批次？"),
+    Observation("观察", "当时做了什么，实际看到了什么？"),
+    Reason("判断依据", "哪些现象让你这样判断？还有其他解释吗？"),
+    Next("下一步", "做哪个对照能验证或推翻这个判断？"),
+    Project("项目或批次", "属于哪个项目或批次？方便下次接着查。"),
 }
 
 // Only explicit, fixed questions may appear outside the nine-line evidence frame.
@@ -106,11 +106,11 @@ data class FieldRecord(
     }
 
     /** Sharing changes the representation, never the stored multiline fields. */
-    fun asPlainText(): String {
+    fun asPlainText(legacy: Boolean = false): String {
         val lineBreak = Regex("[\r\n\u000B\u000C\u0085\u2028\u2029]+")
         fun oneLine(value: String) = value.replace(lineBreak, " ").trim()
         return listOf(
-            "Nexo · 现场记录",
+            if (legacy) "Nexo · 现场记录" else "PalmProf · 现场记录",
             "编号：${id.lowercase()}",
             "更新时间：$updatedUtc",
             "标题：${oneLine(title)}",
@@ -122,8 +122,8 @@ data class FieldRecord(
         ).joinToString("\n")
     }
 
-    internal fun handoff(question: DesktopQuestion?): String =
-        asPlainText() + if (question == null) "" else "\n\n" + question.text
+    internal fun handoff(question: DesktopQuestion?, legacy: Boolean = false): String =
+        asPlainText(legacy) + if (question == null) "" else "\n\n" + question.text
 }
 
 /** Records arrive newest first. Blank is its own key, distinct from a project named 未归档. */
@@ -133,4 +133,40 @@ internal fun createDraft(text: String, project: String): FieldRecord {
     val first = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
     val titleEnd = first.offsetByCodePoints(0, minOf(48, first.codePointCount(0, first.length)))
     return FieldRecord(title = first.substring(0, titleEnd), observation = text, project = project)
+}
+
+internal fun FieldRecord.canSaveOver(original: FieldRecord?) = title.isNotBlank() && this != original
+
+internal data class Answer(val field: MissingField, val text: String = "") {
+    fun projectConflict(record: FieldRecord) = field == MissingField.Project && record.projectKey.isNotEmpty()
+
+    // Never redirect a partially typed project name into an evidence field after editing.
+    fun forRecord(record: FieldRecord): Answer =
+        if (projectConflict(record) && text.isBlank()) Answer(record.followUpField) else this
+}
+
+internal val FieldRecord.followUpField: MissingField get() = missingField ?: MissingField.Next
+
+// Never replace evidence or silently move an existing record to another project.
+internal fun FieldRecord.appendAnswer(field: MissingField, answer: String): FieldRecord? {
+    val text = answer.replace("\r\n", "\n").trim()
+    if (text.isEmpty() || '\u0000' in text) return null
+    fun append(original: String) = if (original.isEmpty()) text else "$original\n$text"
+    return when (field) {
+        MissingField.Observation -> copy(observation = append(observation))
+        MissingField.Reason -> copy(reason = append(reason))
+        MissingField.Next -> copy(next = append(next))
+        MissingField.Project -> if (projectKey.isEmpty() && text.none { it in "\r\n\u000B\u000C\u0085\u2028\u2029" }) {
+            copy(project = text)
+        } else null
+    }
+}
+
+internal fun List<FieldRecord>.recentPending(): List<FieldRecord> =
+    asSequence().filterNot { it.reviewed }.take(3).toList()
+
+internal fun List<FieldRecord>.projectClues(current: FieldRecord): List<FieldRecord> {
+    val key = current.projectKey
+    if (key.isEmpty()) return emptyList()
+    return asSequence().filter { it.id != current.id && it.projectKey == key }.take(3).toList()
 }

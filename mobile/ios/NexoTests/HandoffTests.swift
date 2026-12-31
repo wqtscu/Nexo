@@ -6,6 +6,117 @@ final class HandoffTests: XCTestCase {
     private let instant = Date(timeIntervalSince1970: 1_700_000_000.875)
     private let suggestion = "按工位分层。\n保留未更换夹具的对照样。"
 
+    func testOneLineCaptureAndFollowUpsKeepTheOriginalEvidenceAndVersion() throws {
+        try withNotebook { notebook, folder, old in
+            let input = "换夹具后容量下降？\nA17 🧪"
+            let quick = try notebook.draftForPaste(input)
+            try notebook.save(quick)
+            let first = try XCTUnwrap(notebook.entries.first)
+            XCTAssertEqual(first.title, "换夹具后容量下降？")
+            XCTAssertEqual(first.observation, input)
+            XCTAssertEqual(first.missingField, .reason)
+            let reason = try first.appending("对照组未变", to: .reason)
+            let stale = try first.appending("第二个结果", to: .observation)
+            try notebook.save(reason)
+            XCTAssertThrowsError(try notebook.save(stale))
+            let second = try XCTUnwrap(notebook.entries.first)
+            XCTAssertEqual(second.missingField, .next)
+            try notebook.save(second.appending("补测后恢复", to: .observation))
+            let current = try XCTUnwrap(Notebook(folder: folder).entries.first)
+            XCTAssertEqual(current.id, first.id)
+            XCTAssertEqual(current.observation, input + "\n补测后恢复")
+            XCTAssertEqual(current.reason, "对照组未变")
+            XCTAssertEqual(current.next, "")
+            XCTAssertTrue(current.updatedAt > second.updatedAt)
+            XCTAssertThrowsError(try current.appending(" \n", to: .next))
+            XCTAssertThrowsError(try current.appending(reply(old), to: .next))
+            XCTAssertThrowsError(try old.appending("A18", to: .project))
+            XCTAssertThrowsError(try current.appending("替换标题", to: .title))
+            let over = try current.appending(String(repeating: "测", count: 90_000), to: .next)
+            XCTAssertThrowsError(try notebook.save(over))
+            XCTAssertEqual(Notebook(folder: folder).entries, [current, old])
+        }
+    }
+
+    func testRelatedNotesRequireAnExactNonemptyProjectAndExcludeSelf() throws {
+        let unassigned = FieldRecord(pastedText: "夹具")
+        var older = FieldRecord(pastedText: "旧记录")
+        older.project = " A17 "
+        older.reviewed = true
+        var different = FieldRecord(pastedText: "别的批次")
+        different.project = "A170"
+        let linked = try unassigned.appending("A17", to: .project).entryForSave()
+        XCTAssertEqual(linked.related(in: [linked, different, older]), [older])
+        XCTAssertTrue(unassigned.related(in: [FieldRecord()]).isEmpty)
+        let continued = try older.appending("核查", to: .next).entryForSave()
+        XCTAssertTrue(continued.reviewed)
+    }
+
+    func testCurrentAndLegacyHeadersWorkWithoutMixingBodies() throws {
+        try withNotebook { notebook, _, record in
+            let old = reply(record)
+            let current = old.replacingOccurrences(of: "Nexo", with: "PalmProf")
+            XCTAssertThrowsError(try notebook.desktopReply("普通粘贴内容"))
+            XCTAssertThrowsError(try notebook.draftForPaste("A\0B"))
+            XCTAssertThrowsError(try notebook.desktopReply(current + "\n  Nexo·现场记录  "))
+            XCTAssertEqual(try notebook.desktopReply(current).suggestion, suggestion)
+            XCTAssertEqual(try notebook.draftForPaste(old).suggestion, suggestion)
+            XCTAssertThrowsError(try notebook.draftForPaste(current + "\n" + old))
+            XCTAssertThrowsError(try notebook.draftForPaste(old + "\n" + current))
+            XCTAssertThrowsError(try notebook.desktopReply(current + "\n" + record.export(legacy: true)))
+            XCTAssertThrowsError(try notebook.desktopReply(old + "\n" + record.plainText))
+            XCTAssertTrue(DesktopQuestion.compare.request(for: record).hasPrefix("PalmProf · 现场记录\n"))
+            XCTAssertTrue(DesktopQuestion.compare.request(for: record, legacy: true).hasPrefix("Nexo · 现场记录\n"))
+        }
+    }
+
+    func testDeviceInputRequiresPermissionAndCanOnlyPrepareADraft() throws {
+        try withNotebook { notebook, folder, record in
+            let text = "视野 B17\n亮度变化"
+            @MainActor func input(_ text: String, name: String = "镜头 2", authorized: Bool = true) throws -> RecordDraft {
+                try notebook.draftForPaste(text, source: .device(name: name, capturedAt: instant, authorized: authorized))
+            }
+            XCTAssertThrowsError(try input(text, authorized: false))
+            XCTAssertThrowsError(try input(text, name: "镜头\n编号：A"))
+            XCTAssertThrowsError(try input(text, name: ""))
+            XCTAssertThrowsError(try input(reply(record)))
+            XCTAssertThrowsError(try input("   "))
+            let draft = try input(text)
+            XCTAssertNil(draft.original)
+            XCTAssertNil(draft.suggestion)
+            XCTAssertEqual(draft.entry.title, "视野 B17")
+            XCTAssertEqual(draft.entry.observation, "来源设备：镜头 2\n采集时间：2023-11-14T22:13:20Z\n" + text)
+            XCTAssertEqual(Notebook(folder: folder).entries, [record])
+        }
+    }
+
+    func testFieldQuestionOnlySendsThePreviewAndOnlyAcceptsOneQuestion() throws {
+        try withNotebook { _, _, record in
+            let data = try FieldQuestion.body(record)
+            let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let messages = try XCTUnwrap(object["messages"] as? [[String: String]])
+            XCTAssertEqual(messages.map { $0["role"] }, ["system", "user"])
+            XCTAssertEqual(messages.last?["content"], FieldQuestion.preview(record))
+            XCTAssertFalse(FieldQuestion.preview(record).contains(record.project))
+            XCTAssertFalse(String(decoding: data, as: UTF8.self).contains(record.id.uuidString.lowercased()))
+            var oversized = record
+            oversized.reason = String(repeating: "🧪", count: 3_001)
+            XCTAssertThrowsError(try FieldQuestion.body(oversized))
+            func parse(_ answer: String, finish: String = "stop") throws -> String {
+                let message = ["role": "assistant", "content": answer]
+                let data = try JSONSerialization.data(withJSONObject: [
+                    "choices": [["finish_reason": finish, "message": message]]
+                ])
+                return try FieldQuestion.question(data)
+            }
+            XCTAssertEqual(try parse("换夹具的同时还有什么变化？"), "换夹具的同时还有什么变化？")
+            XCTAssertThrowsError(try parse("问句？", finish: "length"))
+            XCTAssertThrowsError(try parse("第一问？第二问？"))
+            XCTAssertThrowsError(try parse("结论已证实。"))
+            XCTAssertThrowsError(try parse("请操作\n什么？"))
+        }
+    }
+
     func testPromptsRemainOutOfTheArchiveAndOnlyAskForTheFirstGap() throws {
         XCTAssertEqual(CaptureTemplate.allCases.map(\.rawValue), ["实验观察", "异常排查", "组会猜想", "学术会议"])
         for template in CaptureTemplate.allCases {
@@ -262,7 +373,7 @@ final class HandoffTests: XCTestCase {
     func testNineLineDesktopExportPreservesTheFullText() throws {
         try withNotebook { _, _, record in
             let expected = """
-            Nexo · 现场记录
+            PalmProf · 现场记录
             编号：\(record.id.uuidString.lowercased())
             更新时间：2023-11-14T22:13:20Z
             标题：夹具更换

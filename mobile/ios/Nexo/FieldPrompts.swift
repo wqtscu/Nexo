@@ -16,15 +16,6 @@ enum CaptureTemplate: String, CaseIterable {
         }
     }
 
-    var summary: String {
-        switch self {
-        case .experiment: "记下操作与变化"
-        case .anomaly: "对比异常和正常样品"
-        case .meeting: "留下分歧与验证办法"
-        case .conference: "把报告线索带回项目"
-        }
-    }
-
     var prompts: (title: String, observation: String, reason: String, next: String) {
         switch self {
         case .experiment:
@@ -94,8 +85,8 @@ enum DesktopQuestion: String, CaseIterable {
         }
     }
 
-    func request(for entry: FieldRecord) -> String {
-        entry.plainText + "\n\n" + prompt
+    func request(for entry: FieldRecord, legacy: Bool = false) -> String {
+        entry.export(legacy: legacy) + "\n\n" + prompt
     }
 }
 
@@ -114,5 +105,43 @@ struct FieldProject: Identifiable {
             guard seen.insert(key).inserted, let records = groups[key] else { return nil }
             return FieldProject(id: key, entries: records)
         }
+    }
+}
+
+extension FieldRecord {
+    func related(in entries: [FieldRecord]) -> [FieldRecord] {
+        let key = projectKey
+        guard !key.isEmpty else { return [] }
+        return Array(entries.lazy.filter { $0.id != id && $0.projectKey == key }.prefix(3))
+    }
+
+    enum AdditionIssue: LocalizedError {
+        case editRequired, multiline
+        var errorDescription: String? {
+            switch self {
+            case .editRequired: "请在「编辑」中修改已有的标题或项目。"
+            case .multiline: "请填写单行项目名称。"
+            }
+        }
+    }
+
+    // Replies are additions to the original evidence. The existing editor is the
+    // only place where an old value can be replaced. Desktop text needs review.
+    func appending(_ text: String, to field: RecordField) throws -> RecordDraft {
+        let addition = try DesktopSuggestion.validatedBody(text)
+        func append(_ existing: String) -> String {
+            existing.isEmpty ? addition : existing + "\n" + addition
+        }
+        var draft = RecordDraft(existing: self)
+        switch field {
+        case .observation: draft.entry.observation = append(observation)
+        case .reason: draft.entry.reason = append(reason)
+        case .next: draft.entry.next = append(next)
+        case .project where projectKey.isEmpty:
+            guard !addition.contains(where: \.isNewline) else { throw AdditionIssue.multiline }
+            draft.entry.project = addition
+        case .project, .title: throw AdditionIssue.editRequired
+        }
+        return draft
     }
 }

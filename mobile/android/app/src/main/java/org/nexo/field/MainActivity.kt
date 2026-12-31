@@ -39,39 +39,39 @@ class MainActivity : ComponentActivity() {
 }
 
 private val Day = lightColorScheme(
-    primary = Color(0xFF146558),
+    primary = Color(0xFF1463BE),
     onPrimary = Color.White,
-    secondary = Color(0xFF31665C),
-    secondaryContainer = Color(0xFFE1EFE7),
-    onSecondaryContainer = Color(0xFF144D42),
-    background = Color(0xFFFBFAF5),
-    onBackground = Color(0xFF1B2926),
-    surface = Color(0xFFFBFAF5),
-    onSurface = Color(0xFF1B2926),
-    onSurfaceVariant = Color(0xFF596660),
-    surfaceVariant = Color(0xFFF0F1E9),
-    surfaceContainer = Color(0xFFF5F5EE),
-    surfaceContainerHigh = Color.White,
-    outline = Color(0xFF727E79),
-    outlineVariant = Color(0xFFDEE2DA),
+    secondary = Color(0xFF151517),
+    secondaryContainer = Color(0xFFF1F2F4),
+    onSecondaryContainer = Color(0xFF19191B),
+    background = Color.White,
+    onBackground = Color(0xFF171719),
+    surface = Color.White,
+    onSurface = Color(0xFF171719),
+    onSurfaceVariant = Color(0xFF64656B),
+    surfaceVariant = Color(0xFFF2F2F4),
+    surfaceContainer = Color(0xFFF7F7F8),
+    surfaceContainerHigh = Color(0xFFF7F7F8),
+    outline = Color(0xFF85858C),
+    outlineVariant = Color(0xFFE6E6E9),
 )
 
 private val Night = darkColorScheme(
-    primary = Color(0xFF8DD9C3),
-    onPrimary = Color(0xFF103F34),
-    secondary = Color(0xFF8DD9C3),
-    secondaryContainer = Color(0xFF1D3931),
-    onSecondaryContainer = Color(0xFFBBEFDE),
-    background = Color(0xFF111916),
-    onBackground = Color(0xFFE7F0EB),
-    surface = Color(0xFF111916),
-    onSurface = Color(0xFFE7F0EB),
-    onSurfaceVariant = Color(0xFFACBDB6),
-    surfaceVariant = Color(0xFF1E2B26),
-    surfaceContainer = Color(0xFF18211E),
-    surfaceContainerHigh = Color(0xFF20302A),
-    outline = Color(0xFF88928F),
-    outlineVariant = Color(0xFF303635),
+    primary = Color(0xFF85B9FF),
+    onPrimary = Color(0xFF072746),
+    secondary = Color(0xFFF5F5F7),
+    secondaryContainer = Color(0xFF29292C),
+    onSecondaryContainer = Color(0xFFF2F2F4),
+    background = Color(0xFF0C0C0D),
+    onBackground = Color(0xFFF5F5F7),
+    surface = Color(0xFF0C0C0D),
+    onSurface = Color(0xFFF5F5F7),
+    onSurfaceVariant = Color(0xFFB6B6BE),
+    surfaceVariant = Color(0xFF262629),
+    surfaceContainer = Color(0xFF18181A),
+    surfaceContainerHigh = Color(0xFF202022),
+    outline = Color(0xFF96969D),
+    outlineVariant = Color(0xFF38383D),
 )
 
 // Only called by the explicit paste action. Never resolve a clipboard URI or launch an intent.
@@ -85,14 +85,14 @@ internal fun pasteFromDesktop(context: Context, notebook: Notebook) {
     if (text.isNullOrBlank()) {
         notebook.message = "剪贴板没有纯文本。请先复制要跟进的内容。"
     } else {
-        notebook.paste(text)
+        notebook.paste(text, replyOnly = true)
     }
 }
 
 internal fun copyRecord(context: Context, notebook: Notebook, plain: String) {
     try {
         val clipboard = checkNotNull(context.getSystemService(ClipboardManager::class.java))
-        val clip = ClipData.newPlainText("Nexo · 现场记录", plain)
+        val clip = ClipData.newPlainText("PalmProf · 现场记录", plain)
         clip.description.extras = PersistableBundle().apply {
             putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
         }
@@ -131,7 +131,7 @@ private fun Workspace(notebook: Notebook) {
     }
     BackHandler(
         enabled = suggestion != null || editing != null || selected != null || notebook.searching || notebook.busy ||
-            notebook.guide || imported != null || notebook.tab != Tab.Field,
+            notebook.guide || imported != null || notebook.tab != Tab.Home || notebook.hasUnsentText,
         onBack = notebook::back,
     )
     BoxWithConstraints(
@@ -146,7 +146,8 @@ private fun Workspace(notebook: Notebook) {
             suggestion != null -> SuggestionEditor(notebook, suggestion, page)
             editing != null -> Editor(notebook, editing, page)
             notebook.preview && selected != null -> SharePreview(notebook, selected, page)
-            wide && notebook.records.isNotEmpty() -> Row(Modifier.widthIn(max = 1200.dp).fillMaxSize()) {
+            notebook.tab == Tab.Home && selected == null -> Home(notebook, page, wide)
+            wide && notebook.tab != Tab.Home && notebook.records.isNotEmpty() -> Row(Modifier.widthIn(max = 1200.dp).fillMaxSize()) {
                 RecordList(notebook, Modifier.width(384.dp).fillMaxHeight(), wide = true)
                 VerticalDivider()
                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
@@ -157,14 +158,18 @@ private fun Workspace(notebook: Notebook) {
                     }
                 }
             }
-            selected != null -> Detail(notebook, selected, page)
+            selected != null -> key(selected.id) { Detail(notebook, selected, page) }
             else -> RecordList(notebook, page, wide = false)
         }
     }
     if (notebook.confirmDiscard) {
+        val leavingHome = editing == null && suggestion == null && imported == null
         AlertDialog(
             onDismissRequest = { notebook.confirmDiscard = false },
             title = { Text("放弃未保存的内容？") },
+            text = if (leavingHome) {
+                { Text("首页和各条记录中尚未保存的草稿都会清空，已保存的记录不受影响。") }
+            } else null,
             confirmButton = {
                 TextButton(onClick = notebook::discard) { Text("放弃", color = MaterialTheme.colorScheme.error) }
             },

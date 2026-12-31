@@ -1,4 +1,4 @@
 <resources>
-    <color name="canvas">#111916</color>
+    <color name="canvas">#0C0C0D</color>
     <bool name="light_icons_background">false</bool>
 </resources>

@@ -31,6 +31,7 @@ internal fun HandoffGuide(book: Notebook, modifier: Modifier, inline: Boolean = 
             Headline("换了夹具，容量就下降了？")
             Caption("以下为虚构示例，不会存入你的项目。")
             GuideStep("01", "手机记下发生的事")
+            Caption("首页写一句观察，点向上箭头保存。可以顺着本机提示继续补充，也可以用「＋」选择要补充的内容。")
             Example(
                 "A17  ·  更换夹具后首圈容量下降",
                 "观察   首圈容量下降 8%，同批未换夹具的工位保持稳定。\n" +
@@ -38,10 +39,10 @@ internal fun HandoffGuide(book: Notebook, modifier: Modifier, inline: Boolean = 
                     "下一步   核对各工位更换前后的原始曲线。",
             )
             GuideStep("02", "桌面对照原始数据")
-            Caption("打开记录，选「请桌面核查」。在 Mac 或 Windows 的对话里粘贴全文，附上原始曲线和工位表。也可以在记录外另起一行提问。")
+            Caption("打开记录，选「请桌面核查」。在电脑上的新对话里粘贴全文，附上原始曲线和工位表。也可以在记录外另起一行提问。")
             Example("可以这样问", "按工位分层后，差异还在吗？什么结果会推翻夹具假设？")
             GuideStep("03", "把建议带回现场")
-            Caption("在桌面回复下选「复制到手机」，把整段文字传回原手机。在「跟进」里粘贴，核对来源、记录和建议后确认追加。")
+            Caption("在桌面回复下选「复制到手机」，把整段文字传回原手机。在首页点「＋」选择「粘贴桌面回复」，核对来源、记录和建议后确认追加。")
             Example("追加到原记录的「下一步」", "逐个工位比较更换前后。要是没换夹具的工位也有相似下降，先核对共同变化的条件。")
             Caption("复核标记只表示你已查看。记录保存在本机，分享前请检查编号、内容和接收方。记录改动后需要重新分享。")
             PrimaryAction("新建自己的记录", R.drawable.ic_add, !book.busy && !book.loadFailed) {

@@ -1,6 +1,11 @@
 import Foundation
 import Combine
 
+enum CaptureSource {
+    case manual
+    case device(name: String, capturedAt: Date, authorized: Bool)
+}
+
 @MainActor
 final class Notebook: ObservableObject {
     @Published private(set) var entries: [FieldRecord] = []
@@ -12,13 +17,14 @@ final class Notebook: ObservableObject {
     }
 
     enum Issue: LocalizedError {
-        case invalid, unavailable, conflict, missingTitle
+        case invalid, unavailable, conflict, missingTitle, device
         var errorDescription: String? {
             switch self {
             case .invalid: "无法读取本机记录，原文件已保留。"
             case .unavailable: "未保存。请解锁设备并检查本机剩余空间后重试。"
             case .conflict: "这条记录已更新。请返回并重新打开。"
             case .missingTitle: "请填写标题。"
+            case .device: "请核实设备来源、采集权限和文字内容。"
             }
         }
     }
@@ -63,9 +69,26 @@ final class Notebook: ObservableObject {
         }
     }
 
-    func draftForPaste(_ text: String) throws -> RecordDraft {
+    func desktopReply(_ text: String) throws -> RecordDraft {
+        let draft = try draftForPaste(text)
+        guard draft.suggestion != nil else { throw DesktopSuggestion.Issue.malformed }
+        return draft
+    }
+
+    func draftForPaste(_ text: String, source: CaptureSource = .manual) throws -> RecordDraft {
         guard !unavailable else { throw Issue.invalid }
-        return try DesktopSuggestion.draft(for: text, entries: entries)
+        switch source {
+        case .manual:
+            return try DesktopSuggestion.draft(for: text, entries: entries)
+        case let .device(name, capturedAt, authorized):
+            // Adapters hand an unsaved observation to the same review flow as a manual import.
+            guard authorized, name.rangeOfCharacter(from: .controlCharacters.union(.newlines)) == nil,
+                  let source = try? DesktopSuggestion.validatedBody(name),
+                  (try? DesktopSuggestion.validatedBody(text)) != nil else { throw Issue.device }
+            var draft = RecordDraft(pastedText: text)
+            draft.entry.observation = "来源设备：\(source)\n采集时间：\(capturedAt.ISO8601Format())\n" + text
+            return draft
+        }
     }
 
     func save(_ draft: RecordDraft, now: Date = .now) throws {

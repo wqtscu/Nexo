@@ -3,166 +3,151 @@ import SwiftUI
 struct Journal: View {
     let pendingOnly: Bool
     @EnvironmentObject private var notebook: Notebook
-    @Environment(\.calendar) private var calendar
     @State private var query = ""
     @State private var draft: RecordDraft?
     @State private var issue: String?
-    @State private var path: [UUID] = []
-    @State private var importing = false
-    @State private var imported: RecordDraft?
-
-    private var records: [FieldRecord] {
-        notebook.entries.filter { (!pendingOnly || !$0.reviewed) && $0.matches(query) }
-    }
-
-    private var hasEntries: Bool {
-        notebook.entries.contains { !pendingOnly || !$0.reviewed }
-    }
+    @State private var path = NavigationPath()
 
     var body: some View {
         NavigationStack(path: $path) {
             Group {
                 if notebook.unavailable {
                     NotebookUnavailable()
-                } else if !hasEntries && query.isEmpty {
-                    emptyState
                 } else {
-                    recordList
+                    LibraryRecords(entries: notebook.entries, pendingOnly: pendingOnly, query: $query)
                 }
             }
-            .background(Color.paper.ignoresSafeArea())
-            .navigationTitle(pendingOnly ? "跟进" : "现场")
+            .navigationTitle(pendingOnly ? "待跟进" : "全部记录")
             .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    GuideButton()
-                    if !notebook.unavailable && !pendingOnly && (hasEntries || !query.isEmpty) {
-                        newEntry
+                ToolbarItem(placement: .cancellationAction) { LibraryCloseButton() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    if !notebook.unavailable {
+                        if pendingOnly {
+                            paste
+                        } else {
+                            Button { draft = RecordDraft() } label: {
+                                Label("新建记录", systemImage: "square.and.pencil")
+                            }
+                            .accessibilityIdentifier("field.create")
+                        }
                     }
                 }
             }
-            .navigationDestination(for: UUID.self) { id in
-                RecordPreview(id: id, pendingOnly: pendingOnly)
-            }
+            .libraryDestinations()
             .reportIssue($issue)
         }
-        // Keep the presenter outside the filtered list. Open the saved ID
-        // on successful persistence, even if the pending list stays empty.
+        // A reply can belong to an already reviewed entry, outside this list.
         .sheet(item: $draft) { item in
             RecordEditor(initial: item) {
                 query = ""
-                if pendingOnly || item.suggestion != nil { path = [item.id] }
+                path.append(item.id)
             }
         }
-    }
-
-    private var newEntry: some View {
-        Button {
-            draft = RecordDraft()
-        } label: {
-            Label("新建记录", systemImage: "square.and.pencil")
-        }.accessibilityIdentifier("field.create")
     }
 
     private var paste: some View {
         PasteButton(payloadType: String.self) { strings in
-            do { draft = try notebook.draftForPaste(strings.joined(separator: "\n")) }
+            do { draft = try notebook.desktopReply(strings.joined(separator: "\n")) }
             catch { issue = error.localizedDescription }
         }
         .buttonBorderShape(.capsule)
-        .accessibilityLabel("粘贴桌面建议或文字")
+        .accessibilityLabel("粘贴桌面回复")
+        .accessibilityHint("先核对内容，再追加到原记录的下一步")
         .accessibilityIdentifier("followup.paste")
     }
+}
 
-    private var actions: some View {
-        Group {
-            if pendingOnly {
-                VStack(alignment: .leading, spacing: 12) {
-                    Label("接收桌面建议", systemImage: "arrow.down.doc")
-                        .font(.headline).foregroundStyle(Color.ink)
-                    Text("把桌面回复下「复制到手机」的内容粘贴到这里。核对后，建议会追加到原记录的「下一步」。")
-                        .font(.subheadline).lineSpacing(3).foregroundStyle(.secondary)
-                    paste
-                }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(18)
-                .background(Color.lagoon.opacity(0.07), in: RoundedRectangle(cornerRadius: 20))
-            } else {
-                QuickStart(compact: hasEntries, choose: { draft = RecordDraft(template: $0) },
-                           importText: { importing = true })
-                    .sheet(isPresented: $importing, onDismiss: {
-                        guard let ready = imported else { return }
-                        imported = nil
-                        draft = ready
-                    }) {
-                        TextImport { imported = $0 }
-                    }
-            }
-        }
-        .frame(maxWidth: 620).frame(maxWidth: .infinity)
+struct LibraryCloseButton: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button { dismiss() } label: { Label("关闭", systemImage: "xmark") }
+            .accessibilityIdentifier("library.close")
     }
+}
 
-    private var emptyState: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if !pendingOnly {
-                    FirstCapture { draft = RecordDraft() }
-                }
-                actions
-                if pendingOnly {
-                    ContentUnavailableView("暂无待跟进事项", systemImage: "checkmark.circle",
-                                           description: Text("新建的现场记录会出现在这里。"))
-                } else {
-                    Label("仅保存在本机，不自动备份或同步。", systemImage: "lock")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-            .frame(maxWidth: 620).padding(.horizontal, 20).padding(.vertical, 10)
-            .frame(maxWidth: .infinity)
+// Only a direct selection from a pending list should pop after review.
+// A related record opened from a detail page can have any review status.
+private struct LibrarySelection: Hashable {
+    let id: UUID
+    let pendingOnly: Bool
+}
+
+extension View {
+    func libraryDestinations() -> some View {
+        navigationDestination(for: LibrarySelection.self) { item in
+            RecordPreview(id: item.id, pendingOnly: item.pendingOnly)
+        }
+        .navigationDestination(for: UUID.self) { id in
+            RecordPreview(id: id, pendingOnly: false)
         }
     }
+}
 
-    private var recordList: some View {
-        let matching = records
+struct LibraryRecords: View {
+    let entries: [FieldRecord]
+    let pendingOnly: Bool
+    @Binding var query: String
+    var inProject = false
+    @EnvironmentObject private var notebook: Notebook
+    @Environment(\.calendar) private var calendar
+    @State private var issue: String?
+
+    var body: some View {
+        let matching = entries.filter { (!pendingOnly || !$0.reviewed) && $0.matches(query) }
         let days = Dictionary(grouping: matching) { calendar.startOfDay(for: $0.updatedAt) }
-        return List {
-            if query.isEmpty {
-                actions.listRowSeparator(.hidden).listRowBackground(Color.clear)
-            }
+        List {
             ForEach(days.keys.sorted(by: >), id: \.self) { day in
                 Section {
                     ForEach(days[day] ?? []) { entry in row(entry) }
                 } header: {
-                    Text(day.formatted(.dateTime.year().month().day()))
+                    Text(dayTitle(day))
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Color(uiColor: .label).opacity(0.75))
+                        .foregroundStyle(.secondary)
                         .textCase(nil)
                 }
             }
         }
         .listStyle(.plain)
-        .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .searchable(text: $query, placement: .navigationBarDrawer, prompt: "搜索项目、观察或依据")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: inProject ? "在项目中搜索" : "搜索记录或项目")
         .overlay {
             if matching.isEmpty {
-                ContentUnavailableView.search(text: query)
+                if !query.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                } else if pendingOnly {
+                    ContentUnavailableView("暂无待跟进事项", systemImage: "checkmark.circle",
+                        description: Text(inProject ? "关闭筛选可查看已复核的记录。" : "已复核的记录也可以粘贴桌面回复。"))
+                } else {
+                    ContentUnavailableView("暂无记录", systemImage: "text.bubble",
+                        description: Text("点右上角，记下一个观察或问题。"))
+                }
             }
         }
+        .reportIssue($issue)
+    }
+
+    private func dayTitle(_ day: Date) -> String {
+        if calendar.isDateInToday(day) { return "今天" }
+        if calendar.isDateInYesterday(day) { return "昨天" }
+        return day.formatted(.dateTime.year().month().day())
     }
 
     private func row(_ entry: FieldRecord) -> some View {
-        NavigationLink(value: entry.id) {
-            EntryRow(entry: entry, pendingOnly: pendingOnly, query: query)
+        NavigationLink(value: LibrarySelection(id: entry.id, pendingOnly: pendingOnly)) {
+            EntryRow(entry: entry, pendingOnly: pendingOnly, query: query, showProject: !inProject)
         }
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 15, leading: 20, bottom: 15, trailing: 16))
+        .listRowInsets(EdgeInsets(top: 14, leading: 20, bottom: 14, trailing: 16))
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button {
                 do { try notebook.toggleReview(entry) }
                 catch { issue = error.localizedDescription }
             } label: {
-                Label(entry.reviewed ? "移回跟进" : "标记已复核",
+                Label(entry.reviewed ? "移回待跟进" : "标记已复核",
                       systemImage: entry.reviewed ? "arrow.uturn.backward" : "checkmark")
-            }.tint(Color.lagoon)
+            }
+            .tint(.blue)
         }
     }
 }
@@ -184,12 +169,14 @@ struct EntryRow: View {
     let entry: FieldRecord
     let pendingOnly: Bool
     let query: String
+    var showProject = true
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let preview = entry.preview(pendingOnly: pendingOnly, query: query)
         VStack(alignment: .leading, spacing: 6) {
-            Text(entry.title).font(.headline).foregroundStyle(Color.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            Text(entry.title).font(.headline).foregroundStyle(.primary)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
             if !preview.isEmpty {
                 Text(preview).font(.subheadline).foregroundStyle(.secondary)
                     .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
@@ -200,11 +187,10 @@ struct EntryRow: View {
             layout {
                 if !pendingOnly {
                     Label(entry.status, systemImage: entry.reviewed ? "checkmark.circle" : "circle.dashed")
-                        .foregroundStyle(entry.reviewed ? Color.secondary : Color.lagoon)
                         .layoutPriority(1)
                 }
-                if !entry.project.isEmpty {
-                    Text(entry.project).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                if showProject && !entry.projectKey.isEmpty {
+                    Text(entry.projectKey).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 }
                 Text(entry.updatedAt, format: .dateTime.hour().minute()).monospacedDigit()
                     .layoutPriority(1)
