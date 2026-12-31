@@ -53,7 +53,7 @@ struct ResearchHome: View {
                 }
                 .reportIssue($issue)
             }
-            .accessibilityHidden(sidebar)
+            .accessibilityHidden(sidebar || panel != nil || editor != nil)
             if sidebar {
                 Color.black.opacity(0.22).ignoresSafeArea().transition(.opacity)
                     .onTapGesture { sidebar = false }.accessibilityHidden(true)
@@ -216,9 +216,12 @@ private struct HistorySidebar: View {
                         if query.isEmpty {
                             Button(action: create) { Label("新建记录", systemImage: "square.and.pencil") }
                             Button { choose(.history) } label: { Label("全部记录", systemImage: "clock") }
+                                .accessibilityIdentifier("library.history")
                             Button { choose(.pending) } label: { Label("待跟进", systemImage: "circle.dashed") }
+                                .accessibilityIdentifier("library.pending")
                                 .badge(notebook.entries.filter { !$0.reviewed }.count)
                             Button { choose(.projects) } label: { Label("项目", systemImage: "folder") }
+                                .accessibilityIdentifier("library.projects")
                         }
                         let results = notebook.entries.filter { $0.matches(query) }
                         if !results.isEmpty {

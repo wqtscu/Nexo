@@ -66,12 +66,12 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertTrue(preview.waitForExistence(timeout: 10), "Missing excerpt \(text)")
     }
 
-    private func enter(_ value: String, in label: String) {
+    private func enter(_ value: String, in id: String) {
         // SwiftUI reports a vertical TextField as a text view on some iOS releases.
-        let match = NSPredicate(format: "label CONTAINS %@ OR placeholderValue == %@", label, label)
+        let match = NSPredicate(format: "identifier == %@ OR label == %@", id, id)
         let single = app.textFields.matching(match).firstMatch
         let field = single.exists ? single : app.textViews.matching(match).firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "Missing input \(label)")
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Missing input \(id)")
         if !field.isHittable { app.scrollViews.firstMatch.swipeUp() }
         field.tap()
         field.typeText(value)
@@ -109,7 +109,7 @@ final class FieldJournalTests: XCTestCase {
         tap(format)
         XCTAssertTrue(app.staticTexts[observation].waitForExistence(timeout: 10))
         XCTAssertFalse(text.exists)
-        tap(app.buttons["关闭"])
+        tap(app.buttons["handoff.close"])
         return (id, time)
     }
 
@@ -177,11 +177,11 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertTrue(lines[9].isEmpty)
         XCTAssertTrue(lines[10].contains("推翻原来的猜想"))
         XCTAssertTrue(app.buttons["handoff.copy"].isEnabled)
-        tap(app.buttons["关闭"])
+        tap(app.buttons["handoff.close"])
     }
 
     private func checkProject() {
-        library("项目")
+        library("library.projects")
         let group = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", project)).firstMatch
         tap(group)
@@ -207,11 +207,11 @@ final class FieldJournalTests: XCTestCase {
         let save = app.buttons["field.save"]
         XCTAssertTrue(save.waitForExistence(timeout: 10))
         XCTAssertFalse(save.isEnabled)
-        enter(title, in: "标题")
-        enter(project, in: "项目或批次")
-        enter(observation, in: "观察")
-        enter(reason, in: "判断依据")
-        enter(next, in: "下一步")
+        enter(title, in: "editor.title")
+        enter(project, in: "field.project")
+        enter(observation, in: "editor.observation")
+        enter(reason, in: "editor.reason")
+        enter(next, in: "editor.next")
         tap(save)
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         checkExcerpt(observation)
@@ -228,7 +228,7 @@ final class FieldJournalTests: XCTestCase {
         tap(app.navigationBars.buttons.element(boundBy: 0))
         tap(app.buttons["library.close"])
 
-        library("待跟进")
+        library("library.pending")
         checkExcerpt(next)
         tap(row)
         XCTAssertTrue(app.buttons["标记已复核"].waitForExistence(timeout: 10))
@@ -240,7 +240,7 @@ final class FieldJournalTests: XCTestCase {
         app.terminate()
         XCUIDevice.shared.appearance = .dark
         app.launch()
-        library("全部记录")
+        library("library.history")
         tap(row)
         let reviewed = try checkPreview(status: "已复核")
         XCTAssertEqual(reviewed.id, original.id)
@@ -254,7 +254,7 @@ final class FieldJournalTests: XCTestCase {
                                 "-NexoDarkPreview"]
         XCUIDevice.shared.appearance = .dark
         app.launch()
-        library("待跟进")
+        library("library.pending")
         checkExcerpt(next)
         XCTAssertEqual(XCUIDevice.shared.appearance, .dark)
         capture("05-dark", dark: true)
@@ -282,7 +282,7 @@ final class FieldJournalTests: XCTestCase {
     #if targetEnvironment(simulator)
     private func checkReviewedHandoff(id: UUID, time: Date) throws {
         tap(app.navigationBars.buttons.element(boundBy: 0))
-        library("待跟进")
+        library("library.pending")
         let paste = app.descendants(matching: .any)["followup.paste"]
         XCTAssertTrue(paste.waitForExistence(timeout: 10))
         XCTAssertFalse(row.exists)
@@ -308,7 +308,7 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertTrue(app.staticTexts[reason].exists)
         app.terminate()
         app.launch()
-        library("全部记录")
+        library("library.history")
         tap(row)
         XCTAssertTrue(app.staticTexts[next + "\n" + advice].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["移回待跟进"].exists)

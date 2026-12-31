@@ -123,6 +123,7 @@ struct RecordEditor: View {
             TextField(hints?.title ?? "标题", text: $draft.entry.title, axis: .vertical)
                 .font(.title2.bold()).lineLimit(1...4).frame(minHeight: 44)
                 .focused($focus, equals: .title).accessibilityLabel("标题，必填")
+                .accessibilityIdentifier("editor.title")
             Label("仅标题必填，内容只保存在本机。", systemImage: "lock")
                 .font(.footnote).foregroundStyle(.secondary)
             HStack {
@@ -158,6 +159,7 @@ struct RecordEditor: View {
             TextField(prompt ?? field.question, text: text, axis: .vertical)
                 .lineLimit(1...10).frame(minHeight: 44, alignment: .topLeading)
                 .focused($focus, equals: field).accessibilityLabel(field.rawValue)
+                .accessibilityIdentifier("editor.\(field)")
         }
     }
 }

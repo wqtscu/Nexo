@@ -334,7 +334,9 @@ private struct SharePreviewSheet: View {
             .navigationTitle(question == nil ? "分享预览" : "请桌面核查")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("关闭") { dismiss() }.accessibilityIdentifier("handoff.close")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(showText ? "预览" : "原文") { showText.toggle() }
                         .accessibilityLabel(showText ? "查看记录预览" : "查看完整分享文本")
